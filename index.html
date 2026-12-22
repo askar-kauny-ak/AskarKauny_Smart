@@ -1525,6 +1525,8 @@ let storageAvailable = true;
 let db = null;
 let state = null;
 let session = null;
+const ALL_BRANCH_ID = '__all__';
+let _allBranchView = null;
 const dbListeners = [];
 
 function saveRaw() {
@@ -1854,8 +1856,95 @@ function getActiveBranchId() {
   if (session && session.role !== 'pusat' && session.branchId && getBranchById(session.branchId)) return session.branchId;
   return db ? db.activeBranchId : null;
 }
+function isAllBranchMode() {
+  return !!(session && session.role === 'pusat' && db && db.activeBranchId === ALL_BRANCH_ID);
+}
+/* Bangun tampilan gabungan (konsolidasi) seluruh cabang tanpa menimpa branch.data asli. */
+function buildAllBranchView() {
+  const src = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (!src.length) return null;
+  const first = src[0];
+  const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots'];
+  arrays.forEach(k => { base[k] = []; });
+  const kategori = [];
+  const transaksi = [];
+  const aset = [];
+  const kewajiban = [];
+  let saldoAwal = 0;
+  let catatanKeu = '';
+  const pref = (bid, id) => (id === null || id === undefined || id === '') ? id : `${bid}:${id}`;
+
+  src.forEach((br, brIdx) => {
+    const bid = br.id;
+    const d = br.data || {};
+    arrays.forEach(k => {
+      (Array.isArray(d[k]) ? d[k] : []).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const c = JSON.parse(JSON.stringify(item));
+        if (c.id !== undefined && c.id !== null) c.id = pref(bid, c.id);
+        if (c.santriId !== undefined) c.santriId = pref(bid, c.santriId);
+        if (c.halaqahId !== undefined) c.halaqahId = pref(bid, c.halaqahId);
+        if (c.waliId !== undefined) c.waliId = pref(bid, c.waliId);
+        if (c.pengajarId !== undefined) c.pengajarId = pref(bid, c.pengajarId);
+        if (c.pengujiId !== undefined) c.pengujiId = pref(bid, c.pengujiId);
+        if (c.petugasId !== undefined) c.petugasId = pref(bid, c.petugasId);
+        base[k].push(c);
+      });
+    });
+    const keu = d.keuangan || {};
+    saldoAwal += Number(keu.saldoAwal) || 0;
+    if (!catatanKeu && keu.catatan) catatanKeu = keu.catatan;
+    (Array.isArray(keu.kategori) ? keu.kategori : []).forEach(c => {
+      if (!c || typeof c !== 'object') return;
+      kategori.push({ ...c, id: pref(bid, c.id) });
+    });
+    (Array.isArray(keu.transaksi) ? keu.transaksi : []).forEach(t => {
+      if (!t || typeof t !== 'object') return;
+      const c = { ...t, id: pref(bid, t.id) };
+      if (c.petugasId) c.petugasId = pref(bid, c.petugasId);
+      transaksi.push(c);
+    });
+    (Array.isArray(keu.aset) ? keu.aset : []).forEach(a => {
+      if (!a || typeof a !== 'object') return;
+      aset.push({ ...a, id: pref(bid, a.id) });
+    });
+    (Array.isArray(keu.kewajiban) ? keu.kewajiban : []).forEach(w => {
+      if (!w || typeof w !== 'object') return;
+      kewajiban.push({ ...w, id: pref(bid, w.id) });
+    });
+  });
+
+  const komponen = (Array.isArray(first.data && first.data.komponen) && first.data.komponen.length)
+    ? JSON.parse(JSON.stringify(first.data.komponen))
+    : KOMPONEN_DEFAULT.map(b => ({ ...b }));
+  const predikat = (Array.isArray(first.data && first.data.predikat) && first.data.predikat.length)
+    ? JSON.parse(JSON.stringify(first.data.predikat))
+    : defaultPredikatList();
+
+  const merged = normalizeState({
+    ...base,
+    activeLembagaId: 'lem-__all__',
+    lembaga: [{
+      id: 'lem-__all__', nama: 'Konsolidasi Seluruh Cabang', singkatan: 'SEMUA CABANG',
+      npsn: '', alamat: `${src.length} cabang digabungkan`, kepala: '—', telepon: '', email: '',
+      tahunAjaran: ACADEMIC_YEAR, adminUser: '', adminPin: '', aktif: true
+    }],
+    komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
+    keuangan: { saldoAwal, catatan: catatanKeu, kategori, transaksi, aset, kewajiban },
+    adminCabang: { nama: 'Konsolidasi Seluruh Cabang', pin: '', noHp: '', aktif: true }
+  });
+  merged.adminCabang = { nama: 'Konsolidasi Seluruh Cabang', pin: '', noHp: '', aktif: true };
+  if (merged.lembaga[0]) { merged.lembaga[0].adminUser = ''; merged.lembaga[0].adminPin = ''; }
+  return { id: ALL_BRANCH_ID, kode: 'KONSOLIDASI', nama: 'Semua Cabang', alamat: '', kepala: '', aktif: true, synthetic: true, data: merged };
+}
 function getActiveBranch() {
-  const b = getBranchById(getActiveBranchId());
+  const activeId = getActiveBranchId();
+  if (activeId === ALL_BRANCH_ID && session && session.role === 'pusat') {
+    if (!_allBranchView) _allBranchView = buildAllBranchView();
+    if (_allBranchView) return _allBranchView;
+  }
+  const b = getBranchById(activeId);
   return b || (db && db.branches[0]) || null;
 }
 function getBranchData(branch) {
@@ -3168,6 +3257,7 @@ function renderNav() {
         <div class="nav-wali-name">${esc(p ? p.nama : 'Guru')}</div>
         <div class="nav-wali-sub">${esc(branch ? branch.nama : '—')}</div>
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
+        <div class="nav-wali-branch">${icon('layers', 11)} ${esc(guruScopeLabel())}</div>
       </div>
       ${GURU_NAV_GROUPS.map(group => `
         <div class="nav-group-label">${esc(group.label)}</div>
@@ -3304,6 +3394,7 @@ function renderTopbar() {
       </div>
       <div class="topbar-right">
         <span class="branch-badge" title="Cabang terikat pada sesi guru">${icon('building', 13)} ${esc(branch ? branch.nama : '—')} <b>${esc(branch ? branch.kode : '')}</b></span>
+        <span class="branch-badge" title="Lingkup halaqah yang dibimbing">${icon('layers', 13)} ${esc(guruScopeLabel())}</span>
         <div class="admin-chip">
           ${avatarHTML(p ? p.nama : 'Guru', 'sm')}
           <div class="admin-text">
@@ -3316,7 +3407,8 @@ function renderTopbar() {
     return;
   }
 
-  const branchOpts = db.branches.map(b => `<option value="${b.id}"${b.id === (branch ? branch.id : '') ? ' selected' : ''}>${esc(b.nama)} (${esc(b.kode)})</option>`).join('');
+  const isAllMode = db.activeBranchId === ALL_BRANCH_ID;
+  const branchOpts = `<option value="${ALL_BRANCH_ID}"${isAllMode ? ' selected' : ''}>Semua Cabang (Konsolidasi)</option>` + db.branches.map(b => `<option value="${b.id}"${!isAllMode && b.id === (branch ? branch.id : '') ? ' selected' : ''}>${esc(b.nama)} (${esc(b.kode)})</option>`).join('');
   topbar.innerHTML = `
     <button type="button" class="icon-btn menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu navigasi">${icon('menu', 20)}</button>
     <div class="topbar-left">
@@ -3349,8 +3441,9 @@ function renderFooter() {
   if (!el) return;
   const branch = getActiveBranch();
   const role = currentRole();
-  const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? 'Mode Guru · Lingkup pengajaran' : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : 'Mode Pusat · Semua Cabang';
-  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan lokal di peramban</span>`;
+  const allMode = isAllBranchMode();
+  const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? `Mode Guru · ${guruScopeLabel()}` : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : (allMode ? 'Mode Pusat · Semua Cabang (Konsolidasi · Baca-saja)' : 'Mode Pusat · Semua Cabang');
+  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase</span>`;
 }
 function renderApp() {
   if (!session) return;
@@ -8971,6 +9064,10 @@ function renderLogin() {
           <button type="submit" class="btn primary lg block">${icon('shield', 16)} Masuk sebagai Pusat</button>
           <div class="login-hint">
             ${icon('key', 15)}
+            <div>
+              <b>Akun demo:</b> username <code>${esc(adminUser)}</code> · PIN <code>${esc(adminPin)}</code>
+              <button type="button" class="link-btn login-fill" onclick="isiDemoPusat()">Isi kredensial demo</button>
+            </div>
           </div>
           <p class="login-note">Pusat dapat mengelola seluruh cabang dan berpindah cabang aktif. Kredensial Pusat dikelola di server Supabase (tabel <code>pusat_users</code>).</p>
         </form>
@@ -9303,7 +9400,12 @@ function startSession(sess) {
     toast(`Selamat datang, ${ac ? ac.nama : 'Admin Cabang'} — Admin Cabang ${branch ? branch.nama : ''}.`, 'info');
   } else if (session.role === 'guru') {
     const g = getPengajar(session.pengajarId);
-    toast(`Selamat datang, ${g ? g.nama : 'Guru'} — cabang ${branch ? branch.nama : ''}.`, 'info');
+    const hs = (state && Array.isArray(state.halaqah)) ? state.halaqah : [];
+    if (!hs.length) {
+      toast('Belum ada halaqah yang dibimbing untuk akun guru ini.', 'warn');
+    } else {
+      toast(`Selamat datang, ${g ? g.nama : 'Guru'} — ${guruScopeLabel()}.`, 'info');
+    }
   } else if (session.role === 'wakif') {
     const wk = getWakifById(session.wakifId);
     toast(`Selamat datang, ${wk ? wk.nama : 'Wakif'} — Portal Wakif ${branch ? branch.nama : ''} (baca-saja).`, 'info');
@@ -9387,12 +9489,21 @@ function switchBranch(branchId) {
     if (sel && branch) sel.value = branch.id;
     return;
   }
-  const branch = getBranchById(branchId);
-  if (!branch) return;
-  if (db.activeBranchId === branch.id) return;
-  db.activeBranchId = branch.id;
-  state = branch.data;
-  saveDb();
+  const wantAll = branchId === ALL_BRANCH_ID;
+  const branch = wantAll ? null : getBranchById(branchId);
+  if (!wantAll && !branch) return;
+  if (db.activeBranchId === (wantAll ? ALL_BRANCH_ID : branch.id)) return;
+  if (wantAll) {
+    _allBranchView = buildAllBranchView();
+    if (!_allBranchView) { toast('Belum ada cabang untuk dikonsolidasikan.', 'warn'); return; }
+    db.activeBranchId = ALL_BRANCH_ID;
+    state = _allBranchView.data;
+  } else {
+    db.activeBranchId = branch.id;
+    _allBranchView = null;
+    state = branch.data;
+    saveDb();
+  }
   ui.raporSantriId = null;
   ui.raporSnapshotId = null;
   ui.penilaianSantriId = null;
@@ -9424,7 +9535,8 @@ function switchBranch(branchId) {
   ensureUiSelections();
   renderNav();
   renderApp();
-  toast(`Cabang aktif: ${branch.nama} (${branch.kode}).`);
+  if (wantAll) toast('Mode Semua Cabang (Konsolidasi) aktif — hanya baca. Pilih cabang tertentu untuk mengubah data.', 'info');
+  else toast(`Cabang aktif: ${branch.nama} (${branch.kode}).`);
 }
 
 
@@ -12151,14 +12263,18 @@ function chunkArray(arr, size) {
 }
 async function syncBranch(branchId) {
   if (!sbClient || !session || !isStaffSession()) return [];
+  if (!branchId || branchId === ALL_BRANCH_ID) return [];
   const branch = getBranchById(branchId);
   if (!branch || !branch.data) return [];
+  const isGuru = !!(session && session.role === 'guru');
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots'];
+  const tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   const rowsMap = buildRowsForBranch(branch);
   const prevSnap = _syncedSnapshots[branchId] || {};
   const errors = [];
   const merged = { ...prevSnap };
 
-  for (const table of CLOUD_TABLES_ORDER) {
+  for (const table of tablesToSync) {
     const rows = rowsMap[table] || [];
     const pk = (table === 'lembaga' || table === 'keuangan_profil') ? 'branch_id' : 'id';
     const prev = prevSnap[table] || new Map();
@@ -12188,7 +12304,8 @@ async function syncBranch(branchId) {
         }
       }
       toUpsert.forEach(r => after.set(String(r[pk]), JSON.stringify(r)));
-      if (toDelete.length && pk === 'id') {
+      /* Guru: tahap delete dilewati total agar data halaqah/santri lain tidak ikut terhapus. */
+      if (!isGuru && toDelete.length && pk === 'id') {
         for (const chunk of chunkArray(toDelete, 200)) {
           const { error } = await sbClient.from(table).delete().in('id', chunk);
           if (error) throw error;
@@ -12202,6 +12319,7 @@ async function syncBranch(branchId) {
     }
   }
   _syncedSnapshots[branchId] = merged;
+  if (isGuru) mergeGuruScopeIntoFull(branch);
   if (!errors.length) _ignoreRealtimeUntil = Date.now() + 1200;
   return errors;
 }
@@ -12220,7 +12338,9 @@ async function reconcileRemovedBranches() {
 }
 function scheduleCloudSync(branchIds) {
   if (!sbClient || !session || !isStaffSession()) return;
-  (branchIds || []).forEach(id => { if (id) _pendingBranchIds.add(id); });
+  (branchIds || []).forEach(id => {
+    if (id && id !== ALL_BRANCH_ID && getBranchById(id)) _pendingBranchIds.add(id);
+  });
   clearTimeout(_syncTimer);
   _syncTimer = setTimeout(() => { flushCloudSync(); }, 350);
 }
@@ -12264,6 +12384,10 @@ async function syncAllBranchesNow() {
 
 /* ---------- Override lapisan penyimpanan lokal ---------- */
 function saveDb() {
+  if (isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID)) {
+    toast('Pilih cabang tertentu untuk mengubah data.', 'warn');
+    return false;
+  }
   if (!sbClient) return true;
   if (!session || !isStaffSession()) return true;
   const ids = (db && Array.isArray(db.branches)) ? db.branches.map(b => b.id) : [];
@@ -12271,6 +12395,10 @@ function saveDb() {
   return true;
 }
 function saveState() {
+  if (isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID)) {
+    toast('Pilih cabang tertentu untuk mengubah data.', 'warn');
+    return false;
+  }
   if (!isStaffSession()) return false;
   const branch = getActiveBranch();
   if (!branch) return false;
@@ -12338,20 +12466,80 @@ async function loadBranchData(branchId) {
   } catch (e) { adminRow = null; }
   return { rows, adminRow };
 }
+/* ---------- Lingkup Guru: hanya halaqah yang dibimbing ---------- */
+function scopeStateForGuru(fullData, pengajarId) {
+  const base = JSON.parse(JSON.stringify(fullData || emptyBranchData()));
+  const pid = String(pengajarId || '');
+  const halaqah = (Array.isArray(base.halaqah) ? base.halaqah : []).filter(h => String(h.pengajarId || '') === pid);
+  const halaqahIds = new Set(halaqah.map(h => h.id));
+  const santri = (Array.isArray(base.santri) ? base.santri : []).filter(s => halaqahIds.has(s.halaqahId));
+  const santriIds = new Set(santri.map(s => s.id));
+  const scopeData = (list) => (Array.isArray(list) ? list : []).filter(r => r && santriIds.has(r.santriId));
+  base.halaqah = halaqah;
+  base.santri = santri;
+  base.setoran = scopeData(base.setoran);
+  base.murojaah = scopeData(base.murojaah);
+  base.tasmi = scopeData(base.tasmi);
+  base.tilawah = scopeData(base.tilawah);
+  base.absensi = scopeData(base.absensi);
+  base.penilaian = scopeData(base.penilaian);
+  base.raporSnapshots = scopeData(base.raporSnapshots);
+  return base;
+}
+function applyGuruScopeToBranch(branch, pengajarId) {
+  if (!branch) return branch;
+  if (!branch.fullData) branch.fullData = branch.data;
+  branch.data = scopeStateForGuru(branch.fullData, pengajarId);
+  return branch;
+}
+function guruScopeLabel() {
+  if (!session || session.role !== 'guru') return '';
+  const hs = (state && Array.isArray(state.halaqah)) ? state.halaqah : [];
+  const ns = (state && Array.isArray(state.santri)) ? state.santri : [];
+  if (!hs.length) return 'Belum ada halaqah yang dibimbing';
+  if (hs.length === 1) return `Halaqah: ${hs[0].nama || '—'} · ${ns.length} santri`;
+  return `Lingkup: ${hs.length} halaqah · ${ns.length} santri`;
+}
+/* Gabungkan kembali perubahan state guru (terfilter) ke data cabang lengkap. */
+function mergeGuruScopeIntoFull(branch) {
+  if (!branch || !branch.fullData || !branch.data) return;
+  const full = branch.fullData;
+  const scoped = branch.data;
+  const pid = String((session && session.pengajarId) || '');
+  const ownedHalaqahFull = new Set((full.halaqah || []).filter(h => String(h.pengajarId || '') === pid).map(h => h.id));
+  const newHalaqah = Array.isArray(scoped.halaqah) ? scoped.halaqah : [];
+  newHalaqah.forEach(h => ownedHalaqahFull.add(h.id));
+  const oldScopeSantri = new Set((full.santri || []).filter(s => ownedHalaqahFull.has(s.halaqahId)).map(s => s.id));
+  const newSantri = Array.isArray(scoped.santri) ? scoped.santri : [];
+  newSantri.forEach(s => oldScopeSantri.add(s.id));
+
+  const replaceScoped = (key) => {
+    const rest = (Array.isArray(full[key]) ? full[key] : []).filter(r => !oldScopeSantri.has(r && r.santriId));
+    full[key] = rest.concat(Array.isArray(scoped[key]) ? scoped[key] : []);
+  };
+  full.halaqah = (full.halaqah || []).filter(h => String(h.pengajarId || '') !== pid).concat(newHalaqah);
+  full.santri = (full.santri || []).filter(s => !oldScopeSantri.has(s.id)).concat(newSantri);
+  ['setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots'].forEach(replaceScoped);
+}
+
 async function loadDataForSession(sess) {
   const branchRows = await fetchBranchesForSession(sess);
   if (!branchRows.length) throw new Error('Data cabang tidak dapat dibaca. Periksa policy RLS dan pastikan cabang sudah ada.');
   const branches = [];
   for (const br of branchRows) {
     const { rows, adminRow } = await loadBranchData(br.id);
-    const data = mapRowsToState(br, rows, adminRow);
-    branches.push({
+    const fullData = mapRowsToState(br, rows, adminRow);
+    const branchObj = {
       id: br.id, kode: br.kode, nama: br.nama, alamat: br.alamat || '',
-      kepala: br.kepala || '', aktif: br.aktif !== false, data
-    });
+      kepala: br.kepala || '', aktif: br.aktif !== false, data: fullData
+    };
+    if (sess && sess.role === 'guru') applyGuruScopeToBranch(branchObj, sess.pengajarId);
+    branches.push(branchObj);
   }
-  const activeId = (sess && sess.branchId && branches.some(b => b.id === sess.branchId))
+  _allBranchView = null;
+  let activeId = (sess && sess.branchId && branches.some(b => b.id === sess.branchId))
     ? sess.branchId : branches[0].id;
+  if (activeId === ALL_BRANCH_ID) activeId = branches[0].id;
   db = {
     version: DATA_VERSION,
     settings: { adminUser: '', adminPin: '' },
@@ -12395,6 +12583,7 @@ function clearSession() {
     try { sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
   }
   _syncedSnapshots = {};
+  _allBranchView = null;
   if (_publicBranchRows && _publicBranchRows.length) {
     db = {
       version: DATA_VERSION,
@@ -12557,7 +12746,11 @@ function scheduleRealtimeRefresh() {
       const activeId = getActiveBranchId();
       const childId = (session.role === 'wali') ? session.santriId : null;
       await loadDataForSession(session);
-      if (session.role === 'pusat' && activeId && getBranchById(activeId)) {
+      if (session.role === 'pusat' && activeId === ALL_BRANCH_ID) {
+        _allBranchView = buildAllBranchView();
+        db.activeBranchId = ALL_BRANCH_ID;
+        state = _allBranchView ? _allBranchView.data : getActiveBranch().data;
+      } else if (session.role === 'pusat' && activeId && getBranchById(activeId)) {
         db.activeBranchId = activeId;
         state = getActiveBranch().data;
       }
@@ -12683,7 +12876,10 @@ async function bootCloudApp() {
   }
   initApp();
   if (session) setupRealtime(session);
-  else if (_publicBranchesError) {
+  if (session && session.role === 'guru' && state && !(state.halaqah || []).length) {
+    toast('Belum ada halaqah yang dibimbing untuk akun guru ini.', 'warn');
+  }
+  if (!session && _publicBranchesError) {
     try { showLoginError(_publicBranchesError); } catch (e) { /* abaikan */ }
   }
 }

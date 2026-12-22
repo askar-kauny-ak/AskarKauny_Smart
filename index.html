@@ -1141,14 +1141,20 @@ svg{flex-shrink:0}
 <div id="printRoot" aria-hidden="true"></div>
 <datalist id="surahList"></datalist>
 
-<script>
+<script>/* ================= KONFIGURASI SUPABASE ================= */
+const SUPABASE_URL = 'https://dnsxjvdyitcmaqqskjer.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Vvg5tO6miFbrWNEyIQSEnw_LiOgt2NL';
+const LOGIN_FUNCTION_URL = 'https://dnsxjvdyitcmaqqskjer.supabase.co/functions/v1/login';
+const SUPABASE_ESM_URL = 'https://esm.sh/@supabase/supabase-js@2';
+/* Jangan pernah menaruh kunci rahasia apa pun di file ini. */
+
 
 /* ===== 01_base.js ===== */
 'use strict';
 
 /* ==========================================================================
    ASKAR KAUNY SMART — Aplikasi mandiri (HTML + CSS + Vanilla JS)
-   Data disimpan di localStorage dengan kunci berversi.
+   Data utama disimpan di Supabase (tabel per cabang) dengan sesi login Supabase.
    ========================================================================== */
 
 const DATA_VERSION = 3;
@@ -1314,7 +1320,7 @@ function formatRupiah(n) {
 function normalizeAdminCabang(a) {
   const src = a && typeof a === 'object' ? a : {};
   let pin = normalizeKodeAkses(src.pin);
-  if (pin.length !== 6) pin = randomKodeAkses(new Set());
+  if (pin.length !== 6) pin = '';
   return {
     nama: String(src.nama === undefined || src.nama === null ? '' : src.nama).trim() || 'Admin Cabang',
     pin,
@@ -1521,18 +1527,12 @@ let state = null;
 let session = null;
 const dbListeners = [];
 
-function saveRaw(key, obj) {
-  try {
-    localStorage.setItem(key, JSON.stringify(obj));
-    storageAvailable = true;
-    return true;
-  } catch (err) {
-    storageAvailable = false;
-    console.warn('Penyimpanan lokal tidak tersedia:', err);
-    return false;
-  }
+function saveRaw() {
+  /* Penyimpanan lokal dinonaktifkan; data utama memakai adapter Supabase di bawah. */
+  storageAvailable = false;
+  return false;
 }
-function saveStateObj(obj) { return saveRaw(STORAGE_KEY, obj); }
+function saveStateObj() { return false; }
 function randomKodeAkses(used) {
   const set = used instanceof Set ? used : new Set(used || []);
   for (let i = 0; i < 500; i++) {
@@ -1838,46 +1838,12 @@ function legacyStateToDb(legacy) {
   });
 }
 function loadDb() {
-  let loaded = null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === DATA_VERSION && Array.isArray(parsed.branches)) loaded = parsed;
-    }
-    if (!loaded) {
-      for (const key of LEGACY_KEYS) {
-        const oldRaw = localStorage.getItem(key);
-        if (!oldRaw) continue;
-        const oldParsed = JSON.parse(oldRaw);
-        if (oldParsed && Array.isArray(oldParsed.santri)) {
-          loaded = legacyStateToDb(oldParsed);
-          saveRaw(STORAGE_KEY, loaded);
-          try { localStorage.removeItem(key); } catch (e) { /* abaikan */ }
-          break;
-        }
-        if (oldParsed && Array.isArray(oldParsed.branches)) {
-          loaded = oldParsed;
-          saveRaw(STORAGE_KEY, loaded);
-          try { localStorage.removeItem(key); } catch (e) { /* abaikan */ }
-          break;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Data lokal tidak dapat dibaca, memuat data contoh:', err);
-  }
-  if (!loaded) {
-    loaded = seedDb();
-    saveRaw(STORAGE_KEY, loaded);
-  }
-  const normalized = normalizeDb(loaded);
-  /* Simpan hasil normalisasi/migrasi (mis. penambahan komponen Metode Kauny) ke penyimpanan. */
-  saveRaw(STORAGE_KEY, normalized);
-  return normalized;
+  /* Diisi oleh bootCloudApp() dari Supabase. */
+  return { version: DATA_VERSION, settings: { adminUser: '', adminPin: '' }, activeBranchId: null, branches: [] };
 }
 function saveDb() {
-  return saveRaw(STORAGE_KEY, db);
+  /* Di-override oleh adapter Supabase di bagian bawah skrip. */
+  return true;
 }
 
 /* ---------- Akses cabang aktif ---------- */
@@ -2564,7 +2530,7 @@ function seedDb() {
 }
 
 db = loadDb();
-state = getActiveBranch().data;
+state = null;
 
 
 
@@ -3283,6 +3249,7 @@ function renderTopbar() {
       </div>
       <div class="topbar-right">
         <span class="branch-badge" title="Cabang terikat pada sesi Admin Cabang">${icon('building', 13)} ${esc(branch ? branch.nama : '—')} <b>${esc(branch ? branch.kode : '')}</b></span>
+        <button type="button" class="btn outline sm" onclick="imporDataContohSupabase()" title="Impor data contoh cabang ini ke Supabase">${icon('refresh', 14)}<span>Impor Data Contoh</span></button>
         <div class="admin-chip">
           ${avatarHTML(ac ? ac.nama : 'Admin', 'sm')}
           <div class="admin-text">
@@ -3365,6 +3332,7 @@ function renderTopbar() {
         <select class="select" id="branchSelect" onchange="switchBranch(this.value)" aria-label="Pilih cabang aktif">${branchOpts}</select>
       </label>
       <span class="year-pill">${icon('calendar', 14)} ${esc(ACADEMIC_YEAR)}</span>
+      <button type="button" class="btn outline sm" onclick="imporDataContohSupabase()" title="Impor data contoh bawaan ke tabel Supabase">${icon('refresh', 14)}<span>Impor Data Contoh</span></button>
       <button type="button" class="icon-btn" onclick="toast('Tidak ada notifikasi baru.','info')" aria-label="Notifikasi">${icon('bell', 18)}<span class="notif-dot"></span></button>
       <div class="admin-chip">
         <span class="avatar" style="background:linear-gradient(135deg,#0f5132,#16a34a)">P</span>
@@ -8729,61 +8697,11 @@ function parseBranchLink() {
 
 /* ---------- Sesi ---------- */
 function loadSession() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.role) return null;
-    if (parsed.role === 'pusat') return { role: 'pusat', loginAt: parsed.loginAt || null };
-    if (parsed.role === 'guru') {
-      const branch = getBranchById(parsed.branchId);
-      if (!branch) return null;
-      const p = branch.data.pengajar.find(x => x.id === parsed.pengajarId);
-      if (!p) return null;
-      return { role: 'guru', branchId: branch.id, pengajarId: p.id, loginAt: parsed.loginAt || null };
-    }
-    if (parsed.role === 'admincabang') {
-      const branch = getBranchById(parsed.branchId);
-      if (!branch) return null;
-      const ac = branch.data.adminCabang;
-      if (!ac || ac.aktif === false) return null;
-      return { role: 'admincabang', branchId: branch.id, loginAt: parsed.loginAt || null };
-    }
-    if (parsed.role === 'wakif') {
-      const branch = getBranchById(parsed.branchId);
-      if (!branch) return null;
-      const wk = (branch.data.wakif || []).find(x => x.id === parsed.wakifId);
-      if (!wk) return null;
-      return { role: 'wakif', branchId: branch.id, wakifId: wk.id, loginAt: parsed.loginAt || null };
-    }
-    if (parsed.role === 'wali') {
-      const branch = getBranchById(parsed.branchId);
-      if (!branch) return null;
-      const w = branch.data.wali.find(x => x.id === parsed.waliId);
-      if (!w) return null;
-      const children = branch.data.santri.filter(s => s.waliId === w.id);
-      const santriId = parsed.santriId && children.some(s => s.id === parsed.santriId) ? parsed.santriId : (children[0] ? children[0].id : null);
-      return { role: 'wali', branchId: branch.id, waliId: w.id, santriId, loginAt: parsed.loginAt || null };
-    }
-    return null;
-  } catch (err) {
-    return null;
-  }
+  /* Di-override oleh adapter Supabase di bagian bawah skrip. */
+  return null;
 }
-function saveSession() {
-  try {
-    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    else localStorage.removeItem(SESSION_KEY);
-    return true;
-  } catch (err) {
-    console.warn('Sesi tidak dapat disimpan:', err);
-    return false;
-  }
-}
-function clearSession() {
-  session = null;
-  try { localStorage.removeItem(SESSION_KEY); } catch (err) { /* abaikan */ }
-}
+function saveSession() { return true; }
+function clearSession() { session = null; }
 function getWaliById(id) {
   return state && Array.isArray(state.wali) ? (state.wali.find(w => w.id === id) || null) : null;
 }
@@ -9023,7 +8941,7 @@ function renderLogin() {
           <li>${icon('heart', 16)}<span><b>Wali Santri.</b> Baca-saja, hanya data anak sendiri di cabang yang sesuai.</span></li>
           <li>${icon('star', 16)}<span><b>Wakif.</b> Baca-saja, laporan capaian program &amp; rapor santri pada cabang yang didukung.</span></li>
         </ul>
-        <div class="login-brand-foot">${icon('info', 14)} <span>Aplikasi mandiri · bekerja offline · data tersimpan di peramban perangkat ini</span></div>
+        <div class="login-brand-foot">${icon('info', 14)} <span>Terhubung Supabase · data tersimpan aman di server · sesi login tersinkron</span></div>
       </div>
 
       <div class="login-card">
@@ -9058,7 +8976,7 @@ function renderLogin() {
               <button type="button" class="link-btn login-fill" onclick="isiDemoPusat()">Isi kredensial demo</button>
             </div>
           </div>
-          <p class="login-note">Pusat dapat mengelola seluruh cabang dan berpindah cabang aktif. Kredensial dapat diubah di menu <b>Data Lembaga</b>.</p>
+          <p class="login-note">Pusat dapat mengelola seluruh cabang dan berpindah cabang aktif. Kredensial Pusat dikelola di server Supabase (tabel <code>pusat_users</code>).</p>
         </form>
 
         <form id="loginAdminForm" class="login-form ${mode === 'admincabang' ? '' : 'hidden'}" novalidate autocomplete="off" onsubmit="return submitAdminCabangLogin(event)">
@@ -9097,7 +9015,7 @@ function renderLogin() {
               <div class="field-hint">PIN admin cabang ${esc(adminBranch ? adminBranch.kode : '')} diberikan Pusat melalui menu Manajemen Cabang.</div>
             </div>
             <button type="submit" class="btn primary lg block">${icon('building', 16)} Masuk sebagai Admin Cabang</button>
-            ${adminCred && adminCred.aktif !== false ? `<div class="login-hint">
+            ${adminCred && adminCred.aktif !== false && adminCred.pin ? `<div class="login-hint">
               ${icon('key', 15)}
               <div>
                 <b>Demo admin cabang:</b> cabang <code>${esc(adminBranch.kode)}</code> · PIN <code>${esc(adminCred.pin)}</code> — ${esc(adminCred.nama)}
@@ -11854,7 +11772,926 @@ function initApp() {
   window.addEventListener('hashchange', handleHashRoute);
 }
 
-initApp();
+/* ==========================================================================
+   ADAPTER SUPABASE UNTUK TAHFIDZ SMART REPORT
+   - Sesi: access_token/refresh_token dari Edge Function `login`
+   - Data utama: tabel Supabase (bukan localStorage)
+   - Realtime: channel postgres_changes
+   ========================================================================== */
+let sbClient = null;
+let _restoredSession = null;
+let _syncedSnapshots = {};
+let _pendingBranchIds = new Set();
+let _syncTimer = null;
+let _syncRunning = false;
+let _syncAgain = false;
+let _ignoreRealtimeUntil = 0;
+let _realtimeChannel = null;
+let _realtimeTimer = null;
+let _publicBranchRows = [];
+let _publicBranchesError = '';
+let _cloudBusy = false;
+
+const CLOUD_TABLES_ORDER = [
+  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+  'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
+  'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+];
+const CLOUD_REALTIME_TABLES = [
+  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+  'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
+  'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+];
+
+function cloudNum(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function cloudDateOrNull(v) {
+  const s = String(v || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+}
+function parseAyatRange(txt) {
+  const nums = String(txt || '').match(/\d+/g);
+  if (!nums || !nums.length) return { start: null, end: null };
+  const start = Number(nums[0]);
+  const end = nums.length > 1 ? Number(nums[1]) : start;
+  return { start: Number.isFinite(start) ? start : null, end: Number.isFinite(end) ? end : null };
+}
+function emptyBranchData() {
+  return normalizeState({
+    lembaga: [], pengajar: [], halaqah: [], wali: [], wakif: [], santri: [],
+    setoran: [], murojaah: [], tasmi: [], tilawah: [], absensi: [], penilaian: [],
+    raporSnapshots: [], komponen: KOMPONEN_DEFAULT.map(b => ({ ...b })),
+    bobot: KOMPONEN_DEFAULT.map(b => ({ ...b })),
+    predikat: defaultPredikatList(), kkm: 60,
+    keuangan: defaultKeuangan(),
+    adminCabang: { nama: 'Admin Cabang', pin: '', noHp: '', aktif: true }
+  });
+}
+function showBootLoading(msg) {
+  const root = document.getElementById('loginScreen');
+  if (!root) return;
+  root.hidden = false;
+  root.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f1f5f2">
+    <div style="max-width:420px;text-align:center;background:#fff;border:1px solid #e2eae5;border-radius:18px;padding:28px;box-shadow:0 18px 46px rgba(15,42,34,.12)">
+      <div style="width:42px;height:42px;margin:0 auto 14px;border-radius:50%;border:4px solid #dcfce7;border-top-color:#16a34a;animation:spin 0.9s linear infinite"></div>
+      <b style="display:block;margin-bottom:6px;color:#0b3d2e">Askar Kauny Smart</b>
+      <span style="font-size:12.5px;color:#657a71">${esc(msg || 'Memuat data...')}</span>
+    </div>
+  </div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+}
+function showBootFatal(msg) {
+  const root = document.getElementById('loginScreen');
+  if (!root) return;
+  root.hidden = false;
+  root.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f1f5f2">
+    <div style="max-width:520px;background:#fff;border:1px solid #fecaca;border-radius:18px;padding:26px;box-shadow:0 18px 46px rgba(15,42,34,.12)">
+      <b style="display:block;margin-bottom:8px;color:#b91c1c">Koneksi Supabase gagal</b>
+      <p style="font-size:13px;line-height:1.6;color:#334155;margin:0 0 12px">${esc(msg)}</p>
+      <p style="font-size:12px;line-height:1.6;color:#64748b;margin:0">Pastikan file <code>02-rls-policies.sql</code> sudah dijalankan, Edge Function <code>login</code> sudah dideploy, dan koneksi internet tersedia.</p>
+      <button type="button" class="btn primary" style="margin-top:16px" onclick="location.reload()">Coba Lagi</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Mapping baris Supabase -> model aplikasi ---------- */
+function mapRowsToState(branchRow, rows, adminRow) {
+  const bid = branchRow.id;
+  const lembagaRow = (rows.lembaga || [])[0];
+  const lembagaList = [{
+    id: `lem-${bid}`,
+    nama: (lembagaRow && lembagaRow.nama) || branchRow.nama || 'Madrasah',
+    singkatan: (lembagaRow && lembagaRow.singkatan) || '',
+    npsn: (lembagaRow && lembagaRow.npsn) || '',
+    alamat: (lembagaRow && lembagaRow.alamat) || branchRow.alamat || '',
+    kepala: (lembagaRow && lembagaRow.kepala) || branchRow.kepala || '',
+    telepon: (lembagaRow && lembagaRow.telepon) || '',
+    email: (lembagaRow && lembagaRow.email) || '',
+    tahunAjaran: (lembagaRow && lembagaRow.tahun_ajaran) || ACADEMIC_YEAR,
+    adminUser: '', adminPin: '', aktif: true
+  }];
+
+  const pengajar = (rows.pengajar || []).map(p => ({
+    id: p.id, nip: p.nip || '', nama: p.nama || '', jenisKelamin: p.jk === 'P' ? 'P' : 'L',
+    jabatan: p.jabatan || '', bidang: p.bidang || '', telepon: p.telepon || '',
+    alamat: p.alamat || '', kodeGuru: p.kode_guru || '', status: p.status || 'Aktif'
+  }));
+  const halaqah = (rows.halaqah || []).map(h => ({
+    id: h.id, nama: h.nama || '', tingkat: h.tingkat || '', ruang: h.ruang || '',
+    pengajarId: h.pengajar_id || '', jadwal: h.jadwal || ''
+  }));
+  const wali = (rows.wali || []).map(w => ({
+    id: w.id, nama: w.nama || '', hubungan: w.hubungan || '', telepon: w.telepon || '',
+    alamat: w.alamat || '', pekerjaan: w.pekerjaan || '', kodeAkses: w.kode_akses || ''
+  }));
+  const wakif = (rows.wakif || []).map(w => ({
+    id: w.id, nama: w.nama || '', noHp: w.no_hp || '', alamat: w.alamat || '',
+    kodeAkses: w.kode_akses || '', catatan: w.catatan || ''
+  }));
+  const santri = (rows.santri || []).map(s => ({
+    id: s.id, nis: s.nis || '', nama: s.nama || '', jenisKelamin: s.jk === 'P' ? 'P' : 'L',
+    tempatLahir: s.tempat_lahir || '', tanggalLahir: s.tanggal_lahir || '', kelas: s.kelas || '',
+    halaqahId: s.halaqah_id || '', waliId: s.wali_id || '', targetJuz: Number(s.target_juz) || 1,
+    alamat: s.alamat || '', aktif: s.aktif !== false
+  }));
+  const setoran = (rows.setoran || []).map(r => {
+    const parsed = parseAyatRange(r.ayat);
+    const kauny = {};
+    if (r.kauny_arti_kata !== null && r.kauny_arti_kata !== undefined) kauny.artikata = Number(r.kauny_arti_kata);
+    if (r.kauny_sambung_ayat !== null && r.kauny_sambung_ayat !== undefined) kauny.sambungayat = Number(r.kauny_sambung_ayat);
+    if (r.kauny_gerakan !== null && r.kauny_gerakan !== undefined) kauny.gerakan = Number(r.kauny_gerakan);
+    const rec = {
+      id: r.id, santriId: r.santri_id, tanggal: r.tanggal, juz: cloudNum(r.juz), surah: r.surah || '',
+      ayatStart: r.ayat_start !== null && r.ayat_start !== undefined ? Number(r.ayat_start) : parsed.start,
+      ayatEnd: r.ayat_end !== null && r.ayat_end !== undefined ? Number(r.ayat_end) : parsed.end,
+      metode: r.metode || 'Ziyadah', nilai: cloudNum(r.nilai), status: r.status || 'Lulus',
+      catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
+    };
+    if (Object.keys(kauny).length) rec.kauny = kauny;
+    return rec;
+  });
+  const murojaah = (rows.murojaah || []).map(r => {
+    const parsed = parseAyatRange(r.ayat);
+    const nilaiAkhir = cloudNum(r.nilai_akhir);
+    return {
+      id: r.id, santriId: r.santri_id, tanggal: r.tanggal, juz: cloudNum(r.juz), surah: r.surah || '',
+      ayatStart: r.ayat_start !== null && r.ayat_start !== undefined ? Number(r.ayat_start) : parsed.start,
+      ayatEnd: r.ayat_end !== null && r.ayat_end !== undefined ? Number(r.ayat_end) : parsed.end,
+      halaman: r.halaman || '', kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan),
+      nilaiAkhir, status: nilaiAkhir !== null ? (nilaiAkhir >= 70 ? 'Lulus' : 'Ulang') : '',
+      catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
+    };
+  });
+  const tasmi = (rows.tasmi || []).map(r => ({
+    id: r.id, santriId: r.santri_id, tanggal: r.tanggal, jenis: r.jenis || '', juz: cloudNum(r.juz),
+    surah: r.surah || '', ayatStart: cloudNum(r.ayat_start), ayatEnd: cloudNum(r.ayat_end),
+    kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilaiAkhir: cloudNum(r.nilai_akhir),
+    status: r.status || 'Lulus', catatan: r.catatan || '', pengujiId: r.penguji_id || ''
+  }));
+  const tilawah = (rows.tilawah || []).map(r => ({
+    id: r.id, santriId: r.santri_id, tanggal: r.tanggal, jenis: r.jenis === 'quran' ? 'quran' : 'iqro',
+    jilid: cloudNum(r.jilid), halamanAwal: cloudNum(r.halaman_awal), halamanAkhir: cloudNum(r.halaman_akhir),
+    surah: r.surah || '', ayat: r.ayat || '', kelancaran: cloudNum(r.kelancaran), tajwid: cloudNum(r.tajwid),
+    catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
+  }));
+  const absensi = (rows.absensi || []).map(r => ({
+    id: r.id, santriId: r.santri_id, halaqahId: r.halaqah_id || '', tanggal: r.tanggal,
+    status: r.status || 'Hadir', keterangan: r.keterangan || ''
+  }));
+  const komponen = (rows.komponen_penilaian || []).length
+    ? (rows.komponen_penilaian || []).slice().sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0)).map(k => ({
+        id: k.id, nama: k.nama || '', bobot: Number(k.bobot) || 0, desc: k.deskripsi || '',
+        kauny: !!k.kauny, bawaan: !!k.bawaan
+      }))
+    : KOMPONEN_DEFAULT.map(b => ({ ...b }));
+  const predikat = (rows.predikat || []).length
+    ? (rows.predikat || []).map(p => ({
+        id: p.id, nama: p.nama || '', min: Number(p.min_nilai) || 0, lulus: !!p.lulus,
+        warna: p.warna || 'gray', desc: p.deskripsi || ''
+      }))
+    : defaultPredikatList();
+  const penilaian = (rows.penilaian || []).map(p => ({
+    id: p.id, santriId: p.santri_id, periode: p.periode, nilai: p.nilai && typeof p.nilai === 'object' ? p.nilai : {},
+    nilaiAkhir: cloudNum(p.nilai_akhir), predikat: p.predikat || '', lulus: p.lulus === null || p.lulus === undefined ? null : !!p.lulus,
+    catatan: p.catatan || ''
+  }));
+  const raporSnapshots = (rows.rapor_snapshots || []).map(r => {
+    const snapVal = r.snapshot && typeof r.snapshot === 'object' ? r.snapshot : {};
+    const data = snapVal.data !== undefined ? snapVal.data : snapVal;
+    const createdMs = Number(snapVal.createdAt) || (r.created_at ? Date.parse(r.created_at) : Date.now());
+    return {
+      id: r.id, nomor: snapVal.nomor || '', santriId: r.santri_id,
+      santriNama: snapVal.santriNama || '', periode: r.periode,
+      tanggalTerbit: snapVal.tanggalTerbit || r.created_at || new Date().toISOString(),
+      createdAt: createdMs, diterbitkanOleh: r.diterbitkan_oleh || '', data
+    };
+  });
+  const kategori = (rows.keuangan_kategori || []).map(c => ({ id: c.id, nama: c.nama || '', jenis: c.jenis === 'keluar' ? 'keluar' : 'masuk' }));
+  const katById = new Map(kategori.map(k => [k.id, k.nama]));
+  const transaksi = (rows.keuangan_transaksi || []).map(t => ({
+    id: t.id, tanggal: t.tanggal, jenis: t.jenis === 'keluar' ? 'keluar' : 'masuk',
+    kategori: katById.get(t.kategori_id) || '', uraian: t.uraian || '', jumlah: Number(t.jumlah) || 0,
+    metode: KEU_METODE.includes(t.metode) ? t.metode : 'tunai', sumber: t.sumber || '',
+    catatan: t.catatan || '', petugasId: t.petugas_id || ''
+  }));
+  const aset = (rows.keuangan_aset || []).map(a => ({
+    id: a.id, nama: a.nama || '', kategori: a.kategori || 'Aset Tetap', nilai: Number(a.nilai) || 0,
+    tanggalPerolehan: a.tanggal_perolehan || '', catatan: a.catatan || ''
+  }));
+  const kewajiban = (rows.keuangan_kewajiban || []).map(w => ({
+    id: w.id, nama: w.nama || '', jumlah: Number(w.jumlah) || 0, jatuhTempo: w.jatuh_tempo || '', catatan: w.catatan || ''
+  }));
+  const profilRow = (rows.keuangan_profil || [])[0];
+  const keuangan = {
+    saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
+    catatan: profilRow ? (profilRow.catatan || '') : '',
+    kategori, transaksi, aset, kewajiban
+  };
+  const ac = adminRow
+    ? { nama: adminRow.nama || 'Admin Cabang', pin: '', noHp: adminRow.no_hp || '', aktif: adminRow.aktif !== false }
+    : { nama: 'Admin Cabang', pin: '', noHp: '', aktif: true };
+
+  const st = normalizeState({
+    activeLembagaId: `lem-${bid}`,
+    lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
+    setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots,
+    komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
+    keuangan, adminCabang: ac
+  });
+  if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
+  st.adminCabang = { ...ac, pin: '' };
+  return st;
+}
+
+/* ---------- Mapping model aplikasi -> baris Supabase ---------- */
+function buildRowsForBranch(branch) {
+  const data = branch.data || {};
+  const bid = branch.id;
+  const rows = {};
+  rows.branches = [{
+    id: branch.id, kode: branch.kode || '', nama: branch.nama || '',
+    alamat: branch.alamat || '', kepala: branch.kepala || '', aktif: branch.aktif !== false
+  }];
+  const l = (data.lembaga && data.lembaga[0]) || {};
+  rows.lembaga = [{
+    branch_id: bid, nama: l.nama || branch.nama || '', singkatan: l.singkatan || '',
+    npsn: l.npsn || '', alamat: l.alamat || '', kepala: l.kepala || '',
+    telepon: l.telepon || '', email: l.email || '', tahun_ajaran: l.tahunAjaran || ACADEMIC_YEAR
+  }];
+  rows.pengajar = (data.pengajar || []).map(p => ({
+    id: p.id, branch_id: bid, nip: p.nip || '', nama: p.nama || '', jk: p.jenisKelamin === 'P' ? 'P' : 'L',
+    jabatan: p.jabatan || '', bidang: p.bidang || '', telepon: p.telepon || '', alamat: p.alamat || '',
+    kode_guru: p.kodeGuru || '', status: p.status || 'Aktif'
+  }));
+  rows.halaqah = (data.halaqah || []).map(h => ({
+    id: h.id, branch_id: bid, nama: h.nama || '', tingkat: h.tingkat || '', ruang: h.ruang || '',
+    pengajar_id: h.pengajarId || null, jadwal: h.jadwal || ''
+  }));
+  rows.wali = (data.wali || []).map(w => ({
+    id: w.id, branch_id: bid, nama: w.nama || '', hubungan: w.hubungan || '', telepon: w.telepon || '',
+    alamat: w.alamat || '', pekerjaan: w.pekerjaan || '', kode_akses: w.kodeAkses || ''
+  }));
+  rows.wakif = (data.wakif || []).map(w => ({
+    id: w.id, branch_id: bid, nama: w.nama || '', no_hp: w.noHp || '', alamat: w.alamat || '',
+    kode_akses: w.kodeAkses || '', catatan: w.catatan || ''
+  }));
+  rows.santri = (data.santri || []).map(s => ({
+    id: s.id, branch_id: bid, nis: s.nis || '', nama: s.nama || '', jk: s.jenisKelamin === 'P' ? 'P' : 'L',
+    tempat_lahir: s.tempatLahir || '', tanggal_lahir: cloudDateOrNull(s.tanggalLahir), kelas: s.kelas || '',
+    halaqah_id: s.halaqahId || null, wali_id: s.waliId || null, target_juz: Number(s.targetJuz) || 1,
+    alamat: s.alamat || '', aktif: s.aktif !== false
+  }));
+  rows.setoran = (data.setoran || []).map(r => {
+    const k = r.kauny || {};
+    return {
+      id: r.id, branch_id: bid, santri_id: r.santriId, tanggal: r.tanggal || todayISO(),
+      juz: cloudNum(r.juz), surah: r.surah || '',
+      ayat: (r.ayatStart !== null && r.ayatStart !== undefined ? `${r.ayatStart}${r.ayatEnd ? '-' + r.ayatEnd : ''}` : String(r.ayat || '')),
+      ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
+      metode: r.metode || 'Ziyadah', nilai: cloudNum(r.nilai), status: r.status || 'Lulus',
+      catatan: r.catatan || '', pengajar_id: r.pengajarId || null,
+      kauny_arti_kata: cloudNum(k.artikata), kauny_sambung_ayat: cloudNum(k.sambungayat), kauny_gerakan: cloudNum(k.gerakan)
+    };
+  });
+  rows.murojaah = (data.murojaah || []).map(r => ({
+    id: r.id, branch_id: bid, santri_id: r.santriId, tanggal: r.tanggal || todayISO(),
+    juz: cloudNum(r.juz), surah: r.surah || '',
+    ayat: (r.ayatStart !== null && r.ayatStart !== undefined ? `${r.ayatStart}${r.ayatEnd ? '-' + r.ayatEnd : ''}` : String(r.ayat || '')),
+    ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
+    halaman: r.halaman === null || r.halaman === undefined ? '' : String(r.halaman),
+    kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilai_akhir: cloudNum(r.nilaiAkhir),
+    catatan: r.catatan || '', pengajar_id: r.pengajarId || null
+  }));
+  rows.tasmi = (data.tasmi || []).map(r => ({
+    id: r.id, branch_id: bid, santri_id: r.santriId, tanggal: r.tanggal || todayISO(),
+    jenis: r.jenis || '', juz: cloudNum(r.juz), surah: r.surah || '',
+    ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
+    kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilai_akhir: cloudNum(r.nilaiAkhir),
+    status: r.status || 'Lulus', catatan: r.catatan || '', penguji_id: r.pengujiId || null
+  }));
+  rows.tilawah = (data.tilawah || []).map(r => ({
+    id: r.id, branch_id: bid, santri_id: r.santriId, tanggal: r.tanggal || todayISO(),
+    jenis: r.jenis === 'quran' ? 'quran' : 'iqro', jilid: r.jenis === 'iqro' ? cloudNum(r.jilid) : null,
+    halaman_awal: cloudNum(r.halamanAwal), halaman_akhir: cloudNum(r.halamanAkhir),
+    surah: r.surah || '', ayat: r.ayat || '', kelancaran: cloudNum(r.kelancaran), tajwid: cloudNum(r.tajwid),
+    catatan: r.catatan || '', pengajar_id: r.pengajarId || null
+  }));
+  rows.absensi = (data.absensi || []).map(r => ({
+    id: r.id, branch_id: bid, santri_id: r.santriId, halaqah_id: r.halaqahId || null,
+    tanggal: r.tanggal || todayISO(), status: r.status || 'Hadir', keterangan: r.keterangan || ''
+  }));
+  const kompList = (Array.isArray(data.komponen) && data.komponen.length) ? data.komponen : (Array.isArray(data.bobot) ? data.bobot : KOMPONEN_DEFAULT);
+  rows.komponen_penilaian = kompList.map((k, idx) => ({
+    id: k.id, branch_id: bid, nama: k.nama || k.id, bobot: Number(k.bobot) || 0,
+    deskripsi: k.desc || '', kauny: !!k.kauny, bawaan: !!k.bawaan, urutan: idx
+  }));
+  const predList = (Array.isArray(data.predikat) && data.predikat.length) ? data.predikat : defaultPredikatList();
+  rows.predikat = predList.map((p, idx) => ({
+    id: p.id, branch_id: bid, nama: p.nama || p.id, min_nilai: Number(p.min) || 0,
+    lulus: !!p.lulus, warna: p.warna || 'gray', deskripsi: p.desc || '', urutan: idx
+  }));
+  rows.penilaian = (data.penilaian || []).map(p => ({
+    id: p.id, branch_id: bid, santri_id: p.santriId, periode: p.periode || PERIODE,
+    nilai: p.nilai && typeof p.nilai === 'object' ? p.nilai : {},
+    nilai_akhir: cloudNum(p.nilaiAkhir), predikat: p.predikat || '',
+    lulus: p.lulus === null || p.lulus === undefined ? null : !!p.lulus, catatan: p.catatan || ''
+  }));
+  rows.rapor_snapshots = (data.raporSnapshots || []).map(s => ({
+    id: s.id, branch_id: bid, santri_id: s.santriId, periode: s.periode || PERIODE,
+    snapshot: s, diterbitkan_oleh: s.diterbitkanOleh || ''
+  }));
+  const keu = data.keuangan || defaultKeuangan();
+  rows.keuangan_profil = [{ branch_id: bid, saldo_awal: Number(keu.saldoAwal) || 0, catatan: keu.catatan || '' }];
+  rows.keuangan_kategori = (keu.kategori || []).map(c => ({
+    id: c.id, branch_id: bid, nama: c.nama || '', jenis: c.jenis === 'keluar' ? 'keluar' : 'masuk'
+  }));
+  const katByName = new Map();
+  (keu.kategori || []).forEach(c => { katByName.set(`${c.jenis === 'keluar' ? 'keluar' : 'masuk'}|${String(c.nama || '').trim().toLowerCase()}`, c.id); });
+  rows.keuangan_transaksi = (keu.transaksi || []).map(t => {
+    const jenis = t.jenis === 'keluar' ? 'keluar' : 'masuk';
+    const key = `${jenis}|${String(t.kategori || '').trim().toLowerCase()}`;
+    return {
+      id: t.id, branch_id: bid, tanggal: t.tanggal || todayISO(), jenis,
+      kategori_id: katByName.get(key) || null, uraian: t.uraian || 'Transaksi',
+      jumlah: Math.abs(Number(t.jumlah) || 0), metode: KEU_METODE.includes(t.metode) ? t.metode : 'tunai',
+      sumber: t.sumber || '', catatan: t.catatan || '', petugas_id: t.petugasId || ''
+    };
+  });
+  rows.keuangan_aset = (keu.aset || []).map(a => ({
+    id: a.id, branch_id: bid, nama: a.nama || '', kategori: a.kategori || '',
+    nilai: Math.max(0, Number(a.nilai) || 0), tanggal_perolehan: cloudDateOrNull(a.tanggalPerolehan), catatan: a.catatan || ''
+  }));
+  rows.keuangan_kewajiban = (keu.kewajiban || []).map(w => ({
+    id: w.id, branch_id: bid, nama: w.nama || '', jumlah: Math.max(0, Number(w.jumlah) || 0),
+    jatuh_tempo: cloudDateOrNull(w.jatuhTempo), catatan: w.catatan || ''
+  }));
+  return rows;
+}
+function snapshotRows(rowsMap) {
+  const snap = {};
+  CLOUD_TABLES_ORDER.forEach(table => {
+    const rows = rowsMap[table] || [];
+    const pk = (table === 'lembaga' || table === 'keuangan_profil') ? 'branch_id' : 'id';
+    const map = new Map();
+    rows.forEach(r => { map.set(String(r[pk]), JSON.stringify(r)); });
+    snap[table] = map;
+  });
+  return snap;
+}
+function refreshBranchSnapshot(branch) {
+  if (!branch || !branch.data) return;
+  _syncedSnapshots[branch.id] = snapshotRows(buildRowsForBranch(branch));
+}
+
+/* ---------- Sinkronisasi tulis ke Supabase ---------- */
+function chunkArray(arr, size) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+async function syncBranch(branchId) {
+  if (!sbClient || !session || !isStaffSession()) return [];
+  const branch = getBranchById(branchId);
+  if (!branch || !branch.data) return [];
+  const rowsMap = buildRowsForBranch(branch);
+  const prevSnap = _syncedSnapshots[branchId] || {};
+  const errors = [];
+  const merged = { ...prevSnap };
+
+  for (const table of CLOUD_TABLES_ORDER) {
+    const rows = rowsMap[table] || [];
+    const pk = (table === 'lembaga' || table === 'keuangan_profil') ? 'branch_id' : 'id';
+    const prev = prevSnap[table] || new Map();
+    const after = new Map(prev);
+    const toUpsert = [];
+    const curIds = new Set();
+    rows.forEach(r => {
+      const key = String(r[pk]);
+      curIds.add(key);
+      const js = JSON.stringify(r);
+      if (prev.get(key) !== js) toUpsert.push(r);
+    });
+    const toDelete = [];
+    prev.forEach((_v, key) => { if (!curIds.has(key)) toDelete.push(key); });
+
+    try {
+      for (const chunk of chunkArray(toUpsert, 200)) {
+        if (table === 'branches' && session && session.role === 'admincabang') {
+          /* Admin cabang hanya boleh UPDATE cabangnya sendiri (tanpa INSERT). */
+          for (const row of chunk) {
+            const { error } = await sbClient.from('branches').update(row).eq('id', row.id);
+            if (error) throw error;
+          }
+        } else {
+          const { error } = await sbClient.from(table).upsert(chunk, { onConflict: pk });
+          if (error) throw error;
+        }
+      }
+      toUpsert.forEach(r => after.set(String(r[pk]), JSON.stringify(r)));
+      if (toDelete.length && pk === 'id') {
+        for (const chunk of chunkArray(toDelete, 200)) {
+          const { error } = await sbClient.from(table).delete().in('id', chunk);
+          if (error) throw error;
+        }
+        toDelete.forEach(k => after.delete(k));
+      }
+      merged[table] = after;
+    } catch (err) {
+      errors.push({ table, message: (err && err.message) ? err.message : String(err) });
+      merged[table] = prev;
+    }
+  }
+  _syncedSnapshots[branchId] = merged;
+  if (!errors.length) _ignoreRealtimeUntil = Date.now() + 1200;
+  return errors;
+}
+async function reconcileRemovedBranches() {
+  if (!sbClient || !session || session.role !== 'pusat') return [];
+  const errors = [];
+  const currentIds = new Set((db && db.branches ? db.branches : []).map(b => b.id));
+  const knownIds = Object.keys(_syncedSnapshots);
+  for (const id of knownIds) {
+    if (currentIds.has(id)) continue;
+    const { error } = await sbClient.from('branches').delete().eq('id', id);
+    if (error) errors.push({ table: 'branches', message: error.message });
+    else delete _syncedSnapshots[id];
+  }
+  return errors;
+}
+function scheduleCloudSync(branchIds) {
+  if (!sbClient || !session || !isStaffSession()) return;
+  (branchIds || []).forEach(id => { if (id) _pendingBranchIds.add(id); });
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(() => { flushCloudSync(); }, 350);
+}
+async function flushCloudSync() {
+  if (_syncRunning) { _syncAgain = true; return; }
+  _syncRunning = true;
+  let errors = [];
+  try {
+    const ids = Array.from(_pendingBranchIds);
+    _pendingBranchIds.clear();
+    for (const id of ids) {
+      const errs = await syncBranch(id);
+      errors = errors.concat(errs);
+    }
+    const delErrs = await reconcileRemovedBranches();
+    errors = errors.concat(delErrs);
+  } catch (err) {
+    errors.push({ table: 'umum', message: err && err.message ? err.message : String(err) });
+  } finally {
+    _syncRunning = false;
+    if (_syncAgain) { _syncAgain = false; scheduleCloudSync(Array.from(_pendingBranchIds)); }
+  }
+  if (errors.length) {
+    const first = errors[0];
+    const detail = errors.length > 1 ? ` (+${errors.length - 1} tabel lain)` : '';
+    cloudToastError(`Gagal menyimpan ke Supabase (${first.table}): ${first.message}${detail}`);
+  }
+}
+async function syncAllBranchesNow() {
+  if (!sbClient || !session || !isStaffSession()) return [];
+  let errors = [];
+  _ignoreRealtimeUntil = Date.now() + 5000;
+  for (const b of db.branches) {
+    const errs = await syncBranch(b.id);
+    errors = errors.concat(errs);
+  }
+  const delErrs = await reconcileRemovedBranches();
+  errors = errors.concat(delErrs);
+  return errors;
+}
+
+/* ---------- Override lapisan penyimpanan lokal ---------- */
+function saveDb() {
+  if (!sbClient) return true;
+  if (!session || !isStaffSession()) return true;
+  const ids = (db && Array.isArray(db.branches)) ? db.branches.map(b => b.id) : [];
+  scheduleCloudSync(ids);
+  return true;
+}
+function saveState() {
+  if (!isStaffSession()) return false;
+  const branch = getActiveBranch();
+  if (!branch) return false;
+  if (branch.data !== state) branch.data = state;
+  return saveDb();
+}
+
+/* ---------- Baca data Supabase ---------- */
+async function loadPublicBranches() {
+  _publicBranchesError = '';
+  let rows = [];
+  try {
+    const { data, error } = await sbClient.from('branches_publik')
+      .select('id,kode,nama,alamat,kepala,aktif').order('kode');
+    if (error) throw error;
+    rows = data || [];
+  } catch (err) {
+    _publicBranchesError = `Gagal memuat daftar cabang dari Supabase: ${err && err.message ? err.message : err}. Pastikan SQL 02-rls-policies.sql sudah dijalankan.`;
+    console.warn(_publicBranchesError);
+  }
+  _publicBranchRows = rows;
+  db = {
+    version: DATA_VERSION,
+    settings: { adminUser: '', adminPin: '' },
+    activeBranchId: rows[0] ? rows[0].id : null,
+    branches: rows.map(r => ({ ...r, data: emptyBranchData() }))
+  };
+  state = getActiveBranch() ? getActiveBranch().data : null;
+}
+async function fetchBranchesForSession(sess) {
+  const { data, error } = await sbClient.from('branches')
+    .select('id,kode,nama,alamat,kepala,aktif').order('created_at');
+  if (error) throw new Error(`Gagal membaca data cabang: ${error.message}`);
+  let rows = data || [];
+  if (!rows.length && sess && sess.branchId) {
+    const pub = _publicBranchRows.find(r => r.id === sess.branchId);
+    if (pub) rows = [pub];
+  }
+  return rows;
+}
+async function loadBranchData(branchId) {
+  const tables = [
+    'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+    'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
+    'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
+    'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+  ];
+  const rows = {};
+  const results = await Promise.all(tables.map(t =>
+    sbClient.from(t).select('*').eq('branch_id', branchId).then(res => ({ t, res }))
+  ));
+  results.forEach(({ t, res }) => {
+    if (res.error) {
+      console.warn(`Gagal membaca tabel ${t}:`, res.error.message);
+      rows[t] = [];
+    } else {
+      rows[t] = res.data || [];
+    }
+  });
+  let adminRow = null;
+  try {
+    const { data } = await sbClient.from('admin_cabang_publik')
+      .select('branch_id,nama,no_hp,aktif').eq('branch_id', branchId).maybeSingle();
+    adminRow = data || null;
+  } catch (e) { adminRow = null; }
+  return { rows, adminRow };
+}
+async function loadDataForSession(sess) {
+  const branchRows = await fetchBranchesForSession(sess);
+  if (!branchRows.length) throw new Error('Data cabang tidak dapat dibaca. Periksa policy RLS dan pastikan cabang sudah ada.');
+  const branches = [];
+  for (const br of branchRows) {
+    const { rows, adminRow } = await loadBranchData(br.id);
+    const data = mapRowsToState(br, rows, adminRow);
+    branches.push({
+      id: br.id, kode: br.kode, nama: br.nama, alamat: br.alamat || '',
+      kepala: br.kepala || '', aktif: br.aktif !== false, data
+    });
+  }
+  const activeId = (sess && sess.branchId && branches.some(b => b.id === sess.branchId))
+    ? sess.branchId : branches[0].id;
+  db = {
+    version: DATA_VERSION,
+    settings: { adminUser: '', adminPin: '' },
+    activeBranchId: activeId,
+    branches
+  };
+  state = getActiveBranch().data;
+  branches.forEach(b => refreshBranchSnapshot(b));
+}
+
+/* ---------- Sesi & login Supabase ---------- */
+function sessionFromProfile(profile, user) {
+  const p = profile || {};
+  const meta = (user && user.app_metadata) || {};
+  const peran = p.peran || meta.peran || '';
+  const role = (peran === 'admin_cabang' || peran === 'admincabang') ? 'admincabang' : peran;
+  const branchId = String(p.branch_id || meta.branch_id || '');
+  const refId = String(p.ref_id || meta.ref_id || '');
+  const loginAt = new Date().toISOString();
+  if (role === 'pusat') return { role: 'pusat', loginAt };
+  if (role === 'admincabang') return { role: 'admincabang', branchId, loginAt };
+  if (role === 'guru') return { role: 'guru', branchId, pengajarId: refId, loginAt };
+  if (role === 'wali') return { role: 'wali', branchId, waliId: refId, santriId: null, loginAt };
+  if (role === 'wakif') return { role: 'wakif', branchId, wakifId: refId, loginAt };
+  throw new Error('Peran dari server tidak dikenali.');
+}
+function loadSession() {
+  return _restoredSession;
+}
+function saveSession() {
+  return true;
+}
+function clearSession() {
+  session = null;
+  _restoredSession = null;
+  if (_realtimeChannel && sbClient) {
+    try { sbClient.removeChannel(_realtimeChannel); } catch (e) { /* abaikan */ }
+    _realtimeChannel = null;
+  }
+  if (sbClient) {
+    try { sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
+  }
+  _syncedSnapshots = {};
+  if (_publicBranchRows && _publicBranchRows.length) {
+    db = {
+      version: DATA_VERSION,
+      settings: { adminUser: '', adminPin: '' },
+      activeBranchId: _publicBranchRows[0].id,
+      branches: _publicBranchRows.map(r => ({ ...r, data: emptyBranchData() }))
+    };
+    state = getActiveBranch() ? getActiveBranch().data : null;
+  }
+}
+async function cloudLoginRequest(payload) {
+  let res;
+  try {
+    res = await fetch(LOGIN_FUNCTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    throw new Error('Tidak dapat menghubungi Edge Function login. Periksa koneksi atau pastikan fungsi sudah dideploy.');
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok || !data || !data.access_token) {
+    const msg = (data && (data.error || data.message)) ? (data.error || data.message)
+      : `Login gagal (HTTP ${res.status}). Pastikan Edge Function login sudah dideploy dan SQL 02 sudah dijalankan.`;
+    throw new Error(msg);
+  }
+  return data;
+}
+async function performCloudLogin(payload) {
+  if (_cloudBusy) return;
+  _cloudBusy = true;
+  try {
+    const data = await cloudLoginRequest(payload);
+    const { error: setErr } = await sbClient.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token
+    });
+    if (setErr) throw new Error(`Gagal menyimpan sesi Supabase: ${setErr.message}`);
+    const sess = sessionFromProfile(data.profile, data.user);
+    await loadDataForSession(sess);
+    if (sess.role === 'wali') {
+      const branch = getBranchById(sess.branchId);
+      const children = branch ? branch.data.santri : [];
+      sess.santriId = children[0] ? children[0].id : null;
+    }
+    _restoredSession = null;
+    startSession(sess);
+    setupRealtime(sess);
+  } catch (err) {
+    try { if (sbClient) await sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
+    showLoginError(err && err.message ? err.message : 'Login gagal.');
+  } finally {
+    _cloudBusy = false;
+  }
+}
+async function submitPusatLogin(ev) {
+  if (ev) ev.preventDefault();
+  const userEl = document.getElementById('loginPusatUser');
+  const pinEl = document.getElementById('loginPusatPin');
+  const username = String(userEl ? userEl.value : '').trim();
+  const pin = String(pinEl ? pinEl.value : '').trim();
+  if (!username || !pin) { showLoginError('Username dan PIN/password Pusat wajib diisi.'); return false; }
+  await performCloudLogin({ mode: 'pusat', username, pin });
+  return false;
+}
+async function submitAdminCabangLogin(ev) {
+  if (ev) ev.preventDefault();
+  const link = parseBranchLink();
+  const branch = link && link.branch ? link.branch : getBranchById(ui.adminBranchId);
+  if (!branch) {
+    ui.adminStep = 'pick'; renderLogin();
+    showLoginError('Pilih cabang terlebih dahulu sebelum masuk sebagai Admin Cabang.');
+    return false;
+  }
+  const pinEl = document.getElementById('loginAdminPin');
+  const pin = normalizeKodeAkses(pinEl ? pinEl.value : '');
+  if (pin.length !== 6) { showLoginError('PIN Admin Cabang harus terdiri dari 6 digit angka.'); return false; }
+  await performCloudLogin({ mode: 'admin_cabang', kode: branch.kode, branch_id: branch.id, pin });
+  return false;
+}
+async function submitGuruLogin(ev) {
+  if (ev) ev.preventDefault();
+  const link = parseBranchLink();
+  const branch = link && link.branch ? link.branch : getBranchById(ui.guruBranchId);
+  if (!branch) {
+    ui.guruStep = 'pick'; renderLogin();
+    showLoginError('Pilih cabang terlebih dahulu sebelum masuk sebagai guru.');
+    return false;
+  }
+  const kodeEl = document.getElementById('loginGuruKode');
+  const kodeGuru = normalizeKodeAkses(kodeEl ? kodeEl.value : '');
+  if (kodeGuru.length !== 6) { showLoginError('Kode akses guru harus terdiri dari 6 digit angka.'); return false; }
+  await performCloudLogin({ mode: 'guru', kode: branch.kode, branch_id: branch.id, pin: kodeGuru, kode_guru: kodeGuru });
+  return false;
+}
+async function submitWaliLogin(ev) {
+  if (ev) ev.preventDefault();
+  const link = parseBranchLink();
+  const branchEl = document.getElementById('loginWaliBranch');
+  const kodeEl = document.getElementById('loginWaliKode');
+  const nisEl = document.getElementById('loginWaliNis');
+  const kodeCabang = link && link.branch ? link.branch.kode : normalizeKodeCabang(branchEl ? branchEl.value : '');
+  const kode = normalizeKodeAkses(kodeEl ? kodeEl.value : '');
+  const nis = String(nisEl ? nisEl.value : '').trim();
+  if (!kodeCabang) { showLoginError('Kode cabang wajib diisi.'); return false; }
+  if (kode.length !== 6) { showLoginError('Kode akses wali harus terdiri dari 6 digit angka.'); return false; }
+  const branch = findBranchByKode(kodeCabang);
+  if (!branch) { showLoginError(`Kode cabang "${kodeCabang}" tidak ditemukan.`); return false; }
+  await performCloudLogin({ mode: 'wali', kode: branch.kode, branch_id: branch.id, pin: kode, kode_akses: kode, nis });
+  return false;
+}
+async function submitWakifLogin(ev) {
+  if (ev) ev.preventDefault();
+  const link = parseBranchLink();
+  const branch = link && link.branch ? link.branch : getBranchById(ui.wakifBranchId);
+  if (!branch) {
+    ui.wakifStep = 'pick'; renderLogin();
+    showLoginError('Pilih cabang terlebih dahulu sebelum masuk sebagai wakif.');
+    return false;
+  }
+  const kodeEl = document.getElementById('loginWakifKode');
+  const kode = normalizeKodeAkses(kodeEl ? kodeEl.value : '');
+  if (kode.length !== 6) { showLoginError('Kode akses wakif harus terdiri dari 6 digit angka.'); return false; }
+  await performCloudLogin({ mode: 'wakif', kode: branch.kode, branch_id: branch.id, pin: kode, kode_akses: kode });
+  return false;
+}
+
+/* ---------- Realtime ---------- */
+function setupRealtime(sess) {
+  if (!sbClient) return;
+  if (_realtimeChannel) {
+    try { sbClient.removeChannel(_realtimeChannel); } catch (e) { /* abaikan */ }
+    _realtimeChannel = null;
+  }
+  try {
+    const ch = sbClient.channel('tahfidz-smart-report-realtime');
+    CLOUD_REALTIME_TABLES.forEach(table => {
+      ch.on('postgres_changes', { event: '*', schema: 'public', table }, () => scheduleRealtimeRefresh());
+    });
+    ch.subscribe();
+    _realtimeChannel = ch;
+  } catch (e) {
+    console.warn('Realtime tidak dapat diaktifkan:', e);
+  }
+}
+function scheduleRealtimeRefresh() {
+  if (!session || !sbClient) return;
+  if (Date.now() < _ignoreRealtimeUntil) return;
+  clearTimeout(_realtimeTimer);
+  _realtimeTimer = setTimeout(async () => {
+    if (!session || !sbClient) return;
+    if (_syncRunning) { scheduleRealtimeRefresh(); return; }
+    try {
+      const activeId = getActiveBranchId();
+      const childId = (session.role === 'wali') ? session.santriId : null;
+      await loadDataForSession(session);
+      if (session.role === 'pusat' && activeId && getBranchById(activeId)) {
+        db.activeBranchId = activeId;
+        state = getActiveBranch().data;
+      }
+      if (session.role === 'wali' && childId) session.santriId = childId;
+      renderNav();
+      renderDatalists();
+      ensureUiSelections();
+      renderApp();
+    } catch (err) {
+      console.warn('Penyegaran realtime gagal:', err);
+    }
+  }, 700);
+}
+
+/* ---------- Impor data contoh ke Supabase ---------- */
+async function runSampleImport() {
+  if (!sbClient) { toast('Supabase belum siap.', 'error'); return; }
+  if (!(isPusatSession() || isAdminCabangSession())) {
+    toast('Hanya Pusat atau Admin Cabang yang dapat mengimpor data contoh.', 'error');
+    return;
+  }
+  try {
+    toast('Mengimpor data contoh ke Supabase...', 'info');
+    _ignoreRealtimeUntil = Date.now() + 8000;
+    if (isPusatSession()) {
+      db = normalizeDb(seedDb());
+      state = getActiveBranch().data;
+      db.branches.forEach(b => refreshBranchSnapshot(b));
+    } else {
+      const active = getActiveBranch();
+      if (!active) throw new Error('Cabang aktif tidak ditemukan.');
+      const seed = normalizeDb(seedDb());
+      const src = seed.branches.find(b => b.id === active.id) || seed.branches[0];
+      const sampleData = normalizeState(JSON.parse(JSON.stringify(src.data)));
+      sampleData.adminCabang = { ...(active.data.adminCabang || sampleData.adminCabang), pin: '' };
+      active.data = sampleData;
+      state = active.data;
+      refreshBranchSnapshot(active);
+    }
+    renderNav();
+    ensureUiSelections();
+    renderApp();
+    const errors = await syncAllBranchesNow();
+    if (errors.length) {
+      const first = errors[0];
+      toast(`Impor data contoh selesai sebagian. Gagal (${first.table}): ${first.message}`, 'error');
+      return;
+    }
+    toast('Data contoh berhasil diimpor ke tabel Supabase. Catatan: kredensial admin_cabang & pusat_users tetap dikelola di server (jalankan seed SQL 02).', 'success');
+  } catch (err) {
+    toast('Impor data contoh gagal: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'error');
+  }
+}
+function imporDataContohSupabase() {
+  if (!(isPusatSession() || isAdminCabangSession())) {
+    toast('Hanya Pusat atau Admin Cabang yang dapat mengimpor data contoh.', 'error');
+    return;
+  }
+  confirmModal({
+    title: 'Impor Data Contoh ke Supabase?',
+    message: isPusatSession()
+      ? 'Data contoh 3 cabang (santri, pengajar, setoran, penilaian, keuangan, dll.) akan ditulis ke tabel Supabase dan menggantikan baris yang ada pada cabang contoh. Kredensial <b>admin_cabang</b> dan <b>pusat_users</b> tidak diubah karena hanya dikelola server.'
+      : 'Data contoh untuk cabang aktif akan ditulis ke tabel Supabase dan menggantikan baris yang ada pada cabang ini. Kredensial <b>admin_cabang</b> tidak diubah karena hanya dikelola server.',
+    confirmLabel: 'Ya, Impor Data Contoh',
+    danger: false,
+    onConfirm() { runSampleImport(); }
+  });
+}
+
+/* ---------- Bagian yang hanya boleh dikelola server ---------- */
+function openAdminCabangModal(branchId) {
+  if (!requireAdmin()) return;
+  const b = getBranchById(branchId);
+  if (!b) return;
+  confirmModal({
+    title: 'Kredensial Admin Cabang (Server)',
+    message: `PIN dan kredensial Admin Cabang <b>${esc(b.nama)}</b> (${esc(b.kode)}) hanya disimpan dan dibaca di server Supabase (<code>admin_cabang</code>) demi keamanan. Ubah melalui SQL/Edge Function dengan service role, lalu minta admin login ulang.`,
+    confirmLabel: 'Mengerti',
+    danger: false,
+    onConfirm() {}
+  });
+}
+function salinPinAdminCabang() {
+  toast('PIN Admin Cabang tidak dapat dibaca dari browser. PIN hanya tersedia di server Supabase.', 'info');
+}
+function acakPinAdminCabang() {
+  toast('PIN Admin Cabang hanya dapat diubah melalui server Supabase.', 'info');
+}
+
+/* ---------- Boot aplikasi ---------- */
+async function bootCloudApp() {
+  showBootLoading('Menghubungkan ke Supabase...');
+  try {
+    const mod = await import(SUPABASE_ESM_URL);
+    sbClient = mod.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    });
+  } catch (err) {
+    showBootFatal('Gagal memuat pustaka Supabase JS dari CDN: ' + (err && err.message ? err.message : err));
+    return;
+  }
+  await loadPublicBranches();
+  try {
+    const { data: authData } = await sbClient.auth.getSession();
+    const authSession = authData && authData.session;
+    if (authSession && authSession.user) {
+      const sess = sessionFromProfile({}, authSession.user);
+      await loadDataForSession(sess);
+      if (sess.role === 'wali') {
+        const branch = getBranchById(sess.branchId);
+        const children = branch ? branch.data.santri : [];
+        sess.santriId = children[0] ? children[0].id : null;
+      }
+      _restoredSession = sess;
+    }
+  } catch (err) {
+    console.warn('Sesi tersimpan tidak dapat dipulihkan:', err);
+    try { await sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
+    _restoredSession = null;
+    await loadPublicBranches();
+  }
+  initApp();
+  if (session) setupRealtime(session);
+  else if (_publicBranchesError) {
+    try { showLoginError(_publicBranchesError); } catch (e) { /* abaikan */ }
+  }
+}
+
+bootCloudApp();
+
 
 </script>
 </body>

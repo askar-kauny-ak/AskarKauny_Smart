@@ -2795,7 +2795,7 @@ function pengajarOptions(selectedId) {
   return state.pengajar.map(p => `<option value="${p.id}"${p.id === selectedId ? ' selected' : ''}>${esc(p.nama)}</option>`).join('');
 }
 function santriOptions(selectedId) {
-  return guruScopedSantri().map(s => `<option value="${s.id}"${s.id === selectedId ? ' selected' : ''}>${esc(s.nama)} — ${esc(s.kelas)} (${esc(getHalaqah(s.halaqahId) ? getHalaqah(s.halaqahId).nama : 'Tanpa halaqah')})</option>`).join('');
+  return guruScopedSantri().map(s => `<option value="${s.id}"${s.id === selectedId ? ' selected' : ''}>${esc(s.nama)}${s.nis ? ` [NIS ${esc(s.nis)}]` : ''} — ${esc(s.kelas)} (${esc(getHalaqah(s.halaqahId) ? getHalaqah(s.halaqahId).nama : 'Tanpa halaqah')})</option>`).join('');
 }
 
 /* ---------- Komputasi tahfidz ---------- */
@@ -3349,7 +3349,7 @@ function renderTopbar() {
     const w = getWaliById(session.waliId);
     const anak = getWaliChildren(session.waliId);
     const childId = getWaliChildId();
-    const childOpts = anak.map(s => `<option value="${s.id}"${s.id === childId ? ' selected' : ''}>${esc(s.nama)} — ${esc(s.kelas)}</option>`).join('');
+    const childOpts = anak.map(s => `<option value="${s.id}"${s.id === childId ? ' selected' : ''}>${esc(s.nama)}${s.nis ? ` [NIS ${esc(s.nis)}]` : ''} — ${esc(s.kelas)}</option>`).join('');
     topbar.innerHTML = `
       <button type="button" class="icon-btn menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu navigasi">${icon('menu', 20)}</button>
       <div class="topbar-left">

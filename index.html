@@ -2721,13 +2721,63 @@ function getActiveLembaga() {
     id: '', nama: 'Lembaga Belum Diatur', singkatan: 'LEMBAGA', npsn: '—', alamat: '—', kepala: '—', telepon: '—', email: '—', tahunAjaran: ACADEMIC_YEAR
   };
 }
-function getSantri(id) { return state.santri.find(s => s.id === id) || null; }
+function normId(v) { return String(v === null || v === undefined ? '' : v).trim().toLowerCase(); }
+/* Helper terpusat lingkup guru: selalu memfilter ulang di titik pakai. */
+function isGuruScopedSession() { return !!(typeof session !== 'undefined' && session && session.role === 'guru'); }
+function resolveGuruPengajarId(data, pengajarId) {
+  const pid = normId(pengajarId);
+  if (!pid) return '';
+  const list = (data && Array.isArray(data.pengajar)) ? data.pengajar : [];
+  const byId = list.find(p => normId(p && p.id) === pid);
+  if (byId) return String(byId.id);
+  const byKode = list.find(p => normId(p && p.kodeGuru) === pid);
+  if (byKode) return String(byKode.id);
+  return String(pengajarId || '').trim();
+}
+function guruScopedHalaqah() {
+  const list = (state && Array.isArray(state.halaqah)) ? state.halaqah : [];
+  if (!isGuruScopedSession()) return list;
+  const pid = normId(resolveGuruPengajarId(state, session.pengajarId));
+  if (!pid) return [];
+  return list.filter(h => normId(h && h.pengajarId) === pid);
+}
+function guruScopedSantri() {
+  const list = (state && Array.isArray(state.santri)) ? state.santri : [];
+  if (!isGuruScopedSession()) return list;
+  const hIds = new Set(guruScopedHalaqah().map(h => normId(h.id)));
+  if (!hIds.size) return [];
+  return list.filter(s => hIds.has(normId(s && s.halaqahId)));
+}
+function guruScopedRecords(list) {
+  const arr = Array.isArray(list) ? list : [];
+  if (!isGuruScopedSession()) return arr;
+  const ids = new Set(guruScopedSantri().map(s => s.id));
+  return arr.filter(r => r && ids.has(r.santriId));
+}
+function getSantri(id) {
+  const s = state.santri.find(x => x.id === id) || null;
+  if (!s || !isGuruScopedSession()) return s;
+  return guruScopedSantri().some(x => x.id === id) ? s : null;
+}
 function getPengajar(id) { return state.pengajar.find(p => p.id === id) || null; }
-function getHalaqah(id) { return state.halaqah.find(h => h.id === id) || null; }
+function getHalaqah(id) {
+  const h = state.halaqah.find(x => x.id === id) || null;
+  if (!h || !isGuruScopedSession()) return h;
+  return guruScopedHalaqah().some(x => x.id === id) ? h : null;
+}
 function getWali(id) { return state.wali.find(w => w.id === id) || null; }
-function santriByWali(waliId) { return state.santri.filter(s => s.waliId === waliId); }
-function santriByHalaqah(halaqahId) { return state.santri.filter(s => s.halaqahId === halaqahId); }
-function halaqahByPengajar(pengajarId) { return state.halaqah.filter(h => h.pengajarId === pengajarId); }
+function santriByWali(waliId) { return guruScopedSantri().filter(s => s.waliId === waliId); }
+function santriByHalaqah(halaqahId) {
+  if (isGuruScopedSession() && !getHalaqah(halaqahId)) return [];
+  return guruScopedSantri().filter(s => s.halaqahId === halaqahId);
+}
+function halaqahByPengajar(pengajarId) {
+  if (isGuruScopedSession()) {
+    const pid = normId(resolveGuruPengajarId(state, session.pengajarId));
+    return guruScopedHalaqah().filter(h => normId(h.pengajarId) === pid && normId(h.pengajarId) === normId(pengajarId));
+  }
+  return state.halaqah.filter(h => h.pengajarId === pengajarId);
+}
 function sortByDateDesc(a, b) {
   const d = String(b.tanggal || '').localeCompare(String(a.tanggal || ''));
   if (d !== 0) return d;
@@ -2745,7 +2795,7 @@ function pengajarOptions(selectedId) {
   return state.pengajar.map(p => `<option value="${p.id}"${p.id === selectedId ? ' selected' : ''}>${esc(p.nama)}</option>`).join('');
 }
 function santriOptions(selectedId) {
-  return state.santri.map(s => `<option value="${s.id}"${s.id === selectedId ? ' selected' : ''}>${esc(s.nama)} — ${esc(s.kelas)} (${esc(getHalaqah(s.halaqahId) ? getHalaqah(s.halaqahId).nama : 'Tanpa halaqah')})</option>`).join('');
+  return guruScopedSantri().map(s => `<option value="${s.id}"${s.id === selectedId ? ' selected' : ''}>${esc(s.nama)} — ${esc(s.kelas)} (${esc(getHalaqah(s.halaqahId) ? getHalaqah(s.halaqahId).nama : 'Tanpa halaqah')})</option>`).join('');
 }
 
 /* ---------- Komputasi tahfidz ---------- */
@@ -2911,12 +2961,14 @@ const ui = {
 };
 
 function ensureUiSelections() {
-  const first = state.santri[0] ? state.santri[0].id : null;
-  if (!state.santri.some(s => s.id === ui.penilaianSantriId)) ui.penilaianSantriId = first;
-  if (!state.santri.some(s => s.id === ui.raporSantriId)) ui.raporSantriId = first;
-  if (!state.santri.some(s => s.id === ui.portalSantriId)) ui.portalSantriId = first;
+  const scopedSantri = guruScopedSantri();
+  const scopedHalaqah = guruScopedHalaqah();
+  const first = scopedSantri[0] ? scopedSantri[0].id : null;
+  if (!scopedSantri.some(s => s.id === ui.penilaianSantriId)) ui.penilaianSantriId = first;
+  if (!scopedSantri.some(s => s.id === ui.raporSantriId)) ui.raporSantriId = first;
+  if (!scopedSantri.some(s => s.id === ui.portalSantriId)) ui.portalSantriId = first;
   if (ui.raporSnapshotId && !state.raporSnapshots.some(x => x.id === ui.raporSnapshotId)) ui.raporSnapshotId = null;
-  if (!state.halaqah.some(h => h.id === ui.absenHalaqahId)) ui.absenHalaqahId = state.halaqah[0] ? state.halaqah[0].id : null;
+  if (!scopedHalaqah.some(h => h.id === ui.absenHalaqahId)) ui.absenHalaqahId = scopedHalaqah[0] ? scopedHalaqah[0].id : null;
   if (!ui.absenTanggal) ui.absenTanggal = todayISO();
   if (!ui.selectedJuz || ui.selectedJuz < 1 || ui.selectedJuz > 30) ui.selectedJuz = 30;
   if (!['setoran', 'kehadiran', 'rapor'].includes(ui.portalTab)) ui.portalTab = 'setoran';
@@ -3447,6 +3499,7 @@ function renderFooter() {
 }
 function renderApp() {
   if (!session) return;
+  if (session.role === 'guru') enforceGuruScope();
   const allowed = allowedPagesFor(session.role);
   if (!allowed.includes(ui.page)) ui.page = allowed[0] || 'dashboard';
   ensureUiSelections();
@@ -4036,7 +4089,10 @@ function resetDataContoh() {
    ========================================================================== */
 function filteredSantri() {
   const q = ui.santriSearch.trim().toLowerCase();
-  return state.santri.filter(s => {
+  const scope = guruScopedSantri();
+  const scopeHalaqahIds = new Set(guruScopedHalaqah().map(h => h.id));
+  return scope.filter(s => {
+    if (isGuruScopedSession() && !scopeHalaqahIds.has(s.halaqahId)) return false;
     if (ui.santriHalaqah && s.halaqahId !== ui.santriHalaqah) return false;
     if (!q) return true;
     const w = getWali(s.waliId);
@@ -4087,7 +4143,7 @@ function resetSantriFilter() {
 }
 PAGES.santri = {
   render() {
-    const halaqahOpts = state.halaqah.map(h => `<option value="${h.id}"${ui.santriHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    const halaqahOpts = guruScopedHalaqah().map(h => `<option value="${h.id}"${ui.santriHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
     const canManage = rolePerm('manage_santri');
     return `${pageHead('Data Santri', canManage ? 'Kelola identitas santri, halaqah, wali, dan target hafalan. Data tersimpan otomatis di peramban.' : 'Daftar santri cabang ini (mode baca-saja untuk Guru). Perubahan data santri dilakukan oleh Pusat atau Admin Cabang.', canManage ? `<button type="button" class="btn primary" onclick="openSantriModal()">${icon('plus', 16)} Tambah Santri</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
       <div class="card">
@@ -4114,12 +4170,14 @@ function toggleNewWali(value) {
 }
 function openSantriModal(id) {
   if (!requirePerm('manage_santri')) return;
+  if (id && !getSantri(id)) { toast('Santri tersebut di luar lingkup halaqah yang Anda bimbing.', 'error'); return; }
   const existing = id ? getSantri(id) : null;
-  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: state.halaqah[0] ? state.halaqah[0].id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1 };
+  const scopedHalDefault = guruScopedHalaqah();
+  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: scopedHalDefault[0] ? scopedHalDefault[0].id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1 };
   const waliValue = existing ? existing.waliId : (state.wali[0] ? state.wali[0].id : '__new__');
   const isNewWali = waliValue === '__new__';
   const waliOpts = state.wali.map(w => `<option value="${w.id}"${w.id === waliValue ? ' selected' : ''}>${esc(w.nama)} (${esc(w.hubungan)})</option>`).join('') + `<option value="__new__"${isNewWali ? ' selected' : ''}>+ Tambah wali baru...</option>`;
-  const halaqahOpts = state.halaqah.map(h => `<option value="${h.id}"${h.id === s.halaqahId ? ' selected' : ''}>${esc(h.nama)} — ${esc(h.tingkat || '')}</option>`).join('');
+  const halaqahOpts = guruScopedHalaqah().map(h => `<option value="${h.id}"${h.id === s.halaqahId ? ' selected' : ''}>${esc(h.nama)} — ${esc(h.tingkat || '')}</option>`).join('');
   openModal({
     title: existing ? 'Edit Data Santri' : 'Tambah Santri',
     subtitle: 'Isian bertanda * wajib dilengkapi. NIS harus unik untuk setiap santri.',
@@ -4129,7 +4187,7 @@ function openSantriModal(id) {
       <div><label class="label" for="sanNama">Nama Lengkap <span class="req">*</span></label><input class="input" id="sanNama" name="nama" type="text" required maxlength="80" value="${esc(s.nama)}" placeholder="Nama santri"></div>
       <div><label class="label" for="sanJK">Jenis Kelamin <span class="req">*</span></label><select class="select" id="sanJK" name="jenisKelamin" required><option value="L"${s.jenisKelamin !== 'P' ? ' selected' : ''}>Laki-laki</option><option value="P"${s.jenisKelamin === 'P' ? ' selected' : ''}>Perempuan</option></select></div>
       <div><label class="label" for="sanKelas">Kelas <span class="req">*</span></label><input class="input" id="sanKelas" name="kelas" type="text" required maxlength="20" value="${esc(s.kelas)}" placeholder="Contoh: 7A"></div>
-      <div><label class="label" for="sanHalaqah">Halaqah <span class="req">*</span></label><select class="select" id="sanHalaqah" name="halaqahId" required>${state.halaqah.length ? halaqahOpts : '<option value="">Belum ada halaqah</option>'}</select></div>
+      <div><label class="label" for="sanHalaqah">Halaqah <span class="req">*</span></label><select class="select" id="sanHalaqah" name="halaqahId" required>${guruScopedHalaqah().length ? halaqahOpts : '<option value="">Belum ada halaqah</option>'}</select></div>
       <div><label class="label" for="sanTarget">Target Hafalan <span class="req">*</span></label><input class="input" id="sanTarget" name="targetJuz" type="number" required min="1" max="30" step="1" value="${Number(s.targetJuz) || 1}"><div class="field-hint">Jumlah juz yang ditargetkan (1–30 juz).</div></div>
       <div><label class="label" for="sanTempatLahir">Tempat Lahir</label><input class="input" id="sanTempatLahir" name="tempatLahir" type="text" maxlength="60" value="${esc(s.tempatLahir || '')}" placeholder="Contoh: Garut"></div>
       <div><label class="label" for="sanTanggalLahir">Tanggal Lahir</label><input class="input" id="sanTanggalLahir" name="tanggalLahir" type="date" value="${esc(s.tanggalLahir || '')}"></div>
@@ -4694,8 +4752,10 @@ function cetakDaftarKodeWakif() {
 PAGES.halaqah = {
   render() {
     const canManageH = rolePerm('manage_halaqah');
-    const totalAnggota = state.santri.length;
-    const cards = state.halaqah.map(h => {
+    const scopedHalaqahList = guruScopedHalaqah();
+    const scopedSantriList = guruScopedSantri();
+    const totalAnggota = scopedSantriList.length;
+    const cards = scopedHalaqahList.map(h => {
       const p = getPengajar(h.pengajarId);
       const anggota = santriByHalaqah(h.id);
       return `<article class="card halaqah-card">
@@ -4725,16 +4785,17 @@ PAGES.halaqah = {
     }).join('');
     return `${pageHead('Halaqah / Kelas', canManageH ? 'Kelompok belajar tahfidz beserta pembimbing dan anggota santri. Satu pengajar dapat membimbing lebih dari satu halaqah.' : 'Daftar halaqah cabang ini (mode baca-saja untuk Guru).', canManageH ? `<button type="button" class="btn primary" onclick="openHalaqahModal()">${icon('plus', 16)} Tambah Halaqah</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
       <div class="mini-stats">
-        <div class="mini-stat"><div class="mini-stat-icon">${icon('layers', 17)}</div><div><div class="k">Total Halaqah</div><div class="v">${state.halaqah.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('layers', 17)}</div><div><div class="k">Total Halaqah</div><div class="v">${scopedHalaqahList.length}</div></div></div>
         <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 17)}</div><div><div class="k">Santri Terhalaqah</div><div class="v">${totalAnggota} <small>santri</small></div></div></div>
         <div class="mini-stat"><div class="mini-stat-icon purple">${icon('teacher', 17)}</div><div><div class="k">Pengajar Aktif</div><div class="v">${state.pengajar.filter(p => p.status === 'Aktif').length} <small>pengajar</small></div></div></div>
-        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('building', 17)}</div><div><div class="k">Rata-rata Anggota</div><div class="v">${state.halaqah.length ? fmtAngka(Math.round(totalAnggota / state.halaqah.length * 10) / 10) : 0} <small>santri/halaqah</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('building', 17)}</div><div><div class="k">Rata-rata Anggota</div><div class="v">${scopedHalaqahList.length ? fmtAngka(Math.round(totalAnggota / scopedHalaqahList.length * 10) / 10) : 0} <small>santri/halaqah</small></div></div></div>
       </div>
-      ${state.halaqah.length ? `<div class="halaqah-grid">${cards}</div>` : `<div class="card">${emptyState('layers', 'Belum ada halaqah', 'Tambahkan halaqah untuk mengelompokkan santri dan menentukan pembimbingnya.', canManageH ? `<button type="button" class="btn primary sm" onclick="openHalaqahModal()">${icon('plus', 14)} Tambah Halaqah</button>` : '')}</div>`}`;
+      ${scopedHalaqahList.length ? `<div class="halaqah-grid">${cards}</div>` : `<div class="card">${emptyState('layers', 'Belum ada halaqah', 'Tambahkan halaqah untuk mengelompokkan santri dan menentukan pembimbingnya.', canManageH ? `<button type="button" class="btn primary sm" onclick="openHalaqahModal()">${icon('plus', 14)} Tambah Halaqah</button>` : '')}</div>`}`;
   }
 };
 function openHalaqahModal(id) {
   if (!requirePerm('manage_halaqah')) return;
+  if (id && !getHalaqah(id)) { toast('Halaqah tersebut di luar lingkup yang Anda bimbing.', 'error'); return; }
   const existing = id ? getHalaqah(id) : null;
   const h = existing || { nama: '', pengajarId: state.pengajar[0] ? state.pengajar[0].id : '', tingkat: '', ruang: '', jadwal: '' };
   openModal({
@@ -4885,8 +4946,9 @@ PAGES.kurikulum = {
    ========================================================================== */
 function filteredTargetSantri() {
   const q = ui.targetSearch.trim().toLowerCase();
-  if (!q) return state.santri;
-  return state.santri.filter(s => {
+  const scope = guruScopedSantri();
+  if (!q) return scope;
+  return scope.filter(s => {
     const h = getHalaqah(s.halaqahId);
     return [s.nama, s.nis, s.kelas, h ? h.nama : ''].join(' ').toLowerCase().includes(q);
   });
@@ -5069,9 +5131,9 @@ function deleteSetoran(id) {
 
 PAGES.setoran = {
   render() {
-    const firstSantri = state.santri[0] ? state.santri[0].id : '';
+    const firstSantri = guruScopedSantri()[0] ? guruScopedSantri()[0].id : '';
     const defPengajar = defaultPengajarForSantri(firstSantri);
-    const formHTML = state.santri.length && state.pengajar.length
+    const formHTML = guruScopedSantri().length && state.pengajar.length
       ? `<form id="setoranForm" novalidate autocomplete="off">
           <div class="form-body">
             <div><label class="label" for="setoranSantri">Santri <span class="req">*</span></label><select class="select" id="setoranSantri" name="santriId" required onchange="onSetoranSantriChange(this.value)">${santriOptions(firstSantri)}</select></div>
@@ -5256,9 +5318,9 @@ function deleteMurojaah(id) {
 
 PAGES.murojaah = {
   render() {
-    const firstSantri = state.santri[0] ? state.santri[0].id : '';
+    const firstSantri = guruScopedSantri()[0] ? guruScopedSantri()[0].id : '';
     const defPengajar = defaultPengajarForSantri(firstSantri);
-    const formHTML = state.santri.length && state.pengajar.length
+    const formHTML = guruScopedSantri().length && state.pengajar.length
       ? `<form id="muroForm" novalidate autocomplete="off">
           <div class="form-body">
             <div><label class="label" for="muroSantri">Santri <span class="req">*</span></label><select class="select" id="muroSantri" name="santriId" required onchange="onMuroSantriChange(this.value)">${santriOptions(firstSantri)}</select></div>
@@ -5434,12 +5496,12 @@ function deleteTasmi(id) {
 
 PAGES.tasmi = {
   render() {
-    const firstSantri = state.santri[0] ? state.santri[0].id : '';
+    const firstSantri = guruScopedSantri()[0] ? guruScopedSantri()[0].id : '';
     const defPenguji = defaultPengajarForSantri(firstSantri);
     const total = state.tasmi.length;
     const lulus = state.tasmi.filter(r => r.status === 'Lulus').length;
     const avg = total ? Math.round(state.tasmi.reduce((a, r) => a + Number(r.nilaiAkhir || 0), 0) / total * 10) / 10 : 0;
-    const formHTML = state.santri.length && state.pengajar.length
+    const formHTML = guruScopedSantri().length && state.pengajar.length
       ? `<form id="tasmiForm" novalidate autocomplete="off">
           <div class="form-body">
             <div><label class="label" for="tasmiSantri">Santri <span class="req">*</span></label><select class="select" id="tasmiSantri" name="santriId" required onchange="onTasmiSantriChange(this.value)">${santriOptions(firstSantri)}</select></div>
@@ -5882,16 +5944,17 @@ PAGES.tilawah = {
     const nilaiList = all.map(r => Number(r.kelancaran)).filter(v => Number.isFinite(v));
     const rata = nilaiList.length ? Math.round(nilaiList.reduce((a, v) => a + v, 0) / nilaiList.length * 10) / 10 : 0;
     const editing = getTilawahEditing();
-    const firstSantri = editing ? editing.santriId : (state.santri[0] ? state.santri[0].id : '');
+    const scopedSantriTil = guruScopedSantri();
+    const firstSantri = editing ? editing.santriId : (scopedSantriTil[0] ? scopedSantriTil[0].id : '');
     const sumFirst = firstSantri ? tilawahSummary(firstSantri) : { jenis: 'iqro', jilid: 1, count: 0 };
     const jenisVal = editing ? editing.jenis : sumFirst.jenis;
     const jilidVal = editing && editing.jenis === 'iqro' ? editing.jilid : (sumFirst.jilid || 1);
     const guruMode = isGuruSession();
     const defPengajar = editing ? editing.pengajarId : (guruMode ? session.pengajarId : defaultPengajarForSantri(firstSantri));
-    const halaqahOpts = state.halaqah.map(h => `<option value="${h.id}"${ui.tilawahFilterHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    const halaqahOpts = guruScopedHalaqah().map(h => `<option value="${h.id}"${ui.tilawahFilterHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
     const canManage = isStaffSession();
 
-    const formHTML = (canManage && state.santri.length) ? `
+    const formHTML = (canManage && guruScopedSantri().length) ? `
       <form id="tilawahForm" novalidate autocomplete="off" onsubmit="event.preventDefault(); simpanTilawah();">
         <div class="form-body">
           ${editing ? `<div class="form-note warn">${icon('edit', 15)}<div>Mode edit catatan tilawah <b>${esc(getSantri(editing.santriId) ? getSantri(editing.santriId).nama : '')}</b> tanggal ${esc(formatDate(editing.tanggal))}. Klik <b>Perbarui</b> untuk menyimpan perubahan.</div></div>` : ''}
@@ -5994,8 +6057,9 @@ PAGES.tilawah = {
    ABSENSI / KEHADIRAN
    ========================================================================== */
 function getAbsenHalaqahId() {
-  if (ui.absenHalaqahId && state.halaqah.some(h => h.id === ui.absenHalaqahId)) return ui.absenHalaqahId;
-  return state.halaqah[0] ? state.halaqah[0].id : '';
+  const scopedHal = guruScopedHalaqah();
+  if (ui.absenHalaqahId && scopedHal.some(h => h.id === ui.absenHalaqahId)) return ui.absenHalaqahId;
+  return scopedHal[0] ? scopedHal[0].id : '';
 }
 function getAbsenTanggal() {
   return ui.absenTanggal || todayISO();
@@ -6130,7 +6194,7 @@ PAGES.absensi = {
     const halaqahId = getAbsenHalaqahId();
     const h = getHalaqah(halaqahId);
     const anggota = santriByHalaqah(halaqahId);
-    const halaqahOpts = state.halaqah.map(x => `<option value="${x.id}"${x.id === halaqahId ? ' selected' : ''}>${esc(x.nama)} — ${esc(x.tingkat || '')}</option>`).join('');
+    const halaqahOpts = guruScopedHalaqah().map(x => `<option value="${x.id}"${x.id === halaqahId ? ' selected' : ''}>${esc(x.nama)} — ${esc(x.tingkat || '')}</option>`).join('');
     const rekap = rekapAbsensiList().filter(r => r.stat.total > 0);
     const avgHadir = rekap.length ? Math.round(rekap.reduce((a, r) => a + r.stat.persen, 0) / rekap.length) : 0;
     const totalPertemuan = new Set(state.absensi.map(a => a.tanggal)).size;
@@ -9376,6 +9440,10 @@ function startSession(sess) {
   if (session.role === 'pusat') saveDb();
   const branch = getActiveBranch();
   state = branch ? branch.data : state;
+  if (session.role === 'guru') {
+    if (branch && branch.fullData) session.pengajarId = resolveGuruPengajarId(branch.fullData, session.pengajarId);
+    enforceGuruScope();
+  }
   hideLogin();
   renderNav();
   renderDatalists();
@@ -12403,6 +12471,10 @@ function saveState() {
   const branch = getActiveBranch();
   if (!branch) return false;
   if (branch.data !== state) branch.data = state;
+  if (session && session.role === 'guru') {
+    if (!branch.fullData) branch.fullData = branch.data;
+    mergeGuruScopeIntoFull(branch);
+  }
   return saveDb();
 }
 
@@ -12469,10 +12541,12 @@ async function loadBranchData(branchId) {
 /* ---------- Lingkup Guru: hanya halaqah yang dibimbing ---------- */
 function scopeStateForGuru(fullData, pengajarId) {
   const base = JSON.parse(JSON.stringify(fullData || emptyBranchData()));
-  const pid = String(pengajarId || '');
-  const halaqah = (Array.isArray(base.halaqah) ? base.halaqah : []).filter(h => String(h.pengajarId || '') === pid);
-  const halaqahIds = new Set(halaqah.map(h => h.id));
-  const santri = (Array.isArray(base.santri) ? base.santri : []).filter(s => halaqahIds.has(s.halaqahId));
+  const pid = normId(resolveGuruPengajarId(base, pengajarId));
+  const allHalaqah = Array.isArray(base.halaqah) ? base.halaqah : [];
+  const halaqah = pid ? allHalaqah.filter(h => normId(h && h.pengajarId) === pid) : [];
+  const halaqahIds = new Set(halaqah.map(h => normId(h.id)));
+  const allSantri = Array.isArray(base.santri) ? base.santri : [];
+  const santri = halaqahIds.size ? allSantri.filter(s => halaqahIds.has(normId(s && s.halaqahId))) : [];
   const santriIds = new Set(santri.map(s => s.id));
   const scopeData = (list) => (Array.isArray(list) ? list : []).filter(r => r && santriIds.has(r.santriId));
   base.halaqah = halaqah;
@@ -12494,8 +12568,8 @@ function applyGuruScopeToBranch(branch, pengajarId) {
 }
 function guruScopeLabel() {
   if (!session || session.role !== 'guru') return '';
-  const hs = (state && Array.isArray(state.halaqah)) ? state.halaqah : [];
-  const ns = (state && Array.isArray(state.santri)) ? state.santri : [];
+  const hs = guruScopedHalaqah();
+  const ns = guruScopedSantri();
   if (!hs.length) return 'Belum ada halaqah yang dibimbing';
   if (hs.length === 1) return `Halaqah: ${hs[0].nama || '—'} · ${ns.length} santri`;
   return `Lingkup: ${hs.length} halaqah · ${ns.length} santri`;
@@ -12505,8 +12579,8 @@ function mergeGuruScopeIntoFull(branch) {
   if (!branch || !branch.fullData || !branch.data) return;
   const full = branch.fullData;
   const scoped = branch.data;
-  const pid = String((session && session.pengajarId) || '');
-  const ownedHalaqahFull = new Set((full.halaqah || []).filter(h => String(h.pengajarId || '') === pid).map(h => h.id));
+  const pid = normId(resolveGuruPengajarId(full, session && session.pengajarId));
+  const ownedHalaqahFull = new Set((full.halaqah || []).filter(h => normId(h.pengajarId) === pid).map(h => h.id));
   const newHalaqah = Array.isArray(scoped.halaqah) ? scoped.halaqah : [];
   newHalaqah.forEach(h => ownedHalaqahFull.add(h.id));
   const oldScopeSantri = new Set((full.santri || []).filter(s => ownedHalaqahFull.has(s.halaqahId)).map(s => s.id));
@@ -12517,9 +12591,32 @@ function mergeGuruScopeIntoFull(branch) {
     const rest = (Array.isArray(full[key]) ? full[key] : []).filter(r => !oldScopeSantri.has(r && r.santriId));
     full[key] = rest.concat(Array.isArray(scoped[key]) ? scoped[key] : []);
   };
-  full.halaqah = (full.halaqah || []).filter(h => String(h.pengajarId || '') !== pid).concat(newHalaqah);
+  full.halaqah = (full.halaqah || []).filter(h => normId(h.pengajarId) !== pid).concat(newHalaqah);
   full.santri = (full.santri || []).filter(s => !oldScopeSantri.has(s.id)).concat(newSantri);
   ['setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots'].forEach(replaceScoped);
+}
+/* Pastikan state guru selalu versi terfilter dari branch.fullData (idempoten). */
+function enforceGuruScope() {
+  if (!session || session.role !== 'guru' || !db) return;
+  const branch = getBranchById(getActiveBranchId()) || (db.branches && db.branches[0]);
+  if (!branch) return;
+  if (!branch.fullData) branch.fullData = branch.data;
+  if (state && Array.isArray(state.halaqah)) {
+    const tmp = branch.data;
+    branch.data = state;
+    mergeGuruScopeIntoFull(branch);
+    branch.data = tmp;
+  }
+  branch.data = scopeStateForGuru(branch.fullData, session.pengajarId);
+  state = branch.data;
+  if (typeof console !== 'undefined' && console.debug) {
+    console.debug('[guru-scope]', {
+      pengajarId: session.pengajarId,
+      resolved: resolveGuruPengajarId(branch.fullData, session.pengajarId),
+      halaqah: state.halaqah.length,
+      santri: state.santri.length
+    });
+  }
 }
 
 async function loadDataForSession(sess) {
@@ -12546,7 +12643,12 @@ async function loadDataForSession(sess) {
     activeBranchId: activeId,
     branches
   };
+  if (sess && sess.role === 'guru') {
+    const activeBranch = branches.find(b => b.id === activeId) || branches[0];
+    sess.pengajarId = resolveGuruPengajarId(activeBranch.fullData || activeBranch.data, sess.pengajarId);
+  }
   state = getActiveBranch().data;
+  if (sess && sess.role === 'guru') enforceGuruScope();
   branches.forEach(b => refreshBranchSnapshot(b));
 }
 
@@ -12754,6 +12856,7 @@ function scheduleRealtimeRefresh() {
         db.activeBranchId = activeId;
         state = getActiveBranch().data;
       }
+      if (session.role === 'guru') enforceGuruScope();
       if (session.role === 'wali' && childId) session.santriId = childId;
       renderNav();
       renderDatalists();

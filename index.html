@@ -8971,10 +8971,6 @@ function renderLogin() {
           <button type="submit" class="btn primary lg block">${icon('shield', 16)} Masuk sebagai Pusat</button>
           <div class="login-hint">
             ${icon('key', 15)}
-            <div>
-              <b>Akun demo:</b> username <code>${esc(adminUser)}</code> · PIN <code>${esc(adminPin)}</code>
-              <button type="button" class="link-btn login-fill" onclick="isiDemoPusat()">Isi kredensial demo</button>
-            </div>
           </div>
           <p class="login-note">Pusat dapat mengelola seluruh cabang dan berpindah cabang aktif. Kredensial Pusat dikelola di server Supabase (tabel <code>pusat_users</code>).</p>
         </form>

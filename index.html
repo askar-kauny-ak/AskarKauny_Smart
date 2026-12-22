@@ -12589,7 +12589,8 @@ async function runSampleImport() {
     if (isPusatSession()) {
       db = normalizeDb(seedDb());
       state = getActiveBranch().data;
-      db.branches.forEach(b => refreshBranchSnapshot(b));
+      /* Kosongkan snapshot agar semua baris contoh benar-benar di-upsert ke Supabase. */
+      _syncedSnapshots = {};
     } else {
       const active = getActiveBranch();
       if (!active) throw new Error('Cabang aktif tidak ditemukan.');
@@ -12599,7 +12600,8 @@ async function runSampleImport() {
       sampleData.adminCabang = { ...(active.data.adminCabang || sampleData.adminCabang), pin: '' };
       active.data = sampleData;
       state = active.data;
-      refreshBranchSnapshot(active);
+      /* Kosongkan snapshot cabang ini agar semua baris contoh di-upsert ke Supabase. */
+      delete _syncedSnapshots[active.id];
     }
     renderNav();
     ensureUiSelections();

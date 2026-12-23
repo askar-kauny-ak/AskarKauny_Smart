@@ -4579,75 +4579,103 @@ function unduhSantriExcel(opts) {
   downloadXLSX(`data-santri-${santriExportSlug(label)}-${todayISO()}.xlsx`, 'Data Santri', headers, santriExportMatrix(rows), widths, []);
   toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke Excel (.xlsx).`);
 }
+function santriPdfSetResult(msg, isError) {
+  const el = document.getElementById('unduhSantriResult');
+  if (!el) { toast(msg, isError ? 'error' : 'info'); return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="form-note ${isError ? 'warn' : ''}">${icon(isError ? 'alert' : 'clock', 15)}<div>${esc(msg)}</div></div>`;
+}
+async function santriPdfLoadJsPdf() {
+  const urls = [
+    'https://esm.sh/jspdf@2.5.1',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.es.min.js',
+    'https://unpkg.com/jspdf@2.5.1/dist/jspdf.es.min.js'
+  ];
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      const mod = await import(/* @vite-ignore */ url);
+      const Ctor = (mod && mod.jsPDF) || (mod && mod.default && mod.default.jsPDF) || (mod && mod.default) || null;
+      if (typeof Ctor === 'function') return Ctor;
+    } catch (e) { lastErr = e; }
+  }
+  throw new Error('Pustaka PDF tidak dapat dimuat' + (lastErr && lastErr.message ? ': ' + lastErr.message : '.'));
+}
 async function unduhSantriPdf(opts) {
   const o = opts || {};
-  const { rows, label } = kumpulkanSantriExport(o);
-  if (!rows.length) { toast('Tidak ada data santri pada pilihan tersebut.', 'warn'); return; }
-  let jsPDF;
   try {
-    const mod = await import('https://esm.sh/jspdf@2.5.1');
-    jsPDF = mod.jsPDF;
-  } catch (e) {
-    toast('Pustaka PDF gagal dimuat (butuh internet). Coba lagi atau gunakan Excel.', 'error');
-    return;
-  }
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  const pageW = 297, pageH = 210, margin = 9;
-  const lembaga = getActiveLembaga();
-  const aktifBranch = getActiveBranch();
-  const instName = (lembaga && lembaga.nama) || (aktifBranch ? aktifBranch.nama : 'Askar Kauny School');
-  const cols = [
-    ['No', 7, 'no'], ['NIS', 15, 'nis'], ['Nama Santri', 38, 'nama'], ['JK', 7, 'jk'], ['Tempat, Tgl Lahir', 28, 'ttl'],
-    ['Kelas', 12, 'kelas'], ['Level', 13, 'level'], ['Halaqah', 25, 'halaqah'], ['Pembimbing', 24, 'pembimbing'],
-    ['Wali Santri', 26, 'wali'], ['No HP Wali', 21, 'waliHp'], ['Alamat', 33, 'alamat'], ['Target', 10, 'targetJuz'], ['Status', 16, 'keterangan']
-  ];
-  const colX = [];
-  let x = margin;
-  cols.forEach(c => { colX.push(x); x += c[1]; });
-  const drawHead = (withTitle) => {
-    let y = margin;
-    if (withTitle) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(15, 81, 50);
-      doc.text(instName, pageW / 2, y + 4, { align: 'center' });
-      doc.setFontSize(10.5); doc.setTextColor(20, 20, 20);
-      doc.text('DATA SANTRI — ' + label.toUpperCase(), pageW / 2, y + 10.5, { align: 'center' });
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90, 90, 90);
-      doc.text(`Dicetak: ${formatDateLong(todayISO())} · Jumlah: ${rows.length} santri · Status: ${o.status || 'Aktif'}`, pageW / 2, y + 15.5, { align: 'center' });
-      y += 20;
+    const { rows, label } = kumpulkanSantriExport(o);
+    if (!rows.length) { santriPdfSetResult('Tidak ada data santri pada pilihan tersebut.', true); return; }
+    santriPdfSetResult(`Menyiapkan PDF untuk ${rows.length} santri (${label})...`, false);
+    let jsPDF;
+    try {
+      jsPDF = await santriPdfLoadJsPdf();
+    } catch (e) {
+      santriPdfSetResult('Gagal memuat pustaka PDF (perlu koneksi internet). Periksa koneksi lalu coba lagi, atau gunakan tombol Unduh Excel (.xlsx).', true);
+      return;
     }
-    doc.setFillColor(15, 81, 50); doc.rect(margin, y, pageW - margin * 2, 6.5, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 255, 255);
-    cols.forEach((c, i) => doc.text(c[0], colX[i] + 1, y + 4.3));
-    return y + 6.5;
-  };
-  let y = drawHead(true);
-  const rowH = 4.4;
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
-  rows.forEach((r, idx) => {
-    const cells = cols.map(c => {
-      const v = c[2] === 'no' ? String(idx + 1) : String(r[c[2]] === undefined || r[c[2]] === null ? '' : r[c[2]]);
-      return doc.splitTextToSize(v || '-', c[1] - 2);
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageW = 297, pageH = 210, margin = 9;
+    const lembaga = getActiveLembaga();
+    const aktifBranch = getActiveBranch();
+    const instName = (lembaga && lembaga.nama) || (aktifBranch ? aktifBranch.nama : 'Askar Kauny School');
+    const cols = [
+      ['No', 7, 'no'], ['NIS', 15, 'nis'], ['Nama Santri', 38, 'nama'], ['JK', 7, 'jk'], ['Tempat, Tgl Lahir', 28, 'ttl'],
+      ['Kelas', 12, 'kelas'], ['Level', 13, 'level'], ['Halaqah', 25, 'halaqah'], ['Pembimbing', 24, 'pembimbing'],
+      ['Wali Santri', 26, 'wali'], ['No HP Wali', 21, 'waliHp'], ['Alamat', 33, 'alamat'], ['Target', 10, 'targetJuz'], ['Status', 16, 'keterangan']
+    ];
+    const colX = [];
+    let x = margin;
+    cols.forEach(c => { colX.push(x); x += c[1]; });
+    const drawHead = (withTitle) => {
+      let y = margin;
+      if (withTitle) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(15, 81, 50);
+        doc.text(instName, pageW / 2, y + 4, { align: 'center' });
+        doc.setFontSize(10.5); doc.setTextColor(20, 20, 20);
+        doc.text('DATA SANTRI — ' + String(label).toUpperCase(), pageW / 2, y + 10.5, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90, 90, 90);
+        doc.text(`Dicetak: ${formatDateLong(todayISO())} · Jumlah: ${rows.length} santri · Status: ${o.status || 'Aktif'}`, pageW / 2, y + 15.5, { align: 'center' });
+        y += 20;
+      }
+      doc.setFillColor(15, 81, 50); doc.rect(margin, y, pageW - margin * 2, 6.5, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 255, 255);
+      cols.forEach((c, i) => doc.text(c[0], colX[i] + 1, y + 4.3));
+      return y + 6.5;
+    };
+    let y = drawHead(true);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+    rows.forEach((r, idx) => {
+      const cells = cols.map(c => {
+        const v = c[2] === 'no' ? String(idx + 1) : String(r[c[2]] === undefined || r[c[2]] === null ? '' : r[c[2]]);
+        return doc.splitTextToSize(v || '-', c[1] - 2);
+      });
+      const maxLines = Math.max.apply(null, cells.map(c => c.length));
+      const h = maxLines * 3.2 + 1.6;
+      if (y + h > pageH - margin - 4) {
+        doc.addPage();
+        y = drawHead(false);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+      }
+      if (idx % 2 === 1) { doc.setFillColor(244, 248, 245); doc.rect(margin, y, pageW - margin * 2, h, 'F'); }
+      doc.setTextColor(30, 30, 30);
+      cells.forEach((lines, i) => { lines.forEach((ln, li) => doc.text(ln, colX[i] + 1, y + 3.2 + li * 3.2)); });
+      y += h;
     });
-    const maxLines = Math.max(...cells.map(c => c.length));
-    const h = maxLines * 3.2 + 1.6;
-    if (y + h > pageH - margin - 4) {
-      doc.addPage();
-      y = drawHead(false);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+    const totalPages = doc.getNumberOfPages();
+    for (let pg = 1; pg <= totalPages; pg++) {
+      doc.setPage(pg); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(110, 110, 110);
+      doc.text(`${APP_NAME} · Data Santri`, margin, pageH - 4);
+      doc.text(`Halaman ${pg} / ${totalPages}`, pageW - margin, pageH - 4, { align: 'right' });
     }
-    if (idx % 2 === 1) { doc.setFillColor(244, 248, 245); doc.rect(margin, y, pageW - margin * 2, h, 'F'); }
-    doc.setTextColor(30, 30, 30);
-    cells.forEach((lines, i) => { lines.forEach((ln, li) => doc.text(ln, colX[i] + 1, y + 3.2 + li * 3.2)); });
-    y += h;
-  });
-  const totalPages = doc.getNumberOfPages();
-  for (let pg = 1; pg <= totalPages; pg++) {
-    doc.setPage(pg); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(110, 110, 110);
-    doc.text(`${APP_NAME} · Data Santri`, margin, pageH - 4);
-    doc.text(`Halaman ${pg} / ${totalPages}`, pageW - margin, pageH - 4, { align: 'right' });
+    doc.save(`data-santri-${santriExportSlug(label)}-${todayISO()}.pdf`);
+    santriPdfSetResult(`PDF ${rows.length} santri (${label}) berhasil dibuat dan diunduh.`, false);
+    toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke PDF.`);
+  } catch (err) {
+    const msg = 'Gagal membuat PDF: ' + (err && err.message ? err.message : String(err));
+    santriPdfSetResult(msg, true);
+    toast(msg, 'error');
   }
-  doc.save(`data-santri-${santriExportSlug(label)}-${todayISO()}.pdf`);
-  toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke PDF.`);
 }
 function bacaOpsiUnduhSantri() {
   const cak = document.getElementById('unduhSantriCakupan');
@@ -4681,6 +4709,7 @@ function openUnduhSantriModal() {
       <div class="full">
         <div class="form-note">${icon('download', 15)}<div>Tombol di bawah mengunduh <b>Excel (.xlsx)</b>. Untuk <b>PDF</b>, gunakan tombol di bawah ini.</div></div>
         <button type="button" class="btn outline" style="margin-top:10px" id="btnUnduhSantriPdf" onclick="unduhSantriPdfDariModal(this)">${icon('file', 15)} Unduh PDF (.pdf)</button>
+        <div id="unduhSantriResult" style="margin-top:10px" hidden></div>
       </div>
     </div>`,
     onSubmit(fd) {
@@ -4694,6 +4723,11 @@ async function unduhSantriPdfDariModal(btn) {
   const prev = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Menyiapkan PDF...'; }
   try { await unduhSantriPdf(o); }
+  catch (err) {
+    const msg = 'Gagal membuat PDF: ' + (err && err.message ? err.message : String(err));
+    santriPdfSetResult(msg, true);
+    toast(msg, 'error');
+  }
   finally { if (btn) { btn.disabled = false; btn.innerHTML = prev; } }
 }
 

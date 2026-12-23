@@ -11882,7 +11882,7 @@ function rekapHitung(start, end) {
         murojaah: 0, muroNilai: [],
         tasmi: 0, tasmiLulus: 0, tasmiNilai: [],
         tilawah: 0, tilawahIqro: 0, tilawahQuran: 0, tilawahNilai: [],
-        absensi: 0, hadir: 0,
+        absensi: 0, hadir: 0, hadirTepat: 0, sakit: 0, izin: 0, alpa: 0, terlambat: 0,
         juzLulusKumulatif: new Set(), juzLulusBaru: new Set()
       });
     }
@@ -11934,7 +11934,11 @@ function rekapHitung(start, end) {
     const a = onlyScope(r.santriId);
     if (!a) return;
     a.absensi++;
-    if (r.status === 'Hadir' || r.status === 'Terlambat') a.hadir++;
+    if (r.status === 'Hadir') { a.hadir++; a.hadirTepat++; }
+    else if (r.status === 'Terlambat') { a.hadir++; a.terlambat++; }
+    else if (r.status === 'Sakit') a.sakit++;
+    else if (r.status === 'Izin') a.izin++;
+    else if (r.status === 'Alpa') a.alpa++;
   });
 
   const bobot = rekapBobotAkademik();
@@ -11970,7 +11974,7 @@ function rekapHitung(start, end) {
       tasmi: a.tasmi, tasmiLulus: a.tasmiLulus, rataTasmi: tasR.avg,
       tilawah: a.tilawah, tilawahIqro: a.tilawahIqro, tilawahQuran: a.tilawahQuran,
       rataTilawah: tilR.avg,
-      absensi: a.absensi, hadir: a.hadir, kehadiran: kehadiranPersen,
+      absensi: a.absensi, hadir: a.hadir, hadirTepat: a.hadirTepat, sakit: a.sakit, izin: a.izin, alpa: a.alpa, terlambat: a.terlambat, kehadiran: kehadiranPersen,
       juzKumulatif, juzBaru: a.juzLulusBaru.size,
       target, persenTarget,
       nilaiAkhir, pkt, lulus: pkt.lulus,
@@ -12003,7 +12007,7 @@ function rekapTotal(rows) {
     murojaah: sum('murojaah'), rataMurojaah: rata('rataMurojaah'),
     tasmi: sum('tasmi'), tasmiLulus: sum('tasmiLulus'), rataTasmi: rata('rataTasmi'),
     tilawah: sum('tilawah'), tilawahIqro: sum('tilawahIqro'), tilawahQuran: sum('tilawahQuran'), rataTilawah: rata('rataTilawah'),
-    absensi: sum('absensi'), hadir: sum('hadir'), kehadiran: rata('kehadiran'),
+    absensi: sum('absensi'), hadir: sum('hadir'), hadirTepat: sum('hadirTepat'), sakit: sum('sakit'), izin: sum('izin'), alpa: sum('alpa'), terlambat: sum('terlambat'), kehadiran: rata('kehadiran'),
     juzKumulatif: rata('juzKumulatif'), juzBaru: rata('juzBaru'),
     target: sum('target'), persenTarget: rata('persenTarget'),
     nilaiAkhir: rata('nilaiAkhir'), lulusCount: rows.filter(r => r.lulus === true).length
@@ -12083,7 +12087,7 @@ function buildRekapCetakHTML(start, end) {
       <td class="c">${rekapAngka(r.rataTasmi)}</td>
       <td class="c">${r.tilawah} <span style="font-size:6.6pt">(${r.tilawahIqro}/${r.tilawahQuran})</span></td>
       <td class="c">${rekapAngka(r.rataTilawah)}</td>
-      <td class="c">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}</td>
+      <td class="c">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}<br><span style="font-size:6.2pt">H${r.hadirTepat} T${r.terlambat} S${r.sakit} I${r.izin} A${r.alpa}</span></td>
       <td class="c">${r.juzKumulatif}/${r.target}<br><span style="font-size:6.6pt">+${r.juzBaru} baru · ${r.persenTarget}%</span></td>
       <td class="c"><b>${rekapAngka(r.nilaiAkhir)}</b></td>
       <td>${r.nilaiAkhir !== null ? esc(r.pkt.label) : 'Belum Dinilai'}</td>
@@ -12095,7 +12099,7 @@ function buildRekapCetakHTML(start, end) {
       <td class="c">${tot.murojaah}</td><td class="c">${rekapAngka(tot.rataMurojaah)}</td>
       <td class="c">${tot.tasmi}</td><td class="c">${rekapAngka(tot.rataTasmi)}</td>
       <td class="c">${tot.tilawah}</td><td class="c">${rekapAngka(tot.rataTilawah)}</td>
-      <td class="c">${rekapAngka(tot.kehadiran, '%')}</td>
+      <td class="c">${rekapAngka(tot.kehadiran, '%')}<br><span style="font-size:6.2pt">H${tot.hadirTepat} T${tot.terlambat} S${tot.sakit} I${tot.izin} A${tot.alpa}</span></td>
       <td class="c">${rekapAngka(tot.juzKumulatif)}/${tot.target}</td>
       <td class="c">${rekapAngka(tot.nilaiAkhir)}</td>
       <td colspan="2" class="c">${tot.lulusCount} Lulus</td>
@@ -12135,7 +12139,8 @@ function rekapColumnsForExport() {
   return ['No', 'NIS', 'Nama', 'Kelas', 'Halaqah', 'Jml Setoran', 'Setoran Lulus', 'Setoran Ulang', 'Rata-rata Nilai Setoran',
     'Jml Murojaah', 'Rata-rata Nilai Murojaah', 'Jml Tasmi', 'Tasmi Lulus', 'Rata-rata Nilai Tasmi',
     'Jml Tilawah', 'Tilawah Iqro', 'Tilawah Quran', 'Rata-rata Kelancaran Tilawah',
-    'Persentase Kehadiran', 'Jml Juz Lulus Kumulatif', 'Juz Lulus Baru', 'Target Juz', 'Persen Capaian Target',
+    'Persentase Kehadiran', 'Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa', 'Jml Pertemuan Absensi',
+    'Jml Juz Lulus Kumulatif', 'Juz Lulus Baru', 'Target Juz', 'Persen Capaian Target',
     'Nilai Akhir Akumulasi', 'Predikat', 'Status'];
 }
 function rekapRowsForExport(start, end) {
@@ -12147,6 +12152,7 @@ function rekapRowsForExport(start, end) {
     r.tasmi, r.tasmiLulus, r.rataTasmi === null ? '' : Math.round(r.rataTasmi * 100) / 100,
     r.tilawah, r.tilawahIqro, r.tilawahQuran, r.rataTilawah === null ? '' : Math.round(r.rataTilawah * 100) / 100,
     r.kehadiran === null ? '' : r.kehadiran,
+    r.hadirTepat, r.terlambat, r.sakit, r.izin, r.alpa, r.absensi,
     r.juzKumulatif, r.juzBaru, r.target, r.persenTarget,
     r.nilaiAkhir === null ? '' : r.nilaiAkhir, r.nilaiAkhir !== null ? r.pkt.label : 'Belum Dinilai',
     r.nilaiAkhir !== null ? (r.lulus ? 'Lulus' : 'Tidak Lulus') : '—'
@@ -12158,6 +12164,7 @@ function rekapRowsForExport(start, end) {
     tot.tasmi, tot.tasmiLulus, tot.rataTasmi === null ? '' : Math.round(tot.rataTasmi * 100) / 100,
     tot.tilawah, tot.tilawahIqro, tot.tilawahQuran, tot.rataTilawah === null ? '' : Math.round(tot.rataTilawah * 100) / 100,
     tot.kehadiran === null ? '' : tot.kehadiran,
+    tot.hadirTepat, tot.terlambat, tot.sakit, tot.izin, tot.alpa, tot.absensi,
     tot.juzKumulatif === null ? '' : Math.round(tot.juzKumulatif * 100) / 100, tot.juzBaru === null ? '' : Math.round(tot.juzBaru * 100) / 100,
     tot.target, tot.persenTarget === null ? '' : tot.persenTarget,
     tot.nilaiAkhir === null ? '' : tot.nilaiAkhir, '', `${tot.lulusCount} Lulus`]);
@@ -12168,7 +12175,7 @@ function eksporRekapSantriXLSX() {
   const { rows, count } = rekapRowsForExport(r.start, r.end);
   if (!count) { toast('Belum ada data santri untuk diekspor pada filter ini.', 'warn'); return; }
   downloadXLSX(`rekap-keseluruhan-santri-${r.start}-sd-${r.end}.xlsx`, 'Rekap Santri', rekapColumnsForExport(), rows,
-    [5, 10, 26, 8, 20, 9, 8, 8, 10, 9, 10, 8, 8, 10, 8, 8, 8, 10, 10, 10, 9, 8, 9, 11, 14, 11], []);
+    [5, 10, 26, 8, 20, 9, 8, 8, 10, 9, 10, 8, 8, 10, 8, 8, 8, 10, 10, 8, 9, 8, 7, 8, 9, 9, 9, 8, 9, 11, 14, 11], []);
   toast(`Rekap ${count} santri (${rekapRangeLabel(r.start, r.end)}) berhasil diekspor ke Excel (.xlsx).`);
 }
 function eksporRekapSantriCSV() {
@@ -12206,7 +12213,7 @@ function buildRekapRaporSantriHTML(santriId) {
     ['Murojaah', `${row.murojaah} kali`, rekapAngka(row.rataMurojaah)],
     ['Tasmi\' / Ujian', `${row.tasmi} kali (${row.tasmiLulus} lulus)`, rekapAngka(row.rataTasmi)],
     ['Tilawah', `${row.tilawah} catatan (${row.tilawahIqro} Iqro\', ${row.tilawahQuran} Al-Qur\'an)`, rekapAngka(row.rataTilawah)],
-    ['Kehadiran', `${row.hadir} hadir dari ${row.absensi} pertemuan`, row.kehadiran !== null ? rekapAngka(row.kehadiran, '%') : '—'],
+    ['Kehadiran', `${row.hadirTepat} hadir, ${row.terlambat} terlambat, ${row.sakit} sakit, ${row.izin} izin, ${row.alpa} alpa — dari ${row.absensi} pertemuan`, row.kehadiran !== null ? rekapAngka(row.kehadiran, '%') : '—'],
     ['Juz Lulus Kumulatif', `${row.juzKumulatif} dari target ${row.target} juz (${row.persenTarget}%)`, `+${row.juzBaru} juz baru`]
   ];
   return `<article class="rapor-doc rekap-report" aria-label="Rapor Capaian ${esc(s.nama)}">
@@ -12267,7 +12274,7 @@ PAGES.rekap_santri = {
         <td class="num">${rekapAngka(r.rataTasmi)}</td>
         <td class="num">${r.tilawah}<span class="sub">${r.tilawahIqro} Iqro' · ${r.tilawahQuran} Qur'an</span></td>
         <td class="num">${rekapAngka(r.rataTilawah)}</td>
-        <td class="num">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}<span class="sub">${r.hadir}/${r.absensi} hadir</span></td>
+        <td class="num">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}<span class="sub">H ${r.hadirTepat} · T ${r.terlambat} · S ${r.sakit} · I ${r.izin} · A ${r.alpa} (${r.absensi} pertemuan)</span></td>
         <td class="num"><b>${r.juzKumulatif}</b> / ${r.target}<span class="sub">+${r.juzBaru} baru · ${r.persenTarget}%</span></td>
         <td class="num">${r.nilaiAkhir !== null ? `<div class="nilai-cell" style="justify-content:flex-end"><b>${fmtAngka(r.nilaiAkhir)}</b>${predikatBadge(r.nilaiAkhir)}</div>` : '<span class="badge gray">Belum Dinilai</span>'}</td>
         <td>${r.nilaiAkhir !== null ? (r.lulus ? '<span class="badge green">Lulus</span>' : '<span class="badge red">Tidak Lulus</span>') : '—'}</td>
@@ -12279,7 +12286,7 @@ PAGES.rekap_santri = {
         <td class="num">${tot.murojaah}</td><td class="num">${rekapAngka(tot.rataMurojaah)}</td>
         <td class="num">${tot.tasmi}</td><td class="num">${rekapAngka(tot.rataTasmi)}</td>
         <td class="num">${tot.tilawah}</td><td class="num">${rekapAngka(tot.rataTilawah)}</td>
-        <td class="num">${rekapAngka(tot.kehadiran, '%')}</td>
+        <td class="num">${rekapAngka(tot.kehadiran, '%')}<span class="sub">H ${tot.hadirTepat} · T ${tot.terlambat} · S ${tot.sakit} · I ${tot.izin} · A ${tot.alpa}</span></td>
         <td class="num">${rekapAngka(tot.juzKumulatif)} / ${tot.target}</td>
         <td class="num">${rekapAngka(tot.nilaiAkhir)}</td>
         <td>${tot.lulusCount} Lulus</td>
@@ -13370,7 +13377,12 @@ function openTransaksiModal(id) {
       <div><label class="label" for="keuJumlah">Jumlah (Rp) <span class="req">*</span></label><input class="input" id="keuJumlah" name="jumlah" type="number" required min="1" step="1" value="${esc(t.jumlah !== '' && t.jumlah !== undefined ? Math.round(Number(t.jumlah)) : '')}" placeholder="Contoh: 1500000"></div>
       <div class="full"><label class="label" for="keuUraian">Uraian <span class="req">*</span></label><input class="input" id="keuUraian" name="uraian" type="text" required maxlength="120" value="${esc(t.uraian)}" placeholder="Contoh: SPP santri bulan Desember"></div>
       <div><label class="label" for="keuMetode">Metode <span class="req">*</span></label><select class="select" id="keuMetode" name="metode" required><option value="tunai"${t.metode === 'tunai' ? ' selected' : ''}>Tunai</option><option value="transfer"${t.metode === 'transfer' ? ' selected' : ''}>Transfer</option><option value="lainnya"${t.metode === 'lainnya' ? ' selected' : ''}>Lainnya</option></select></div>
-      <div><label class="label" for="keuSumber">Sumber</label><input class="input" id="keuSumber" name="sumber" type="text" maxlength="40" list="keuSumberList" value="${esc(t.sumber || '')}" placeholder="Contoh: Wakif, SPP, Donasi"><datalist id="keuSumberList"><option value="Wakif"></option><option value="SPP"></option><option value="Donasi"></option><option value="Infaq"></option><option value="Operasional"></option><option value="Lain-lain"></option></datalist></div>
+      <div><label class="label" for="keuSumber">Sumber</label><select class="select" id="keuSumber" name="sumber">${(() => {
+        const opsi = ['', 'Wakif', 'SPP', 'Donasi', 'Infaq', 'Operasional', 'Lain-lain'];
+        const cur = String(t.sumber || '').trim();
+        if (cur && !opsi.includes(cur)) opsi.push(cur);
+        return opsi.map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${v ? esc(v) : '— Pilih sumber (opsional) —'}</option>`).join('');
+      })()}</select></div>
       <div><label class="label" for="keuPetugas">Petugas</label><select class="select" id="keuPetugas" name="petugasId"><option value="">— Tidak dicatat —</option>${(state.pengajar || []).map(p => `<option value="${p.id}"${t.petugasId === p.id ? ' selected' : ''}>${esc(p.nama)}</option>`).join('')}</select></div>
       <div><label class="label" for="keuCatatan">Catatan</label><input class="input" id="keuCatatan" name="catatan" type="text" maxlength="160" value="${esc(t.catatan || '')}" placeholder="Opsional"></div>
     </div>`,
@@ -13480,7 +13492,12 @@ function openAsetModal(id) {
     submitLabel: existing ? 'Simpan Perubahan' : 'Tambah Aset',
     body: `<div class="form-grid">
       <div class="full"><label class="label" for="asetNama">Nama Aset <span class="req">*</span></label><input class="input" id="asetNama" name="nama" type="text" required maxlength="90" value="${esc(a.nama)}" placeholder="Contoh: Tanah & Bangunan Madrasah"></div>
-      <div><label class="label" for="asetKategori">Kategori Aset <span class="req">*</span></label><select class="select" id="asetKategori" name="kategori" required>${['Tanah & Bangunan', 'Peralatan', 'Elektronik', 'Kendaraan', 'Lainnya'].map(x => `<option value="${x}"${a.kategori === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label class="label" for="asetKategori">Kategori Aset <span class="req">*</span></label><select class="select" id="asetKategori" name="kategori" required>${(() => {
+        const opsi = ['Tanah & Bangunan', 'Peralatan', 'Elektronik', 'Kendaraan', 'Lainnya'];
+        const cur = String(a.kategori || '').trim();
+        if (cur && !opsi.includes(cur)) opsi.push(cur);
+        return opsi.map(x => `<option value="${esc(x)}"${cur === x ? ' selected' : ''}>${esc(x)}</option>`).join('');
+      })()}</select></div>
       <div><label class="label" for="asetNilai">Nilai (Rp) <span class="req">*</span></label><input class="input" id="asetNilai" name="nilai" type="number" required min="0" step="1" value="${esc(a.nilai !== '' && a.nilai !== undefined ? Math.round(Number(a.nilai)) : '')}" placeholder="Contoh: 250000000"></div>
       <div><label class="label" for="asetTanggal">Tanggal Perolehan</label><input class="input" id="asetTanggal" name="tanggalPerolehan" type="date" value="${esc(a.tanggalPerolehan || '')}"></div>
       <div><label class="label" for="asetCatatan">Catatan</label><input class="input" id="asetCatatan" name="catatan" type="text" maxlength="160" value="${esc(a.catatan || '')}" placeholder="Opsional"></div>

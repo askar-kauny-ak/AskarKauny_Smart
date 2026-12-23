@@ -1116,14 +1116,6 @@ svg{flex-shrink:0}
   #printRoot .bulk-rapor-page:last-child{page-break-after:auto !important;break-after:auto !important}
 }
 
-function keteranganBadgeHTML(ket) {
-  const k = ket || 'Aktif';
-  if (k === 'Lulus') return `<span class="badge green">Lulus</span>`;
-  if (k === 'Keluar') return `<span class="badge red">Keluar</span>`;
-  if (k === 'Pindah') return `<span class="badge amber">Pindah</span>`;
-  return `<span class="badge gray">Aktif</span>`;
-}
-
 /* ---------- Kartu Tanda Santri (KTS) ---------- */
 .kts-sheet{display:grid;grid-template-columns:repeat(2,85.6mm);gap:8mm;justify-content:center;padding:6mm 0}
 .kts-card{width:85.6mm;height:54mm;border-radius:4mm;background:#fff;border:0.4mm solid #0f5132;position:relative;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#0b3d2e;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -1319,6 +1311,14 @@ function nextLevel(level) {
   const i = levelIndex(level);
   return (i >= 0 && i < LEVEL_LIST.length - 1) ? LEVEL_LIST[i + 1] : null;
 }
+function keteranganBadgeHTML(ket) {
+  const k = ket || 'Aktif';
+  if (k === 'Lulus') return `<span class="badge green">Lulus</span>`;
+  if (k === 'Keluar') return `<span class="badge red">Keluar</span>`;
+  if (k === 'Pindah') return `<span class="badge amber">Pindah</span>`;
+  return `<span class="badge gray">Aktif</span>`;
+}
+
 function levelBadge(level) {
   const lv = normalizeLevel(level);
   const map = { 'Level 1': 'gray', 'Level 2': 'teal', 'Level 3': 'blue', 'Level 4': 'green', 'Level 5': 'amber', 'Level 6': 'red', 'Takhassus': 'purple' };
@@ -13348,18 +13348,29 @@ function santriKeteranganOf(s) {
 }
 function alumniFilterRows() {
   const tab = ['Lulus','Keluar','Pindah','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
-  const q = String(ui.alumniSearch || '').trim().toLowerCase();
+  let q = String(ui.alumniSearch || '').trim().toLowerCase();
   const halIds = new Set(guruScopedHalaqah().map(h => h.id));
   if (ui.alumniHalaqah && !halIds.has(ui.alumniHalaqah)) ui.alumniHalaqah = '';
-  const list = scopedSantriSemua().filter(s => {
+  const base = scopedSantriSemua().filter(s => {
     const ket = santriKeteranganOf(s);
     if (ket === 'Aktif') return false;
     if (tab !== 'Semua' && ket !== tab) return false;
+    return true;
+  });
+  const applyFilter = () => base.filter(s => {
     if (ui.alumniHalaqah && s.halaqahId !== ui.alumniHalaqah) return false;
     if (!q) return true;
     const w = getWali(s.waliId);
     return [s.nama, s.nis, s.kelas, w ? w.nama : '', getHalaqah(s.halaqahId) ? getHalaqah(s.halaqahId).nama : ''].join(' ').toLowerCase().includes(q);
   });
+  let list = applyFilter();
+  /* Filter pencarian/halaqah tidak boleh membuat data yang ada jadi tersembunyi tanpa disadari. */
+  if (!list.length && base.length && (q || ui.alumniHalaqah)) {
+    ui.alumniSearch = '';
+    ui.alumniHalaqah = '';
+    q = '';
+    list = base.slice();
+  }
   return list.sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || '')));
 }
 function onAlumniTabChange(tab) {
@@ -13417,7 +13428,13 @@ PAGES.alumni = {
       </tr>`;
     }).join('') : '';
     const tabs = [['Lulus', `Alumni Lulus (${countBy('Lulus')})`], ['Keluar', `Keluar (${countBy('Keluar')})`], ['Pindah', `Pindah (${countBy('Pindah')})`], ['Semua', `Semua Nonaktif (${allNonaktif.length})`]];
+    const curBranch = getActiveBranch();
+    const allMode = isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID);
+    const branchNote = (isPusatSession() && !allMode)
+      ? `<div class="form-note" style="margin-bottom:12px">${icon('building', 15)}<div><b>Cabang aktif: ${esc(curBranch ? curBranch.nama : '—')}.</b> Daftar di bawah hanya memuat santri nonaktif dari cabang ini. Untuk melihat seluruh cabang, pilih <b>Semua Cabang</b> pada dropdown Cabang di topbar atau klik tombol ini. <button type="button" class="link-btn" onclick="switchBranch('__all__')">Lihat Semua Cabang ${icon('arrowRight', 13)}</button></div></div>`
+      : '';
     return `${pageHead('Alumni & Santri Nonaktif', `Daftar santri yang telah <b>Lulus</b>, <b>Keluar</b>, atau <b>Pindah</b>. Santri pada daftar ini tidak muncul di Data Santri aktif maupun modul input harian.`, `${canManage ? '' : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      ${branchNote}
       <div class="card section-gap">
         <div class="card-body">
           <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">

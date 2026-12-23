@@ -7343,6 +7343,7 @@ const importState = {
   santri: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   pengajar: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   harian: { jenis: 'gabungan', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
+  keu: { jenis: 'transaksi', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   restore: null
 };
 
@@ -7730,6 +7731,7 @@ function onImportModeChange(kind, value) {
     if (kind === 'santri') importState[kind].preview = buildSantriPreview(importState[kind].rows, mode);
     else if (kind === 'pengajar') importState[kind].preview = buildPengajarPreview(importState[kind].rows, mode);
     else if (kind === 'harian') importState[kind].preview = buildHarianPreview(importState[kind].jenis, importState[kind].rows, mode);
+    else if (kind === 'keu') importState[kind].preview = buildKeuImportPreview(importState[kind].jenis, importState[kind].rows, mode);
   }
   renderApp();
 }
@@ -7738,6 +7740,9 @@ function batalImport(kind) {
   if (kind === 'harian') {
     const cur = importState.harian || { jenis: 'gabungan', mode: 'skip' };
     importState.harian = { jenis: cur.jenis, fileName: '', rows: [], header: [], mode: cur.mode, preview: null, result: null };
+  } else if (kind === 'keu') {
+    const cur = importState.keu || { jenis: 'transaksi', mode: 'skip' };
+    importState.keu = { jenis: cur.jenis, fileName: '', rows: [], header: [], mode: cur.mode, preview: null, result: null };
   } else {
     importState[kind] = { fileName: '', rows: [], header: [], mode: importState[kind].mode, preview: null, result: null };
   }
@@ -7948,6 +7953,7 @@ function konfirmasiRestoreBackup() {
         importState.santri = { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null };
         importState.pengajar = { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null };
         importState.harian = { jenis: (importState.harian && importState.harian.jenis) || 'setoran', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null };
+        importState.keu = { jenis: (importState.keu && importState.keu.jenis) || 'transaksi', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null };
         resetUiAfterSeed();
         ui.page = 'impor';
         renderNav();
@@ -8985,11 +8991,569 @@ function unduhRekapHarianCSV() {
 }
 
 
+/* ==========================================================================
+   IMPORT MASSAL DATA KEUANGAN (Transaksi Kas, Kategori, Aset, Kewajiban)
+   ========================================================================== */
+const KEU_IMPORT_ORDER = ['transaksi', 'kategori', 'aset', 'kewajiban'];
+const KEU_IMPORT_META = {
+  transaksi: {
+    label: 'Transaksi Kas', stateKey: 'transaksi', prefix: 'trx', sheet: 'Transaksi Kas', slug: 'transaksi-kas',
+    headers: ['Tanggal', 'Jenis', 'Kategori', 'Uraian', 'Jumlah', 'Metode', 'Sumber', 'Petugas', 'Catatan'],
+    widths: [14, 11, 20, 34, 16, 11, 14, 24, 30], dateCols: [0]
+  },
+  kategori: {
+    label: 'Kategori', stateKey: 'kategori', prefix: 'kat', sheet: 'Kategori', slug: 'kategori-keuangan',
+    headers: ['Nama', 'Jenis'],
+    widths: [28, 12], dateCols: []
+  },
+  aset: {
+    label: 'Aset Tetap', stateKey: 'aset', prefix: 'aset', sheet: 'Aset', slug: 'aset-tetap',
+    headers: ['Nama Aset', 'Kategori Aset', 'Nilai', 'Tanggal Perolehan', 'Catatan'],
+    widths: [34, 22, 18, 16, 32], dateCols: [3]
+  },
+  kewajiban: {
+    label: 'Kewajiban', stateKey: 'kewajiban', prefix: 'kew', sheet: 'Kewajiban', slug: 'kewajiban',
+    headers: ['Nama Kewajiban', 'Jumlah', 'Jatuh Tempo', 'Catatan'],
+    widths: [34, 18, 16, 32], dateCols: [2]
+  }
+};
+
+function keuImportGuard() {
+  if (!requireOps()) return false;
+  if (isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID)) {
+    toast('Pilih cabang tertentu untuk mengimpor data keuangan.', 'warn');
+    return false;
+  }
+  return true;
+}
+function keuCleanNumber(raw) {
+  let v = String(raw === null || raw === undefined ? '' : raw).trim();
+  if (!v) return null;
+  v = v.replace(/rp\.?/ig, '').replace(/\s+/g, '');
+  if (v.includes(',') && v.includes('.')) {
+    /* format Indonesia: titik ribuan, koma desimal */
+    v = v.replace(/\./g, '').replace(',', '.');
+  } else if (v.includes(',')) {
+    const parts = v.split(',');
+    v = parts.length === 2 && parts[1].length <= 2 ? `${parts[0].replace(/\./g, '')}.${parts[1]}` : v.replace(/,/g, '');
+  } else {
+    /* titik dianggap pemisah ribuan bila pola 1.234 / 1.234.567 */
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+}
+function keuParseJenis(raw) {
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v) return '';
+  if (['masuk', 'penerimaan', 'masuk kas', 'pemasukan', 'debit', 'in'].includes(v)) return 'masuk';
+  if (['keluar', 'pengeluaran', 'keluar kas', 'kredit', 'out'].includes(v)) return 'keluar';
+  return '';
+}
+function keuParseMetode(raw) {
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v) return { metode: 'tunai', warning: 'Metode kosong, dianggap Tunai' };
+  if (['tunai', 'cash', 'kas'].includes(v)) return { metode: 'tunai' };
+  if (['transfer', 'bank', 'tf', 'non tunai', 'non-tunai'].includes(v)) return { metode: 'transfer' };
+  if (['lainnya', 'lain', 'other'].includes(v)) return { metode: 'lainnya' };
+  return { metode: '', error: `Metode tidak dikenali: "${raw}" (gunakan Tunai/Transfer/Lainnya)` };
+}
+function keuGetData() {
+  if (!state.keuangan || typeof state.keuangan !== 'object') state.keuangan = defaultKeuangan();
+  const k = state.keuangan;
+  if (!Array.isArray(k.kategori)) k.kategori = [];
+  if (!Array.isArray(k.transaksi)) k.transaksi = [];
+  if (!Array.isArray(k.aset)) k.aset = [];
+  if (!Array.isArray(k.kewajiban)) k.kewajiban = [];
+  return k;
+}
+function keuKategoriNameById(k, id) {
+  const found = (k.kategori || []).find(c => c.id === id);
+  return found ? found.nama : '';
+}
+function keuFindKategoriByName(k, nama, jenis) {
+  const key = String(nama || '').trim().toLowerCase();
+  if (!key) return null;
+  return (k.kategori || []).find(c => c.jenis === jenis && String(c.nama || '').trim().toLowerCase() === key)
+    || (k.kategori || []).find(c => String(c.nama || '').trim().toLowerCase() === key && (!jenis || c.jenis === jenis))
+    || null;
+}
+function keuResolvePetugas(raw) {
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v) return null;
+  return (state.pengajar || []).find(p => String(p.nama || '').trim().toLowerCase() === v)
+    || (state.pengajar || []).find(p => String(p.kodeGuru || '').trim().toLowerCase() === v)
+    || null;
+}
+function keuImportKey(jenis, rec) {
+  if (!rec) return '';
+  const s = (v) => String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  if (jenis === 'transaksi') {
+    const katName = keuKategoriNameById(state.keuangan || {}, rec.kategori) || String(rec.kategori || '');
+    return [rec.tanggal || '', rec.jenis || '', s(katName), s(rec.uraian), Math.round(Number(rec.jumlah) || 0)].join('|');
+  }
+  if (jenis === 'kategori') return [s(rec.nama), rec.jenis === 'keluar' ? 'keluar' : 'masuk'].join('|');
+  if (jenis === 'aset') return [s(rec.nama), rec.tanggalPerolehan || '', Math.round(Number(rec.nilai) || 0)].join('|');
+  return [s(rec.nama), Math.round(Number(rec.jumlah) || 0), rec.jatuhTempo || ''].join('|');
+}
+function keuImportKeyFromData(jenis, d) {
+  if (jenis === 'transaksi') return [d.tanggal, d.jenis, String(d.kategoriNama || '').trim().toLowerCase(), String(d.uraian || '').trim().toLowerCase(), Math.round(Number(d.jumlah) || 0)].join('|');
+  if (jenis === 'kategori') return [String(d.nama || '').trim().toLowerCase(), d.jenis].join('|');
+  if (jenis === 'aset') return [String(d.nama || '').trim().toLowerCase(), d.tanggalPerolehan || '', Math.round(Number(d.nilai) || 0)].join('|');
+  return [String(d.nama || '').trim().toLowerCase(), Math.round(Number(d.jumlah) || 0), d.jatuhTempo || ''].join('|');
+}
+
+/* ---------- Template & ekspor keuangan ---------- */
+function keuSampleKategori(jenis, idx) {
+  const k = state.keuangan || { kategori: [] };
+  const list = (k.kategori || []).filter(c => c.jenis === jenis);
+  if (list[idx % Math.max(1, list.length)]) return list[idx % list.length].nama;
+  return jenis === 'masuk' ? (idx % 2 ? 'SPP/Iuran' : 'Donasi Wakif') : (idx % 2 ? 'Operasional' : 'Gaji/Honor');
+}
+function keuTemplateRows(jenis) {
+  const tgl = xlsxFormatDateDisplay(todayISO());
+  if (jenis === 'transaksi') {
+    const p = (state.pengajar || [])[0];
+    return [
+      [tgl, 'Masuk', keuSampleKategori('masuk', 0), 'SPP santri bulan ini', '1500000', 'Transfer', 'SPP', p ? p.nama : '', 'Pembayaran SPP'],
+      [tgl, 'Keluar', keuSampleKategori('keluar', 0), 'Honor pengajar tahfidz', '750000', 'Tunai', 'Operasional', p ? p.nama : '', 'Honor bulanan'],
+      [tgl, 'Keluar', keuSampleKategori('keluar', 1), 'Pembelian ATK', '125000', 'Tunai', 'Operasional', '', '']
+    ];
+  }
+  if (jenis === 'kategori') {
+    return [['SPP/Iuran', 'Masuk'], ['Donasi Wakif', 'Masuk'], ['Operasional', 'Keluar']];
+  }
+  if (jenis === 'aset') {
+    return [
+      ['Tanah & Bangunan Madrasah', 'Tanah & Bangunan', '320000000', '2019-07-15', 'Wakaf dari pewakif'],
+      ['Perabot & Meja Tahfidz', 'Peralatan', '22000000', '2022-01-10', 'Meja, rak, dan papan tulis'],
+      ["Mushaf Al-Qur'an & Kitab Iqro'", 'Peralatan', '9000000', '2023-08-01', 'Inventaris tahfidz']
+    ];
+  }
+  return [
+    ['Dana Titipan Kegiatan Wali', '4000000', xlsxFormatDateDisplay(todayISO()), 'Titipan iuran kegiatan santri'],
+    ['Utang Renovasi Ruang Tahfidz', '8000000', '', 'Sisa pembayaran renovasi']
+  ];
+}
+function unduhTemplateKeuanganXLSX() {
+  if (!keuImportGuard()) return;
+  const jenis = importState.keu.jenis;
+  const m = KEU_IMPORT_META[jenis];
+  downloadXLSX(`template-${m.slug}.xlsx`, `Template ${m.sheet}`, m.headers, keuTemplateRows(jenis), m.widths, m.dateCols);
+  toast(`Template ${m.label} (.xlsx) berhasil diunduh — bisa langsung dibuka di Excel.`);
+}
+function unduhTemplateKeuanganCSV() {
+  if (!keuImportGuard()) return;
+  const jenis = importState.keu.jenis;
+  const m = KEU_IMPORT_META[jenis];
+  const rows = keuTemplateRows(jenis).map(r => r.map((v, i) => m.dateCols.includes(i) ? xlsxFormatDateDisplay(v) : v));
+  downloadCSV(`template-${m.slug}.csv`, m.headers, rows);
+  toast(`Template ${m.label} (CSV) berhasil diunduh.`);
+}
+function keuExportRows(jenis) {
+  const k = keuGetData();
+  const tglDisp = (v) => xlsxFormatDateDisplay(v || '');
+  if (jenis === 'transaksi') {
+    return (k.transaksi || []).map(t => [
+      tglDisp(t.tanggal), t.jenis === 'keluar' ? 'Keluar' : 'Masuk',
+      keuKategoriNameById(k, t.kategori) || t.kategori || '', t.uraian || '', Math.round(Number(t.jumlah) || 0),
+      (KEU_METODE.includes(t.metode) ? t.metode : 'tunai'), t.sumber || '',
+      (state.pengajar || []).find(p => p.id === t.petugasId) ? (state.pengajar || []).find(p => p.id === t.petugasId).nama : '',
+      t.catatan || ''
+    ]);
+  }
+  if (jenis === 'kategori') return (k.kategori || []).map(c => [c.nama || '', c.jenis === 'keluar' ? 'Keluar' : 'Masuk']);
+  if (jenis === 'aset') return (k.aset || []).map(a => [a.nama || '', a.kategori || '', Math.round(Number(a.nilai) || 0), tglDisp(a.tanggalPerolehan || ''), a.catatan || '']);
+  return (k.kewajiban || []).map(w => [w.nama || '', Math.round(Number(w.jumlah) || 0), tglDisp(w.jatuhTempo || ''), w.catatan || '']);
+}
+function unduhDataKeuanganXLSX() {
+  if (!keuImportGuard()) return;
+  const jenis = importState.keu.jenis;
+  const m = KEU_IMPORT_META[jenis];
+  const rows = keuExportRows(jenis);
+  if (!rows.length) { toast(`Belum ada data ${m.label} untuk diekspor.`, 'warn'); return; }
+  downloadXLSX(`data-${m.slug}-${todayISO()}.xlsx`, `Data ${m.sheet}`, m.headers, rows, m.widths, []);
+  toast(`Data ${rows.length} ${m.label} berhasil diekspor ke Excel (.xlsx).`);
+}
+function unduhDataKeuanganCSV() {
+  if (!keuImportGuard()) return;
+  const jenis = importState.keu.jenis;
+  const m = KEU_IMPORT_META[jenis];
+  const rows = keuExportRows(jenis);
+  if (!rows.length) { toast(`Belum ada data ${m.label} untuk diekspor.`, 'warn'); return; }
+  downloadCSV(`data-${m.slug}-${todayISO()}.csv`, m.headers, rows);
+  toast(`Data ${rows.length} ${m.label} berhasil diekspor ke CSV.`);
+}
+
+/* ---------- Parser & validasi keuangan ---------- */
+function rowsFromKeuanganCSV(jenis, parsed) {
+  if (!parsed.length) return { header: [], rows: [], missingRequired: true };
+  const header = parsed[0];
+  const map = mapHeaderRow(header);
+  let idx = {};
+  if (jenis === 'transaksi') {
+    idx = {
+      tanggal: colIndex(map, ['Tanggal', 'Tgl', 'Tanggal Transaksi']),
+      jenis: colIndex(map, ['Jenis', 'Jenis Transaksi', 'Jenis Kas']),
+      kategori: colIndex(map, ['Kategori', 'Nama Kategori']),
+      uraian: colIndex(map, ['Uraian', 'Deskripsi', 'Keterangan Transaksi']),
+      jumlah: colIndex(map, ['Jumlah', 'Nominal', 'Nilai', 'Jumlah Rp']),
+      metode: colIndex(map, ['Metode', 'Metode Pembayaran']),
+      sumber: colIndex(map, ['Sumber']),
+      petugas: colIndex(map, ['Petugas', 'Nama Petugas']),
+      catatan: colIndex(map, ['Catatan', 'Keterangan'])
+    };
+    if (idx.tanggal < 0 || idx.uraian < 0 || idx.jumlah < 0) return { header, rows: [], missingRequired: true };
+  } else if (jenis === 'kategori') {
+    idx = { nama: colIndex(map, ['Nama', 'Nama Kategori', 'Kategori']), jenis: colIndex(map, ['Jenis', 'Jenis Kategori']) };
+    if (idx.nama < 0 || idx.jenis < 0) return { header, rows: [], missingRequired: true };
+  } else if (jenis === 'aset') {
+    idx = {
+      nama: colIndex(map, ['Nama Aset', 'Nama']), kategori: colIndex(map, ['Kategori Aset', 'Kategori']),
+      nilai: colIndex(map, ['Nilai', 'Nilai Rp', 'Harga']), tanggalPerolehan: colIndex(map, ['Tanggal Perolehan', 'Tgl Perolehan', 'Tanggal']),
+      catatan: colIndex(map, ['Catatan', 'Keterangan'])
+    };
+    if (idx.nama < 0 || idx.nilai < 0) return { header, rows: [], missingRequired: true };
+  } else {
+    idx = {
+      nama: colIndex(map, ['Nama Kewajiban', 'Nama']), jumlah: colIndex(map, ['Jumlah', 'Jumlah Rp', 'Nominal']),
+      jatuhTempo: colIndex(map, ['Jatuh Tempo', 'Tanggal Jatuh Tempo', 'Tgl Jatuh Tempo']), catatan: colIndex(map, ['Catatan', 'Keterangan'])
+    };
+    if (idx.nama < 0 || idx.jumlah < 0) return { header, rows: [], missingRequired: true };
+  }
+  const rows = parsed.slice(1).map(r => {
+    const o = {};
+    Object.keys(idx).forEach(k => { o[k] = cell(r, idx[k]); });
+    return o;
+  });
+  return { header, rows };
+}
+function buildKeuImportPreview(jenis, rows, mode) {
+  const m = KEU_IMPORT_META[jenis];
+  const k = keuGetData();
+  const out = [];
+  const seenKeys = new Set();
+  const existingMap = new Map();
+  (k[m.stateKey] || []).forEach(rec => {
+    const key = keuImportKey(jenis, rec);
+    if (key && !existingMap.has(key)) existingMap.set(key, rec);
+  });
+  const existingKatKeys = new Set((k.kategori || []).map(c => `${String(c.nama || '').trim().toLowerCase()}|${c.jenis}`));
+  let siap = 0, error = 0, peringatan = 0, lewati = 0;
+  rows.forEach((r, i) => {
+    const rowNo = i + 1;
+    const errors = [];
+    const warnings = [];
+    let data = {};
+    let ringkasan = '';
+    if (jenis === 'transaksi') {
+      const tanggal = harianParseTanggal(r.tanggal);
+      if (!String(r.tanggal || '').trim()) errors.push('Tanggal kosong');
+      else if (!tanggal) errors.push(`Tanggal tidak valid: "${r.tanggal}"`);
+      const jenisTrx = keuParseJenis(r.jenis);
+      if (!String(r.jenis || '').trim()) errors.push('Jenis transaksi kosong (Masuk/Keluar)');
+      else if (!jenisTrx) errors.push(`Jenis transaksi tidak dikenali: "${r.jenis}" (Masuk/Keluar)`);
+      const katNama = String(r.kategori || '').trim();
+      if (!katNama) errors.push('Kategori kosong');
+      const uraian = String(r.uraian || '').trim();
+      if (!uraian) errors.push('Uraian kosong');
+      const jumlah = keuCleanNumber(r.jumlah);
+      if (String(r.jumlah || '').trim() === '') errors.push('Jumlah kosong');
+      else if (Number.isNaN(jumlah)) errors.push(`Jumlah bukan angka valid: "${r.jumlah}"`);
+      else if (jumlah <= 0) errors.push('Jumlah harus lebih dari 0');
+      const metodeRes = keuParseMetode(r.metode);
+      if (metodeRes.error) errors.push(metodeRes.error);
+      if (metodeRes.warning) warnings.push(metodeRes.warning);
+      let petugasId = '';
+      if (String(r.petugas || '').trim()) {
+        const p = keuResolvePetugas(r.petugas);
+        if (p) petugasId = p.id;
+        else warnings.push(`Petugas "${r.petugas}" tidak ditemukan, dikosongkan`);
+      }
+      if (katNama && jenisTrx) {
+        const found = (k.kategori || []).find(c => c.jenis === jenisTrx && String(c.nama || '').trim().toLowerCase() === katNama.toLowerCase());
+        if (found) {
+          data.kategori = found.id;
+        } else if (existingKatKeys.has(`${katNama.toLowerCase()}|${jenisTrx}`)) {
+          data.kategori = (k.kategori || []).find(c => c.jenis === jenisTrx && String(c.nama || '').trim().toLowerCase() === katNama.toLowerCase()).id;
+        } else {
+          data.kategori = '__new__';
+          warnings.push(`Kategori "${katNama}" (${jenisTrx}) belum ada — akan dibuat otomatis`);
+        }
+      }
+      data = {
+        ...data, tanggal, jenis: jenisTrx || 'masuk', kategoriNama: katNama, uraian,
+        jumlah: Number.isFinite(jumlah) ? Math.round(jumlah) : 0,
+        metode: metodeRes.metode || 'tunai', sumber: String(r.sumber || '').trim(),
+        petugasId, catatan: String(r.catatan || '').trim()
+      };
+      ringkasan = `${tanggal || '—'} · ${jenisTrx === 'keluar' ? 'Keluar' : 'Masuk'} · ${katNama || '—'} · ${formatRupiah(data.jumlah)} · ${uraian || '—'}`;
+    } else if (jenis === 'kategori') {
+      const nama = String(r.nama || '').trim();
+      const jenisKat = keuParseJenis(r.jenis);
+      if (!nama) errors.push('Nama kategori kosong');
+      if (!String(r.jenis || '').trim()) errors.push('Jenis kategori kosong (Masuk/Keluar)');
+      else if (!jenisKat) errors.push(`Jenis kategori tidak dikenali: "${r.jenis}" (Masuk/Keluar)`);
+      data = { nama, jenis: jenisKat || 'masuk' };
+      ringkasan = `${nama || '—'} · ${jenisKat === 'keluar' ? 'Keluar' : 'Masuk'}`;
+    } else if (jenis === 'aset') {
+      const nama = String(r.nama || '').trim();
+      if (!nama) errors.push('Nama aset kosong');
+      const kategoriAset = String(r.kategori || '').trim() || 'Lainnya';
+      const nilai = keuCleanNumber(r.nilai);
+      if (String(r.nilai || '').trim() === '') errors.push('Nilai aset kosong');
+      else if (Number.isNaN(nilai)) errors.push(`Nilai aset bukan angka valid: "${r.nilai}"`);
+      else if (nilai < 0) errors.push('Nilai aset tidak boleh negatif');
+      let tglPerolehan = '';
+      if (String(r.tanggalPerolehan || '').trim()) {
+        tglPerolehan = harianParseTanggal(r.tanggalPerolehan);
+        if (!tglPerolehan) errors.push(`Tanggal perolehan tidak valid: "${r.tanggalPerolehan}"`);
+      }
+      data = {
+        nama, kategori: kategoriAset, nilai: Number.isFinite(nilai) ? Math.round(nilai) : 0,
+        tanggalPerolehan: tglPerolehan, catatan: String(r.catatan || '').trim()
+      };
+      ringkasan = `${nama || '—'} · ${kategoriAset} · ${formatRupiah(data.nilai)}${tglPerolehan ? ` · ${tglPerolehan}` : ''}`;
+    } else {
+      const nama = String(r.nama || '').trim();
+      if (!nama) errors.push('Nama kewajiban kosong');
+      const jumlah = keuCleanNumber(r.jumlah);
+      if (String(r.jumlah || '').trim() === '') errors.push('Jumlah kewajiban kosong');
+      else if (Number.isNaN(jumlah)) errors.push(`Jumlah kewajiban bukan angka valid: "${r.jumlah}"`);
+      else if (jumlah < 0) errors.push('Jumlah kewajiban tidak boleh negatif');
+      let jatuhTempo = '';
+      if (String(r.jatuhTempo || '').trim()) {
+        jatuhTempo = harianParseTanggal(r.jatuhTempo);
+        if (!jatuhTempo) errors.push(`Jatuh tempo tidak valid: "${r.jatuhTempo}"`);
+      }
+      data = { nama, jumlah: Number.isFinite(jumlah) ? Math.round(jumlah) : 0, jatuhTempo, catatan: String(r.catatan || '').trim() };
+      ringkasan = `${nama || '—'} · ${formatRupiah(data.jumlah)}${jatuhTempo ? ` · JT ${jatuhTempo}` : ''}`;
+    }
+    let willSkip = false;
+    if (!errors.length) {
+      const key = keuImportKeyFromData(jenis, data);
+      if (seenKeys.has(key)) errors.push('Duplikat di dalam file');
+      else {
+        seenKeys.add(key);
+        const dup = existingMap.get(key);
+        if (dup) {
+          if (mode === 'update') warnings.push('Data sudah ada — akan diperbarui');
+          else warnings.push('Data sudah ada — baris dilewati');
+        }
+        willSkip = !!dup && mode !== 'update';
+      }
+    }
+    let statusRow = 'Siap';
+    if (errors.length) { statusRow = 'Error'; error++; }
+    else if (willSkip) { statusRow = 'Dilewati'; lewati++; }
+    else { siap++; if (warnings.length) peringatan++; }
+    out.push({ rowNo, status: statusRow, errors, warnings, willSkip, data, ringkasan });
+  });
+  return { rows: out, total: rows.length, siap, error, peringatan, lewati };
+}
+function applyKeuParsed(name, parsed) {
+  const st = importState.keu;
+  const res = rowsFromKeuanganCSV(st.jenis, parsed);
+  if (res.missingRequired) {
+    st.fileName = name; st.rows = []; st.header = res.header; st.preview = null; st.result = null;
+    renderApp();
+    toast('Kolom wajib pada file tidak ditemukan. Gunakan template yang disediakan.', 'error');
+    return;
+  }
+  if (!res.rows.length) {
+    st.fileName = name; st.rows = []; st.header = res.header; st.preview = null; st.result = null;
+    renderApp();
+    toast('File tidak memiliki baris data.', 'warn');
+    return;
+  }
+  st.fileName = name;
+  st.rows = res.rows;
+  st.header = res.header;
+  st.preview = buildKeuImportPreview(st.jenis, res.rows, st.mode);
+  st.result = null;
+  renderApp();
+  toast(`${res.rows.length} baris ${KEU_IMPORT_META[st.jenis].label} terbaca dari ${name}. Periksa pratinjau sebelum mengimpor.`, 'info');
+}
+function handleImportKeuanganFile(input) {
+  if (!keuImportGuard()) { if (input) input.value = ''; return; }
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const name = file.name || '';
+  input.value = '';
+  if (/\.xlsx$/i.test(name)) {
+    readFileAsArrayBuffer(file, (err, buf) => {
+      if (err) { toast(err.message, 'error'); return; }
+      parseXlsxBytes(buf).then(rows => applyKeuParsed(name, rows)).catch(() => {
+        toast('File Excel .xlsx tidak dapat dibaca (kemungkinan terkompresi/terproteksi). Simpan sebagai CSV UTF-8 untuk impor, atau gunakan template .xlsx dari aplikasi ini.', 'error');
+      });
+    });
+    return;
+  }
+  if (/\.xls$/i.test(name)) {
+    toast('Format Excel lama (.xls) tidak didukung. Simpan sebagai .xlsx atau CSV UTF-8 terlebih dahulu.', 'warn');
+    return;
+  }
+  if (!/\.(csv|txt)$/i.test(name)) {
+    toast('Format file tidak didukung. Gunakan file .xlsx, .csv, atau .txt.', 'error');
+    return;
+  }
+  readFileAsText(file, (err, text) => {
+    if (err) { toast(err.message, 'error'); return; }
+    applyKeuParsed(name, parseCSV(text));
+  });
+}
+function setKeuImportJenis(value) {
+  if (!requireOps()) return;
+  const jenis = KEU_IMPORT_ORDER.includes(value) ? value : 'transaksi';
+  const st = importState.keu;
+  st.jenis = jenis;
+  st.fileName = ''; st.rows = []; st.header = []; st.preview = null; st.result = null;
+  renderApp();
+}
+function confirmImportKeuangan() {
+  if (!keuImportGuard()) return;
+  const st = importState.keu;
+  if (!st.rows.length) { toast('Belum ada file yang siap diimpor.', 'warn'); return; }
+  const m = KEU_IMPORT_META[st.jenis];
+  const preview = buildKeuImportPreview(st.jenis, st.rows, st.mode);
+  if (!preview.siap) { toast('Tidak ada baris valid untuk diimpor. Periksa kembali file Anda.', 'warn'); return; }
+  const branch = getActiveBranch();
+  confirmModal({
+    title: `Impor ${m.label}?`,
+    message: `Akan mengimpor <b>${preview.siap} baris ${esc(m.label)}</b> ke keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b>.${preview.lewati ? ` ${preview.lewati} baris duplikat dilewati.` : ''}${preview.error ? ` ${preview.error} baris error diabaikan.` : ''} Data akan langsung tersinkron ke Supabase.`,
+    confirmLabel: `Ya, Impor ${preview.siap} Baris`,
+    danger: false,
+    onConfirm() { runConfirmKeuangan(st.jenis, preview); }
+  });
+}
+function runConfirmKeuangan(jenis, preview) {
+  if (!keuImportGuard()) return;
+  const st = importState.keu;
+  const m = KEU_IMPORT_META[jenis];
+  const k = keuGetData();
+  const result = { added: 0, updated: 0, skipped: 0, errors: 0, kategoriBaru: 0 };
+  if (!Array.isArray(k[m.stateKey])) k[m.stateKey] = [];
+  preview.rows.forEach(row => {
+    if (row.status === 'Error') { result.errors++; return; }
+    if (row.willSkip) { result.skipped++; return; }
+    const d = row.data;
+    let key = '';
+    if (jenis === 'transaksi') {
+      let kategoriId = d.kategori;
+      if (kategoriId === '__new__' || !kategoriId) {
+        const found = (k.kategori || []).find(c => c.jenis === d.jenis && String(c.nama || '').trim().toLowerCase() === String(d.kategoriNama || '').trim().toLowerCase());
+        if (found) kategoriId = found.id;
+        else {
+          kategoriId = uid('kat');
+          k.kategori.push({ id: kategoriId, nama: d.kategoriNama, jenis: d.jenis });
+          result.kategoriBaru++;
+        }
+      }
+      const payload = {
+        tanggal: d.tanggal, jenis: d.jenis, kategori: kategoriId, uraian: d.uraian,
+        jumlah: d.jumlah, metode: d.metode, sumber: d.sumber, catatan: d.catatan, petugasId: d.petugasId
+      };
+      const katName = keuKategoriNameById(k, kategoriId);
+      key = keuImportKeyFromData('transaksi', { ...d, kategoriNama: katName });
+      const existing = k.transaksi.find(rec => keuImportKey('transaksi', rec) === key);
+      if (existing) {
+        if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
+        else result.skipped++;
+      } else {
+        k.transaksi.push({ id: uid('trx'), ...payload });
+        result.added++;
+      }
+    } else if (jenis === 'kategori') {
+      const keyKat = keuImportKeyFromData('kategori', d);
+      const existing = k.kategori.find(rec => keuImportKey('kategori', rec) === keyKat);
+      if (existing) {
+        if (st.mode === 'update') { existing.nama = d.nama; result.updated++; }
+        else result.skipped++;
+      } else {
+        k.kategori.push({ id: uid('kat'), nama: d.nama, jenis: d.jenis });
+        result.added++;
+      }
+    } else if (jenis === 'aset') {
+      const keyAset = keuImportKeyFromData('aset', d);
+      const existing = k.aset.find(rec => keuImportKey('aset', rec) === keyAset);
+      const payload = { nama: d.nama, kategori: d.kategori, nilai: d.nilai, tanggalPerolehan: d.tanggalPerolehan, catatan: d.catatan };
+      if (existing) {
+        if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
+        else result.skipped++;
+      } else {
+        k.aset.push({ id: uid('aset'), ...payload });
+        result.added++;
+      }
+    } else {
+      const keyKew = keuImportKeyFromData('kewajiban', d);
+      const existing = k.kewajiban.find(rec => keuImportKey('kewajiban', rec) === keyKew);
+      const payload = { nama: d.nama, jumlah: d.jumlah, jatuhTempo: d.jatuhTempo, catatan: d.catatan };
+      if (existing) {
+        if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
+        else result.skipped++;
+      } else {
+        k.kewajiban.push({ id: uid('kew'), ...payload });
+        result.added++;
+      }
+    }
+  });
+  saveState();
+  st.preview = preview;
+  st.result = result;
+  st.rows = [];
+  renderApp();
+  toast(`Import ${m.label} selesai: ${result.added} ditambahkan, ${result.updated} diperbarui, ${result.skipped} dilewati, ${result.errors} error.${result.kategoriBaru ? ` ${result.kategoriBaru} kategori baru dibuat.` : ''}`);
+}
+function importPreviewKeuanganHTML() {
+  const st = importState.keu;
+  const m = KEU_IMPORT_META[st.jenis];
+  if (st.result) {
+    const r = st.result;
+    return `<div class="import-result">
+      <div class="import-result-head">${icon('check', 18)}<div><b>Import ${esc(m.label)} selesai</b><span>${r.added} ditambahkan · ${r.updated} diperbarui · ${r.skipped} dilewati · ${r.errors} error${r.kategoriBaru ? ` · ${r.kategoriBaru} kategori baru` : ''}</span></div></div>
+    </div>`;
+  }
+  if (!st.preview) return '';
+  const p = st.preview;
+  const rowsHtml = p.rows.map(row => {
+    const badgeCls = row.status === 'Error' ? 'red' : row.status === 'Dilewati' ? 'amber' : row.warnings.length ? 'teal' : 'green';
+    const notes = row.errors.concat(row.warnings);
+    return `<tr>
+      <td class="col-no">${row.rowNo}</td>
+      <td><span class="badge ${badgeCls}">${esc(row.status)}</span></td>
+      <td>${esc(row.ringkasan || '—')}</td>
+      <td class="import-note">${notes.length ? notes.map(n => `<span class="import-note-item ${row.errors.length && row.errors.includes(n) ? 'err' : ''}">${esc(n)}</span>`).join('') : '<span class="text-muted">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  const rejected = p.rows.filter(r => r.status === 'Error');
+  const rejectedHtml = rejected.length ? `<div class="form-note warn" style="margin-top:10px">${icon('alert', 15)}<div><b>${rejected.length} baris ditolak:</b> ${rejected.slice(0, 12).map(r => `#${r.rowNo} ${esc(r.errors.join('; '))}`).join(' · ')}${rejected.length > 12 ? ` · dan ${rejected.length - 12} lainnya` : ''}</div></div>` : '';
+  return `<div class="import-preview-head">
+      <div class="import-file-chip">${icon('file', 14)}<span>${esc(st.fileName)}</span></div>
+      <div class="import-preview-stats">
+        <span class="badge green">${p.siap} siap</span>
+        ${p.lewati ? `<span class="badge amber">${p.lewati} dilewati</span>` : ''}
+        ${p.error ? `<span class="badge red">${p.error} ditolak</span>` : ''}
+        ${p.peringatan ? `<span class="badge teal">${p.peringatan} peringatan</span>` : ''}
+        <span class="result-count">${p.total} baris</span>
+      </div>
+    </div>
+    <div class="table-wrap table-scroll" style="max-height:340px;margin-top:10px"><table class="table compact import-table">
+      <thead><tr><th class="col-no">#</th><th>Status</th><th>Ringkasan Baris</th><th>Catatan Validasi</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table></div>
+    ${rejectedHtml}
+    <div class="form-actions" style="margin-top:12px">
+      <button type="button" class="btn primary" onclick="confirmImportKeuangan()" ${(p.siap + p.lewati) ? '' : 'disabled'}>${icon('check', 15)} Impor Sekarang (${p.siap} baris)</button>
+      <button type="button" class="btn outline" onclick="batalImport('keu')">${icon('x', 15)} Batalkan</button>
+    </div>`;
+}
+
 PAGES.impor = {
   render() {
     const stS = importState.santri;
     const stP = importState.pengajar;
     const stH = importState.harian || { jenis: 'gabungan', mode: 'skip' };
+    const stK = importState.keu || { jenis: 'transaksi', mode: 'skip' };
     return `${pageHead('Import / Ekspor Data', 'Unduh template Excel (.xlsx), impor data santri dan pengajar dari Excel (.xlsx) atau CSV, ekspor data ke Excel/CSV, serta cadangkan dan pulihkan seluruh data melalui backup JSON. Halaman ini hanya untuk admin atau pengajar.', `<span class="portal-readonly">${icon('shield', 12)} Admin Only</span>`)}
       <div class="form-note section-gap">${icon('building', 15)}<div><b>Cabang aktif:</b> <b>${esc(getActiveBranch() ? getActiveBranch().nama : '—')}</b> (${esc(getActiveBranch() ? getActiveBranch().kode : '—')}). Import santri/pengajar dan ekspor Excel/CSV hanya berlaku untuk cabang aktif. ${isPusatSession() ? 'Backup JSON mencakup <b>seluruh cabang</b>.' : 'Backup JSON hanya mencakup <b>cabang ini</b>.'}</div></div>
       <div class="form-note section-gap">${icon('check', 15)}<div><b>Format Excel (.xlsx) — bisa langsung dibuka di Excel.</b> Template &amp; ekspor berformat <b>.xlsx</b> asli (kolom rapi, header tebal, tanggal teks dd/mm/yyyy) sehingga langsung terbuka benar di Excel. Tersedia juga opsi <b>CSV</b> ramah Excel Indonesia (pemisah titik koma, BOM UTF-8). Untuk impor, aplikasi membaca <b>.xlsx</b> buatan aplikasi ini, serta <b>.csv/.txt</b> (pemisah koma, titik koma, atau tab). Jika file .xlsx hasil edit Excel tidak dapat dibaca, simpan sebagai <b>CSV UTF-8</b> lalu unggah.</div></div>
@@ -9143,6 +9707,46 @@ PAGES.impor = {
           <span class="badge outline">${esc(formatDate(rekapTanggalValue()))}</span>
         </div>
         <div class="card-body">${rekapHarianHTML()}</div>
+      </section>
+
+      <section class="card import-card section-gap" style="margin-top:16px">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('wallet', 17)} Import Data Keuangan</h3><p class="card-sub">Impor massal transaksi kas (masuk &amp; keluar), kategori, aset tetap, dan kewajiban dari Excel (.xlsx) atau CSV. Khusus Pusat &amp; Admin Cabang untuk cabang aktif.</p></div>
+          <span class="badge outline">${(getKeuangan().transaksi || []).length} transaksi</span>
+        </div>
+        <div class="card-body">
+          <div class="import-toolbar" style="margin-bottom:10px">
+            <div style="min-width:220px">
+              <label class="label" for="importKeuJenis">Jenis Data Keuangan</label>
+              <select class="select" id="importKeuJenis" onchange="setKeuImportJenis(this.value)">
+                ${KEU_IMPORT_ORDER.map(k => `<option value="${k}"${stK.jenis === k ? ' selected' : ''}>${esc(KEU_IMPORT_META[k].label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field-hint" style="margin-bottom:8px"><b>Kolom template ${esc(KEU_IMPORT_META[stK.jenis].label)}:</b> ${esc(KEU_IMPORT_META[stK.jenis].headers.join(', '))}.</div>
+          <div class="import-toolbar">
+            <button type="button" class="btn soft" onclick="unduhTemplateKeuanganXLSX()">${icon('download', 15)} Unduh Template ${esc(KEU_IMPORT_META[stK.jenis].label)} (.xlsx)</button>
+            <button type="button" class="btn ghost sm" onclick="unduhTemplateKeuanganCSV()" title="CSV ramah Excel: pemisah titik koma, BOM UTF-8">${icon('download', 13)} CSV</button>
+            <button type="button" class="btn outline" onclick="unduhDataKeuanganXLSX()">${icon('download', 15)} Ekspor Data ${esc(KEU_IMPORT_META[stK.jenis].label)} (Excel)</button>
+            <button type="button" class="btn ghost sm" onclick="unduhDataKeuanganCSV()" title="CSV ramah Excel: pemisah titik koma, BOM UTF-8">${icon('download', 13)} CSV</button>
+          </div>
+          <div class="import-upload-row" style="margin-top:10px">
+            <label class="file-drop" for="importKeuFile">
+              ${icon('inbox', 18)}
+              <span><b>Pilih file Excel / CSV ${esc(KEU_IMPORT_META[stK.jenis].label)}</b><small>Format Excel (.xlsx) — bisa langsung dibuka di Excel · atau .csv / .txt</small></span>
+              <input id="importKeuFile" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" onchange="handleImportKeuanganFile(this)">
+            </label>
+            <div class="import-mode">
+              <label class="label" for="importKeuMode">Jika data sudah ada</label>
+              <select class="select" id="importKeuMode" onchange="onImportModeChange('keu', this.value)">
+                <option value="skip"${stK.mode !== 'update' ? ' selected' : ''}>Lewati baris (skip)</option>
+                <option value="update"${stK.mode === 'update' ? ' selected' : ''}>Perbarui data lama (update)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-hint" style="margin-top:8px">Baris ditolak jika tanggal tidak valid, jenis tidak dikenali (Masuk/Keluar), jumlah bukan angka &gt; 0, atau metode tidak dikenali. Jumlah boleh memakai pemisah ribuan (mis. 1.500.000). Kategori transaksi yang belum ada akan dibuat otomatis sesuai Jenis. Duplikat dideteksi per kombinasi tanggal, jenis, kategori, uraian, dan jumlah (transaksi); nama dan jenis (kategori); nama, tanggal perolehan, dan nilai (aset); nama, jumlah, dan jatuh tempo (kewajiban). Semua data langsung tersinkron ke Supabase setelah impor.</div>
+          <div id="importKeuPreview" class="import-preview">${importPreviewKeuanganHTML()}</div>
+        </div>
       </section>`;
   }
 };

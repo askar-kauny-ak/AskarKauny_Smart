@@ -10399,7 +10399,7 @@ function buildRaporHTML(data, meta) {
     </div>
 
     <div class="rp-foot">
-      <span>${APP_NAME} · ${esc(data.lembaga.nama)}${data.periodeLabel ? ` · ${esc(data.periodeLabel)}${data.periodeMulai && data.periodeSelesai ? ` (${esc(formatDate(data.periodeMulai))} – ${esc(formatDate(data.periodeSelesai))})` : ''}` : ''} · Dokumen dicetak dari aplikasi</span>
+      <span>${APP_NAME} · ${esc(data.lembaga.nama)}${data.periodeLabel ? ` · ${esc(data.periodeLabel)}${data.periodeMulai && data.periodeSelesai ? ` (${esc(formatDate(data.periodeMulai))} – ${esc(formatDate(data.periodeSelesai))})` : ''}` : ''}</span>
       <span>${terkunci ? `Snapshot terkunci ${esc(nomor)} · diterbitkan ${esc(formatDateTime(tanggalTerbit))}` : 'Draf langsung · belum diterbitkan'}</span>
     </div>
   </article>`;
@@ -11013,7 +11013,7 @@ PAGES.rapor = {
               <option value="Genap"${perCfg.semester === 'Genap' ? ' selected' : ''}>Genap (1 Jan – 30 Jun)</option>
             </select></div>` : ''}
         </div>
-        <div class="field-hint" style="margin-top:8px">Rentang: <b>${esc(formatDate(per.mulai))} – ${esc(formatDate(per.selesai))}</b>. Data setoran, murojaah, tasmi, tilawah, absensi, dan juz lulus pada pratinjau rapor dihitung dalam rentang ini; penilaian tetap memakai nilai semester yang tersimpan.</div>
+        <div class="field-hint" style="margin-top:8px">Rentang: <b>${esc(formatDate(per.mulai))} – ${esc(formatDate(per.selesai))}</b></div>
       </div>
     </section>`;
 
@@ -11038,7 +11038,7 @@ PAGES.rapor = {
       </tr>`;
     }).join('');
     const massalPanel = `<section class="card section-gap">
-      <div class="card-head"><div><h3 class="card-title">${icon('print', 17)} Cetak &amp; Unduh Massal</h3><p class="card-sub">Periode aktif: <b>${esc(per.label)}</b>. Jika snapshot berstatus Diterbitkan untuk periode ini sudah ada, datanya dipakai; jika belum, rapor dibuat dari data live periode ini.</p></div><span class="badge outline">${selectedCount} dipilih</span></div>
+      <div class="card-head"><div><h3 class="card-title">${icon('print', 17)} Cetak &amp; Unduh Massal</h3><p class="card-sub">Periode aktif: <b>${esc(per.label)}</b></p></div><span class="badge outline">${selectedCount} dipilih</span></div>
       <div class="card-body">
         <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
           ${isPusat ? `<div style="min-width:180px"><label class="label" for="raporMassalCabang">Cabang</label><select class="select" id="raporMassalCabang" onchange="raporSetMassal({cabang:this.value})">${massalCabangOpts}</select></div>` : ''}

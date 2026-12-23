@@ -3692,6 +3692,8 @@ function renderApp() {
   content.innerHTML = page.render();
   if (_cloudSyncError) {
     content.insertAdjacentHTML('afterbegin', `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Perubahan terakhir gagal disimpan ke Supabase.</b> ${esc(_cloudSyncError)}<br><span style="font-size:11.5px">Data di layar bisa kembali ke versi lama setelah halaman dimuat ulang. Periksa pesan di atas (mis. kolom/tabel belum ada di database) lalu simpan ulang setelah diperbaiki.</span></div></div>`);
+  } else if (_cloudSchemaNotes.length) {
+    content.insertAdjacentHTML('afterbegin', `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Sebagian kolom baru belum ada di database.</b> ${esc(_cloudSchemaNotes.join(' '))} Data tetap tersimpan pada kolom yang tersedia.</div></div>`);
   }
   if (typeof page.bind === 'function') page.bind();
   renderFooter();
@@ -16322,6 +16324,7 @@ let _publicBranchRows = [];
 let _publicBranchesError = '';
 let _cloudBusy = false;
 let _cloudSyncError = '';
+let _cloudSchemaNotes = [];
 
 const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
@@ -16730,6 +16733,26 @@ function chunkArray(arr, size) {
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
   return out;
 }
+/* Upsert yang tahan kolom belum ada di database: bila Supabase melaporkan kolom
+   tidak ditemukan (mis. SQL 06 belum dijalankan), kolom itu dilepas lalu dicoba ulang. */
+async function cloudUpsertTolerant(table, rows, pk) {
+  let data = rows.map(r => ({ ...r }));
+  const dropped = new Set();
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const { error } = await sbClient.from(table).upsert(data, { onConflict: pk });
+    if (!error) return { error: null, dropped: Array.from(dropped) };
+    const msg = String(error.message || '');
+    const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)" of relation/i) || msg.match(/column ([a-zA-Z0-9_]+) does not exist/i);
+    if (m && m[1] && !dropped.has(m[1]) && data.every(r => Object.prototype.hasOwnProperty.call(r, m[1]))) {
+      dropped.add(m[1]);
+      data = data.map(r => { const c = { ...r }; delete c[m[1]]; return c; });
+      continue;
+    }
+    return { error, dropped: Array.from(dropped) };
+  }
+  return { error: { message: 'Gagal menyimpan setelah beberapa percobaan.' }, dropped: Array.from(dropped) };
+}
+
 async function syncBranch(branchId) {
   if (!sbClient || !session || !isStaffSession()) return [];
   if (!branchId || branchId === ALL_BRANCH_ID) return [];
@@ -16768,8 +16791,12 @@ async function syncBranch(branchId) {
             if (error) throw error;
           }
         } else {
-          const { error } = await sbClient.from(table).upsert(chunk, { onConflict: pk });
-          if (error) throw error;
+          const res = await cloudUpsertTolerant(table, chunk, pk);
+          if (res.error) throw res.error;
+          if (res.dropped && res.dropped.length) {
+            const note = `Kolom ${res.dropped.join(', ')} belum ada di tabel ${table} — jalankan SQL terbaru di Supabase.`;
+            if (!_cloudSchemaNotes.includes(note)) _cloudSchemaNotes.push(note);
+          }
         }
       }
       toUpsert.forEach(r => after.set(String(r[pk]), JSON.stringify(r)));

@@ -1300,6 +1300,29 @@ const KATEGORI_DEFAULT_KEUANGAN = [
   { id: 'kk-lain', nama: 'Lain-lain', jenis: 'keluar' }
 ];
 const KEU_METODE = ['tunai', 'transfer', 'lainnya'];
+
+/* ---------- Jenjang Level Santri (6 Level + Takhassus) ---------- */
+const LEVEL_LIST = ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 6','Takhassus'];
+function normalizeLevel(v) {
+  const s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  if (!s) return 'Level 1';
+  if (s === 'takhassus' || s === 'takhasus') return 'Takhassus';
+  const m = s.match(/^(?:level|lev|lvl|kelas)?\s*([1-6])$/);
+  if (m) return `Level ${m[1]}`;
+  return LEVEL_LIST.includes(String(v)) ? String(v) : 'Level 1';
+}
+function levelIndex(level) { return LEVEL_LIST.indexOf(normalizeLevel(level)); }
+function nextLevel(level) {
+  const i = levelIndex(level);
+  return (i >= 0 && i < LEVEL_LIST.length - 1) ? LEVEL_LIST[i + 1] : null;
+}
+function levelBadge(level) {
+  const lv = normalizeLevel(level);
+  const map = { 'Level 1': 'gray', 'Level 2': 'teal', 'Level 3': 'blue', 'Level 4': 'green', 'Level 5': 'amber', 'Level 6': 'red', 'Takhassus': 'purple' };
+  const cls = map[lv] || 'gray';
+  const gold = lv === 'Takhassus' ? ' style="background:linear-gradient(135deg,#f59e0b,#7c3aed);color:#fff;border:0"' : '';
+  return `<span class="badge ${cls}"${gold}>${esc(lv)}</span>`;
+}
 const PREDIKAT_WARNA = ['green', 'teal', 'blue', 'amber', 'red', 'purple', 'gray'];
 const PREDIKAT_WARNA_LABEL = { green: 'Hijau', teal: 'Teal', blue: 'Biru', amber: 'Kuning', red: 'Merah', purple: 'Ungu', gray: 'Abu-abu' };
 
@@ -1696,7 +1719,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
@@ -1759,6 +1782,30 @@ function normalizeState(s) {
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
     x.aktif = (x.keterangan === 'Aktif');
   });
+  /* Normalisasi level halaqah & santri (default 'Level 1'). */
+  s.halaqah.forEach(h => {
+    h.level = normalizeLevel(h.level || h.tingkat);
+    if (!h.tingkat) h.tingkat = h.level;
+  });
+  const halLevelById = new Map(s.halaqah.map(h => [h.id, h.level]));
+  s.santri.forEach(x => {
+    if (!LEVEL_LIST.includes(x.level)) {
+      x.level = halLevelById.get(x.halaqahId) || 'Level 1';
+    } else {
+      x.level = normalizeLevel(x.level);
+    }
+  });
+  s.riwayatLevel = (s.riwayatLevel || []).filter(r => r && typeof r === 'object').map((r, i) => ({
+    id: r.id || uid('riw'),
+    santriId: r.santriId || '',
+    dariLevel: r.dariLevel ? normalizeLevel(r.dariLevel) : '',
+    keLevel: r.keLevel ? normalizeLevel(r.keLevel) : '',
+    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    tahunAjaran: String(r.tahunAjaran || ''),
+    tanggal: /^\d{4}-\d{2}-\d{2}$/.test(String(r.tanggal || '')) ? String(r.tanggal) : todayISO(),
+    catatan: String(r.catatan || ''),
+    dibuatOleh: String(r.dibuatOleh || '')
+  }));
   s.pengajar.forEach(x => {
     if (x.jabatan === undefined) x.jabatan = '';
     if (x.alamat === undefined) x.alamat = '';
@@ -2105,9 +2152,9 @@ function seedState() {
   ];
 
   const halaqah = [
-    { id: 'h1', nama: 'Halaqah Abu Bakar', pengajarId: 'p1', tingkat: 'Kelas 7', ruang: 'Masjid Lantai 1', jadwal: 'Senin–Kamis, 07.00–08.30' },
-    { id: 'h2', nama: 'Halaqah Umar bin Khattab', pengajarId: 'p2', tingkat: 'Kelas 8', ruang: 'Ruang Tahfidz B', jadwal: 'Senin–Kamis, 08.30–10.00' },
-    { id: 'h3', nama: 'Halaqah Utsman bin Affan', pengajarId: 'p3', tingkat: 'Kelas 9', ruang: 'Ruang Tahfidz C', jadwal: 'Senin–Kamis, 10.00–11.30' }
+    { id: 'h1', nama: 'Halaqah Abu Bakar', pengajarId: 'p1', tingkat: 'Level 1', level: 'Level 1', ruang: 'Masjid Lantai 1', jadwal: 'Senin–Kamis, 07.00–08.30' },
+    { id: 'h2', nama: 'Halaqah Umar bin Khattab', pengajarId: 'p2', tingkat: 'Level 2', level: 'Level 2', ruang: 'Ruang Tahfidz B', jadwal: 'Senin–Kamis, 08.30–10.00' },
+    { id: 'h3', nama: 'Halaqah Utsman bin Affan', pengajarId: 'p3', tingkat: 'Level 3', level: 'Level 3', ruang: 'Ruang Tahfidz C', jadwal: 'Senin–Kamis, 10.00–11.30' }
   ];
 
   const wali = [
@@ -2403,7 +2450,7 @@ function buildBranchDataset(cfg) {
   }));
   const halaqah = cfg.halaqah.map((h, i) => ({
     id: `${cfg.id}-h${i + 1}`, nama: h.nama, pengajarId: pengajar[Math.min(i, pengajar.length - 1)].id,
-    tingkat: h.tingkat, ruang: h.ruang || '', jadwal: h.jadwal || 'Senin–Kamis, 07.30–09.00'
+    tingkat: h.level || h.tingkat, level: normalizeLevel(h.level || h.tingkat), ruang: h.ruang || '', jadwal: h.jadwal || 'Senin–Kamis, 07.30–09.00'
   }));
   const wali = cfg.wali.map((w, i) => ({
     id: `${cfg.id}-w${i + 1}`, nama: w.nama, hubungan: w.hubungan, telepon: w.telepon,
@@ -2413,7 +2460,8 @@ function buildBranchDataset(cfg) {
     id: `${cfg.id}-s${i + 1}`, nis: s.nis, nama: s.nama, jenisKelamin: s.jk, tempatLahir: s.tempatLahir || 'Garut',
     tanggalLahir: s.tanggalLahir || `2012-0${(i % 9) + 1}-1${(i % 8) + 1}`, kelas: s.kelas,
     halaqahId: halaqah[Math.min(s.halaqahIdx, halaqah.length - 1)].id, waliId: wali[Math.min(s.waliIdx, wali.length - 1)].id,
-    alamat: s.alamat || cfg.alamat, targetJuz: s.targetJuz
+    alamat: s.alamat || cfg.alamat, targetJuz: s.targetJuz,
+    level: halaqah[Math.min(s.halaqahIdx, halaqah.length - 1)].level
   }));
   const juzSample = {
     30: [['An-Naba', 1, 20], ['An-Nazi\'at', 1, 26]],
@@ -2596,8 +2644,8 @@ const BRANCH_SEEDS = [
       { nip: '199507222020012006', nama: 'Ustadzah Salma Kamila, S.Pd', jk: 'P', jabatan: 'Guru Tahfidz', bidang: 'Tahfidz & Tahsin', telepon: '0813-7000-2002', kodeGuru: '173205' }
     ],
     halaqah: [
-      { nama: 'Halaqah Wanaraja A', tingkat: 'Kelas 7', ruang: 'Ruang Tahfidz 1' },
-      { nama: 'Halaqah Wanaraja B', tingkat: 'Kelas 8', ruang: 'Ruang Tahfidz 2' }
+      { nama: 'Halaqah Wanaraja A', tingkat: 'Level 1', level: 'Level 1', ruang: 'Ruang Tahfidz 1' },
+      { nama: 'Halaqah Wanaraja B', tingkat: 'Level 2', level: 'Level 2', ruang: 'Ruang Tahfidz 2' }
     ],
     wali: [
       { nama: 'Rina Marlina', hubungan: 'Ibu', telepon: '0812-8000-3001', kodeAkses: '512804' },
@@ -2627,8 +2675,8 @@ const BRANCH_SEEDS = [
       { nip: '199704182021011008', nama: 'Ustadz Rahmat Hidayat, Lc', jk: 'L', jabatan: 'Guru Tahfidz', bidang: 'Tahfidz & Bahasa Arab', telepon: '0813-7100-2002', kodeGuru: '244948' }
     ],
     halaqah: [
-      { nama: 'Halaqah Karangpawitan A', tingkat: 'Kelas 7', ruang: 'Ruang Tahfidz A' },
-      { nama: 'Halaqah Karangpawitan B', tingkat: 'Kelas 9', ruang: 'Ruang Tahfidz B' }
+      { nama: 'Halaqah Karangpawitan A', tingkat: 'Level 1', level: 'Level 1', ruang: 'Ruang Tahfidz A' },
+      { nama: 'Halaqah Karangpawitan B', tingkat: 'Level 3', level: 'Level 3', ruang: 'Ruang Tahfidz B' }
     ],
     wali: [
       { nama: 'Euis Komariah', hubungan: 'Ibu', telepon: '0812-8100-4001', kodeAkses: '567319' },
@@ -2996,6 +3044,14 @@ const ui = {
   alumniTab: 'Lulus',
   alumniSearch: '',
   alumniHalaqah: '',
+  kenLevelAsal: 'Level 1',
+  kenJenis: 'naik',
+  kenLevelTujuan: '',
+  kenTahunAjaran: '',
+  kenHalaqah: '',
+  kenCatatan: '',
+  kenExclude: {},
+  kenRiwayatTA: 'all',
   setoranSearch: '',
   murojaahSearch: '',
   tasmiSearch: '',
@@ -3195,7 +3251,7 @@ function confirmModal(opts) {
 /* ---------- Peran, izin, dan navigasi ---------- */
 const NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard'], ['cabang', 'Manajemen Cabang', 'building']] },
-  { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
+  { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['kenaikan_level', 'Kenaikan Level', 'target'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
@@ -3209,7 +3265,7 @@ const GURU_NAV_GROUPS = [
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
-  { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
+  { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['kenaikan_level', 'Kenaikan Level', 'target'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
@@ -3250,7 +3306,7 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3287,7 +3343,7 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
-  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif',
+  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru',
   keuangan: 'Keuangan', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
@@ -3969,7 +4025,8 @@ PAGES.dashboard = {
           </table></div>
         </div>
       </section>`;
-    })() : ''}`;
+    })() : ''}
+    ${dashboardLevelRekapHTML()}`;
   }
 };
 
@@ -4188,7 +4245,7 @@ function santriTableHTML() {
     return emptyState('search', 'Santri tidak ditemukan', `Tidak ada santri dengan status ${esc(ui.santriStatus || 'Aktif')} pada filter ini. Gunakan tab status lain atau menu Alumni & Santri Nonaktif.`, `<button type="button" class="btn soft sm" onclick="resetSantriFilter()">Reset Filter</button>`);
   }
   return `<div class="table-wrap table-scroll"><table class="table" style="min-width:900px">
-    <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Halaqah</th>${(ui.santriStatus || 'Aktif') === 'Semua' ? '<th>Keterangan</th>' : ''}<th>Wali Santri</th><th>Target</th><th style="text-align:right">Aksi</th></tr></thead>
+    <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Level</th><th>Halaqah</th>${(ui.santriStatus || 'Aktif') === 'Semua' ? '<th>Keterangan</th>' : ''}<th>Wali Santri</th><th>Target</th><th style="text-align:right">Aksi</th></tr></thead>
     <tbody>${rows.map((s, i) => {
       const h = getHalaqah(s.halaqahId);
       const w = getWali(s.waliId);
@@ -4197,6 +4254,7 @@ function santriTableHTML() {
         <td><span class="mono">${esc(s.nis)}</span></td>
         <td><div class="person">${avatarHTML(s.nama)}<div class="person-text"><div class="person-name">${esc(s.nama)}</div><div class="person-sub">${s.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'}</div></div></div></td>
         <td><span class="badge gray">${esc(s.kelas)}</span></td>
+        <td>${levelBadge(s.level)}</td>
         <td>${h ? esc(h.nama) : '<span class="text-muted">—</span>'}</td>
         ${(ui.santriStatus || 'Aktif') === 'Semua' ? `<td>${keteranganBadgeHTML(s.keterangan || 'Aktif')}</td>` : ''}
         <td>${w ? `<div>${esc(w.nama)}</div><span class="sub">${esc(w.hubungan)} · ${esc(w.telepon || '—')}</span>` : '<span class="text-muted">—</span>'}</td>
@@ -4318,6 +4376,12 @@ function toggleNewWali(value) {
   box.querySelectorAll('input, select').forEach(el => { el.required = show; });
   if (show) { const f = document.getElementById('newWaliNama'); if (f) f.focus(); }
 }
+function syncSantriLevelFromHalaqah(halaqahId) {
+  const sel = document.getElementById('sanLevel');
+  if (!sel) return;
+  const h = getHalaqah(halaqahId);
+  if (h) sel.value = normalizeLevel(h.level || h.tingkat);
+}
 function toggleKeteranganFields(value) {
   const ket = ['Aktif','Lulus','Keluar','Pindah'].includes(value) ? value : 'Aktif';
   const hint = document.getElementById('sanKeteranganHint');
@@ -4328,7 +4392,8 @@ function openSantriModal(id) {
   if (id && !getSantri(id)) { toast('Santri tersebut di luar lingkup halaqah yang Anda bimbing.', 'error'); return; }
   const existing = id ? getSantri(id) : null;
   const scopedHalDefault = guruScopedHalaqah();
-  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: scopedHalDefault[0] ? scopedHalDefault[0].id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1, keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '' };
+  const defaultHal = scopedHalDefault[0] || null;
+  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: defaultHal ? defaultHal.id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1, keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: defaultHal ? normalizeLevel(defaultHal.level || defaultHal.tingkat) : 'Level 1' };
   const waliValue = existing ? existing.waliId : (state.wali[0] ? state.wali[0].id : '__new__');
   const isNewWali = waliValue === '__new__';
   const waliOpts = state.wali.map(w => `<option value="${w.id}"${w.id === waliValue ? ' selected' : ''}>${esc(w.nama)} (${esc(w.hubungan)})</option>`).join('') + `<option value="__new__"${isNewWali ? ' selected' : ''}>+ Tambah wali baru...</option>`;
@@ -4342,7 +4407,8 @@ function openSantriModal(id) {
       <div><label class="label" for="sanNama">Nama Lengkap <span class="req">*</span></label><input class="input" id="sanNama" name="nama" type="text" required maxlength="80" value="${esc(s.nama)}" placeholder="Nama santri"></div>
       <div><label class="label" for="sanJK">Jenis Kelamin <span class="req">*</span></label><select class="select" id="sanJK" name="jenisKelamin" required><option value="L"${s.jenisKelamin !== 'P' ? ' selected' : ''}>Laki-laki</option><option value="P"${s.jenisKelamin === 'P' ? ' selected' : ''}>Perempuan</option></select></div>
       <div><label class="label" for="sanKelas">Kelas <span class="req">*</span></label><input class="input" id="sanKelas" name="kelas" type="text" required maxlength="20" value="${esc(s.kelas)}" placeholder="Contoh: 7A"></div>
-      <div><label class="label" for="sanHalaqah">Halaqah <span class="req">*</span></label><select class="select" id="sanHalaqah" name="halaqahId" required>${guruScopedHalaqah().length ? halaqahOpts : '<option value="">Belum ada halaqah</option>'}</select></div>
+      <div><label class="label" for="sanHalaqah">Halaqah <span class="req">*</span></label><select class="select" id="sanHalaqah" name="halaqahId" required onchange="syncSantriLevelFromHalaqah(this.value)">${guruScopedHalaqah().length ? halaqahOpts : '<option value="">Belum ada halaqah</option>'}</select></div>
+      <div><label class="label" for="sanLevel">Level / Jenjang <span class="req">*</span></label><select class="select" id="sanLevel" name="level" required>${LEVEL_LIST.map(lv => `<option value="${lv}"${normalizeLevel(s.level) === lv ? ' selected' : ''}>${lv}</option>`).join('')}</select><div class="field-hint">Default mengikuti level halaqah; dapat diubah manual.</div></div>
       <div><label class="label" for="sanTarget">Target Hafalan <span class="req">*</span></label><input class="input" id="sanTarget" name="targetJuz" type="number" required min="1" max="30" step="1" value="${Number(s.targetJuz) || 1}"><div class="field-hint">Jumlah juz yang ditargetkan (1–30 juz).</div></div>
       <div><label class="label" for="sanTempatLahir">Tempat Lahir</label><input class="input" id="sanTempatLahir" name="tempatLahir" type="text" maxlength="60" value="${esc(s.tempatLahir || '')}" placeholder="Contoh: Garut"></div>
       <div><label class="label" for="sanTanggalLahir">Tanggal Lahir</label><input class="input" id="sanTanggalLahir" name="tanggalLahir" type="date" value="${esc(s.tanggalLahir || '')}"></div>
@@ -4389,7 +4455,8 @@ function openSantriModal(id) {
         nis, nama, jenisKelamin: String(fd.get('jenisKelamin') || 'L'), tempatLahir: String(fd.get('tempatLahir') || '').trim(),
         tanggalLahir: String(fd.get('tanggalLahir') || '').trim(), kelas, halaqahId, waliId,
         alamat: String(fd.get('alamat') || '').trim(), targetJuz,
-        keterangan, keteranganTanggal, keteranganCatatan, aktif: keterangan === 'Aktif'
+        keterangan, keteranganTanggal, keteranganCatatan, aktif: keterangan === 'Aktif',
+        level: normalizeLevel(fd.get('level') || (getHalaqah(halaqahId) ? (getHalaqah(halaqahId).level || getHalaqah(halaqahId).tingkat) : 'Level 1'))
       };
       const prevKet = existing ? (existing.keterangan || 'Aktif') : null;
       if (existing) Object.assign(existing, data); else state.santri.push({ id: uid('san'), ...data });
@@ -4938,7 +5005,7 @@ PAGES.halaqah = {
             <div class="halaqah-icon">${icon('layers', 19)}</div>
             <div style="min-width:0;flex:1">
               <h3>${esc(h.nama)}</h3>
-              <p>${esc(h.tingkat || 'Tingkat belum diisi')}${h.ruang ? ` · ${esc(h.ruang)}` : ''}</p>
+              <p>${levelBadge(h.level || h.tingkat)} ${esc(h.tingkat || '')}${h.ruang ? ` · ${esc(h.ruang)}` : ''}</p>
             </div>
             <span class="badge ${anggota.length ? 'green' : 'gray'}">${anggota.length} santri</span>
           </div>
@@ -4971,7 +5038,7 @@ function openHalaqahModal(id) {
   if (!requirePerm('manage_halaqah')) return;
   if (id && !getHalaqah(id)) { toast('Halaqah tersebut di luar lingkup yang Anda bimbing.', 'error'); return; }
   const existing = id ? getHalaqah(id) : null;
-  const h = existing || { nama: '', pengajarId: state.pengajar[0] ? state.pengajar[0].id : '', tingkat: '', ruang: '', jadwal: '' };
+  const h = existing || { nama: '', pengajarId: state.pengajar[0] ? state.pengajar[0].id : '', tingkat: 'Level 1', level: 'Level 1', ruang: '', jadwal: '' };
   openModal({
     title: existing ? 'Edit Halaqah' : 'Tambah Halaqah',
     subtitle: 'Halaqah menentukan pembimbing default saat mencatat setoran dan absensi.',
@@ -4979,18 +5046,18 @@ function openHalaqahModal(id) {
     body: `<div class="form-grid">
       <div class="full"><label class="label" for="halNama">Nama Halaqah <span class="req">*</span></label><input class="input" id="halNama" name="nama" type="text" required maxlength="70" value="${esc(h.nama)}" placeholder="Contoh: Halaqah Abu Bakar"></div>
       <div><label class="label" for="halPengajar">Pembimbing <span class="req">*</span></label><select class="select" id="halPengajar" name="pengajarId" required>${state.pengajar.length ? state.pengajar.map(p => `<option value="${p.id}"${p.id === h.pengajarId ? ' selected' : ''}>${esc(p.nama)}</option>`).join('') : '<option value="">Belum ada pengajar</option>'}</select></div>
-      <div><label class="label" for="halTingkat">Tingkat / Jenjang <span class="req">*</span></label><input class="input" id="halTingkat" name="tingkat" type="text" required maxlength="30" value="${esc(h.tingkat || '')}" placeholder="Contoh: Kelas 7"></div>
+      <div><label class="label" for="halLevel">Level / Jenjang <span class="req">*</span></label><select class="select" id="halLevel" name="level" required>${LEVEL_LIST.map(lv => `<option value="${lv}"${normalizeLevel(h.level || h.tingkat) === lv ? ' selected' : ''}>${lv}</option>`).join('')}</select><div class="field-hint">Tingkat halaqah mengikuti level yang dipilih.</div></div>
       <div><label class="label" for="halRuang">Ruang</label><input class="input" id="halRuang" name="ruang" type="text" maxlength="50" value="${esc(h.ruang || '')}" placeholder="Contoh: Ruang Tahfidz B"></div>
       <div><label class="label" for="halJadwal">Jadwal</label><input class="input" id="halJadwal" name="jadwal" type="text" maxlength="70" value="${esc(h.jadwal || '')}" placeholder="Senin–Kamis, 07.00–08.30"></div>
     </div>`,
     onSubmit(fd) {
       const nama = String(fd.get('nama') || '').trim();
       const pengajarId = String(fd.get('pengajarId') || '');
-      const tingkat = String(fd.get('tingkat') || '').trim();
-      if (!nama || !tingkat) throw new Error('Nama halaqah dan tingkat wajib diisi.');
+      const level = normalizeLevel(fd.get('level') || 'Level 1');
+      if (!nama) throw new Error('Nama halaqah wajib diisi.');
       if (!getPengajar(pengajarId)) throw new Error('Pilih pembimbing yang tersedia. Tambahkan pengajar terlebih dahulu bila belum ada.');
       if (state.halaqah.some(x => x.nama.toLowerCase() === nama.toLowerCase() && (!existing || x.id !== existing.id))) throw new Error(`Nama halaqah "${nama}" sudah digunakan.`);
-      const data = { nama, pengajarId, tingkat, ruang: String(fd.get('ruang') || '').trim(), jadwal: String(fd.get('jadwal') || '').trim() };
+      const data = { nama, pengajarId, tingkat: level, level, ruang: String(fd.get('ruang') || '').trim(), jadwal: String(fd.get('jadwal') || '').trim() };
       if (existing) Object.assign(existing, data); else state.halaqah.push({ id: uid('hal'), ...data });
       saveState();
       renderApp();
@@ -7108,10 +7175,10 @@ PAGES.penilaian = {
 const IMPORT_TEMPLATES = {
   santri: {
     file: 'template-data-santri.xlsx',
-    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan'],
+    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Level'],
     rows: [
-      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif'],
-      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif']
+      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif', 'Level 1'],
+      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif', 'Level 2']
     ]
   },
   pengajar: {
@@ -7580,7 +7647,7 @@ const importState = {
 
 /* ---------- Template & ekspor ---------- */
 const XLSX_WIDTHS = {
-  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12],
+  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12, 12],
   pengajar: [20, 28, 12, 16, 24, 16, 28],
   wali: [22, 16, 28, 12, 28, 12, 36]
 };
@@ -7588,7 +7655,7 @@ function barisDataSantriExcel() {
   return state.santri.map(s => {
     const h = getHalaqah(s.halaqahId);
     const w = getWali(s.waliId);
-    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif'];
+    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif', s.level || 'Level 1'];
   });
 }
 function barisDataPengajarExcel() {
@@ -7748,7 +7815,8 @@ function buildSantriPreview(rows, mode) {
         nis, nama, jenisKelamin: jk || 'L', tempatLahir: String(r.tempatLahir || '').trim(),
         tanggalLahir: normalizeTanggal(r.tanggalLahir), kelas, halaqahName, waliName, waliHp,
         alamat: String(r.alamat || '').trim(), targetJuz: Number.isInteger(target) && target >= 1 && target <= 30 ? target : 1,
-        keterangan: (() => { const v = String(r.keterangan || '').trim().toLowerCase(); if (v === 'lulus') return 'Lulus'; if (v === 'keluar' || v === 'nonaktif') return 'Keluar'; if (v === 'pindah') return 'Pindah'; return 'Aktif'; })()
+        keterangan: (() => { const v = String(r.keterangan || '').trim().toLowerCase(); if (v === 'lulus') return 'Lulus'; if (v === 'keluar' || v === 'nonaktif') return 'Keluar'; if (v === 'pindah') return 'Pindah'; return 'Aktif'; })(),
+        level: r.level ? normalizeLevel(r.level) : ''
       }
     });
   });
@@ -7811,7 +7879,8 @@ function rowsFromSantriCSV(parsed) {
     waliHp: colIndex(map, ['No HP Wali', 'HP Wali', 'No HP', 'Telepon Wali']),
     alamat: colIndex(map, ['Alamat', 'Alamat Santri']),
     targetJuz: colIndex(map, ['Target Juz', 'Target', 'Target Hafalan']),
-    keterangan: colIndex(map, ['Keterangan', 'Status Santri', 'Status'])
+    keterangan: colIndex(map, ['Keterangan', 'Status Santri', 'Status']),
+    level: colIndex(map, ['Level', 'Jenjang', 'Level Santri'])
   };
   if (idx.nis < 0 || idx.nama < 0) return { header, rows: [], missingRequired: true };
   const rows = parsed.slice(1).map(r => ({
@@ -7819,7 +7888,7 @@ function rowsFromSantriCSV(parsed) {
     tempatLahir: cell(r, idx.tempatLahir), tanggalLahir: cell(r, idx.tanggalLahir),
     kelas: cell(r, idx.kelas), halaqah: cell(r, idx.halaqah), waliNama: cell(r, idx.waliNama),
     waliHp: cell(r, idx.waliHp), alamat: cell(r, idx.alamat), targetJuz: cell(r, idx.targetJuz),
-    keterangan: cell(r, idx.keterangan)
+    keterangan: cell(r, idx.keterangan), level: cell(r, idx.level)
   }));
   return { header, rows };
 }
@@ -8031,7 +8100,8 @@ function confirmImportSantri() {
     const payload = {
       nis: d.nis, nama: d.nama, jenisKelamin: d.jenisKelamin, tempatLahir: d.tempatLahir,
       tanggalLahir: d.tanggalLahir, kelas, halaqahId: h.id, waliId: w.id, alamat: d.alamat, targetJuz: d.targetJuz,
-      keterangan: ketImport, aktif: ketImport === 'Aktif'
+      keterangan: ketImport, aktif: ketImport === 'Aktif',
+      level: d.level ? normalizeLevel(d.level) : normalizeLevel(h.level || h.tingkat)
     };
     if (existing) {
       if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
@@ -12643,6 +12713,7 @@ PAGES.alumni = {
         <td><span class="mono">${esc(s.nis)}</span></td>
         <td><div class="person">${avatarHTML(s.nama)}<div class="person-text"><div class="person-name">${esc(s.nama)}</div><div class="person-sub">${s.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'}</div></div></div></td>
         <td><span class="badge gray">${esc(s.kelas || '—')}</span></td>
+        <td>${levelBadge(s.level)}</td>
         <td>${h ? esc(h.nama) : '<span class="text-muted">—</span>'}</td>
         <td>${keteranganBadgeHTML(s.keterangan || 'Keluar')}</td>
         <td class="nowrap">${s.keteranganTanggal ? esc(formatDate(s.keteranganTanggal)) : '—'}</td>
@@ -12670,7 +12741,7 @@ PAGES.alumni = {
           </div>
           <div style="margin-top:12px">
             ${rows.length ? `<div class="table-wrap table-scroll"><table class="table" style="min-width:980px">
-              <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Halaqah</th><th>Keterangan</th><th>Tanggal Keterangan</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead>
+              <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Level</th><th>Halaqah</th><th>Keterangan</th><th>Tanggal Keterangan</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead>
               <tbody>${rowsHtml}</tbody>
             </table></div>` : emptyState('users', `Belum ada santri ${tab === 'Semua' ? 'nonaktif' : esc(tab)}`, 'Ubah status santri melalui tombol Edit di Data Santri (Keterangan/Status: Lulus, Keluar, atau Pindah).', '', true)}
           </div>
@@ -12678,6 +12749,398 @@ PAGES.alumni = {
       </div>`;
   }
 };
+
+/* ==========================================================================
+   KENAIKAN LEVEL & TAHUN AJARAN BARU
+   ========================================================================== */
+function kenTahunDefault() {
+  const lem = (typeof getActiveLembaga === 'function') ? getActiveLembaga() : null;
+  const ta = (lem && lem.tahunAjaran) ? String(lem.tahunAjaran) : ACADEMIC_YEAR;
+  const m = ta.match(/(\d{4})\s*[\/\-]\s*(\d{4})/);
+  if (!m) return ta;
+  return `${Number(m[1]) + 1}/${Number(m[2]) + 1}`;
+}
+function kenCfg() {
+  if (!LEVEL_LIST.includes(ui.kenLevelAsal)) ui.kenLevelAsal = 'Level 1';
+  if (!['naik','tinggal','lulus'].includes(ui.kenJenis)) ui.kenJenis = 'naik';
+  if (!ui.kenTahunAjaran) ui.kenTahunAjaran = kenTahunDefault();
+  if (ui.kenHalaqah === undefined) ui.kenHalaqah = '';
+  if (ui.kenCatatan === undefined) ui.kenCatatan = '';
+  if (!ui.kenExclude || typeof ui.kenExclude !== 'object') ui.kenExclude = {};
+  if (!ui.kenRiwayatTA) ui.kenRiwayatTA = 'all';
+  const asal = ui.kenLevelAsal;
+  let tujuan;
+  if (ui.kenJenis === 'tinggal') tujuan = asal;
+  else if (ui.kenJenis === 'lulus') tujuan = 'Lulus';
+  else {
+    const auto = nextLevel(asal);
+    if (ui.kenLevelTujuan && LEVEL_LIST.includes(ui.kenLevelTujuan)) tujuan = ui.kenLevelTujuan;
+    else tujuan = auto || asal;
+  }
+  return { asal, jenis: ui.kenJenis, tujuan, tahunAjaran: String(ui.kenTahunAjaran || '').trim(), halaqah: ui.kenHalaqah, catatan: String(ui.kenCatatan || '').trim(), exclude: ui.kenExclude };
+}
+function kenSantriAsal() {
+  const cfg = kenCfg();
+  const list = (typeof scopedSantriSemua === 'function' ? scopedSantriSemua() : (state.santri || []))
+    .filter(s => isSantriAktif(s) && normalizeLevel(s.level) === cfg.asal);
+  return list.filter(s => !cfg.halaqah || s.halaqahId === cfg.halaqah)
+    .sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || '')));
+}
+function kenSetAsal(v) { ui.kenLevelAsal = normalizeLevel(v); ui.kenLevelTujuan = ''; ui.kenExclude = {}; renderApp(); }
+function kenSetJenis(v) { ui.kenJenis = ['naik','tinggal','lulus'].includes(v) ? v : 'naik'; ui.kenLevelTujuan = ''; renderApp(); }
+function kenSetTujuan(v) { ui.kenLevelTujuan = v === '__auto__' ? '' : (LEVEL_LIST.includes(v) ? v : ''); renderApp(); }
+function kenSetTahun(v) { ui.kenTahunAjaran = String(v || ''); }
+function kenSetHalaqah(v) { ui.kenHalaqah = String(v || ''); ui.kenExclude = {}; renderApp(); }
+function kenSetCatatan(v) { ui.kenCatatan = String(v || ''); }
+function kenToggleSantri(id, checked) {
+  if (checked) delete ui.kenExclude[id]; else ui.kenExclude[id] = true;
+}
+function kenCheckAll(checked) {
+  const list = kenSantriAsal();
+  ui.kenExclude = {};
+  if (!checked) list.forEach(s => { ui.kenExclude[s.id] = true; });
+  renderApp();
+}
+function kenSetRiwayatTA(v) { ui.kenRiwayatTA = String(v || 'all'); renderApp(); }
+function kenNamaUser() {
+  if (!session) return 'Admin';
+  if (session.role === 'pusat') return 'Pusat';
+  if (session.role === 'admincabang') {
+    const b = getActiveBranch();
+    return (b && b.data && b.data.adminCabang && b.data.adminCabang.nama) || 'Admin Cabang';
+  }
+  return 'Admin';
+}
+function prosesKenaikanLevel() {
+  if (!requireOps()) return;
+  if (isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID)) {
+    toast('Pilih cabang tertentu untuk memproses kenaikan level.', 'warn');
+    return;
+  }
+  const cfg = kenCfg();
+  const list = kenSantriAsal().filter(s => !cfg.exclude[s.id]);
+  if (!list.length) { toast('Tidak ada santri terpilih untuk diproses pada level asal ini.', 'warn'); return; }
+  if (!cfg.tahunAjaran) { toast('Tahun ajaran wajib diisi.', 'warn'); return; }
+  if (cfg.jenis === 'naik' && !LEVEL_LIST.includes(cfg.tujuan)) { toast('Pilih level tujuan yang valid.', 'warn'); return; }
+  const ringkasJenis = cfg.jenis === 'lulus' ? 'Lulus (Takhassus → Alumni Lulus)' : cfg.jenis === 'tinggal' ? 'Tinggal Level' : 'Naik ke Level Berikutnya';
+  confirmModal({
+    title: 'Proses Kenaikan Level?',
+    message: `<b>${list.length} santri</b> aktif pada <b>${esc(cfg.asal)}</b> akan diproses:<br>Jenis: <b>${esc(ringkasJenis)}</b><br>Level: <b>${esc(cfg.asal)} → ${esc(cfg.jenis === 'lulus' ? 'Lulus' : cfg.tujuan)}</b><br>Tahun Ajaran: <b>${esc(cfg.tahunAjaran)}</b>${cfg.catatan ? `<br>Catatan: ${esc(cfg.catatan)}` : ''}<br><br>Tindakan ini mengubah level/status santri dan tercatat di Riwayat Kenaikan.`,
+    confirmLabel: `Ya, Proses ${list.length} Santri`,
+    danger: false,
+    onConfirm() { runProsesKenaikanLevel(cfg, list); }
+  });
+}
+function runProsesKenaikanLevel(cfg, list) {
+  if (!requireOps()) return;
+  if (!Array.isArray(state.riwayatLevel)) state.riwayatLevel = [];
+  const tanggal = todayISO();
+  const oleh = kenNamaUser();
+  let naik = 0, tinggal = 0, lulus = 0;
+  list.forEach(s => {
+    const dari = normalizeLevel(s.level);
+    const sebelumKelas = String(s.kelas || '').trim();
+    if (cfg.jenis === 'lulus') {
+      s.level = 'Takhassus';
+      s.keterangan = 'Lulus';
+      s.aktif = false;
+      s.keteranganTanggal = tanggal;
+      s.keteranganCatatan = [cfg.catatan, cfg.tahunAjaran].filter(Boolean).join(' · ');
+      lulus++;
+      state.riwayatLevel.push({
+        id: uid('riw'), santriId: s.id, dariLevel: dari, keLevel: 'Lulus', jenis: 'lulus',
+        tahunAjaran: cfg.tahunAjaran, tanggal, catatan: cfg.catatan || ('Lulus tahun ajaran ' + cfg.tahunAjaran), dibuatOleh: oleh
+      });
+      return;
+    }
+    const tujuan = cfg.jenis === 'tinggal' ? dari : normalizeLevel(cfg.tujuan);
+    s.level = tujuan;
+    if (sebelumKelas || /^kelas\s*\d+/i.test(sebelumKelas)) s.kelas = tujuan;
+    else s.kelas = tujuan;
+    if (cfg.jenis === 'tinggal') tinggal++; else naik++;
+    state.riwayatLevel.push({
+      id: uid('riw'), santriId: s.id, dariLevel: dari, keLevel: tujuan, jenis: cfg.jenis === 'tinggal' ? 'tinggal' : 'naik',
+      tahunAjaran: cfg.tahunAjaran, tanggal, catatan: cfg.catatan || '', dibuatOleh: oleh
+    });
+  });
+  saveState();
+  renderApp();
+  const parts = [];
+  if (naik) parts.push(`${naik} santri naik dari ${cfg.asal} ke ${normalizeLevel(cfg.tujuan)}`);
+  if (tinggal) parts.push(`${tinggal} santri tinggal di ${cfg.asal}`);
+  if (lulus) parts.push(`${lulus} santri lulus → Alumni Lulus`);
+  toast('Kenaikan level selesai: ' + parts.join(' · ') + '.');
+}
+function naikkanLevelHalaqah(halaqahId) {
+  if (!requireOps()) return;
+  const h = getHalaqah(halaqahId);
+  if (!h) { toast('Pilih halaqah terlebih dahulu.', 'warn'); return; }
+  const dari = normalizeLevel(h.level || h.tingkat);
+  const next = nextLevel(dari);
+  if (!next) { toast(`${h.nama} sudah berada di level tertinggi (Takhassus).`, 'info'); return; }
+  confirmModal({
+    title: 'Naikkan Level Halaqah?',
+    message: `Halaqah <b>${esc(h.nama)}</b> akan dinaikkan levelnya dari <b>${esc(dari)}</b> menjadi <b>${esc(next)}</b>. Tingkat halaqah ikut diperbarui. Level santri tidak berubah otomatis — gunakan proses kenaikan santri di atas.`,
+    confirmLabel: 'Ya, Naikkan Halaqah',
+    danger: false,
+    onConfirm() {
+      h.level = next;
+      h.tingkat = next;
+      saveState();
+      renderApp();
+      toast(`${h.nama} naik dari ${dari} ke ${next}.`);
+    }
+  });
+}
+function kenRiwayatList() {
+  const ta = ui.kenRiwayatTA || 'all';
+  const list = (state.riwayatLevel || []).slice();
+  const filtered = ta === 'all' ? list : list.filter(r => String(r.tahunAjaran || '') === ta);
+  return filtered.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.id || '').localeCompare(String(a.id || '')));
+}
+function kenNamaSantri(id) {
+  const s = (state.santri || []).find(x => x.id === id);
+  return s ? `${s.nama} (${s.nis})` : 'Santri dihapus';
+}
+function kenJenisLabel(j) {
+  return j === 'lulus' ? 'Lulus' : j === 'tinggal' ? 'Tinggal' : j === 'awal' ? 'Awal' : 'Naik';
+}
+function eksporRiwayatLevelXLSX() {
+  if (!requireOps()) return;
+  const rows = kenRiwayatList();
+  if (!rows.length) { toast('Belum ada riwayat kenaikan level untuk diekspor.', 'warn'); return; }
+  const headers = ['Tanggal', 'Tahun Ajaran', 'NIS', 'Nama Santri', 'Dari Level', 'Ke Level', 'Jenis', 'Catatan', 'Dibuat Oleh'];
+  const data = rows.map(r => {
+    const s = (state.santri || []).find(x => x.id === r.santriId);
+    return [xlsxFormatDateDisplay(r.tanggal || ''), r.tahunAjaran || '', s ? s.nis : '', s ? s.nama : '', r.dariLevel || '', r.keLevel || '', kenJenisLabel(r.jenis), r.catatan || '', r.dibuatOleh || ''];
+  });
+  downloadXLSX(`riwayat-kenaikan-level-${todayISO()}.xlsx`, 'Riwayat Level', headers, data, [12, 12, 10, 28, 12, 12, 10, 30, 20], []);
+  toast(`${rows.length} riwayat kenaikan level berhasil diekspor ke Excel (.xlsx).`);
+}
+function eksporRiwayatLevelCSV() {
+  if (!requireOps()) return;
+  const rows = kenRiwayatList();
+  if (!rows.length) { toast('Belum ada riwayat kenaikan level untuk diekspor.', 'warn'); return; }
+  const headers = ['Tanggal', 'Tahun Ajaran', 'NIS', 'Nama Santri', 'Dari Level', 'Ke Level', 'Jenis', 'Catatan', 'Dibuat Oleh'];
+  const data = rows.map(r => {
+    const s = (state.santri || []).find(x => x.id === r.santriId);
+    return [r.tanggal || '', r.tahunAjaran || '', s ? s.nis : '', s ? s.nama : '', r.dariLevel || '', r.keLevel || '', kenJenisLabel(r.jenis), r.catatan || '', r.dibuatOleh || ''];
+  });
+  downloadCSV(`riwayat-kenaikan-level-${todayISO()}.csv`, headers, data);
+  toast(`${rows.length} riwayat kenaikan level berhasil diekspor ke CSV.`);
+}
+PAGES.kenaikan_level = {
+  render() {
+    const cfg = kenCfg();
+    const asalList = kenSantriAsal();
+    const halaqahAsal = (state.halaqah || []).filter(h => normalizeLevel(h.level || h.tingkat) === cfg.asal);
+    const halaqahOpts = `<option value="">Semua Halaqah di ${esc(cfg.asal)}</option>` + halaqahAsal.map(h => `<option value="${esc(h.id)}"${cfg.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    const tujuanTeks = cfg.jenis === 'lulus' ? 'Lulus (Alumni)' : cfg.tujuan;
+    const autoNext = nextLevel(cfg.asal);
+    const tujuanDisabled = cfg.jenis !== 'naik';
+    const rowsHtml = asalList.length ? asalList.map((s, i) => {
+      const h = getHalaqah(s.halaqahId);
+      const checked = !cfg.exclude[s.id];
+      return `<tr>
+        <td class="col-no">${i + 1}</td>
+        <td><span class="mono">${esc(s.nis)}</span></td>
+        <td><div class="person-text"><div class="person-name">${esc(s.nama)}</div></div></td>
+        <td>${esc(s.kelas || '—')}</td>
+        <td>${h ? esc(h.nama) : '—'}</td>
+        <td>${levelBadge(cfg.asal)}</td>
+        <td>${cfg.jenis === 'lulus' ? '<span class="badge green">Lulus</span>' : levelBadge(tujuanTeks)}</td>
+        <td style="text-align:center"><input type="checkbox" ${checked ? 'checked' : ''} onchange="kenToggleSantri('${esc(s.id)}', this.checked)" aria-label="Ikut diproses ${esc(s.nama)}"></td>
+      </tr>`;
+    }).join('') : '';
+    const riw = kenRiwayatList();
+    const taSet = new Set(['all']);
+    (state.riwayatLevel || []).forEach(r => { if (r.tahunAjaran) taSet.add(String(r.tahunAjaran)); });
+    const taOpts = Array.from(taSet).sort().map(ta => `<option value="${esc(ta)}"${(ui.kenRiwayatTA || 'all') === ta ? ' selected' : ''}>${ta === 'all' ? 'Semua Tahun Ajaran' : esc(ta)}</option>`).join('');
+    const riwHtml = riw.length ? riw.slice(0, 200).map(r => `<tr>
+        <td class="nowrap">${esc(formatDate(r.tanggal))}</td>
+        <td>${esc(r.tahunAjaran || '—')}</td>
+        <td>${esc(kenNamaSantri(r.santriId))}</td>
+        <td>${r.dariLevel ? levelBadge(r.dariLevel) : '—'} → ${r.keLevel === 'Lulus' ? '<span class="badge green">Lulus</span>' : (r.keLevel ? levelBadge(r.keLevel) : '—')}</td>
+        <td><span class="badge ${r.jenis === 'lulus' ? 'green' : r.jenis === 'tinggal' ? 'amber' : 'blue'}">${esc(kenJenisLabel(r.jenis))}</span></td>
+        <td>${esc(r.catatan || '—')}</td>
+        <td>${esc(r.dibuatOleh || '—')}</td>
+      </tr>`).join('') : '';
+    const halaqahList = (state.halaqah || []);
+    return `${pageHead('Kenaikan Level & Tahun Ajaran Baru', 'Pindahkan rombongan belajar santri ke level berikutnya atau proses kelulusan Takhassus tanpa mengubah profil, kredensial, maupun riwayat setoran santri.', `<span class="portal-readonly">${icon('shield', 12)} Admin Only</span>`)}
+      <div class="form-note section-gap">${icon('info', 15)}<div><b>Keamanan Integritas Data Santri Terjamin.</b> Proses kenaikan level hanya memperbarui referensi level/status santri (dan kelas mengikuti level tujuan). Seluruh akun wali, NIS, riwayat setoran, nilai, rapor, dan data lain tetap utuh.</div></div>
+
+      <section class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('target', 17)} Konfigurasi Perpindahan Level</h3><p class="card-sub">Pilih level asal, jenis proses, level tujuan, tahun ajaran, dan halaqah.</p></div></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div><label class="label" for="kenAsal">1. Pilih Level Asal <span class="req">*</span></label><select class="select" id="kenAsal" onchange="kenSetAsal(this.value)">${LEVEL_LIST.map(lv => `<option value="${lv}"${cfg.asal === lv ? ' selected' : ''}>${lv} (${(state.santri || []).filter(s => isSantriAktif(s) && normalizeLevel(s.level) === lv).length} santri)</option>`).join('')}</select></div>
+            <div><label class="label" for="kenJenis">2. Jenis Proses <span class="req">*</span></label><select class="select" id="kenJenis" onchange="kenSetJenis(this.value)">
+              <option value="naik"${cfg.jenis === 'naik' ? ' selected' : ''}>Naik ke Level Berikutnya</option>
+              <option value="tinggal"${cfg.jenis === 'tinggal' ? ' selected' : ''}>Tinggal Level (tidak naik)</option>
+              <option value="lulus"${cfg.jenis === 'lulus' ? ' selected' : ''}>Lulus (Takhassus → Alumni Lulus)</option>
+            </select></div>
+            <div><label class="label" for="kenTujuan">3. Pilih Level Tujuan <span class="req">*</span></label><select class="select" id="kenTujuan" onchange="kenSetTujuan(this.value)" ${tujuanDisabled ? 'disabled' : ''}>
+              ${cfg.jenis === 'naik' ? `<option value="__auto__"${ui.kenLevelTujuan ? '' : ' selected'}>Otomatis: ${autoNext ? esc(autoNext) : '— (sudah tertinggi)'}</option>` + LEVEL_LIST.map(lv => `<option value="${lv}"${ui.kenLevelTujuan === lv ? ' selected' : ''}>${lv}</option>`).join('') : `<option>${cfg.jenis === 'lulus' ? 'Lulus (Alumni)' : esc(cfg.asal)}</option>`}
+            </select></div>
+            <div><label class="label" for="kenTahun">4. Tahun Ajaran <span class="req">*</span></label><input class="input" id="kenTahun" type="text" value="${esc(cfg.tahunAjaran)}" placeholder="Contoh: 2026/2027" oninput="kenSetTahun(this.value)"></div>
+            <div><label class="label" for="kenHalaqah">5. Halaqah</label><select class="select" id="kenHalaqah" onchange="kenSetHalaqah(this.value)">${halaqahOpts}</select></div>
+            <div class="full"><label class="label" for="kenCatatan">6. Catatan</label><input class="input" id="kenCatatan" type="text" maxlength="160" value="${esc(cfg.catatan)}" placeholder="Opsional, mis. Kenaikan level tahun ajaran baru" oninput="kenSetCatatan(this.value)"></div>
+          </div>
+          <div class="form-actions" style="margin-top:12px">
+            <button type="button" class="btn primary" onclick="prosesKenaikanLevel()" ${asalList.filter(s => !cfg.exclude[s.id]).length ? '' : 'disabled'}>${icon('check', 15)} Proses Kenaikan Level (${asalList.filter(s => !cfg.exclude[s.id]).length} santri)</button>
+            <span class="result-count">${esc(cfg.asal)} → ${esc(tujuanTeks)} · ${esc(cfg.tahunAjaran || '—')}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section-gap">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('users', 17)} Daftar Santri ${esc(cfg.asal)}</h3><p class="card-sub">Centang santri yang ikut naik level. Jika ada santri yang tinggal level, cukup hilangkan centangnya.</p></div>
+          <div class="page-actions">
+            <button type="button" class="btn soft sm" onclick="kenCheckAll(true)">Centang Semua</button>
+            <button type="button" class="btn outline sm" onclick="kenCheckAll(false)">Kosongkan</button>
+          </div>
+        </div>
+        <div class="card-body">
+          ${asalList.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:860px">
+            <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Halaqah</th><th>Level Saat Ini</th><th>Level Tujuan</th><th style="text-align:center">Ikut Diproses</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table></div>` : emptyState('users', `Tidak ada santri aktif di ${cfg.asal}`, 'Pilih level asal lain atau pastikan santri aktif sudah memiliki level.', '', true)}
+        </div>
+      </section>
+
+      <section class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('layers', 17)} Naikkan Level Halaqah</h3><p class="card-sub">Opsi terpisah: menaikkan level satu halaqah ke level berikutnya (tingkat halaqah ikut diperbarui). Level santri tidak berubah otomatis.</p></div></div>
+        <div class="card-body">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px">
+            <select class="select" id="kenHalaqahNaik" style="max-width:320px">
+              ${halaqahList.length ? halaqahList.map(h => `<option value="${esc(h.id)}">${esc(h.nama)} — ${esc(normalizeLevel(h.level || h.tingkat))}${nextLevel(h.level || h.tingkat) ? ` → ${esc(nextLevel(h.level || h.tingkat))}` : ' (tertinggi)'}</option>`).join('') : '<option value="">Belum ada halaqah</option>'}
+            </select>
+            <button type="button" class="btn outline" onclick="naikkanLevelHalaqah(document.getElementById('kenHalaqahNaik').value)" ${halaqahList.length ? '' : 'disabled'}>${icon('arrowRight', 15)} Naikkan Level Halaqah</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section-gap">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('clock', 17)} Riwayat Kenaikan Level</h3><p class="card-sub">Catatan terbaru perubahan level santri (maks. 200 baris ditampilkan).</p></div>
+          <div class="page-actions">
+            <select class="select" style="max-width:200px" onchange="kenSetRiwayatTA(this.value)">${taOpts}</select>
+            <button type="button" class="btn soft sm" onclick="eksporRiwayatLevelXLSX()">${icon('download', 14)} Excel</button>
+            <button type="button" class="btn ghost sm" onclick="eksporRiwayatLevelCSV()">${icon('download', 13)} CSV</button>
+          </div>
+        </div>
+        <div class="card-body">
+          ${riw.length ? `<div class="table-wrap table-scroll" style="max-height:420px"><table class="table compact" style="min-width:900px">
+            <thead><tr><th>Tanggal</th><th>Tahun Ajaran</th><th>Santri</th><th>Dari → Ke</th><th>Jenis</th><th>Catatan</th><th>Dibuat Oleh</th></tr></thead>
+            <tbody>${riwHtml}</tbody>
+          </table></div>` : emptyState('clock', 'Belum ada riwayat kenaikan level', 'Riwayat akan tercatat otomatis setelah proses kenaikan level dijalankan.', '', true)}
+        </div>
+      </section>`;
+  }
+};
+
+/* ---------- Rekap Level di Dashboard ---------- */
+function levelStatsFromSantri(santriList, halaqahList) {
+  const aktif = (santriList || []).filter(isSantriAktif);
+  const hals = halaqahList || [];
+  const out = {};
+  LEVEL_LIST.forEach(lv => { out[lv] = { santri: 0, halaqah: 0, pengajar: new Set(), targetSum: 0, targetN: 0 }; });
+  aktif.forEach(s => {
+    const lv = normalizeLevel(s.level);
+    if (!out[lv]) return;
+    out[lv].santri++;
+    const tp = targetProgress(s);
+    if (tp.target > 0) { out[lv].targetSum += tp.persen; out[lv].targetN++; }
+  });
+  hals.forEach(h => {
+    const lv = normalizeLevel(h.level || h.tingkat);
+    if (!out[lv]) return;
+    out[lv].halaqah++;
+    if (h.pengajarId) out[lv].pengajar.add(String(h.pengajarId));
+  });
+  return out;
+}
+function levelRekapCardHTML(santriList, halaqahList, judul, sub) {
+  const stats = levelStatsFromSantri(santriList, halaqahList);
+  const totalSantri = LEVEL_LIST.reduce((a, lv) => a + stats[lv].santri, 0);
+  const maxVal = Math.max(1, ...LEVEL_LIST.map(lv => stats[lv].santri));
+  const rows = LEVEL_LIST.map(lv => {
+    const st = stats[lv];
+    const avg = st.targetN ? Math.round(st.targetSum / st.targetN) : null;
+    const pct = Math.round(st.santri / maxVal * 100);
+    return `<tr>
+      <td>${levelBadge(lv)}</td>
+      <td class="num"><b>${st.santri}</b></td>
+      <td class="num">${st.halaqah}</td>
+      <td class="num">${st.pengajar.size}</td>
+      <td class="num">${avg !== null ? avg + '%' : '—'}</td>
+      <td style="min-width:130px"><div class="progress" title="${st.santri} santri"><span style="width:${pct}%"></span></div></td>
+    </tr>`;
+  }).join('');
+  const totalHalaqah = LEVEL_LIST.reduce((a, lv) => a + stats[lv].halaqah, 0);
+  const allPengajar = new Set();
+  LEVEL_LIST.forEach(lv => stats[lv].pengajar.forEach(p => allPengajar.add(p)));
+  return `<section class="card" style="margin-top:16px">
+    <div class="card-head">
+      <div><h3 class="card-title">${icon('layers', 17)} ${esc(judul)}</h3><p class="card-sub">${sub}</p></div>
+      <span class="badge outline">${totalSantri} santri aktif</span>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap"><table class="table compact" style="min-width:640px">
+        <thead><tr><th>Level</th><th class="num">Santri Aktif</th><th class="num">Halaqah</th><th class="num">Pengajar Pembimbing</th><th class="num">Rata-rata Capaian Target</th><th>Distribusi</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr class="keu-total-row"><td>TOTAL</td><td class="num">${totalSantri}</td><td class="num">${totalHalaqah}</td><td class="num">${allPengajar.size}</td><td class="num">—</td><td></td></tr></tfoot>
+      </table></div>
+    </div>
+  </section>`;
+}
+function levelSemuaCabangTableHTML() {
+  const branches = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (!branches.length) return '';
+  const perBranch = branches.map(b => {
+    const data = b.data || {};
+    const aktif = (data.santri || []).filter(isSantriAktif);
+    const counts = {};
+    LEVEL_LIST.forEach(lv => { counts[lv] = 0; });
+    aktif.forEach(s => { const lv = normalizeLevel(s.level); if (counts[lv] !== undefined) counts[lv]++; });
+    return { b, counts, total: aktif.length };
+  });
+  const grand = {};
+  LEVEL_LIST.forEach(lv => { grand[lv] = perBranch.reduce((a, r) => a + r.counts[lv], 0); });
+  const grandTotal = perBranch.reduce((a, r) => a + r.total, 0);
+  const activeId = getActiveBranch() ? getActiveBranch().id : '';
+  return `<section class="card" style="margin-top:16px">
+    <div class="card-head">
+      <div><h3 class="card-title">${icon('building', 17)} Rekap Semua Cabang per Level</h3><p class="card-sub">Jumlah santri aktif per level pada seluruh cabang (${branches.length} cabang). Total keseluruhan: <b>${grandTotal} santri aktif</b>.</p></div>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap table-scroll"><table class="table compact" style="min-width:860px">
+        <thead><tr><th>Cabang</th>${LEVEL_LIST.map(lv => `<th class="num">${esc(lv)}</th>`).join('')}<th class="num">Total</th></tr></thead>
+        <tbody>${perBranch.map(r => `<tr class="${r.b.id === activeId ? 'row-active' : ''}">
+          <td><b>${esc(r.b.nama)}</b><span class="sub">${esc(r.b.kode || '')}</span></td>
+          ${LEVEL_LIST.map(lv => `<td class="num">${r.counts[lv] || '—'}</td>`).join('')}
+          <td class="num"><b>${r.total}</b></td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr class="keu-total-row"><td>TOTAL SEMUA CABANG</td>${LEVEL_LIST.map(lv => `<td class="num">${grand[lv]}</td>`).join('')}<td class="num">${grandTotal}</td></tr></tfoot>
+      </table></div>
+    </div>
+  </section>`;
+}
+function dashboardLevelRekapHTML() {
+  const isPusat = isPusatSession();
+  const isGuru = isGuruSession();
+  const isWakif = isWakifSession();
+  const isWali = isWaliSession();
+  if (isWali) return '';
+  const santriList = isGuru ? guruScopedSantri() : (isWakif ? santriAktifList() : (isAllBranchMode() ? scopedSantriSemua().filter(isSantriAktif) : santriAktifList()));
+  const halaqahList = isGuru ? guruScopedHalaqah() : (state.halaqah || []);
+  const judul = isGuru ? 'Rekap Level Santri Halaqah Saya' : (isAllBranchMode() ? 'Rekap Level Santri (Konsolidasi Semua Cabang)' : 'Rekap Level Santri');
+  const sub = isGuru ? 'Distribusi santri aktif per level pada halaqah yang Anda bimbing.' : (isWakif ? 'Distribusi santri aktif per level pada cabang ini (baca-saja).' : 'Distribusi santri aktif per level, jumlah halaqah, dan pengajar pembimbing.');
+  let html = levelRekapCardHTML(santriList, halaqahList, judul, sub);
+  if (isPusat && !isAllBranchMode()) html += levelSemuaCabangTableHTML();
+  return html;
+}
 
 /* ===== 09d_branch.js ===== */
 /* ==========================================================================
@@ -14549,13 +15012,13 @@ let _publicBranchesError = '';
 let _cloudBusy = false;
 
 const CLOUD_TABLES_ORDER = [
-  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
   'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
 ];
 const CLOUD_REALTIME_TABLES = [
-  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+  'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
   'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
@@ -14581,7 +15044,7 @@ function emptyBranchData() {
   return normalizeState({
     lembaga: [], pengajar: [], halaqah: [], wali: [], wakif: [], santri: [],
     setoran: [], murojaah: [], tasmi: [], tilawah: [], absensi: [], penilaian: [],
-    raporSnapshots: [], komponen: KOMPONEN_DEFAULT.map(b => ({ ...b })),
+    raporSnapshots: [], riwayatLevel: [], komponen: KOMPONEN_DEFAULT.map(b => ({ ...b })),
     bobot: KOMPONEN_DEFAULT.map(b => ({ ...b })),
     predikat: defaultPredikatList(), kkm: 60,
     keuangan: defaultKeuangan(),
@@ -14637,7 +15100,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     alamat: p.alamat || '', kodeGuru: p.kode_guru || '', status: p.status || 'Aktif'
   }));
   const halaqah = (rows.halaqah || []).map(h => ({
-    id: h.id, nama: h.nama || '', tingkat: h.tingkat || '', ruang: h.ruang || '',
+    id: h.id, nama: h.nama || '', tingkat: h.tingkat || '', level: normalizeLevel(h.level || h.tingkat), ruang: h.ruang || '',
     pengajarId: h.pengajar_id || '', jadwal: h.jadwal || ''
   }));
   const wali = (rows.wali || []).map(w => ({
@@ -14655,7 +15118,8 @@ function mapRowsToState(branchRow, rows, adminRow) {
     alamat: s.alamat || '', aktif: s.aktif !== false,
     keterangan: (['Aktif','Lulus','Keluar','Pindah'].includes(s.keterangan) ? s.keterangan : ((s.aktif === false && !s.keterangan) ? 'Keluar' : 'Aktif')),
     keteranganTanggal: s.keterangan_tanggal || '',
-    keteranganCatatan: s.keterangan_catatan || ''
+    keteranganCatatan: s.keterangan_catatan || '',
+    level: normalizeLevel(s.level)
   }));
   const setoran = (rows.setoran || []).map(r => {
     const parsed = parseAyatRange(r.ayat);
@@ -14729,6 +15193,13 @@ function mapRowsToState(branchRow, rows, adminRow) {
       createdAt: createdMs, diterbitkanOleh: r.diterbitkan_oleh || '', data
     };
   });
+  const riwayatLevel = (rows.riwayat_level || []).map(r => ({
+    id: r.id, santriId: r.santri_id || '',
+    dariLevel: r.dari_level || '', keLevel: r.ke_level || '',
+    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    tahunAjaran: r.tahun_ajaran || '', tanggal: r.tanggal || '',
+    catatan: r.catatan || '', dibuatOleh: r.dibuat_oleh || ''
+  }));
   const kategori = (rows.keuangan_kategori || []).map(c => ({ id: c.id, nama: c.nama || '', jenis: c.jenis === 'keluar' ? 'keluar' : 'masuk' }));
   const katById = new Map(kategori.map(k => [k.id, k.nama]));
   const transaksi = (rows.keuangan_transaksi || []).map(t => ({
@@ -14757,7 +15228,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const st = normalizeState({
     activeLembagaId: `lem-${bid}`,
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
-    setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots,
+    setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
     keuangan, adminCabang: ac
   });
@@ -14787,7 +15258,7 @@ function buildRowsForBranch(branch) {
     kode_guru: p.kodeGuru || '', status: p.status || 'Aktif'
   }));
   rows.halaqah = (data.halaqah || []).map(h => ({
-    id: h.id, branch_id: bid, nama: h.nama || '', tingkat: h.tingkat || '', ruang: h.ruang || '',
+    id: h.id, branch_id: bid, nama: h.nama || '', tingkat: h.tingkat || '', level: normalizeLevel(h.level || h.tingkat), ruang: h.ruang || '',
     pengajar_id: h.pengajarId || null, jadwal: h.jadwal || ''
   }));
   rows.wali = (data.wali || []).map(w => ({
@@ -14805,7 +15276,15 @@ function buildRowsForBranch(branch) {
     alamat: s.alamat || '', aktif: s.aktif !== false,
     keterangan: (['Aktif','Lulus','Keluar','Pindah'].includes(s.keterangan) ? s.keterangan : 'Aktif'),
     keterangan_tanggal: cloudDateOrNull(s.keteranganTanggal),
-    keterangan_catatan: s.keteranganCatatan || ''
+    keterangan_catatan: s.keteranganCatatan || '',
+    level: normalizeLevel(s.level)
+  }));
+  rows.riwayat_level = (data.riwayatLevel || []).map(r => ({
+    id: r.id, branch_id: bid, santri_id: r.santriId || null,
+    dari_level: r.dariLevel || null, ke_level: r.keLevel || null,
+    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    tahun_ajaran: r.tahunAjaran || '', tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
+    catatan: r.catatan || '', dibuat_oleh: r.dibuatOleh || ''
   }));
   rows.setoran = (data.setoran || []).map(r => {
     const k = r.kauny || {};
@@ -15099,7 +15578,7 @@ async function fetchBranchesForSession(sess) {
 }
 async function loadBranchData(branchId) {
   const tables = [
-    'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri',
+    'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
     'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
     'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
     'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'

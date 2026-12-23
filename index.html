@@ -4604,7 +4604,7 @@ async function santriPdfLoadJsPdf() {
 async function unduhSantriPdf(opts) {
   const o = opts || {};
   try {
-    const { rows, label } = kumpulkanSantriExport(o);
+    const { rows, label } = kumpulanSantriExport(o);
     if (!rows.length) { santriPdfSetResult('Tidak ada data santri pada pilihan tersebut.', true); return; }
     santriPdfSetResult(`Menyiapkan PDF untuk ${rows.length} santri (${label})...`, false);
     let jsPDF;

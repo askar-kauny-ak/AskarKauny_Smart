@@ -1722,7 +1722,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
@@ -1782,6 +1782,19 @@ function normalizeState(s) {
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
     x.aktif = (x.keterangan === 'Aktif');
   });
+  /* Normalisasi hak akses per role (override atas default ROLE_PERMS). */
+  s.hakAkses = (s.hakAkses || []).filter(r => r && typeof r === 'object').map(r => {
+    const role = ['pusat','admin_cabang','guru','wali','wakif'].includes(r.role) ? r.role : 'admin_cabang';
+    const modul = String(r.modul || '').trim();
+    return {
+      id: r.id || `${role}:${modul}`,
+      role, modul,
+      canCreate: !!r.canCreate, canRead: r.canRead !== false,
+      canUpdate: !!r.canUpdate, canDelete: !!r.canDelete,
+      updatedAt: r.updatedAt || '',
+      updatedBy: r.updatedBy || ''
+    };
+  }).filter(r => r.modul);
   /* Normalisasi snapshot rapor: status & jenis periode (kompatibel snapshot lama). */
   s.raporSnapshots = (s.raporSnapshots || []).filter(r => r && typeof r === 'object').map(x => {
     const st = ['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(x.status) ? x.status : 'Diterbitkan';
@@ -3084,6 +3097,8 @@ const ui = {
   monStatus: 'all',
   monLevel: '',
   monDetail: null,
+  hakRole: 'admin_cabang',
+  hakDraft: {},
   raporPeriode: null,
   raporArsip: { ta: 'all', jenis: 'all', status: 'all', cabang: '__all__', kelas: '', halaqah: '', q: '' },
   raporMassal: { cabang: '__all__', kelas: '', halaqah: '', q: '', selected: {}, statusPublish: 'Diterbitkan' },
@@ -3292,6 +3307,7 @@ const NAV_GROUPS = [
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
@@ -3382,7 +3398,7 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
-  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang',
+  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang', hak_akses: 'Pengaturan Hak Akses (CRUD) per Role',
   keuangan: 'Keuangan', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
@@ -3391,26 +3407,119 @@ const PAGE_TITLES = {
 };
 const PAGES = {};
 
+/* ---------- Hak Akses (CRUD) per Role ---------- */
+const HAK_ROLE_MAP = { pusat: 'pusat', admincabang: 'admin_cabang', guru: 'guru', wali: 'wali', wakif: 'wakif' };
+const HAK_ROLE_KEYS = ['pusat', 'admin_cabang', 'guru', 'wali', 'wakif'];
+const MODUL_HAK_AKSES = [
+  { key: 'santri', label: 'Data Santri', grup: 'Data Master', halaman: ['santri'], perm: ['manage_santri'] },
+  { key: 'alumni', label: 'Alumni & Santri Nonaktif', grup: 'Data Master', halaman: ['alumni'], perm: ['manage_santri'] },
+  { key: 'halaqah', label: 'Halaqah / Kelas', grup: 'Data Master', halaman: ['halaqah'], perm: ['manage_halaqah'] },
+  { key: 'pengajar', label: 'Data Pengajar', grup: 'Data Master', halaman: ['pengajar'], perm: ['manage_pengajar'] },
+  { key: 'wali', label: 'Data Wali Santri', grup: 'Data Master', halaman: ['wali'], perm: ['manage_wali'] },
+  { key: 'wakif', label: 'Data Wakif', grup: 'Data Master', halaman: ['wakif'], perm: ['manage_wakif'] },
+  { key: 'lembaga', label: 'Data Lembaga', grup: 'Data Master', halaman: ['lembaga'], perm: ['manage_lembaga'] },
+  { key: 'kenaikan_level', label: 'Kenaikan Level & Tahun Ajaran', grup: 'Data Master', halaman: ['kenaikan_level'], perm: ['manage_santri'] },
+  { key: 'setoran', label: 'Setoran Hafalan', grup: 'Tahfidz', halaman: ['setoran', 'target'], perm: ['manage_tahfidz'] },
+  { key: 'murojaah', label: 'Murojaah', grup: 'Tahfidz', halaman: ['murojaah'], perm: ['manage_tahfidz'] },
+  { key: 'tasmi', label: 'Tasmi\' & Ujian', grup: 'Tahfidz', halaman: ['tasmi'], perm: ['manage_tahfidz'] },
+  { key: 'tilawah', label: 'Tilawah (Iqro\' & Al-Qur\'an)', grup: 'Tahfidz', halaman: ['tilawah'], perm: ['manage_tahfidz'] },
+  { key: 'absensi', label: 'Absensi / Kehadiran', grup: 'Administrasi', halaman: ['absensi'], perm: ['manage_absensi'] },
+  { key: 'penilaian', label: 'Penilaian', grup: 'Administrasi', halaman: ['penilaian'], perm: ['manage_penilaian'] },
+  { key: 'rapor', label: 'Rapor Digital & Arsip', grup: 'Administrasi', halaman: ['rapor'], perm: ['publish_rapor'] },
+  { key: 'rekap_santri', label: 'Rekap Keseluruhan Santri', grup: 'Administrasi', halaman: ['rekap_santri'], perm: [] },
+  { key: 'monitoring', label: 'Monitoring Progres', grup: 'Administrasi', halaman: ['monitoring'], perm: [] },
+  { key: 'keuangan', label: 'Keuangan & Laporan', grup: 'Keuangan', halaman: ['keuangan', 'keuangan_laporan', 'keuangan_rekap'], perm: ['view_keuangan', 'manage_keuangan'] },
+  { key: 'impor', label: 'Import / Ekspor Data', grup: 'Sistem', halaman: ['impor'], perm: ['import_export'] },
+  { key: 'cabang', label: 'Manajemen Cabang', grup: 'Sistem', halaman: ['cabang'], perm: ['manage_branches'] },
+  { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] }
+];
+function hakAksesDefault(roleKey, modulKey) {
+  const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
+  const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  const permKey = rk === 'admin_cabang' ? 'admincabang' : rk;
+  if (!m || !ROLE_PERMS[permKey]) return { c: false, r: false, u: false, d: false };
+  if (rk === 'pusat') return { c: true, r: true, u: true, d: true };
+  const rp = ROLE_PERMS[permKey];
+  const pages = Array.isArray(rp.pages) ? rp.pages : [];
+  const hasPage = m.halaman.some(pg => pages.includes(pg));
+  const hasPerm = m.perm.some(pk => !!rp[pk]);
+  const r = hasPage || hasPerm;
+  const c = hasPerm || (m.key === 'santri' && !!rp.manage_santri) || (m.key === 'halaqah' && !!rp.manage_halaqah);
+  const u = c;
+  const d = c;
+  return { c, r, u, d };
+}
+function hakAksesFor(roleKey, modulKey) {
+  const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  if (rk === 'pusat') return { c: true, r: true, u: true, d: true };
+  const def = hakAksesDefault(rk, modulKey);
+  const list = (typeof state !== 'undefined' && state && Array.isArray(state.hakAkses)) ? state.hakAkses : [];
+  const ov = list.find(x => x.role === rk && x.modul === modulKey);
+  if (!ov) return def;
+  return { c: !!ov.canCreate, r: ov.canRead !== false, u: !!ov.canUpdate, d: !!ov.canDelete };
+}
+function hasAkses(roleKey, modulKey, aksi) {
+  const h = hakAksesFor(roleKey, modulKey);
+  const a = String(aksi || 'r').toLowerCase();
+  if (a === 'c' || a === 'create') return h.c;
+  if (a === 'u' || a === 'update') return h.u;
+  if (a === 'd' || a === 'delete') return h.d;
+  return h.r;
+}
+function modulUntukHalaman(page) {
+  return MODUL_HAK_AKSES.find(m => m.halaman.includes(page)) || null;
+}
+function halamanDiizinkanRole(roleKey, page) {
+  const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  if (rk === 'pusat') return true;
+  const m = modulUntukHalaman(page);
+  if (!m) return true;
+  return !!hakAksesFor(rk, m.key).r;
+}
 function currentRole() { return session ? session.role : null; }
 function rolePerm(perm) {
   const r = currentRole();
-  return !!(r && ROLE_PERMS[r] && ROLE_PERMS[r][perm]);
+  if (!r || !ROLE_PERMS[r]) return false;
+  const rk = HAK_ROLE_MAP[r] || r;
+  if (rk === 'pusat') return !!ROLE_PERMS[r][perm];
+  const mods = MODUL_HAK_AKSES.filter(m => m.perm.includes(perm));
+  if (mods.length) {
+    /* Cek override hanya bila ada baris tersimpan untuk modul terkait. */
+    const list = (state && Array.isArray(state.hakAkses)) ? state.hakAkses : [];
+    let adaOverride = false;
+    for (const m of mods) {
+      const ov = list.find(x => x.role === rk && x.modul === m.key);
+      if (ov) {
+        adaOverride = true;
+        const aksi = (perm === 'view_keuangan' || perm === 'portal_preview' || perm === 'manage_weights' || perm === 'reset' || perm === 'manage_admincabang' || perm === 'manage_codes' || perm === 'publish_rapor') ? 'r' : 'u';
+        if (hasAkses(rk, m.key, aksi)) return true;
+      }
+    }
+    if (adaOverride) {
+      /* Jika semua modul terkait punya override, ikuti override; jika tidak, fallback ke default. */
+      const semuaOverride = mods.every(m => list.some(x => x.role === rk && x.modul === m.key));
+      if (semuaOverride) return false;
+    }
+  }
+  return !!ROLE_PERMS[r][perm];
 }
 function allowedPagesFor(role) {
   if (role === 'pusat') return ADMIN_PAGES.slice();
-  if (role === 'admincabang') return ADMIN_CABANG_PAGES.slice();
-  if (role === 'guru') return GURU_PAGES.slice();
-  if (role === 'wali') return WALI_PAGES.slice();
-  if (role === 'wakif') return WAKIF_PAGES.slice();
+  if (role === 'admincabang') return ADMIN_CABANG_PAGES.filter(p => halamanDiizinkanRole('admin_cabang', p));
+  if (role === 'guru') return GURU_PAGES.filter(p => halamanDiizinkanRole('guru', p));
+  if (role === 'wali') return WALI_PAGES.filter(p => halamanDiizinkanRole('wali', p));
+  if (role === 'wakif') return WAKIF_PAGES.filter(p => halamanDiizinkanRole('wakif', p));
   return [];
 }
 function navGroupsFor(role) {
-  if (role === 'pusat') return NAV_GROUPS;
-  if (role === 'admincabang') return ADMIN_CABANG_NAV_GROUPS;
-  if (role === 'guru') return GURU_NAV_GROUPS;
-  if (role === 'wali') return WALI_NAV_GROUPS;
-  if (role === 'wakif') return WAKIF_NAV_GROUPS;
-  return [];
+  const base = role === 'pusat' ? NAV_GROUPS
+    : role === 'admincabang' ? ADMIN_CABANG_NAV_GROUPS
+    : role === 'guru' ? GURU_NAV_GROUPS
+    : role === 'wali' ? WALI_NAV_GROUPS
+    : role === 'wakif' ? WAKIF_NAV_GROUPS : [];
+  if (role === 'pusat') return base;
+  const rk = HAK_ROLE_MAP[role] || role;
+  return base.map(g => ({ ...g, items: g.items.filter(it => halamanDiizinkanRole(rk, it[0])) })).filter(g => g.items.length);
 }
 function renderNav() {
   const nav = document.getElementById('navMenu');
@@ -3429,7 +3538,7 @@ function renderNav() {
         <div class="nav-wali-sub">${anak.length} santri terhubung${activeChild ? ` · ${esc(activeChild.nama)}` : ''}</div>
         <div class="nav-wali-branch">${icon('building', 11)} ${esc(branch ? branch.nama : '—')}</div>
       </div>
-      ${WALI_NAV_GROUPS.map(group => `
+      ${navGroupsFor('wali').map(group => `
         <div class="nav-group-label">${esc(group.label)}</div>
         ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span>${item[0] === 'w_notifikasi' && notifUnreadCount() > 0 ? `<span class="nav-badge">${notifUnreadCount()}</span>` : ''}</button>`).join('')}
       `).join('')}
@@ -3446,7 +3555,7 @@ function renderNav() {
         <div class="nav-wali-sub">${esc(branch ? branch.nama : '—')}</div>
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
       </div>
-      ${ADMIN_CABANG_NAV_GROUPS.map(group => `
+      ${navGroupsFor('admincabang').map(group => `
         <div class="nav-group-label">${esc(group.label)}</div>
         ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
       `).join('')}
@@ -3463,7 +3572,7 @@ function renderNav() {
         <div class="nav-wali-sub">${esc(branch ? branch.nama : '—')}</div>
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
       </div>
-      ${WAKIF_NAV_GROUPS.map(group => `
+      ${navGroupsFor('wakif').map(group => `
         <div class="nav-group-label">${esc(group.label)}</div>
         ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
       `).join('')}
@@ -3481,7 +3590,7 @@ function renderNav() {
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
         <div class="nav-wali-branch">${icon('layers', 11)} ${esc(guruScopeLabel())}</div>
       </div>
-      ${GURU_NAV_GROUPS.map(group => `
+      ${navGroupsFor('guru').map(group => `
         <div class="nav-group-label">${esc(group.label)}</div>
         ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
       `).join('')}
@@ -14472,6 +14581,162 @@ PAGES.monitoring = {
   }
 };
 
+/* ==========================================================================
+   PENGATURAN HAK AKSES (CRUD) PER ROLE
+   ========================================================================== */
+function hakTabRole() {
+  if (!HAK_ROLE_KEYS.includes(ui.hakRole)) ui.hakRole = 'admin_cabang';
+  return ui.hakRole;
+}
+function hakDraftMatrix() {
+  if (!ui.hakDraft || typeof ui.hakDraft !== 'object') ui.hakDraft = {};
+  const role = hakTabRole();
+  if (!ui.hakDraft[role]) {
+    const m = {};
+    MODUL_HAK_AKSES.forEach(mod => {
+      const h = hakAksesFor(role, mod.key);
+      m[mod.key] = { c: h.c, r: h.r, u: h.u, d: h.d };
+    });
+    ui.hakDraft[role] = m;
+  }
+  return ui.hakDraft[role];
+}
+function hakSetTab(role) {
+  if (!isPusatSession()) return;
+  if (!HAK_ROLE_KEYS.includes(role)) return;
+  ui.hakRole = role;
+  renderApp();
+}
+function hakSetCell(modulKey, aksi, checked) {
+  if (!isPusatSession()) return;
+  const role = hakTabRole();
+  if (role === 'pusat') return;
+  const m = hakDraftMatrix();
+  if (!m[modulKey]) m[modulKey] = hakAksesFor(role, modulKey);
+  m[modulKey][aksi] = !!checked;
+  /* Jika Read dimatikan, C/U/D ikut dinonaktifkan agar konsisten. */
+  if (aksi === 'r' && !checked) { m[modulKey].c = false; m[modulKey].u = false; m[modulKey].d = false; }
+  renderApp();
+}
+function hakSetSemua(mode) {
+  if (!isPusatSession()) return;
+  const role = hakTabRole();
+  if (role === 'pusat') return;
+  const m = hakDraftMatrix();
+  MODUL_HAK_AKSES.forEach(mod => {
+    if (mode === 'all') m[mod.key] = { c: true, r: true, u: true, d: true };
+    else if (mode === 'read') m[mod.key] = { c: false, r: true, u: false, d: false };
+    else if (mode === 'default') m[mod.key] = hakAksesDefault(role, mod.key);
+  });
+  renderApp();
+}
+function hakResetDraftRole() {
+  if (!isPusatSession()) return;
+  ui.hakDraft[hakTabRole()] = null;
+  delete ui.hakDraft[hakTabRole()];
+  renderApp();
+  toast('Draft direset ke default (belum disimpan).', 'info');
+}
+function hakSimpanPerubahan() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengubah hak akses.', 'error'); return; }
+  const role = hakTabRole();
+  if (role === 'pusat') { toast('Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.', 'info'); return; }
+  const m = hakDraftMatrix();
+  const total = MODUL_HAK_AKSES.length;
+  const ringkas = MODUL_HAK_AKSES.map(mod => `${mod.label}: ${['c','r','u','d'].filter(a => m[mod.key] && m[mod.key][a]).map(a => a.toUpperCase()).join('') || '—'}`).slice(0, 6).join('; ');
+  confirmModal({
+    title: 'Simpan Perubahan Hak Akses?',
+    message: `Hak akses peran <b>${esc(hakRoleLabel(role))}</b> untuk <b>${total} modul</b> akan diperbarui dan langsung berlaku pada menu serta tombol pengguna. Contoh: ${esc(ringkas)}${total > 6 ? ' …' : ''}`,
+    confirmLabel: 'Ya, Simpan Perubahan',
+    danger: false,
+    onConfirm() { hakApplySimpan(role); }
+  });
+}
+function hakRoleLabel(role) {
+  return role === 'admin_cabang' ? 'Admin Cabang' : role === 'pusat' ? 'Pusat' : role === 'guru' ? 'Guru' : role === 'wali' ? 'Wali Santri' : 'Wakif';
+}
+function hakApplySimpan(role) {
+  const m = hakDraftMatrix();
+  const nowIso = new Date().toISOString();
+  const oleh = (session && session.role === 'pusat') ? 'Pusat' : 'Admin';
+  if (!Array.isArray(state.hakAkses)) state.hakAkses = [];
+  MODUL_HAK_AKSES.forEach(mod => {
+    const val = m[mod.key] || hakAksesDefault(role, mod.key);
+    const id = `${role}:${mod.key}`;
+    let row = state.hakAkses.find(x => x.role === role && x.modul === mod.key);
+    if (!row) { row = { id, role, modul: mod.key }; state.hakAkses.push(row); }
+    row.id = id;
+    row.canCreate = !!val.c; row.canRead = val.r !== false; row.canUpdate = !!val.u; row.canDelete = !!val.d;
+    row.updatedAt = nowIso; row.updatedBy = oleh;
+  });
+  saveState();
+  ui.hakDraft = {};
+  renderNav();
+  renderApp();
+  toast(`Hak akses ${hakRoleLabel(role)} berhasil disimpan dan langsung berlaku.`);
+}
+function hakModulStatus(role, mod) {
+  const h = hakAksesFor(role, mod.key);
+  const def = hakAksesDefault(role, mod.key);
+  return h.c === def.c && h.r === def.r && h.u === def.u && h.d === def.d ? 'default' : 'custom';
+}
+PAGES.hak_akses = {
+  render() {
+    if (!isPusatSession()) {
+      return pageHead('Pengaturan Hak Akses (CRUD) per Role', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Pengaturan hak akses hanya dapat diubah oleh Pusat.', '', false)}</div>`;
+    }
+    const role = hakTabRole();
+    const isPusatTab = role === 'pusat';
+    const draft = hakDraftMatrix();
+    const tabs = HAK_ROLE_KEYS.map(rk => `<button type="button" class="btn ${rk === role ? 'primary' : 'outline'} sm" onclick="hakSetTab('${rk}')">${esc(hakRoleLabel(rk))}</button>`).join('');
+    const grups = ['Data Master', 'Tahfidz', 'Administrasi', 'Keuangan', 'Sistem'];
+    const matrix = grups.map(g => {
+      const mods = MODUL_HAK_AKSES.filter(m => m.grup === g);
+      if (!mods.length) return '';
+      const rows = mods.map(mod => {
+        const v = isPusatTab ? { c: true, r: true, u: true, d: true } : (draft[mod.key] || hakAksesFor(role, mod.key));
+        const dis = isPusatTab ? 'disabled' : '';
+        const cb = (aksi, val) => `<td style="text-align:center"><input type="checkbox" ${val ? 'checked' : ''} ${dis} ${aksi !== 'r' && !v.r ? 'disabled' : ''} onchange="hakSetCell('${mod.key}','${aksi}', this.checked)" aria-label="${esc(mod.label)} ${aksi.toUpperCase()}"></td>`;
+        const st = hakModulStatus(role, mod);
+        return `<tr>
+          <td><b>${esc(mod.label)}</b><span class="sub">${esc(mod.key)}${st === 'custom' ? ' · <span style="color:#b45309;font-weight:700">custom</span>' : ''}</span></td>
+          ${cb('c', v.c)}${cb('r', v.r)}${cb('u', v.u)}${cb('d', v.d)}
+        </tr>`;
+      }).join('');
+      return `<tr><td colspan="5" style="background:#f1f9f4;font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#0f5132">${esc(g)}</td></tr>${rows}`;
+    }).join('');
+    return `${pageHead('Pengaturan Hak Akses (CRUD) per Role', 'Atur checklist Create, Read, Update, Delete untuk setiap modul pada tiap peran secara fleksibel. Peran Pusat selalu memiliki akses penuh. Hak akses ini lapisan UI; RLS database tetap penjaga utama.', `<span class="portal-readonly">${icon('shield', 12)} Khusus Pusat</span>`)}
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Pilih Peran (Role)</h3><p class="card-sub">Perubahan pada satu peran tidak memengaruhi peran lain.</p></div></div>
+        <div class="card-body">
+          <div class="toolbar" style="flex-wrap:wrap;gap:6px">${tabs}</div>
+        </div>
+      </div>
+      <div class="card section-gap">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('shield', 17)} Matriks Akses: ${esc(hakRoleLabel(role))}</h3><p class="card-sub">${isPusatTab ? 'Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.' : 'Centang izin Create (C), Read (R), Update (U), Delete (D) per modul. Jika Read dimatikan, C/U/D otomatis nonaktif.'}</p></div>
+          <div class="page-actions" style="flex-wrap:wrap">
+            ${isPusatTab ? '' : `<button type="button" class="btn soft sm" onclick="hakSetSemua('all')">Pilih Semua</button>
+            <button type="button" class="btn outline sm" onclick="hakSetSemua('read')">Hanya Baca (R)</button>
+            <button type="button" class="btn outline sm" onclick="hakSetSemua('default')">Reset Default</button>`}
+          </div>
+        </div>
+        <div class="card-body">
+          ${isPusatTab ? `<div class="form-note" style="margin-bottom:10px">${icon('info', 15)}<div><b>Pusat selalu memiliki akses penuh</b> ke seluruh modul dan halaman, termasuk Manajemen Cabang dan Pengaturan Hak Akses. Izin Pusat tidak dapat diubah.</div></div>` : ''}
+          <div class="table-wrap"><table class="table compact" style="min-width:640px">
+            <thead><tr><th>Modul / Fitur</th><th style="text-align:center;width:90px">CREATE (C)</th><th style="text-align:center;width:90px">READ (R)</th><th style="text-align:center;width:90px">UPDATE (U)</th><th style="text-align:center;width:90px">DELETE (D)</th></tr></thead>
+            <tbody>${matrix}</tbody>
+          </table></div>
+          ${isPusatTab ? '' : `<div class="form-actions" style="margin-top:14px">
+            <button type="button" class="btn primary" onclick="hakSimpanPerubahan()">${icon('save', 15)} Simpan Perubahan</button>
+            <button type="button" class="btn outline" onclick="hakResetDraftRole()">${icon('refresh', 15)} Batalkan Perubahan</button>
+            <span class="result-count">Status: ${state.hakAkses && state.hakAkses.some(x => x.role === role) ? 'tersimpan (sebagian/override)' : 'default'}</span>
+          </div>`}
+        </div>
+      </div>`;
+  }
+};
+
 /* ===== 09d_branch.js ===== */
 /* ==========================================================================
    MANAJEMEN CABANG (KHUSUS PUSAT)
@@ -16347,13 +16612,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -16543,6 +16808,13 @@ function mapRowsToState(branchRow, rows, adminRow) {
       data
     };
   });
+  const hakAkses = (rows.hak_akses || []).map(r => ({
+    id: r.id || `${r.role}:${r.modul}`,
+    role: r.role, modul: r.modul,
+    canCreate: !!r.can_create, canRead: r.can_read !== false,
+    canUpdate: !!r.can_update, canDelete: !!r.can_delete,
+    updatedAt: r.updated_at || '', updatedBy: r.updated_by || ''
+  }));
   const riwayatLevel = (rows.riwayat_level || []).map(r => ({
     id: r.id, santriId: r.santri_id || '',
     dariLevel: r.dari_level || '', keLevel: r.ke_level || '',
@@ -16578,7 +16850,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const st = normalizeState({
     activeLembagaId: `lem-${bid}`,
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
-    setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel,
+    setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
     keuangan, adminCabang: ac
   });
@@ -16628,6 +16900,14 @@ function buildRowsForBranch(branch) {
     keterangan_tanggal: cloudDateOrNull(s.keteranganTanggal),
     keterangan_catatan: s.keteranganCatatan || '',
     level: normalizeLevel(s.level)
+  }));
+  rows.hak_akses = (data.hakAkses || []).map(r => ({
+    id: r.id || `${r.role}:${r.modul}`,
+    branch_id: 'GLOBAL', role: r.role, modul: r.modul,
+    can_create: !!r.canCreate, can_read: r.canRead !== false,
+    can_update: !!r.canUpdate, can_delete: !!r.canDelete,
+    updated_at: r.updatedAt || new Date().toISOString(),
+    updated_by: r.updatedBy || ''
   }));
   rows.riwayat_level = (data.riwayatLevel || []).map(r => ({
     id: r.id, branch_id: bid, santri_id: r.santriId || null,
@@ -16777,7 +17057,8 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots'];
-  const tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
+  let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
+  if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   const rowsMap = buildRowsForBranch(branch);
   const prevSnap = _syncedSnapshots[branchId] || {};
   const errors = [];
@@ -16817,8 +17098,9 @@ async function syncBranch(branchId) {
         }
       }
       toUpsert.forEach(r => after.set(String(r[pk]), JSON.stringify(r)));
-      /* Guru: tahap delete dilewati total agar data halaqah/santri lain tidak ikut terhapus. */
-      if (!isGuru && toDelete.length && pk === 'id') {
+      /* Guru: tahap delete dilewati total agar data halaqah/santri lain tidak ikut terhapus.
+         hak_akses bersifat global: jangan pernah dihapus lewat sinkronisasi cabang. */
+      if (!isGuru && table !== 'hak_akses' && toDelete.length && pk === 'id') {
         for (const chunk of chunkArray(toDelete, 200)) {
           const { error } = await sbClient.from(table).delete().in('id', chunk);
           if (error) throw error;
@@ -16973,6 +17255,10 @@ async function loadBranchData(branchId) {
   const results = await Promise.all(tables.map(t =>
     sbClient.from(t).select('*').eq('branch_id', branchId).then(res => ({ t, res }))
   ));
+  try {
+    const hk = await sbClient.from('hak_akses').select('*');
+    rows.hak_akses = hk.error ? [] : (hk.data || []);
+  } catch (e) { rows.hak_akses = []; }
   results.forEach(({ t, res }) => {
     if (res.error) {
       console.warn(`Gagal membaca tabel ${t}:`, res.error.message);
@@ -17009,6 +17295,7 @@ function scopeStateForGuru(fullData, pengajarId) {
   base.absensi = scopeData(base.absensi);
   base.penilaian = scopeData(base.penilaian);
   base.raporSnapshots = scopeData(base.raporSnapshots);
+  /* hakAkses bersifat global: jangan dibuang oleh scope guru. */
   return base;
 }
 function applyGuruScopeToBranch(branch, pengajarId) {

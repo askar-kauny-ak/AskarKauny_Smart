@@ -4504,11 +4504,204 @@ function resetSantriFilter() {
   ui.santriStatus = 'Aktif';
   renderApp();
 }
+
+/* ---------- Unduh Data Santri (Excel & PDF), seluruh cabang atau satu cabang ---------- */
+function santriKeteranganLabel(s) {
+  if (typeof santriKeteranganOf === 'function') return santriKeteranganOf(s);
+  return s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar');
+}
+function kumpulanSantriExport(opts) {
+  const o = opts || {};
+  const cakupan = o.cakupan || 'view';
+  const status = o.status || 'Aktif';
+  const out = [];
+  const pushRow = (branchId, branchNama, data, s, localGet) => {
+    const ket = santriKeteranganLabel(s);
+    if (status !== 'Semua' && ket !== status) return;
+    const h = localGet.halaqah(s.halaqahId);
+    const w = localGet.wali(s.waliId);
+    const p = h ? localGet.pengajar(h.pengajarId) : null;
+    const ttl = [s.tempatLahir || '', s.tanggalLahir ? formatDate(s.tanggalLahir) : ''].filter(Boolean).join(', ');
+    out.push({
+      branchId, branchNama, nis: s.nis || '', nama: s.nama || '', jk: s.jenisKelamin === 'P' ? 'P' : 'L',
+      ttl, kelas: s.kelas || '', level: normalizeLevel(s.level),
+      halaqah: h ? h.nama : '', pembimbing: p ? p.nama : '',
+      wali: w ? w.nama : '', waliHubungan: w ? (w.hubungan || 'Wali') : '', waliHp: w ? (w.telepon || '') : '',
+      alamat: s.alamat || (w ? (w.alamat || '') : ''), targetJuz: Number(s.targetJuz) || 0,
+      keterangan: ket, keteranganTanggal: s.keteranganTanggal ? formatDate(s.keteranganTanggal) : '',
+      keteranganCatatan: s.keteranganCatatan || ''
+    });
+  };
+  if (cakupan === 'view') {
+    const br = getActiveBranch();
+    const allMode = isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID);
+    const localGet = { halaqah: (id) => getHalaqah(id), wali: (id) => getWali(id), pengajar: (id) => getPengajar(id) };
+    filteredSantri().forEach(s => {
+      let bid = br ? br.id : ''; let bnama = br ? br.nama : '';
+      if (allMode && typeof s.id === 'string' && s.id.includes(':')) {
+        bid = s.id.split(':')[0];
+        const b = (db.branches || []).find(x => x.id === bid);
+        bnama = b ? b.nama : bid;
+      }
+      pushRow(bid, bnama, state, s, localGet);
+    });
+    return { rows: out, label: allMode ? 'Semua Cabang (tampilan saat ini)' : (br ? br.nama : 'Cabang aktif') };
+  }
+  const branches = (db && Array.isArray(db.branches)) ? db.branches : [];
+  const target = cakupan === 'all' ? branches : branches.filter(b => b.id === cakupan);
+  target.forEach(b => {
+    const d = b.data || {};
+    const localGet = {
+      halaqah: (id) => (d.halaqah || []).find(x => x.id === id) || null,
+      wali: (id) => (d.wali || []).find(x => x.id === id) || null,
+      pengajar: (id) => (d.pengajar || []).find(x => x.id === id) || null
+    };
+    (d.santri || []).forEach(s => pushRow(b.id, b.nama || b.kode || b.id, d, s, localGet));
+  });
+  const label = cakupan === 'all' ? 'Semua Cabang' : (target[0] ? (target[0].nama || target[0].kode || target[0].id) : 'Cabang');
+  return { rows: out, label };
+}
+function santriExportHeaders() {
+  return ['No', 'Cabang', 'NIS', 'Nama Santri', 'JK', 'Tempat, Tanggal Lahir', 'Kelas', 'Level', 'Halaqah', 'Pembimbing', 'Wali Santri', 'Hubungan', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Tanggal Keterangan', 'Catatan Keterangan'];
+}
+function santriExportMatrix(rows) {
+  return rows.map((r, i) => [i + 1, r.branchNama, r.nis, r.nama, r.jk, r.ttl, r.kelas, r.level, r.halaqah, r.pembimbing, r.wali, r.waliHubungan, r.waliHp, r.alamat, r.targetJuz, r.keterangan, r.keteranganTanggal, r.keteranganCatatan]);
+}
+function santriExportSlug(txt) {
+  return String(txt || 'data').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'data';
+}
+function unduhSantriExcel(opts) {
+  const o = opts || {};
+  const { rows, label } = kumpulanSantriExport(o);
+  if (!rows.length) { toast('Tidak ada data santri pada pilihan tersebut.', 'warn'); return; }
+  const headers = santriExportHeaders();
+  const widths = [5, 24, 10, 26, 5, 24, 8, 10, 22, 22, 22, 10, 15, 34, 8, 12, 14, 26];
+  downloadXLSX(`data-santri-${santriExportSlug(label)}-${todayISO()}.xlsx`, 'Data Santri', headers, santriExportMatrix(rows), widths, []);
+  toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke Excel (.xlsx).`);
+}
+async function unduhSantriPdf(opts) {
+  const o = opts || {};
+  const { rows, label } = kumpulkanSantriExport(o);
+  if (!rows.length) { toast('Tidak ada data santri pada pilihan tersebut.', 'warn'); return; }
+  let jsPDF;
+  try {
+    const mod = await import('https://esm.sh/jspdf@2.5.1');
+    jsPDF = mod.jsPDF;
+  } catch (e) {
+    toast('Pustaka PDF gagal dimuat (butuh internet). Coba lagi atau gunakan Excel.', 'error');
+    return;
+  }
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const pageW = 297, pageH = 210, margin = 9;
+  const lembaga = getActiveLembaga();
+  const aktifBranch = getActiveBranch();
+  const instName = (lembaga && lembaga.nama) || (aktifBranch ? aktifBranch.nama : 'Askar Kauny School');
+  const cols = [
+    ['No', 7, 'no'], ['NIS', 15, 'nis'], ['Nama Santri', 38, 'nama'], ['JK', 7, 'jk'], ['Tempat, Tgl Lahir', 28, 'ttl'],
+    ['Kelas', 12, 'kelas'], ['Level', 13, 'level'], ['Halaqah', 25, 'halaqah'], ['Pembimbing', 24, 'pembimbing'],
+    ['Wali Santri', 26, 'wali'], ['No HP Wali', 21, 'waliHp'], ['Alamat', 33, 'alamat'], ['Target', 10, 'targetJuz'], ['Status', 16, 'keterangan']
+  ];
+  const colX = [];
+  let x = margin;
+  cols.forEach(c => { colX.push(x); x += c[1]; });
+  const drawHead = (withTitle) => {
+    let y = margin;
+    if (withTitle) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(15, 81, 50);
+      doc.text(instName, pageW / 2, y + 4, { align: 'center' });
+      doc.setFontSize(10.5); doc.setTextColor(20, 20, 20);
+      doc.text('DATA SANTRI — ' + label.toUpperCase(), pageW / 2, y + 10.5, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90, 90, 90);
+      doc.text(`Dicetak: ${formatDateLong(todayISO())} · Jumlah: ${rows.length} santri · Status: ${o.status || 'Aktif'}`, pageW / 2, y + 15.5, { align: 'center' });
+      y += 20;
+    }
+    doc.setFillColor(15, 81, 50); doc.rect(margin, y, pageW - margin * 2, 6.5, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(255, 255, 255);
+    cols.forEach((c, i) => doc.text(c[0], colX[i] + 1, y + 4.3));
+    return y + 6.5;
+  };
+  let y = drawHead(true);
+  const rowH = 4.4;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+  rows.forEach((r, idx) => {
+    const cells = cols.map(c => {
+      const v = c[2] === 'no' ? String(idx + 1) : String(r[c[2]] === undefined || r[c[2]] === null ? '' : r[c[2]]);
+      return doc.splitTextToSize(v || '-', c[1] - 2);
+    });
+    const maxLines = Math.max(...cells.map(c => c.length));
+    const h = maxLines * 3.2 + 1.6;
+    if (y + h > pageH - margin - 4) {
+      doc.addPage();
+      y = drawHead(false);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+    }
+    if (idx % 2 === 1) { doc.setFillColor(244, 248, 245); doc.rect(margin, y, pageW - margin * 2, h, 'F'); }
+    doc.setTextColor(30, 30, 30);
+    cells.forEach((lines, i) => { lines.forEach((ln, li) => doc.text(ln, colX[i] + 1, y + 3.2 + li * 3.2)); });
+    y += h;
+  });
+  const totalPages = doc.getNumberOfPages();
+  for (let pg = 1; pg <= totalPages; pg++) {
+    doc.setPage(pg); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(110, 110, 110);
+    doc.text(`${APP_NAME} · Data Santri`, margin, pageH - 4);
+    doc.text(`Halaman ${pg} / ${totalPages}`, pageW - margin, pageH - 4, { align: 'right' });
+  }
+  doc.save(`data-santri-${santriExportSlug(label)}-${todayISO()}.pdf`);
+  toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke PDF.`);
+}
+function bacaOpsiUnduhSantri() {
+  const cak = document.getElementById('unduhSantriCakupan');
+  const st = document.getElementById('unduhSantriStatus');
+  return { cakupan: cak ? cak.value : 'view', status: st ? st.value : 'Aktif' };
+}
+function openUnduhSantriModal() {
+  if (!requireStaff()) return;
+  const isPusat = isPusatSession();
+  const curBranch = getActiveBranch();
+  const allMode = isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID);
+  const cakOpts = [`<option value="view" selected>Tampilan saat ini (${filteredSantri().length} santri${allMode ? ' · Semua Cabang' : (curBranch ? ' · ' + curBranch.nama : '')})</option>`];
+  if (isPusat) {
+    cakOpts.push(`<option value="all">Seluruh Cabang (${(db.branches || []).length} cabang)</option>`);
+    (db.branches || []).forEach(b => cakOpts.push(`<option value="${esc(b.id)}">Cabang: ${esc(b.nama)}</option>`));
+  }
+  const curStatus = ui.santriStatus || 'Aktif';
+  openModal({
+    title: 'Unduh Data Santri',
+    subtitle: 'Pilih cakupan data dan format berkas (Excel atau PDF).',
+    submitLabel: 'Unduh Excel (.xlsx)',
+    cancelLabel: 'Tutup',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="unduhSantriCakupan">Cakupan Data</label>
+        <select class="select" id="unduhSantriCakupan">${cakOpts.join('')}</select>
+        <div class="field-hint">Tampilan saat ini mengikuti filter halaqah, status, dan pencarian yang aktif di halaman Data Santri.</div></div>
+      <div class="full"><label class="label" for="unduhSantriStatus">Status / Keterangan Santri</label>
+        <select class="select" id="unduhSantriStatus">
+          ${['Aktif','Lulus','Keluar','Pindah','Semua'].map(k => `<option value="${k}"${curStatus === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}
+        </select></div>
+      <div class="full">
+        <div class="form-note">${icon('download', 15)}<div>Tombol di bawah mengunduh <b>Excel (.xlsx)</b>. Untuk <b>PDF</b>, gunakan tombol di bawah ini.</div></div>
+        <button type="button" class="btn outline" style="margin-top:10px" id="btnUnduhSantriPdf" onclick="unduhSantriPdfDariModal(this)">${icon('file', 15)} Unduh PDF (.pdf)</button>
+      </div>
+    </div>`,
+    onSubmit(fd) {
+      unduhSantriExcel(bacaOpsiUnduhSantri());
+      return false;
+    }
+  });
+}
+async function unduhSantriPdfDariModal(btn) {
+  const o = bacaOpsiUnduhSantri();
+  const prev = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Menyiapkan PDF...'; }
+  try { await unduhSantriPdf(o); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = prev; } }
+}
+
 PAGES.santri = {
   render() {
     const halaqahOpts = guruScopedHalaqah().map(h => `<option value="${h.id}"${ui.santriHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
     const canManage = rolePerm('manage_santri');
-    return `${pageHead('Data Santri', canManage ? 'Kelola identitas santri, halaqah, wali, dan target hafalan. Data tersimpan otomatis di peramban.' : 'Daftar santri cabang ini (mode baca-saja untuk Guru). Perubahan data santri dilakukan oleh Pusat atau Admin Cabang.', `<button type="button" class="btn soft" onclick="cetakKartuSantriSemua()">${icon('print', 15)} Cetak Kartu Santri (${filteredSantri().length})</button>${canManage ? `<button type="button" class="btn primary" onclick="openSantriModal()">${icon('plus', 16)} Tambah Santri</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+    return `${pageHead('Data Santri', canManage ? 'Kelola identitas santri, halaqah, wali, dan target hafalan. Data tersimpan otomatis di peramban.' : 'Daftar santri cabang ini (mode baca-saja untuk Guru). Perubahan data santri dilakukan oleh Pusat atau Admin Cabang.', `<button type="button" class="btn soft" onclick="cetakKartuSantriSemua()">${icon('print', 15)} Cetak Kartu Santri (${filteredSantri().length})</button><button type="button" class="btn outline" onclick="openUnduhSantriModal()">${icon('download', 15)} Unduh Data Santri (Excel/PDF)</button>${canManage ? `<button type="button" class="btn primary" onclick="openSantriModal()">${icon('plus', 16)} Tambah Santri</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
       <div class="card">
         <div class="card-body">
           <div class="toolbar">

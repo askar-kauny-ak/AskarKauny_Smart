@@ -1107,6 +1107,10 @@ svg{flex-shrink:0}
   #printRoot .keu-report .keu-rp-trx th{font-size:6.2pt !important}
   #printRoot .keu-report .rp-total-row td{background:#dcece2 !important;font-weight:800 !important}
   #printRoot .keu-report .rp-sign{margin-top:16px !important}
+  #printRoot .rekap-report .rekap-rp-table th{font-size:5.6pt !important;padding:1.5px 2px !important}
+  #printRoot .rekap-report .rekap-rp-table td{font-size:6.2pt !important;padding:1.4px 2px !important;line-height:1.25 !important}
+  #printRoot .rekap-report .rp-table tr{page-break-inside:avoid}
+  #printRoot .rekap-report .rp-sign{margin-top:16px !important}
 }
 </style>
 </head>
@@ -2955,6 +2959,12 @@ const ui = {
   predikatDraft: null,
   predikatDraftBranch: null,
   wakifPeriode: 'all',
+  rekapPreset: '1m',
+  rekapStart: '',
+  rekapEnd: '',
+  rekapHalaqah: '',
+  rekapSearch: '',
+  rekapAktif: true,
   wakifRaporSantriId: null,
   keuPeriode: 'all',
   keuTab: 'arus',
@@ -3126,21 +3136,21 @@ const NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard'], ['cabang', 'Manajemen Cabang', 'building']] },
   { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['portal', 'Portal Wali Santri', 'eye']] },
+  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file']] },
+  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
   { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['portal', 'Portal Wali Santri', 'eye']] },
+  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3161,6 +3171,7 @@ const WAKIF_NAV_GROUPS = [
   { label: 'Portal Wakif', items: [
     ['wakif_dashboard', 'Dashboard Wakif', 'dashboard'],
     ['wakif_laporan', 'Laporan Capaian Program', 'chart'],
+    ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'],
     ['wakif_rapor', 'Rapor Santri', 'file'],
     ['wakif_keuangan', 'Keuangan Cabang', 'wallet'],
     ['wakif_keuangan_laporan', 'Laporan Keuangan', 'file'],
@@ -3178,14 +3189,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
+    pages: ['dashboard', 'lembaga', 'santri', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3199,7 +3210,7 @@ const ROLE_PERMS = {
     manage_keuangan: false, view_keuangan: false, rekap_keuangan: false, manage_wakif: false, manage_admincabang: false
   },
   wakif: {
-    label: 'Wakif', pages: ['wakif_dashboard', 'wakif_laporan', 'wakif_rapor', 'wakif_keuangan', 'wakif_keuangan_laporan', 'wakif_cetak'],
+    label: 'Wakif', pages: ['wakif_dashboard', 'wakif_laporan', 'rekap_santri', 'wakif_rapor', 'wakif_keuangan', 'wakif_keuangan_laporan', 'wakif_cetak'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: false, manage_absensi: false, manage_penilaian: false,
@@ -3215,7 +3226,7 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
-  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang',
+  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri',
   keuangan: 'Keuangan', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
@@ -11103,6 +11114,622 @@ PAGES.w_notifikasi = {
         <div class="mini-stat"><div class="mini-stat-icon amber">${icon('inbox', 17)}</div><div><div class="k">Belum Dibaca</div><div class="v">${unread}</div></div></div>
       </div>
       ${items}`;
+  }
+};
+
+/* ==========================================================================
+   REKAP KESELURUHAN SANTRI PER RENTANG TANGGAL
+   ========================================================================== */
+const REKAP_PRESETS = [
+  ['7d', '1 Minggu'], ['1m', '1 Bulan'], ['3m', '3 Bulan'],
+  ['6m', '6 Bulan'], ['1y', '1 Tahun'], ['all', 'Semua']
+];
+const REKAP_BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const REKAP_WEIGHT_KEHADIRAN = 0.10;
+
+function rekapIsoToDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function rekapDateToIso(d) {
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+function rekapAddMonthsIso(iso, months) {
+  const d = rekapIsoToDate(iso);
+  if (!d) return iso;
+  const day = d.getUTCDate();
+  const targetMonth = d.getUTCMonth() + months;
+  const y = d.getUTCFullYear();
+  const first = new Date(Date.UTC(y, targetMonth, 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  first.setUTCDate(Math.min(day, lastDay));
+  return rekapDateToIso(first);
+}
+function rekapAddDaysIso(iso, days) {
+  const d = rekapIsoToDate(iso);
+  if (!d) return iso;
+  d.setUTCDate(d.getUTCDate() + days);
+  return rekapDateToIso(d);
+}
+function rekapEarliestDate() {
+  let min = '';
+  const consider = (v) => {
+    const s = String(v || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s) && (!min || s < min)) min = s;
+  };
+  (state.setoran || []).forEach(r => consider(r.tanggal));
+  (state.murojaah || []).forEach(r => consider(r.tanggal));
+  (state.tasmi || []).forEach(r => consider(r.tanggal));
+  (state.tilawah || []).forEach(r => consider(r.tanggal));
+  (state.absensi || []).forEach(r => consider(r.tanggal));
+  return min || todayISO();
+}
+function rekapRangeFromPreset(preset, endIso) {
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(endIso || '') ? endIso : todayISO();
+  if (preset === '7d') return { start: rekapAddDaysIso(end, -6), end };
+  if (preset === '1m') return { start: rekapAddDaysIso(rekapAddMonthsIso(end, -1), 1), end };
+  if (preset === '3m') return { start: rekapAddDaysIso(rekapAddMonthsIso(end, -3), 1), end };
+  if (preset === '6m') return { start: rekapAddDaysIso(rekapAddMonthsIso(end, -6), 1), end };
+  if (preset === '1y') return { start: rekapAddDaysIso(rekapAddMonthsIso(end, -12), 1), end };
+  if (preset === 'all') {
+    const earliest = rekapEarliestDate();
+    return { start: earliest < end ? earliest : end, end };
+  }
+  return { start: rekapAddDaysIso(rekapAddMonthsIso(end, -1), 1), end };
+}
+function rekapState() {
+  if (!ui.rekapPreset) ui.rekapPreset = '1m';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ui.rekapEnd || '')) ui.rekapEnd = todayISO();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ui.rekapStart || '')) {
+    const r = rekapRangeFromPreset(ui.rekapPreset, ui.rekapEnd);
+    ui.rekapStart = r.start;
+    ui.rekapEnd = r.end;
+  }
+  if (ui.rekapStart > ui.rekapEnd) { const t = ui.rekapStart; ui.rekapStart = ui.rekapEnd; ui.rekapEnd = t; }
+  if (ui.rekapHalaqah === undefined) ui.rekapHalaqah = '';
+  if (ui.rekapSearch === undefined) ui.rekapSearch = '';
+  if (ui.rekapAktif === undefined) ui.rekapAktif = true;
+  return { preset: ui.rekapPreset, start: ui.rekapStart, end: ui.rekapEnd };
+}
+function rekapFormatTanggal(iso) {
+  const d = rekapIsoToDate(iso);
+  if (!d) return '—';
+  return `${d.getUTCDate()} ${REKAP_BULAN_SINGKAT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+function rekapRangeLabel(start, end) {
+  return `${rekapFormatTanggal(start)} – ${rekapFormatTanggal(end)}`;
+}
+function rekapSetPreset(preset) {
+  const p = REKAP_PRESETS.some(x => x[0] === preset) ? preset : '1m';
+  ui.rekapPreset = p;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(ui.rekapEnd || '') ? ui.rekapEnd : todayISO();
+  const r = rekapRangeFromPreset(p, end);
+  ui.rekapStart = r.start;
+  ui.rekapEnd = r.end;
+  renderApp();
+}
+function rekapSetTanggal(which, value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return;
+  if (which === 'start') ui.rekapStart = value;
+  else ui.rekapEnd = value;
+  if (ui.rekapStart > ui.rekapEnd) {
+    if (which === 'start') ui.rekapEnd = ui.rekapStart;
+    else ui.rekapStart = ui.rekapEnd;
+  }
+  ui.rekapPreset = 'kustom';
+  renderApp();
+}
+function rekapSetHalaqah(value) { ui.rekapHalaqah = String(value || ''); renderApp(); }
+function rekapSetSearch(value) { ui.rekapSearch = String(value || ''); renderApp(); }
+function rekapSetAktif(checked) { ui.rekapAktif = !!checked; renderApp(); }
+
+/* Bobot akademik: proporsi bobot komponen penilaian cabang (jika ada), total 90%;
+   kehadiran 10%. Jika komponen kosong, dipakai default Setoran 40, Murojaah 20, Tasmi 20, Tilawah 10. */
+function rekapBobotAkademik() {
+  const base = { setoran: 40, murojaah: 20, tasmi: 20, tilawah: 10 };
+  const list = Array.isArray(state.komponen) ? state.komponen : [];
+  const sums = { setoran: 0, murojaah: 0, tasmi: 0, tilawah: 0 };
+  let total = 0;
+  list.forEach(k => {
+    const w = Number(k && k.bobot);
+    if (!Number.isFinite(w) || w <= 0) return;
+    const name = `${k.id || ''} ${k.nama || ''}`.toLowerCase();
+    let grp = 'setoran';
+    if (name.includes('muroja')) grp = 'murojaah';
+    else if (name.includes('tasmi')) grp = 'tasmi';
+    else if (name.includes('tilawah') || name.includes('tajwid')) grp = 'tilawah';
+    sums[grp] += w;
+    total += w;
+  });
+  const out = {};
+  if (total > 0) {
+    Object.keys(sums).forEach(k => { out[k] = (sums[k] / total) * (1 - REKAP_WEIGHT_KEHADIRAN); });
+    if (Object.values(out).every(v => v === 0)) {
+      Object.keys(base).forEach(k => { out[k] = base[k] / 100 * (1 - REKAP_WEIGHT_KEHADIRAN); });
+    }
+  } else {
+    Object.keys(base).forEach(k => { out[k] = base[k] / 100 * (1 - REKAP_WEIGHT_KEHADIRAN); });
+  }
+  return out;
+}
+function rekapRata(arr) {
+  let sum = 0, n = 0;
+  arr.forEach(v => { if (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) { sum += Number(v); n++; } });
+  return n ? { avg: sum / n, n } : { avg: null, n: 0 };
+}
+function rekapHitung(start, end) {
+  const santriScope = (typeof isGuruScopedSession === 'function' && isGuruScopedSession())
+    ? guruScopedSantri()
+    : (state.santri || []);
+  const halaqahScope = (typeof isGuruScopedSession === 'function' && isGuruScopedSession())
+    ? guruScopedHalaqah()
+    : (state.halaqah || []);
+  const inRange = (tgl) => { const t = String(tgl || '').slice(0, 10); return t >= start && t <= end; };
+  const santriById = new Map();
+  santriScope.forEach(s => santriById.set(s.id, s));
+
+  const agg = new Map();
+  const ensure = (sid) => {
+    if (!agg.has(sid)) {
+      agg.set(sid, {
+        setoran: 0, setoranLulus: 0, setoranUlang: 0, setoranNilai: [],
+        murojaah: 0, muroNilai: [],
+        tasmi: 0, tasmiLulus: 0, tasmiNilai: [],
+        tilawah: 0, tilawahIqro: 0, tilawahQuran: 0, tilawahNilai: [],
+        absensi: 0, hadir: 0,
+        juzLulusKumulatif: new Set(), juzLulusBaru: new Set()
+      });
+    }
+    return agg.get(sid);
+  };
+  const onlyScope = (sid) => !santriById.has(sid) ? null : ensure(sid);
+
+  (state.setoran || []).forEach(r => {
+    if (!r) return;
+    const a = onlyScope(r.santriId);
+    if (!a) return;
+    const t = String(r.tanggal || '').slice(0, 10);
+    const juz = Number(r.juz);
+    const isLulus = r.status === 'Lulus';
+    if (t && t <= end && isLulus && Number.isInteger(juz) && juz >= 1 && juz <= 30) a.juzLulusKumulatif.add(juz);
+    if (!inRange(r.tanggal)) return;
+    a.setoran++;
+    if (isLulus) a.setoranLulus++; else a.setoranUlang++;
+    if (isLulus && Number.isInteger(juz) && juz >= 1 && juz <= 30) a.juzLulusBaru.add(juz);
+    if (r.nilai !== null && r.nilai !== undefined && r.nilai !== '') a.setoranNilai.push(Number(r.nilai));
+  });
+  (state.murojaah || []).forEach(r => {
+    if (!r || !inRange(r.tanggal)) return;
+    const a = onlyScope(r.santriId);
+    if (!a) return;
+    a.murojaah++;
+    const v = (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran;
+    if (v !== null && v !== undefined && v !== '') a.muroNilai.push(Number(v));
+  });
+  (state.tasmi || []).forEach(r => {
+    if (!r || !inRange(r.tanggal)) return;
+    const a = onlyScope(r.santriId);
+    if (!a) return;
+    a.tasmi++;
+    if (r.status === 'Lulus') a.tasmiLulus++;
+    const v = (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran;
+    if (v !== null && v !== undefined && v !== '') a.tasmiNilai.push(Number(v));
+  });
+  (state.tilawah || []).forEach(r => {
+    if (!r || !inRange(r.tanggal)) return;
+    const a = onlyScope(r.santriId);
+    if (!a) return;
+    a.tilawah++;
+    if (r.jenis === 'quran') a.tilawahQuran++; else a.tilawahIqro++;
+    if (r.kelancaran !== null && r.kelancaran !== undefined && r.kelancaran !== '') a.tilawahNilai.push(Number(r.kelancaran));
+  });
+  (state.absensi || []).forEach(r => {
+    if (!r || !inRange(r.tanggal)) return;
+    const a = onlyScope(r.santriId);
+    if (!a) return;
+    a.absensi++;
+    if (r.status === 'Hadir' || r.status === 'Terlambat') a.hadir++;
+  });
+
+  const bobot = rekapBobotAkademik();
+  const rows = [];
+  santriScope.forEach(s => {
+    const a = agg.get(s.id) || ensure(s.id);
+    const setR = rekapRata(a.setoranNilai);
+    const murR = rekapRata(a.muroNilai);
+    const tasR = rekapRata(a.tasmiNilai);
+    const tilR = rekapRata(a.tilawahNilai);
+    const kehadiranPersen = a.absensi > 0 ? Math.round((a.hadir / a.absensi) * 1000) / 10 : null;
+    const parts = [
+      { w: bobot.setoran, v: setR.avg },
+      { w: bobot.murojaah, v: murR.avg },
+      { w: bobot.tasmi, v: tasR.avg },
+      { w: bobot.tilawah, v: tilR.avg },
+      { w: REKAP_WEIGHT_KEHADIRAN, v: kehadiranPersen }
+    ].filter(p => p.v !== null && p.v !== undefined && Number.isFinite(Number(p.v)));
+    const totalW = parts.reduce((acc, p) => acc + p.w, 0);
+    const nilaiAkhir = totalW > 0
+      ? Math.round((parts.reduce((acc, p) => acc + Number(p.v) * p.w, 0) / totalW) * 100) / 100
+      : null;
+    const pkt = predikat(nilaiAkhir);
+    const target = Number(s.targetJuz) || 0;
+    const juzKumulatif = a.juzLulusKumulatif.size;
+    const persenTarget = target > 0 ? Math.min(100, Math.round(juzKumulatif / target * 100)) : 0;
+    const h = halaqahScope.find(x => x.id === s.halaqahId) || null;
+    rows.push({
+      s, halaqah: h ? h.nama : '—', halaqahId: s.halaqahId || '',
+      setoran: a.setoran, setoranLulus: a.setoranLulus, setoranUlang: a.setoranUlang,
+      rataSetoran: setR.avg,
+      murojaah: a.murojaah, rataMurojaah: murR.avg,
+      tasmi: a.tasmi, tasmiLulus: a.tasmiLulus, rataTasmi: tasR.avg,
+      tilawah: a.tilawah, tilawahIqro: a.tilawahIqro, tilawahQuran: a.tilawahQuran,
+      rataTilawah: tilR.avg,
+      absensi: a.absensi, hadir: a.hadir, kehadiran: kehadiranPersen,
+      juzKumulatif, juzBaru: a.juzLulusBaru.size,
+      target, persenTarget,
+      nilaiAkhir, pkt, lulus: pkt.lulus,
+      catatan: (s.aktif === false) ? 'Nonaktif' : ''
+    });
+  });
+  /* Filter UI */
+  const q = String(ui.rekapSearch || '').trim().toLowerCase();
+  const filtered = rows.filter(r => {
+    if (ui.rekapAktif && r.s.aktif === false) return false;
+    if (ui.rekapHalaqah && r.halaqahId !== ui.rekapHalaqah) return false;
+    if (!q) return true;
+    return [r.s.nama, r.s.nis, r.s.kelas, r.halaqah].join(' ').toLowerCase().includes(q);
+  });
+  filtered.sort((a, b) => String(a.halaqah || '').localeCompare(String(b.halaqah || '')) || String(a.s.nama || '').localeCompare(String(b.s.nama || '')));
+  return { rows: filtered, allRows: rows, bobot };
+}
+function rekapRataKolom(rows, key) {
+  const nums = rows.map(r => r[key]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
+  if (!nums.length) return null;
+  return Math.round(nums.reduce((a, v) => a + Number(v), 0) / nums.length * 100) / 100;
+}
+function rekapTotal(rows) {
+  const sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const rata = (k) => rekapRataKolom(rows, k);
+  return {
+    jumlah: rows.length,
+    setoran: sum('setoran'), setoranLulus: sum('setoranLulus'), setoranUlang: sum('setoranUlang'),
+    rataSetoran: rata('rataSetoran'),
+    murojaah: sum('murojaah'), rataMurojaah: rata('rataMurojaah'),
+    tasmi: sum('tasmi'), tasmiLulus: sum('tasmiLulus'), rataTasmi: rata('rataTasmi'),
+    tilawah: sum('tilawah'), tilawahIqro: sum('tilawahIqro'), tilawahQuran: sum('tilawahQuran'), rataTilawah: rata('rataTilawah'),
+    absensi: sum('absensi'), hadir: sum('hadir'), kehadiran: rata('kehadiran'),
+    juzKumulatif: rata('juzKumulatif'), juzBaru: rata('juzBaru'),
+    target: sum('target'), persenTarget: rata('persenTarget'),
+    nilaiAkhir: rata('nilaiAkhir'), lulusCount: rows.filter(r => r.lulus === true).length
+  };
+}
+function rekapAngka(v, suffix) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+  return `${fmtAngka(v)}${suffix || ''}`;
+}
+function rekapHalaqahOptions(selected) {
+  const list = (typeof isGuruScopedSession === 'function' && isGuruScopedSession())
+    ? guruScopedHalaqah()
+    : (state.halaqah || []);
+  return `<option value="">Semua Halaqah</option>` + list.map(h => `<option value="${esc(h.id)}"${selected === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+}
+function rekapFilterInfo() {
+  const r = rekapState();
+  const h = r.preset === 'kustom'
+    ? `Kustom (${rekapRangeLabel(r.start, r.end)})`
+    : (REKAP_PRESETS.find(p => p[0] === r.preset) || ['', '1 Bulan'])[1];
+  return { r, h, label: rekapRangeLabel(r.start, r.end) };
+}
+
+/* ---------- Dokumen cetak rekap ---------- */
+function rekapDokKopHTML(judul, subjudul, infoKiri, infoKanan) {
+  const branch = getActiveBranch();
+  const lembaga = getActiveLembaga();
+  const kontak = [lembaga.telepon, lembaga.email].filter(Boolean).join(' · ');
+  return `<div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">${esc(branch ? branch.nama : (lembaga.nama || '—'))}</div>
+        <div class="rp-addr">${esc(branch ? (branch.alamat || '—') : (lembaga.alamat || '—'))}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">${esc(judul)}</div>
+        <div class="rp-year">${esc(subjudul || ACADEMIC_YEAR)}</div>
+      </div>
+    </div>
+    <div class="rp-ident">
+      <div>${infoKiri.map(x => `<div class="rp-id-row"><span class="k">${esc(x[0])}</span><span>:</span><span class="v">${esc(x[1])}</span></div>`).join('')}</div>
+      <div>${infoKanan.map(x => `<div class="rp-id-row"><span class="k">${esc(x[0])}</span><span>:</span><span class="v">${esc(x[1])}</span></div>`).join('')}</div>
+    </div>`;
+}
+function rekapDokTtdHTML(tanggalCetak) {
+  const branch = getActiveBranch();
+  const lembaga = getActiveLembaga();
+  const kepala = (branch && branch.kepala) || (lembaga && lembaga.kepala) || '—';
+  return `<div class="rp-sign">
+      <div><div class="role">Mengetahui,<br>Kepala Madrasah</div><div class="rp-sign-space"></div><div class="name">${esc(kepala)}</div></div>
+      <div><div class="role">Pembimbing / Koordinator Tahfidz</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+      <div><div class="role">Dicetak pada ${esc(formatDateLong(tanggalCetak || todayISO()))}<br>Petugas / Admin</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+    </div>`;
+}
+function rekapRumusCatatan() {
+  return 'Nilai Akhir Akumulasi = rata-rata berbobot dari rata-rata Nilai Setoran, Nilai Murojaah, Nilai Tasmi\', Kelancaran Tilawah, dan Persentase Kehadiran (Hadir+Terlambat). Bobot akademik mengikuti proporsi bobot Komponen Penilaian cabang dengan total 90%, kehadiran 10%; komponen yang tidak memiliki data pada rentang diabaikan dan bobot sisanya dinormalisasi ulang. Predikat dan kelulusan mengikuti pengaturan cabang (KKM ' + fmtAngka(getKkm()) + ').';
+}
+function buildRekapCetakHTML(start, end) {
+  const hasil = rekapHitung(start, end);
+  const rows = hasil.rows;
+  const tot = rekapTotal(rows);
+  const branch = getActiveBranch();
+  const lembaga = getActiveLembaga();
+  const kop = rekapDokKopHTML('Rekap Keseluruhan Santri', `${ACADEMIC_YEAR} · Tahfidz Metode Kauny`,
+    [['Lembaga', lembaga.nama || '—'], ['Cabang', branch ? `${branch.nama} (${branch.kode})` : '—'], ['Rentang Tanggal', rekapRangeLabel(start, end)]],
+    [['Jumlah Santri', `${rows.length} santri`], ['Tanggal Cetak', formatDateLong(todayISO())], ['Filter Halaqah', ui.rekapHalaqah ? ((state.halaqah || []).find(h => h.id === ui.rekapHalaqah) || {}).nama || '—' : 'Semua Halaqah']]
+  );
+  const body = rows.length ? rows.map((r, i) => `<tr>
+      <td class="c">${i + 1}</td>
+      <td>${esc(r.s.nis)}</td>
+      <td>${esc(r.s.nama)}</td>
+      <td>${esc(r.s.kelas || '—')}</td>
+      <td>${esc(r.halaqah)}</td>
+      <td class="c">${r.setoran} <span style="font-size:6.6pt">(${r.setoranLulus}/${r.setoranUlang})</span></td>
+      <td class="c">${rekapAngka(r.rataSetoran)}</td>
+      <td class="c">${r.murojaah}</td>
+      <td class="c">${rekapAngka(r.rataMurojaah)}</td>
+      <td class="c">${r.tasmi} <span style="font-size:6.6pt">(${r.tasmiLulus})</span></td>
+      <td class="c">${rekapAngka(r.rataTasmi)}</td>
+      <td class="c">${r.tilawah} <span style="font-size:6.6pt">(${r.tilawahIqro}/${r.tilawahQuran})</span></td>
+      <td class="c">${rekapAngka(r.rataTilawah)}</td>
+      <td class="c">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}</td>
+      <td class="c">${r.juzKumulatif}/${r.target}<br><span style="font-size:6.6pt">+${r.juzBaru} baru · ${r.persenTarget}%</span></td>
+      <td class="c"><b>${rekapAngka(r.nilaiAkhir)}</b></td>
+      <td>${r.nilaiAkhir !== null ? esc(r.pkt.label) : 'Belum Dinilai'}</td>
+      <td class="c">${r.nilaiAkhir !== null ? (r.lulus ? 'Lulus' : 'Tidak Lulus') : '—'}</td>
+    </tr>`).join('') : '<tr><td colspan="18" class="c">Tidak ada data santri pada filter/rentang ini.</td></tr>';
+  const totalRow = `<tr class="rp-total-row" style="background:#dcece2;font-weight:800">
+      <td colspan="5" class="c">TOTAL / RATA-RATA (${tot.jumlah} santri)</td>
+      <td class="c">${tot.setoran}</td><td class="c">${rekapAngka(tot.rataSetoran)}</td>
+      <td class="c">${tot.murojaah}</td><td class="c">${rekapAngka(tot.rataMurojaah)}</td>
+      <td class="c">${tot.tasmi}</td><td class="c">${rekapAngka(tot.rataTasmi)}</td>
+      <td class="c">${tot.tilawah}</td><td class="c">${rekapAngka(tot.rataTilawah)}</td>
+      <td class="c">${rekapAngka(tot.kehadiran, '%')}</td>
+      <td class="c">${rekapAngka(tot.juzKumulatif)}/${tot.target}</td>
+      <td class="c">${rekapAngka(tot.nilaiAkhir)}</td>
+      <td colspan="2" class="c">${tot.lulusCount} Lulus</td>
+    </tr>`;
+  return `<article class="rapor-doc rekap-report" aria-label="Rekap Keseluruhan Santri">
+    ${kop}
+    <div class="rp-section">
+      <h4 class="rp-section-title">Rekap Semua Santri — ${esc(rekapRangeLabel(start, end))}</h4>
+      <table class="rp-table rekap-rp-table">
+        <thead><tr>
+          <th class="c" style="width:18px">No</th><th style="width:44px">NIS</th><th>Nama Santri</th><th style="width:34px">Kelas</th><th>Halaqah</th>
+          <th class="c" style="width:40px">Setoran (L/U)</th><th class="c" style="width:32px">Rata Setoran</th>
+          <th class="c" style="width:28px">Murojaah</th><th class="c" style="width:32px">Rata Murojaah</th>
+          <th class="c" style="width:34px">Tasmi (L)</th><th class="c" style="width:32px">Rata Tasmi</th>
+          <th class="c" style="width:40px">Tilawah (I/Q)</th><th class="c" style="width:32px">Rata Tilawah</th>
+          <th class="c" style="width:34px">Kehadiran</th><th class="c" style="width:48px">Juz Lulus/Target</th>
+          <th class="c" style="width:30px">Nilai Akhir</th><th style="width:50px">Predikat</th><th class="c" style="width:40px">Status</th>
+        </tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot>${totalRow}</tfoot>
+      </table>
+      <p class="rp-note">${esc(rekapRumusCatatan())}</p>
+    </div>
+    ${rekapDokTtdHTML(todayISO())}
+    <div class="rp-foot"><span>${APP_NAME} · ${esc(lembaga.nama || '')}</span><span>Dokumen rekap internal</span></div>
+  </article>`;
+}
+function cetakRekapSantri() {
+  const { r } = rekapFilterInfo();
+  const root = document.getElementById('printRoot');
+  root.innerHTML = buildRekapCetakHTML(r.start, r.end);
+  const prevTitle = document.title;
+  document.title = `Rekap Keseluruhan Santri ${rekapRangeLabel(r.start, r.end)}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function rekapColumnsForExport() {
+  return ['No', 'NIS', 'Nama', 'Kelas', 'Halaqah', 'Jml Setoran', 'Setoran Lulus', 'Setoran Ulang', 'Rata-rata Nilai Setoran',
+    'Jml Murojaah', 'Rata-rata Nilai Murojaah', 'Jml Tasmi', 'Tasmi Lulus', 'Rata-rata Nilai Tasmi',
+    'Jml Tilawah', 'Tilawah Iqro', 'Tilawah Quran', 'Rata-rata Kelancaran Tilawah',
+    'Persentase Kehadiran', 'Jml Juz Lulus Kumulatif', 'Juz Lulus Baru', 'Target Juz', 'Persen Capaian Target',
+    'Nilai Akhir Akumulasi', 'Predikat', 'Status'];
+}
+function rekapRowsForExport(start, end) {
+  const hasil = rekapHitung(start, end);
+  const rows = hasil.rows.map((r, i) => [
+    i + 1, r.s.nis, r.s.nama, r.s.kelas || '', r.halaqah,
+    r.setoran, r.setoranLulus, r.setoranUlang, r.rataSetoran === null ? '' : Math.round(r.rataSetoran * 100) / 100,
+    r.murojaah, r.rataMurojaah === null ? '' : Math.round(r.rataMurojaah * 100) / 100,
+    r.tasmi, r.tasmiLulus, r.rataTasmi === null ? '' : Math.round(r.rataTasmi * 100) / 100,
+    r.tilawah, r.tilawahIqro, r.tilawahQuran, r.rataTilawah === null ? '' : Math.round(r.rataTilawah * 100) / 100,
+    r.kehadiran === null ? '' : r.kehadiran,
+    r.juzKumulatif, r.juzBaru, r.target, r.persenTarget,
+    r.nilaiAkhir === null ? '' : r.nilaiAkhir, r.nilaiAkhir !== null ? r.pkt.label : 'Belum Dinilai',
+    r.nilaiAkhir !== null ? (r.lulus ? 'Lulus' : 'Tidak Lulus') : '—'
+  ]);
+  const tot = rekapTotal(hasil.rows);
+  rows.push(['', '', `TOTAL / RATA-RATA (${tot.jumlah} santri)`, '', '',
+    tot.setoran, tot.setoranLulus, tot.setoranUlang, tot.rataSetoran === null ? '' : Math.round(tot.rataSetoran * 100) / 100,
+    tot.murojaah, tot.rataMurojaah === null ? '' : Math.round(tot.rataMurojaah * 100) / 100,
+    tot.tasmi, tot.tasmiLulus, tot.rataTasmi === null ? '' : Math.round(tot.rataTasmi * 100) / 100,
+    tot.tilawah, tot.tilawahIqro, tot.tilawahQuran, tot.rataTilawah === null ? '' : Math.round(tot.rataTilawah * 100) / 100,
+    tot.kehadiran === null ? '' : tot.kehadiran,
+    tot.juzKumulatif === null ? '' : Math.round(tot.juzKumulatif * 100) / 100, tot.juzBaru === null ? '' : Math.round(tot.juzBaru * 100) / 100,
+    tot.target, tot.persenTarget === null ? '' : tot.persenTarget,
+    tot.nilaiAkhir === null ? '' : tot.nilaiAkhir, '', `${tot.lulusCount} Lulus`]);
+  return { rows, count: hasil.rows.length };
+}
+function eksporRekapSantriXLSX() {
+  const { r } = rekapFilterInfo();
+  const { rows, count } = rekapRowsForExport(r.start, r.end);
+  if (!count) { toast('Belum ada data santri untuk diekspor pada filter ini.', 'warn'); return; }
+  downloadXLSX(`rekap-keseluruhan-santri-${r.start}-sd-${r.end}.xlsx`, 'Rekap Santri', rekapColumnsForExport(), rows,
+    [5, 10, 26, 8, 20, 9, 8, 8, 10, 9, 10, 8, 8, 10, 8, 8, 8, 10, 10, 10, 9, 8, 9, 11, 14, 11], []);
+  toast(`Rekap ${count} santri (${rekapRangeLabel(r.start, r.end)}) berhasil diekspor ke Excel (.xlsx).`);
+}
+function eksporRekapSantriCSV() {
+  const { r } = rekapFilterInfo();
+  const { rows, count } = rekapRowsForExport(r.start, r.end);
+  if (!count) { toast('Belum ada data santri untuk diekspor pada filter ini.', 'warn'); return; }
+  downloadCSV(`rekap-keseluruhan-santri-${r.start}-sd-${r.end}.csv`, rekapColumnsForExport(), rows);
+  toast(`Rekap ${count} santri (${rekapRangeLabel(r.start, r.end)}) berhasil diekspor ke CSV.`);
+}
+
+/* ---------- Cetak rapor per santri untuk rentang ---------- */
+function rekapRaporSantri(santriId) {
+  const { r } = rekapFilterInfo();
+  const hasil = rekapHitung(r.start, r.end);
+  const row = hasil.allRows.find(x => x.s.id === santriId);
+  if (!row) return null;
+  return { row, start: r.start, end: r.end, bobot: hasil.bobot };
+}
+function buildRekapRaporSantriHTML(santriId) {
+  const data = rekapRaporSantri(santriId);
+  if (!data) return '';
+  const { row, start, end } = data;
+  const s = row.s;
+  const branch = getActiveBranch();
+  const lembaga = getActiveLembaga();
+  const h = (state.halaqah || []).find(x => x.id === s.halaqahId) || null;
+  const p = h ? (state.pengajar || []).find(x => x.id === h.pengajarId) : null;
+  const w = (state.wali || []).find(x => x.id === s.waliId) || null;
+  const kop = rekapDokKopHTML('Rapor Capaian Tahfidz (Periode Rentang)', `${ACADEMIC_YEAR} · Tahfidz Metode Kauny`,
+    [['Nama Santri', s.nama], ['NIS', s.nis], ['Kelas', s.kelas || '—'], ['Halaqah', h ? h.nama : '—'], ['Pembimbing', p ? p.nama : '—']],
+    [['Cabang', branch ? `${branch.nama} (${branch.kode})` : '—'], ['Periode', rekapRangeLabel(start, end)], ['Wali', w ? w.nama : '—'], ['Target Juz', `${row.target} juz`], ['Tanggal Cetak', formatDateLong(todayISO())]]
+  );
+  const baris = [
+    ['Setoran Hafalan', `${row.setoran} kali (${row.setoranLulus} lulus, ${row.setoranUlang} ulang)`, rekapAngka(row.rataSetoran)],
+    ['Murojaah', `${row.murojaah} kali`, rekapAngka(row.rataMurojaah)],
+    ['Tasmi\' / Ujian', `${row.tasmi} kali (${row.tasmiLulus} lulus)`, rekapAngka(row.rataTasmi)],
+    ['Tilawah', `${row.tilawah} catatan (${row.tilawahIqro} Iqro\', ${row.tilawahQuran} Al-Qur\'an)`, rekapAngka(row.rataTilawah)],
+    ['Kehadiran', `${row.hadir} hadir dari ${row.absensi} pertemuan`, row.kehadiran !== null ? rekapAngka(row.kehadiran, '%') : '—'],
+    ['Juz Lulus Kumulatif', `${row.juzKumulatif} dari target ${row.target} juz (${row.persenTarget}%)`, `+${row.juzBaru} juz baru`]
+  ];
+  return `<article class="rapor-doc rekap-report" aria-label="Rapor Capaian ${esc(s.nama)}">
+    ${kop}
+    <div class="rp-section">
+      <h4 class="rp-section-title">Ringkasan Capaian ${esc(rekapRangeLabel(start, end))}</h4>
+      <table class="rp-table">
+        <thead><tr><th>Komponen</th><th>Keterangan dalam Rentang</th><th class="c" style="width:90px">Rata-rata / Nilai</th></tr></thead>
+        <tbody>${baris.map(b => `<tr><td><b>${esc(b[0])}</b></td><td>${esc(b[1])}</td><td class="c">${esc(b[2])}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">Nilai Akhir Akumulasi &amp; Predikat</h4>
+      <div class="rp-capaian">
+        <div class="rp-cap-box"><div class="k">Nilai Akhir Akumulasi</div><div class="v">${rekapAngka(row.nilaiAkhir)} <small>/ 100</small></div></div>
+        <div class="rp-cap-box"><div class="k">Predikat</div><div class="v">${row.nilaiAkhir !== null ? esc(row.pkt.label) : 'Belum Dinilai'}</div></div>
+        <div class="rp-cap-box"><div class="k">Status Kelulusan</div><div class="v">${row.nilaiAkhir !== null ? (row.lulus ? 'Lulus' : 'Tidak Lulus') : '—'}</div></div>
+        <div class="rp-cap-box"><div class="k">KKM Cabang</div><div class="v">${fmtAngka(getKkm())}</div></div>
+      </div>
+      <p class="rp-note">${esc(rekapRumusCatatan())}</p>
+      <p class="rp-note">Catatan: ${row.nilaiAkhir !== null ? esc(row.pkt.deskripsi || '') : 'Belum ada data nilai pada rentang ini.'}</p>
+    </div>
+    ${rekapDokTtdHTML(todayISO())}
+    <div class="rp-foot"><span>${APP_NAME} · ${esc(lembaga.nama || '')}</span><span>Rapor capaian periode ${esc(rekapRangeLabel(start, end))}</span></div>
+  </article>`;
+}
+function cetakRaporRekapSantri(santriId) {
+  const html = buildRekapRaporSantriHTML(santriId);
+  if (!html) { toast('Data santri tidak ditemukan pada rentang ini.', 'warn'); return; }
+  const root = document.getElementById('printRoot');
+  root.innerHTML = html;
+  const row = rekapRaporSantri(santriId);
+  const prevTitle = document.title;
+  document.title = `Rapor ${row && row.row ? row.row.s.nama : ''} - ${row && row.row ? row.row.s.nis : ''}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+
+/* ---------- Halaman Rekap Keseluruhan Santri ---------- */
+PAGES.rekap_santri = {
+  render() {
+    const info = rekapFilterInfo();
+    const hasil = rekapHitung(info.r.start, info.r.end);
+    const rows = hasil.rows;
+    const tot = rekapTotal(rows);
+    const readOnly = isWakifSession();
+    const presetBtn = (k, label) => `<button type="button" class="btn ${info.r.preset === k ? 'primary' : 'outline'} sm" onclick="rekapSetPreset('${k}')">${esc(label)}</button>`;
+    const body = rows.length ? rows.map((r, i) => `<tr>
+        <td class="col-no">${i + 1}</td>
+        <td><span class="mono">${esc(r.s.nis)}</span></td>
+        <td><div class="person-text"><div class="person-name" style="max-width:170px">${esc(r.s.nama)}</div>${r.s.aktif === false ? '<span class="sub">Nonaktif</span>' : ''}</div></td>
+        <td>${esc(r.s.kelas || '—')}</td>
+        <td>${esc(r.halaqah)}</td>
+        <td class="num">${r.setoran}<span class="sub">${r.setoranLulus} lulus · ${r.setoranUlang} ulang</span></td>
+        <td class="num">${rekapAngka(r.rataSetoran)}</td>
+        <td class="num">${r.murojaah}</td>
+        <td class="num">${rekapAngka(r.rataMurojaah)}</td>
+        <td class="num">${r.tasmi}<span class="sub">${r.tasmiLulus} lulus</span></td>
+        <td class="num">${rekapAngka(r.rataTasmi)}</td>
+        <td class="num">${r.tilawah}<span class="sub">${r.tilawahIqro} Iqro' · ${r.tilawahQuran} Qur'an</span></td>
+        <td class="num">${rekapAngka(r.rataTilawah)}</td>
+        <td class="num">${r.kehadiran !== null ? rekapAngka(r.kehadiran, '%') : '—'}<span class="sub">${r.hadir}/${r.absensi} hadir</span></td>
+        <td class="num"><b>${r.juzKumulatif}</b> / ${r.target}<span class="sub">+${r.juzBaru} baru · ${r.persenTarget}%</span></td>
+        <td class="num">${r.nilaiAkhir !== null ? `<div class="nilai-cell" style="justify-content:flex-end"><b>${fmtAngka(r.nilaiAkhir)}</b>${predikatBadge(r.nilaiAkhir)}</div>` : '<span class="badge gray">Belum Dinilai</span>'}</td>
+        <td>${r.nilaiAkhir !== null ? (r.lulus ? '<span class="badge green">Lulus</span>' : '<span class="badge red">Tidak Lulus</span>') : '—'}</td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="cetakRaporRekapSantri('${esc(r.s.id)}')" title="Cetak rapor capaian santri untuk rentang ini">${icon('print', 13)} Rapor</button></div></td>
+      </tr>`).join('') : '';
+    const totalRow = rows.length ? `<tr class="keu-total-row" style="font-weight:800">
+        <td colspan="5">TOTAL / RATA-RATA (${tot.jumlah} santri)</td>
+        <td class="num">${tot.setoran}</td><td class="num">${rekapAngka(tot.rataSetoran)}</td>
+        <td class="num">${tot.murojaah}</td><td class="num">${rekapAngka(tot.rataMurojaah)}</td>
+        <td class="num">${tot.tasmi}</td><td class="num">${rekapAngka(tot.rataTasmi)}</td>
+        <td class="num">${tot.tilawah}</td><td class="num">${rekapAngka(tot.rataTilawah)}</td>
+        <td class="num">${rekapAngka(tot.kehadiran, '%')}</td>
+        <td class="num">${rekapAngka(tot.juzKumulatif)} / ${tot.target}</td>
+        <td class="num">${rekapAngka(tot.nilaiAkhir)}</td>
+        <td>${tot.lulusCount} Lulus</td>
+        <td></td>
+      </tr>` : '';
+    const bobot = hasil.bobot;
+    const bobotText = `Setoran ${Math.round(bobot.setoran * 1000) / 10}% · Murojaah ${Math.round(bobot.murojaah * 1000) / 10}% · Tasmi' ${Math.round(bobot.tasmi * 1000) / 10}% · Tilawah ${Math.round(bobot.tilawah * 1000) / 10}% · Kehadiran ${Math.round(REKAP_WEIGHT_KEHADIRAN * 1000) / 10}%`;
+    return `${pageHead('Rekap Keseluruhan Santri', `Rekap seluruh santri untuk rentang <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b>: jumlah dan rata-rata setoran, murojaah, tasmi', tilawah, kehadiran, capaian juz, serta nilai akhir akumulasi dan predikat.`, `${readOnly ? `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>` : ''}<button type="button" class="btn soft" onclick="cetakRekapSantri()">${icon('print', 15)} Cetak Rekap</button><button type="button" class="btn outline" onclick="eksporRekapSantriXLSX()">${icon('download', 15)} Ekspor Excel (.xlsx)</button><button type="button" class="btn ghost sm" onclick="eksporRekapSantriCSV()">${icon('download', 13)} CSV</button>`)}
+      <div class="card section-gap">
+        <div class="card-body" style="padding:13px 16px">
+          <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+            <span class="label" style="margin:0;white-space:nowrap">Rentang:</span>
+            ${REKAP_PRESETS.map(p => presetBtn(p[0], p[1])).join('')}
+            ${info.r.preset === 'kustom' ? `<span class="badge blue">Kustom</span>` : ''}
+          </div>
+          <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:10px">
+            <div><label class="label" for="rekapMulai">Tanggal Mulai</label><input class="input" id="rekapMulai" type="date" value="${esc(info.r.start)}" onchange="rekapSetTanggal('start', this.value)"></div>
+            <div><label class="label" for="rekapAkhir">Tanggal Akhir</label><input class="input" id="rekapAkhir" type="date" value="${esc(info.r.end)}" onchange="rekapSetTanggal('end', this.value)"></div>
+            <div style="min-width:190px"><label class="label" for="rekapHalaqah">Filter Halaqah</label><select class="select" id="rekapHalaqah" onchange="rekapSetHalaqah(this.value)">${rekapHalaqahOptions(ui.rekapHalaqah)}</select></div>
+            <div style="min-width:200px"><label class="label" for="rekapSearch">Cari Nama / NIS</label><input class="input" id="rekapSearch" type="search" value="${esc(ui.rekapSearch || '')}" placeholder="Ketik nama atau NIS" onchange="rekapSetSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rekapSetSearch(this.value);}"></div>
+            <label style="display:flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;white-space:nowrap"><input type="checkbox" ${ui.rekapAktif ? 'checked' : ''} onchange="rekapSetAktif(this.checked)"> Hanya santri aktif</label>
+          </div>
+          <div class="field-hint">Rentang terbaca: <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b> (${esc(info.h)}) · ${rows.length} santri ditampilkan. ${readOnly ? 'Mode baca-saja untuk Wakif.' : (isGuruScopedSession() ? 'Data dibatasi pada halaqah yang Anda bimbing.' : '')}</div>
+          <div class="field-hint" style="margin-top:4px"><b>Bobot nilai akhir akumulasi:</b> ${esc(bobotText)}. Komponen tanpa data pada rentang diabaikan dan bobot sisanya dinormalisasi ulang. Predikat &amp; kelulusan mengikuti KKM cabang (${fmtAngka(getKkm())}).</div>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('users', 17)}</div><div><div class="k">Santri Ditampilkan</div><div class="v">${tot.jumlah} <small>santri</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('bookOpen', 17)}</div><div><div class="k">Setoran</div><div class="v">${tot.setoran} <small>(${tot.setoranLulus} lulus)</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('refresh', 17)}</div><div><div class="k">Murojaah</div><div class="v">${tot.murojaah}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('award', 17)}</div><div><div class="k">Tasmi' / Tilawah</div><div class="v">${tot.tasmi} <small>/ ${tot.tilawah}</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon green">${icon('calendar', 17)}</div><div><div class="k">Kehadiran Rata-rata</div><div class="v">${rekapAngka(tot.kehadiran, '%')}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon dark">${icon('chart', 17)}</div><div><div class="k">Nilai Akhir Rata-rata</div><div class="v">${rekapAngka(tot.nilaiAkhir)} <small>${tot.lulusCount} lulus</small></div></div></div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap Semua Santri</h3><p class="card-sub">Periode ${esc(rekapRangeLabel(info.r.start, info.r.end))}. Satu baris per santri dengan agregat dalam rentang.</p></div><span class="badge outline">${rows.length} santri</span></div>
+        <div class="card-body">
+          ${rows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1500px">
+            <thead><tr>
+              <th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Halaqah</th>
+              <th class="num">Setoran</th><th class="num">Rata Nilai Setoran</th>
+              <th class="num">Murojaah</th><th class="num">Rata Nilai Murojaah</th>
+              <th class="num">Tasmi</th><th class="num">Rata Nilai Tasmi</th>
+              <th class="num">Tilawah</th><th class="num">Rata Kelancaran Tilawah</th>
+              <th class="num">Kehadiran</th><th class="num">Juz Lulus / Target</th>
+              <th class="num">Nilai Akhir</th><th>Status</th><th style="text-align:right">Aksi</th>
+            </tr></thead>
+            <tbody>${body}</tbody>
+            <tfoot>${totalRow}</tfoot>
+          </table></div>` : emptyState('chart', 'Tidak ada santri pada filter ini', 'Ubah rentang tanggal, filter halaqah, atau kata kunci pencarian. Pastikan data santri dan catatan harian sudah tersedia.', '', true)}
+        </div>
+      </div>`;
   }
 };
 

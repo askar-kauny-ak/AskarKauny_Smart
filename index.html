@@ -1112,6 +1112,32 @@ svg{flex-shrink:0}
   #printRoot .rekap-report .rp-table tr{page-break-inside:avoid}
   #printRoot .rekap-report .rp-sign{margin-top:16px !important}
 }
+
+/* ---------- Kartu Tanda Santri (KTS) ---------- */
+.kts-sheet{display:grid;grid-template-columns:repeat(2,85.6mm);gap:8mm;justify-content:center;padding:6mm 0}
+.kts-card{width:85.6mm;height:54mm;border-radius:4mm;background:#fff;border:0.4mm solid #0f5132;position:relative;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#0b3d2e;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.kts-card::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0f5132 0%,#15803d 42%,#f1f8f3 42%,#ffffff 100%);z-index:0}
+.kts-head{position:relative;z-index:1;display:flex;align-items:center;gap:2mm;padding:2.4mm 3mm 1.6mm;color:#fff}
+.kts-logo{width:8.5mm;height:8.5mm;border-radius:50%;background:#fff;padding:0.6mm;object-fit:contain;flex-shrink:0}
+.kts-school{font-size:7.6pt;font-weight:800;letter-spacing:.2px;line-height:1.15;text-transform:uppercase}
+.kts-school small{display:block;font-size:5.4pt;font-weight:600;letter-spacing:.3px;opacity:.92;text-transform:none}
+.kts-title{position:absolute;z-index:1;top:12.4mm;left:3mm;font-size:5.6pt;font-weight:800;letter-spacing:1px;color:#0f5132;text-transform:uppercase}
+.kts-body{position:relative;z-index:1;display:flex;gap:2.4mm;padding:4.6mm 3mm 0}
+.kts-photo{width:17mm;height:21mm;border-radius:2mm;background:#e8f2ec;border:0.3mm solid #b9dcc8;display:flex;align-items:center;justify-content:center;font-size:12pt;font-weight:800;color:#15803d;flex-shrink:0;overflow:hidden}
+.kts-photo img{width:100%;height:100%;object-fit:cover}
+.kts-info{flex:1;min-width:0;padding-top:0.5mm}
+.kts-name{font-size:8.4pt;font-weight:800;line-height:1.15;margin-bottom:0.9mm;color:#0b3d2e;word-break:break-word}
+.kts-row{display:flex;font-size:6.2pt;line-height:1.32;margin-bottom:0.2mm}
+.kts-row .k{width:12mm;color:#4b6b5d;font-weight:600;flex-shrink:0}
+.kts-row .v{font-weight:700;color:#0b3d2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kts-foot{position:absolute;z-index:1;left:3mm;right:3mm;bottom:1.8mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:5.2pt;color:#4b6b5d;border-top:0.25mm solid #cfe3d6;padding-top:1.1mm}
+.kts-foot b{color:#0f5132}
+.kts-valid{text-align:right;line-height:1.25}
+@media print{
+  #printRoot.kts-print{display:block !important;padding:0 !important}
+  #printRoot .kts-sheet{display:grid !important;grid-template-columns:repeat(2,85.6mm) !important;gap:6mm 8mm !important;padding:8mm 0 0 !important;justify-content:center !important}
+  #printRoot .kts-card{box-shadow:none !important;break-inside:avoid !important;page-break-inside:avoid !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
 </style>
 </head>
 <body>
@@ -4137,13 +4163,74 @@ function santriTableHTML() {
         <td>${h ? esc(h.nama) : '<span class="text-muted">—</span>'}</td>
         <td>${w ? `<div>${esc(w.nama)}</div><span class="sub">${esc(w.hubungan)} · ${esc(w.telepon || '—')}</span>` : '<span class="text-muted">—</span>'}</td>
         <td><span class="badge outline">${Number(s.targetJuz)} Juz</span></td>
-        <td>${rolePerm('manage_santri') ? `<div class="row-actions">
-          <button type="button" class="btn icon soft" title="Edit santri" aria-label="Edit ${esc(s.nama)}" onclick="openSantriModal('${s.id}')">${icon('edit', 15)}</button>
-          <button type="button" class="btn icon danger" title="Hapus santri" aria-label="Hapus ${esc(s.nama)}" onclick="deleteSantri('${s.id}')">${icon('trash', 15)}</button>
-        </div>` : '<span class="text-muted" style="font-size:11px">—</span>'}</td>
+        <td><div class="row-actions">
+          <button type="button" class="btn icon soft" title="Cetak Kartu Tanda Santri" aria-label="Cetak kartu ${esc(s.nama)}" onclick="cetakKartuSantri('${s.id}')">${icon('file', 15)}</button>
+          ${rolePerm('manage_santri') ? `<button type="button" class="btn icon soft" title="Edit santri" aria-label="Edit ${esc(s.nama)}" onclick="openSantriModal('${s.id}')">${icon('edit', 15)}</button>
+          <button type="button" class="btn icon danger" title="Hapus santri" aria-label="Hapus ${esc(s.nama)}" onclick="deleteSantri('${s.id}')">${icon('trash', 15)}</button>` : ''}
+        </div></td>
       </tr>`;
     }).join('')}</tbody>
   </table></div>`;
+}
+
+/* ---------- Kartu Tanda Santri (KTS) ---------- */
+function kartuSantriHTML(s) {
+  const branch = getActiveBranch();
+  const lembaga = getActiveLembaga();
+  const h = getHalaqah(s.halaqahId);
+  const w = getWali(s.waliId);
+  const namaSekolah = (lembaga && lembaga.nama) || (branch && branch.nama) || 'Askar Kauny School';
+  const cabang = branch ? branch.nama : '';
+  const inisial = String(s.nama || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+  const tahunAjaran = (lembaga && lembaga.tahunAjaran) || ACADEMIC_YEAR;
+  const alamat = (branch && branch.alamat) || (lembaga && lembaga.alamat) || '';
+  return `<div class="kts-card">
+    <div class="kts-head">
+      <img class="kts-logo" src="${LOGO_DATA_URI}" alt="Logo">
+      <div class="kts-school">${esc(namaSekolah)}<small>${esc(cabang || 'Kartu Tanda Santri')}</small></div>
+    </div>
+    <div class="kts-title">Kartu Tanda Santri</div>
+    <div class="kts-body">
+      <div class="kts-photo">${esc(inisial)}</div>
+      <div class="kts-info">
+        <div class="kts-name">${esc(s.nama)}</div>
+        <div class="kts-row"><span class="k">NIS</span><span class="v">${esc(s.nis || '—')}</span></div>
+        <div class="kts-row"><span class="k">Kelas</span><span class="v">${esc(s.kelas || '—')}</span></div>
+        <div class="kts-row"><span class="k">Halaqah</span><span class="v">${esc(h ? h.nama : '—')}</span></div>
+        <div class="kts-row"><span class="k">Wali</span><span class="v">${esc(w ? w.nama : '—')}</span></div>
+      </div>
+    </div>
+    <div class="kts-foot">
+      <span>T.A. <b>${esc(tahunAjaran)}</b></span>
+      <span class="kts-valid">Kartu ini milik santri<br><b>${esc(cabang || namaSekolah)}</b></span>
+    </div>
+  </div>`;
+}
+function cetakKartuSantri(santriId) {
+  const s = getSantri(santriId) || state.santri.find(x => x.id === santriId);
+  if (!s) { toast('Data santri tidak ditemukan.', 'warn'); return; }
+  const root = document.getElementById('printRoot');
+  root.classList.add('kts-print');
+  root.innerHTML = `<div class="kts-sheet">${kartuSantriHTML(s)}</div>`;
+  const prevTitle = document.title;
+  document.title = `Kartu Santri ${s.nama} - ${s.nis || ''}`;
+  try { window.print(); } finally {
+    document.title = prevTitle;
+    root.classList.remove('kts-print');
+  }
+}
+function cetakKartuSantriSemua() {
+  const rows = filteredSantri();
+  if (!rows.length) { toast('Tidak ada santri pada filter ini untuk dicetak kartunya.', 'warn'); return; }
+  const root = document.getElementById('printRoot');
+  root.classList.add('kts-print');
+  root.innerHTML = `<div class="kts-sheet">${rows.map(kartuSantriHTML).join('')}</div>`;
+  const prevTitle = document.title;
+  document.title = `Kartu Santri (${rows.length})`;
+  try { window.print(); } finally {
+    document.title = prevTitle;
+    root.classList.remove('kts-print');
+  }
 }
 function refreshSantriTable() {
   const wrap = document.getElementById('santriTableWrap');
@@ -4162,7 +4249,7 @@ PAGES.santri = {
   render() {
     const halaqahOpts = guruScopedHalaqah().map(h => `<option value="${h.id}"${ui.santriHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
     const canManage = rolePerm('manage_santri');
-    return `${pageHead('Data Santri', canManage ? 'Kelola identitas santri, halaqah, wali, dan target hafalan. Data tersimpan otomatis di peramban.' : 'Daftar santri cabang ini (mode baca-saja untuk Guru). Perubahan data santri dilakukan oleh Pusat atau Admin Cabang.', canManage ? `<button type="button" class="btn primary" onclick="openSantriModal()">${icon('plus', 16)} Tambah Santri</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+    return `${pageHead('Data Santri', canManage ? 'Kelola identitas santri, halaqah, wali, dan target hafalan. Data tersimpan otomatis di peramban.' : 'Daftar santri cabang ini (mode baca-saja untuk Guru). Perubahan data santri dilakukan oleh Pusat atau Admin Cabang.', `<button type="button" class="btn soft" onclick="cetakKartuSantriSemua()">${icon('print', 15)} Cetak Kartu Santri (${filteredSantri().length})</button>${canManage ? `<button type="button" class="btn primary" onclick="openSantriModal()">${icon('plus', 16)} Tambah Santri</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
       <div class="card">
         <div class="card-body">
           <div class="toolbar">

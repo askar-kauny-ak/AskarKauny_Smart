@@ -2948,6 +2948,7 @@ const ui = {
   portalTab: 'setoran',
   absenTanggal: null,
   absenHalaqahId: null,
+  absenRekapPengajar: '',
   absenDraft: {},
   targetSearch: '',
   komponenDraft: null,
@@ -6120,15 +6121,66 @@ function absenRowsHTML(halaqahId) {
 function rekapAbsensiList() {
   return [...state.santri].map(s => {
     const h = getHalaqah(s.halaqahId);
-    return { santri: s, halaqah: h ? h.nama : '—', stat: kehadiranSantri(s.id) };
+    return { santri: s, halaqah: h ? h.nama : '—', halaqahId: s.halaqahId || '', pengajarId: h ? (h.pengajarId || '') : '', stat: kehadiranSantri(s.id) };
   }).sort((a, b) => a.halaqah.localeCompare(b.halaqah) || a.santri.nama.localeCompare(b.santri.nama));
+}
+function rekapAbsensiPengajarList() {
+  const halaqahList = guruScopedHalaqah();
+  const ids = [];
+  halaqahList.forEach(h => { const pid = String(h.pengajarId || ''); if (pid && !ids.includes(pid)) ids.push(pid); });
+  return ids.map(pid => {
+    const p = getPengajar(pid);
+    const hs = halaqahList.filter(h => String(h.pengajarId || '') === pid);
+    return { id: pid, nama: p ? p.nama : 'Tanpa nama', halaqah: hs };
+  });
+}
+function rekapAbsensiFiltered() {
+  const all = rekapAbsensiList();
+  let pid = String(ui.absenRekapPengajar || '');
+  if (pid && !rekapAbsensiPengajarList().some(p => p.id === pid)) { pid = ''; ui.absenRekapPengajar = ''; }
+  if (!pid) return all;
+  return all.filter(r => String(r.pengajarId || '') === pid);
+}
+function rekapPerPengajarHTML(rows) {
+  const list = rekapAbsensiPengajarList();
+  const groups = list.map(p => {
+    const rs = rows.filter(r => String(r.pengajarId || '') === p.id);
+    const s = { hadir: 0, terlambat: 0, izin: 0, sakit: 0, alpa: 0, total: 0 };
+    rs.forEach(r => { s.hadir += r.stat.hadir; s.terlambat += r.stat.terlambat; s.izin += r.stat.izin; s.sakit += r.stat.sakit; s.alpa += r.stat.alpa; s.total += r.stat.total; });
+    const persen = s.total ? Math.round((s.hadir + s.terlambat) / s.total * 100) : null;
+    return { p, rs, s, persen };
+  }).filter(g => g.rs.length || g.p.halaqah.length);
+  if (!groups.length) return '';
+  return `<div class="table-wrap table-scroll" style="margin-bottom:14px"><table class="table compact" style="min-width:860px">
+    <thead><tr><th class="col-no">No</th><th>Ustadzah / Pembimbing</th><th>Halaqah</th><th class="center">Santri</th><th class="center">Hadir</th><th class="center">Terlambat</th><th class="center">Izin</th><th class="center">Sakit</th><th class="center">Alpa</th><th class="center">Total</th><th>Kehadiran</th></tr></thead>
+    <tbody>${groups.map((g, i) => {
+      const cls = g.persen === null ? '' : g.persen >= 90 ? '' : g.persen >= 75 ? 'amber' : 'red';
+      return `<tr>
+        <td class="col-no">${i + 1}</td>
+        <td><div class="person">${avatarHTML(g.p.nama, 'sm')}<div class="person-text"><div class="person-name">${esc(g.p.nama)}</div><div class="person-sub">${g.p.halaqah.length} halaqah · ${g.rs.length} santri</div></div></div></td>
+        <td>${esc(g.p.halaqah.map(h => h.nama).join(', ') || '—')}</td>
+        <td class="center">${g.rs.length}</td>
+        <td class="center"><b>${g.s.hadir}</b></td>
+        <td class="center">${g.s.terlambat}</td>
+        <td class="center">${g.s.izin}</td>
+        <td class="center">${g.s.sakit}</td>
+        <td class="center">${g.s.alpa}</td>
+        <td class="center"><b>${g.s.total}</b></td>
+        <td>${g.persen === null ? '<span class="badge gray">Belum ada data</span>' : `<div class="target-progress"><div class="progress ${cls}"><span style="width:${g.persen}%"></span></div><span class="target-pct ${cls}">${g.persen}%</span></div>`}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
 }
 function rekapAbsensiHTML() {
   if (!state.absensi.length) {
     return emptyState('calendar', 'Belum ada data kehadiran', 'Simpan absensi pertama untuk mulai melihat rekap persentase kehadiran santri.', '', true);
   }
-  const rows = rekapAbsensiList();
-  return `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:880px">
+  const rows = rekapAbsensiFiltered();
+  const pid = String(ui.absenRekapPengajar || '');
+  const pengajarList = rekapAbsensiPengajarList();
+  const selectedPengajar = pid ? pengajarList.find(p => p.id === pid) : null;
+  const perPengajar = rekapPerPengajarHTML(rows);
+  const santriTable = rows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:880px">
     <thead><tr><th class="col-no">No</th><th>Nama Santri</th><th>Halaqah</th><th class="center">Hadir</th><th class="center">Terlambat</th><th class="center">Izin</th><th class="center">Sakit</th><th class="center">Alpa</th><th class="center">Total</th><th>Kehadiran</th></tr></thead>
     <tbody>${rows.map((r, i) => {
       const p = r.stat.persen;
@@ -6146,7 +6198,26 @@ function rekapAbsensiHTML() {
         <td><div class="target-progress"><div class="progress ${cls}"><span style="width:${p}%"></span></div><span class="target-pct ${cls}">${p}%</span></div></td>
       </tr>`;
     }).join('')}</tbody>
-  </table></div>`;
+  </table></div>` : emptyState('users', 'Tidak ada santri', 'Tidak ada santri pada lingkup pembimbing yang dipilih.', '', true);
+  const pengajarOpts = [`<option value=""${pid === '' ? ' selected' : ''}>Semua Ustadzah / Pembimbing</option>`]
+    .concat(pengajarList.map(p => `<option value="${esc(p.id)}"${pid === p.id ? ' selected' : ''}>${esc(p.nama)} (${p.halaqah.length} halaqah)</option>`)).join('');
+  const scopeInfo = selectedPengajar
+    ? `<div class="form-note" style="margin-bottom:10px">${icon('teacher', 15)}<div><b>Lingkup: ${esc(selectedPengajar.nama)}</b> — ${esc(selectedPengajar.halaqah.map(h => h.nama).join(', ') || 'belum ada halaqah')} · ${rows.length} santri.</div></div>`
+    : `<div class="form-note" style="margin-bottom:10px">${icon('users', 15)}<div><b>Lingkup: Semua Ustadzah / Pembimbing</b> — ${pengajarList.length} pembimbing · ${rows.length} santri.</div></div>`;
+  return `${scopeInfo}
+    <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;align-items:flex-end">
+      <div style="min-width:260px"><label class="label" for="absenRekapPengajar">Ustadzah / Pembimbing</label>
+        <select class="select" id="absenRekapPengajar" onchange="onAbsenRekapPengajarChange(this.value)">${pengajarOpts}</select>
+      </div>
+    </div>
+    ${perPengajar ? `<h4 class="card-title" style="font-size:13px;margin:4px 0 8px">${icon('chart', 15)} Rekap per Ustadzah / Pembimbing</h4>${perPengajar}` : ''}
+    <h4 class="card-title" style="font-size:13px;margin:4px 0 8px">${icon('users', 15)} Rekap per Santri${selectedPengajar ? ` — ${esc(selectedPengajar.nama)}` : ''}</h4>
+    ${santriTable}`;
+}
+function onAbsenRekapPengajarChange(value) {
+  if (!requireStaff()) return;
+  ui.absenRekapPengajar = value || '';
+  renderApp();
 }
 function setAbsenStatus(santriId, status) {
   if (!requireStaff()) return;
@@ -6211,9 +6282,11 @@ PAGES.absensi = {
     const h = getHalaqah(halaqahId);
     const anggota = santriByHalaqah(halaqahId);
     const halaqahOpts = guruScopedHalaqah().map(x => `<option value="${x.id}"${x.id === halaqahId ? ' selected' : ''}>${esc(x.nama)} — ${esc(x.tingkat || '')}</option>`).join('');
-    const rekap = rekapAbsensiList().filter(r => r.stat.total > 0);
+    const rekapScope = rekapAbsensiFiltered();
+    const scopeIds = new Set(rekapScope.map(r => r.santri.id));
+    const rekap = rekapScope.filter(r => r.stat.total > 0);
     const avgHadir = rekap.length ? Math.round(rekap.reduce((a, r) => a + r.stat.persen, 0) / rekap.length) : 0;
-    const totalPertemuan = new Set(state.absensi.map(a => a.tanggal)).size;
+    const totalPertemuan = new Set(state.absensi.filter(a => scopeIds.has(a.santriId)).map(a => a.tanggal)).size;
     const disiplin = rekap.filter(r => r.stat.persen >= 90).length;
 
     return `${pageHead('Absensi / Kehadiran', 'Catat kehadiran santri per halaqah dan pantau rekap persentase kehadiran. Terlambat dihitung sebagai hadir dalam persentase.', `<button type="button" class="btn soft" onclick="navigate('halaqah')">${icon('layers', 15)} Kelola Halaqah</button>`)}

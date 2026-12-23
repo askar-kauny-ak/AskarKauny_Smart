@@ -1722,7 +1722,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
@@ -3099,6 +3099,7 @@ const ui = {
   monDetail: null,
   hakRole: 'admin_cabang',
   hakDraft: {},
+  auditFilter: { q: '', aksi: 'all', dari: '', sampai: '' },
   raporPeriode: null,
   raporArsip: { ta: 'all', jenis: 'all', status: 'all', cabang: '__all__', kelas: '', halaqah: '', q: '' },
   raporMassal: { cabang: '__all__', kelas: '', halaqah: '', q: '', selected: {}, statusPublish: 'Diterbitkan' },
@@ -3307,7 +3308,7 @@ const NAV_GROUPS = [
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
-  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield']] },
+  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
@@ -3323,6 +3324,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const WALI_NAV_GROUPS = [
@@ -3361,7 +3363,7 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3398,7 +3400,7 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
-  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang', hak_akses: 'Pengaturan Hak Akses (CRUD) per Role',
+  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang', hak_akses: 'Pengaturan Hak Akses (CRUD) per Role', audit_trail: 'Audit Trail Aktivitas Sensitif',
   keuangan: 'Keuangan', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
@@ -3431,7 +3433,8 @@ const MODUL_HAK_AKSES = [
   { key: 'keuangan', label: 'Keuangan & Laporan', grup: 'Keuangan', halaman: ['keuangan', 'keuangan_laporan', 'keuangan_rekap'], perm: ['view_keuangan', 'manage_keuangan'] },
   { key: 'impor', label: 'Import / Ekspor Data', grup: 'Sistem', halaman: ['impor'], perm: ['import_export'] },
   { key: 'cabang', label: 'Manajemen Cabang', grup: 'Sistem', halaman: ['cabang'], perm: ['manage_branches'] },
-  { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] }
+  { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] },
+  { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -4347,6 +4350,7 @@ function hapusLembaga(id) {
     onConfirm() {
       state.lembaga = state.lembaga.filter(x => x.id !== id);
       saveState();
+      catatAudit('lembaga.dihapus', `Menghapus lembaga ${l.nama}.`);
       renderApp();
       toast('Lembaga berhasil dihapus.');
     }
@@ -4364,6 +4368,7 @@ function resetDataContoh() {
       saveDb();
       resetUiAfterSeed();
       ui.page = 'lembaga';
+      catatAudit('data.direset', 'Reset seluruh data contoh semua cabang.');
       renderNav();
       renderApp();
       toast('Seluruh data contoh (semua cabang) berhasil direset.');
@@ -4612,8 +4617,13 @@ function openSantriModal(id) {
         level: normalizeLevel(fd.get('level') || (getHalaqah(halaqahId) ? (getHalaqah(halaqahId).level || getHalaqah(halaqahId).tingkat) : 'Level 1'))
       };
       const prevKet = existing ? (existing.keterangan || 'Aktif') : null;
+      const prevLevel = existing ? normalizeLevel(existing.level) : null;
       if (existing) Object.assign(existing, data); else state.santri.push({ id: uid('san'), ...data });
       saveState();
+      if (!existing) catatAudit('santri.ditambah', `Menambah santri ${nama} (NIS ${nis}) pada halaqah ${halaqahId} · status ${keterangan} · level ${data.level}.`);
+      else if (prevKet !== keterangan) catatAudit('santri.keterangan_diubah', `Mengubah status ${nama} (NIS ${nis}) dari ${prevKet} menjadi ${keterangan}.`);
+      else if (prevLevel !== data.level) catatAudit('santri.level_diubah', `Mengubah level ${nama} (NIS ${nis}) dari ${prevLevel} menjadi ${data.level}.`);
+      else catatAudit('santri.diubah', `Memperbarui data santri ${nama} (NIS ${nis}).`);
       if (existing && prevKet !== keterangan) {
         if (keterangan === 'Aktif') toast(`Status ${nama} diubah menjadi Aktif — santri kembali ke daftar santri aktif.`);
         else toast(`Status ${nama} diubah menjadi ${keterangan} — data dipindahkan ke menu Alumni & Santri Nonaktif.`);
@@ -4637,6 +4647,7 @@ function deleteSantri(id) {
       state.santri = state.santri.filter(x => x.id !== id);
       ['setoran', 'murojaah', 'tasmi', 'absensi', 'penilaian'].forEach(k => { state[k] = state[k].filter(r => r.santriId !== id); });
       state.raporSnapshots = state.raporSnapshots.filter(r => r.santriId !== id);
+      catatAudit('santri.dihapus', `Menghapus santri ${s.nama} (NIS ${s.nis}) beserta seluruh data terkait.`);
       if (ui.raporSantriId === id) ui.raporSantriId = null;
       if (ui.penilaianSantriId === id) ui.penilaianSantriId = null;
       if (ui.portalSantriId === id) ui.portalSantriId = null;
@@ -8265,6 +8276,7 @@ function confirmImportSantri() {
     }
   });
   saveState();
+  catatAudit('impor.santri', `Impor santri: ${result.added} ditambahkan, ${result.updated} diperbarui, ${result.skipped} dilewati, ${result.errors} error.`);
   st.preview = preview;
   st.result = result;
   st.rows = [];
@@ -9279,6 +9291,7 @@ function runConfirmHarian(jenis, preview) {
     }
   });
   saveState();
+  catatAudit('impor.catatan_harian', `Impor ${m.label}: ${result.added} ditambahkan, ${result.updated} diperbarui, ${result.skipped} dilewati, ${result.errors} error.`);
   st.preview = preview;
   st.result = result;
   st.rows = [];
@@ -9957,6 +9970,7 @@ function runConfirmKeuangan(jenis, preview) {
     }
   });
   saveState();
+  catatAudit('impor.keuangan', `Impor ${m.label}: ${result.added} ditambahkan, ${result.updated} diperbarui, ${result.skipped} dilewati, ${result.errors} error.`);
   st.preview = preview;
   st.result = result;
   st.rows = [];
@@ -10678,6 +10692,7 @@ function terbitkanRapor() {
   if (ta) snap.data.catatan = pen.catatan || snap.data.catatan;
   state.raporSnapshots.push(snap);
   saveState();
+  catatAudit('rapor.diterbitkan', `Menerbitkan rapor ${snap.santriNama} (${snap.nomor}) periode ${snap.periodeLabel}.`);
   ui.raporSantriId = selectedId;
   ui.raporSnapshotId = snap.id;
   renderApp();
@@ -10698,6 +10713,7 @@ function simpanDraftRapor() {
   if (!snap) { toast('Data santri tidak ditemukan.', 'warn'); return; }
   state.raporSnapshots.push(snap);
   saveState();
+  catatAudit('rapor.draft_disimpan', `Menyimpan draft rapor ${snap.santriNama} (${snap.nomor}) periode ${per.label}.`);
   ui.raporSantriId = selectedId;
   ui.raporSnapshotId = snap.id;
   renderApp();
@@ -10718,6 +10734,7 @@ function ajukanVerifikasiRapor(id) {
   if (!snap) return;
   if (raporSnapStatus(snap) !== 'Draft') { toast('Hanya snapshot berstatus Draft yang dapat diajukan verifikasi.', 'warn'); return; }
   ubahStatusSnapshot(id, 'Menunggu Verifikasi', `Diajukan oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  catatAudit('rapor.diajukan_verifikasi', `Mengajukan verifikasi rapor ${snap.santriNama} (${snap.nomor}).`);
   toast(`Rapor ${snap.santriNama} diajukan untuk verifikasi.`);
 }
 function setujuiRapor(id) {
@@ -10726,6 +10743,7 @@ function setujuiRapor(id) {
   if (!snap) return;
   if (raporSnapStatus(snap) !== 'Menunggu Verifikasi') { toast('Hanya snapshot Menunggu Verifikasi yang dapat disetujui.', 'warn'); return; }
   ubahStatusSnapshot(id, 'Disetujui', `Disetujui oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  catatAudit('rapor.disetujui', `Menyetujui rapor ${snap.santriNama} (${snap.nomor}).`);
   toast(`Rapor ${snap.santriNama} disetujui.`);
 }
 function terbitkanSnapshot(id) {
@@ -10734,6 +10752,7 @@ function terbitkanSnapshot(id) {
   if (!snap) return;
   if (raporSnapStatus(snap) !== 'Disetujui') { toast('Hanya snapshot Disetujui yang dapat diterbitkan.', 'warn'); return; }
   ubahStatusSnapshot(id, 'Diterbitkan', `Diterbitkan oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  catatAudit('rapor.diterbitkan', `Menerbitkan snapshot rapor ${snap.santriNama} (${snap.nomor}).`);
   toast(`Rapor ${snap.santriNama} diterbitkan dan terkunci.`);
 }
 function kembalikanKeDraft(id) {
@@ -10741,6 +10760,7 @@ function kembalikanKeDraft(id) {
   const snap = state.raporSnapshots.find(x => x.id === id);
   if (!snap) return;
   ubahStatusSnapshot(id, 'Draft', `Dikembalikan ke Draft oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  catatAudit('rapor.dikembalikan_draft', `Mengembalikan rapor ${snap.santriNama} (${snap.nomor}) ke Draft.`);
   toast(`Rapor ${snap.santriNama} dikembalikan ke Draft.`);
 }
 function hapusSnapshot(id) {
@@ -10755,6 +10775,7 @@ function hapusSnapshot(id) {
       state.raporSnapshots = state.raporSnapshots.filter(x => x.id !== id);
       if (ui.raporSnapshotId === id) ui.raporSnapshotId = null;
       saveState();
+      catatAudit('rapor.snapshot_dihapus', `Menghapus snapshot rapor ${snap.santriNama} (${snap.nomor}).`);
       renderApp();
       toast('Snapshot rapor berhasil dihapus.');
     }
@@ -10918,6 +10939,7 @@ function raporTerbitkanMassal() {
         });
       });
       saveState();
+      catatAudit('rapor.massal_diterbitkan', `Terbitkan massal ${ok} snapshot ${status} untuk periode ${per.label} (${sudah} sudah ada, ${lewat} dilewati).`);
       renderApp();
       let msg = `${ok} snapshot ${status} dibuat`;
       if (sudah) msg += ` · ${sudah} sudah ada (dilewati)`;
@@ -13503,6 +13525,7 @@ function aktifkanKembaliSantri(id) {
       s.keteranganTanggal = todayISO();
       s.keteranganCatatan = (s.keteranganCatatan ? s.keteranganCatatan + ' · ' : '') + 'Diaktifkan kembali';
       saveState();
+      catatAudit('santri.diaktifkan_kembali', `Mengaktifkan kembali santri ${s.nama} (NIS ${s.nis}) menjadi Aktif.`);
       renderApp();
       toast(`Status ${s.nama} diubah menjadi Aktif — santri kembali ke daftar santri aktif.`);
     }
@@ -13681,6 +13704,7 @@ function runProsesKenaikanLevel(cfg, list) {
     });
   });
   saveState();
+  catatAudit('kenaikan_level.diproses', `Proses kenaikan level ${cfg.jenis} ${cfg.asal} → ${cfg.jenis === 'lulus' ? 'Lulus' : normalizeLevel(cfg.tujuan)} TA ${cfg.tahunAjaran}: ${list.length} santri (${naik} naik, ${tinggal} tinggal, ${lulus} lulus).`);
   renderApp();
   const parts = [];
   if (naik) parts.push(`${naik} santri naik dari ${cfg.asal} ke ${normalizeLevel(cfg.tujuan)}`);
@@ -13704,6 +13728,7 @@ function naikkanLevelHalaqah(halaqahId) {
       h.level = next;
       h.tingkat = next;
       saveState();
+      catatAudit('kenaikan_level.halaqah_dinaikkan', `Menaikkan level halaqah ${h.nama} dari ${dari} ke ${next}.`);
       renderApp();
       toast(`${h.nama} naik dari ${dari} ke ${next}.`);
     }
@@ -14670,6 +14695,7 @@ function hakApplySimpan(role) {
     row.updatedAt = nowIso; row.updatedBy = oleh;
   });
   saveState();
+  catatAudit('hak_akses.disimpan', `Menyimpan perubahan hak akses peran ${hakRoleLabel(role)} untuk ${MODUL_HAK_AKSES.length} modul.`);
   ui.hakDraft = {};
   renderNav();
   renderApp();
@@ -14732,6 +14758,196 @@ PAGES.hak_akses = {
             <button type="button" class="btn outline" onclick="hakResetDraftRole()">${icon('refresh', 15)} Batalkan Perubahan</button>
             <span class="result-count">Status: ${state.hakAkses && state.hakAkses.some(x => x.role === role) ? 'tersimpan (sebagian/override)' : 'default'}</span>
           </div>`}
+        </div>
+      </div>`;
+  }
+};
+
+/* ==========================================================================
+   AUDIT TRAIL AKTIVITAS SENSITIF (append-only)
+   ========================================================================== */
+let _auditIpCache = '';
+let _auditIpLoading = false;
+let _auditRows = [];
+let _auditLoadedAt = 0;
+function auditFetchIp() {
+  if (_auditIpCache || _auditIpLoading) return;
+  _auditIpLoading = true;
+  try {
+    fetch('https://api.ipify.org?format=json', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(j => { if (j && j.ip) _auditIpCache = String(j.ip); })
+      .catch(() => {})
+      .finally(() => { _auditIpLoading = false; });
+  } catch (e) { _auditIpLoading = false; }
+}
+function auditPelakuInfo() {
+  const r = session ? session.role : '';
+  const peran = r === 'admincabang' ? 'admin_cabang' : (r || 'anon');
+  const branch = getActiveBranch();
+  let pelaku = 'Pengguna';
+  if (r === 'pusat') pelaku = 'Administrator Pusat';
+  else if (r === 'admincabang') {
+    const b = getActiveBranch();
+    pelaku = (b && b.data && b.data.adminCabang && b.data.adminCabang.nama) || 'Admin Cabang';
+  } else if (r === 'guru') {
+    const p = getPengajar(session.pengajarId);
+    pelaku = p ? p.nama : 'Guru';
+  } else if (r === 'wali') {
+    const w = getWaliById(session.waliId);
+    pelaku = w ? w.nama : 'Wali Santri';
+  } else if (r === 'wakif') {
+    const wk = getWakifById(session.wakifId);
+    pelaku = wk ? wk.nama : 'Wakif';
+  }
+  return { pelaku, peran, branchId: branch ? branch.id : '', branchNama: branch ? branch.nama : '' };
+}
+function catatAudit(aksi, keterangan, opts) {
+  try {
+    const o = opts || {};
+    const info = auditPelakuInfo();
+    const row = {
+      branch_id: o.branchId !== undefined ? (o.branchId || null) : (info.branchId || null),
+      pelaku: o.pelaku || info.pelaku,
+      peran: o.peran || info.peran,
+      aksi: String(aksi || 'aktivitas'),
+      keterangan: String(keterangan || ''),
+      ip: _auditIpCache || '',
+      user_agent: (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent).slice(0, 300) : '',
+      created_at: new Date().toISOString()
+    };
+    if (typeof state !== 'undefined' && state) {
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.push({ id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), branchId: row.branch_id || '', pelaku: row.pelaku, peran: row.peran, aksi: row.aksi, keterangan: row.keterangan, ip: row.ip, userAgent: row.user_agent, createdAt: row.created_at });
+    }
+    if (typeof sbClient !== 'undefined' && sbClient && session) {
+      sbClient.from('audit_log').insert(row).then(({ error }) => {
+        if (error && typeof console !== 'undefined') console.warn('Audit log gagal disimpan:', error.message);
+      }).catch(() => {});
+    }
+    return true;
+  } catch (e) { return false; }
+}
+async function auditMuatData(force) {
+  if (!sbClient || !session) return;
+  const now = Date.now();
+  if (!force && now - _auditLoadedAt < 15000 && _auditRows.length) return;
+  try {
+    const { data, error } = await sbClient.from('audit_log')
+      .select('id,branch_id,pelaku,peran,aksi,keterangan,ip,user_agent,created_at')
+      .order('created_at', { ascending: false }).limit(1000);
+    if (error) throw error;
+    _auditRows = data || [];
+    _auditLoadedAt = Date.now();
+  } catch (err) {
+    console.warn('Gagal memuat audit trail:', err && err.message ? err.message : err);
+    if (!_auditRows.length) {
+      _auditRows = (state && Array.isArray(state.auditLog) ? state.auditLog : []).map(x => ({
+        id: x.id, branch_id: x.branchId, pelaku: x.pelaku, peran: x.peran, aksi: x.aksi, keterangan: x.keterangan, ip: x.ip, user_agent: x.userAgent, created_at: x.createdAt
+      }));
+    }
+  }
+  if (ui.page === 'audit_trail') renderApp();
+}
+function auditReload() { _auditLoadedAt = 0; auditMuatData(true); toast('Memuat ulang audit trail...', 'info'); }
+function auditSetFilter(patch) { if (!ui.auditFilter) ui.auditFilter = {}; Object.assign(ui.auditFilter, patch || {}); renderApp(); }
+function auditFilterCfg() {
+  if (!ui.auditFilter) ui.auditFilter = { q: '', aksi: 'all', dari: '', sampai: '' };
+  return ui.auditFilter;
+}
+function auditFormatWaktu(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return `${pad2(d.getDate())} ${bln[d.getMonth()]} ${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+function auditPeranLabel(p) {
+  return p === 'pusat' ? 'Pusat' : p === 'admin_cabang' ? 'Admin Cabang' : p === 'guru' ? 'Guru' : p === 'wali' ? 'Wali' : p === 'wakif' ? 'Wakif' : (p || '—');
+}
+function auditRowsTerfilter() {
+  const c = auditFilterCfg();
+  const q = String(c.q || '').trim().toLowerCase();
+  return (_auditRows || []).filter(r => {
+    if (c.aksi && c.aksi !== 'all') {
+      if (c.aksi.endsWith('.*')) { if (!String(r.aksi || '').startsWith(c.aksi.slice(0, -1))) return false; }
+      else if (String(r.aksi || '') !== c.aksi) return false;
+    }
+    const tgl = String(r.created_at || '').slice(0, 10);
+    if (c.dari && tgl < c.dari) return false;
+    if (c.sampai && tgl > c.sampai) return false;
+    if (q) {
+      if (![r.pelaku, r.keterangan, r.aksi, r.peran, r.ip].join(' ').toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).slice(0, 200);
+}
+function auditEksporCSV() {
+  if (!(isPusatSession() || isAdminCabangSession())) { toast('Akses ditolak.', 'error'); return; }
+  const rows = auditRowsTerfilter();
+  if (!rows.length) { toast('Tidak ada data audit untuk diekspor.', 'warn'); return; }
+  const headers = ['Waktu', 'Pelaku', 'Peran', 'Aksi', 'Keterangan', 'IP', 'Cabang'];
+  const data = rows.map(r => [r.created_at || '', r.pelaku || '', auditPeranLabel(r.peran), r.aksi || '', r.keterangan || '', r.ip || '', r.branch_id || '']);
+  downloadCSV(`audit-trail-${todayISO()}.csv`, headers, data);
+  toast(`${rows.length} baris audit trail berhasil diekspor ke CSV.`);
+}
+function auditBersihkanLama() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat membersihkan log.', 'error'); return; }
+  confirmModal({
+    title: 'Bersihkan Log Lebih dari 90 Hari?',
+    message: 'Log audit yang berumur lebih dari 90 hari akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
+    confirmLabel: 'Ya, Bersihkan',
+    onConfirm() {
+      const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+      if (!sbClient) { toast('Supabase tidak tersedia.', 'error'); return; }
+      sbClient.from('audit_log').delete().lt('created_at', cutoff).then(({ error }) => {
+        if (error) { toast('Gagal membersihkan log: ' + error.message, 'error'); return; }
+        toast('Log audit lebih dari 90 hari berhasil dibersihkan.');
+        auditMuatData(true);
+      });
+    }
+  });
+}
+function auditFilterAksiOptions() {
+  const c = auditFilterCfg();
+  const all = new Set(['login.*', 'santri.*', 'rapor.*', 'kenaikan_level.*', 'hak_akses.*', 'impor.*', 'keuangan.*', 'wa.*', 'data.*']);
+  (_auditRows || []).forEach(r => { if (r.aksi) all.add(String(r.aksi)); });
+  return `<option value="all"${c.aksi === 'all' ? ' selected' : ''}>Semua Jenis Aksi</option>` + Array.from(all).sort().map(a => `<option value="${esc(a)}"${c.aksi === a ? ' selected' : ''}>${esc(a.endsWith('.*') ? a.replace('.*', ' (semua)') : a)}</option>`).join('');
+}
+PAGES.audit_trail = {
+  render() {
+    if (!(isPusatSession() || isAdminCabangSession())) {
+      return pageHead('Audit Trail Aktivitas Sensitif', 'Halaman ini hanya untuk Pusat dan Admin Cabang.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Audit trail hanya dapat diakses Pusat dan Admin Cabang.', '', false)}</div>`;
+    }
+    if (Date.now() - _auditLoadedAt > 15000) setTimeout(() => { try { auditMuatData(false); } catch (e) {} }, 0);
+    const c = auditFilterCfg();
+    const rows = auditRowsTerfilter();
+    const totalAll = (_auditRows || []).length;
+    const body = rows.length ? rows.map(r => `<tr>
+        <td class="nowrap"><span class="mono" style="font-size:11px">${esc(auditFormatWaktu(r.created_at))}</span></td>
+        <td><b>${esc(r.pelaku || '—')}</b><span class="sub">${esc(auditPeranLabel(r.peran))}${r.branch_id ? ` · ${esc(r.branch_id)}` : ''}</span></td>
+        <td><span class="mono" style="font-size:11px">${esc(r.aksi || '—')}</span></td>
+        <td style="max-width:420px">${esc(r.keterangan || '—')}</td>
+        <td class="nowrap"><span class="mono" style="font-size:11px">${esc(r.ip || '—')}</span></td>
+      </tr>`).join('') : '';
+    return `${pageHead('Audit Trail Aktivitas Sensitif', 'Catatan otomatis untuk perubahan data penting, kenaikan level, rapor, reset, dan login.', `<button type="button" class="btn outline" onclick="auditEksporCSV()">${icon('download', 15)} Ekspor CSV</button>${isPusatSession() ? `<button type="button" class="btn danger sm" onclick="auditBersihkanLama()">${icon('trash', 14)} Bersihkan Log &gt; 90 Hari</button>` : ''}`)}
+      <div class="card section-gap">
+        <div class="card-body" style="padding:13px 16px">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:0">
+            <div class="search-box" style="flex:1;min-width:220px">${icon('search', 15)}<input class="input" id="auditCari" type="search" placeholder="Cari deskripsi atau nama pelaku..." value="${esc(c.q || '')}" onchange="auditSetFilter({q:this.value})" onkeydown="if(event.key==='Enter'){event.preventDefault();auditSetFilter({q:this.value});}"></div>
+            <select class="select" style="min-width:190px" onchange="auditSetFilter({aksi:this.value})">${auditFilterAksiOptions()}</select>
+            <div><label class="label" style="margin:0 0 2px">Dari</label><input class="input" type="date" value="${esc(c.dari || '')}" onchange="auditSetFilter({dari:this.value})"></div>
+            <div><label class="label" style="margin:0 0 2px">Sampai</label><input class="input" type="date" value="${esc(c.sampai || '')}" onchange="auditSetFilter({sampai:this.value})"></div>
+            <button type="button" class="btn soft sm" onclick="auditReload()" style="align-self:flex-end">${icon('refresh', 14)} Muat Ulang</button>
+          </div>
+        </div>
+      </div>
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('shield', 17)} Log Aktivitas</h3><p class="card-sub">Menampilkan ${rows.length} dari ${totalAll} baris terbaru (maks. 200 baris sesuai filter). Log bersifat append-only.</p></div></div>
+        <div class="card-body">
+          ${rows.length ? `<div class="table-wrap table-scroll" style="max-height:620px"><table class="table compact" style="min-width:900px">
+            <thead><tr><th style="width:170px">WAKTU</th><th style="width:200px">PELAKU</th><th style="width:190px">AKSI</th><th>KETERANGAN</th><th style="width:130px">IP</th></tr></thead>
+            <tbody>${body}</tbody>
+          </table></div>` : emptyState('shield', 'Belum ada catatan audit', 'Aktivitas sensitif seperti perubahan status santri, penerbitan rapor, reset data, dan login akan tercatat di sini.', '', true)}
         </div>
       </div>`;
   }
@@ -14902,6 +15118,7 @@ function hapusCabang(id) {
       ui.page = 'cabang';
       renderNav();
       renderApp();
+      catatAudit('cabang.dihapus', `Menghapus cabang ${b.nama} (${b.kode}).`, { branchId: b.id });
       toast(`Cabang ${b.nama} berhasil dihapus.`);
     }
   });
@@ -15005,6 +15222,7 @@ function openAdminCabangModal(branchId) {
       if (pin.length !== 6) throw new Error('PIN Admin Cabang harus terdiri dari tepat 6 digit angka.');
       b.data.adminCabang = { nama, pin, noHp: String(fd.get('noHp') || '').trim(), aktif: String(fd.get('aktif') || '1') !== '0' };
       saveDb();
+      catatAudit('admin_cabang.kredensial_diubah', `Mengubah kredensial Admin Cabang ${b.nama} (${b.kode}) menjadi ${nama} (aktif: ${b.data.adminCabang.aktif ? 'ya' : 'tidak'}).`, { branchId: b.id });
       if (b.id === db.activeBranchId) state = b.data;
       renderNav();
       renderApp();
@@ -15033,6 +15251,7 @@ function resetCabangSendiri() {
     message: `Seluruh data operasional cabang <b>${esc(b.nama)}</b> (${esc(b.kode)}) akan dikembalikan ke ${isSeed ? 'data contoh cabang tersebut' : 'kondisi kosong awal'}, termasuk data keuangan. Cabang lain dan kredensial Pusat tidak terpengaruh. Tindakan ini tidak dapat dibatalkan.`,
     confirmLabel: 'Reset Cabang Ini',
     onConfirm() {
+      catatAudit('data.direset', `Reset data cabang ${b.nama} (${b.kode}).`);
       if (isAdminCabangSession()) resetBranchToSeed(b);
       else resetSingleBranch(b.id);
     }
@@ -15817,6 +16036,7 @@ function deleteTransaksi(id) {
     onConfirm() {
       k.transaksi = k.transaksi.filter(x => x.id !== id);
       saveState();
+      catatAudit('keuangan.transaksi_dihapus', `Menghapus transaksi ${t.uraian} (${t.jenis} ${formatRupiah(t.jumlah)}, ${t.tanggal}).`);
       renderApp();
       toast('Transaksi berhasil dihapus.');
     }
@@ -15870,6 +16090,7 @@ function deleteKategori(id) {
     onConfirm() {
       k.kategori = k.kategori.filter(x => x.id !== id);
       saveState();
+      catatAudit('keuangan.kategori_dihapus', `Menghapus kategori ${c.nama} (${c.jenis}).`);
       renderApp();
       toast('Kategori berhasil dihapus.');
     }
@@ -15923,6 +16144,7 @@ function deleteAset(id) {
     onConfirm() {
       k.aset = k.aset.filter(x => x.id !== id);
       saveState();
+      catatAudit('keuangan.aset_dihapus', `Menghapus aset ${a.nama} (${formatRupiah(a.nilai)}).`);
       renderApp();
       toast('Aset tetap berhasil dihapus.');
     }
@@ -15970,6 +16192,7 @@ function deleteKewajiban(id) {
     onConfirm() {
       k.kewajiban = k.kewajiban.filter(x => x.id !== id);
       saveState();
+      catatAudit('keuangan.kewajiban_dihapus', `Menghapus kewajiban ${w.nama} (${formatRupiah(w.jumlah)}).`);
       renderApp();
       toast('Kewajiban berhasil dihapus.');
     }
@@ -17482,6 +17705,7 @@ async function performCloudLogin(payload) {
     }
     _restoredSession = null;
     startSession(sess);
+    catatAudit('login.' + (sess.role === 'admincabang' ? 'admin_cabang' : sess.role), `Login berhasil sebagai ${sess.role}${sess.branchId ? ' pada cabang ' + sess.branchId : ''}.`, { branchId: sess.branchId || '' });
     setupRealtime(sess);
     if (sess.role === 'wali') {
       await loadNotifikasiWali();
@@ -17491,6 +17715,7 @@ async function performCloudLogin(payload) {
     }
   } catch (err) {
     try { if (sbClient) await sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
+    catatAudit('login.gagal', `Login gagal (mode ${payload && payload.mode ? payload.mode : '-'}): ${err && err.message ? err.message : 'kesalahan tidak diketahui'}.`, { branchId: (payload && payload.branch_id) || '' });
     showLoginError(err && err.message ? err.message : 'Login gagal.');
   } finally {
     _cloudBusy = false;
@@ -17739,6 +17964,7 @@ async function runKirimWaHarian(branchId, tanggal) {
         ${failedRows.length ? `<div style="margin-top:6px;font-size:11.5px">Gagal: ${failedRows.slice(0, 8).map(d => esc(d.wali || d.target || '-') + (d.error ? ` (${esc(String(d.error).slice(0, 80))})` : '')).join('; ')}${failedRows.length > 8 ? ` dan ${failedRows.length - 8} lainnya` : ''}</div>` : ''}
       </div></div>`;
     }
+    catatAudit('wa.ringkasan_dikirim', `Kirim ringkasan WA tanggal ${tanggal}: ${terkirim} terkirim, ${gagal} gagal, ${dilewati} dilewati.`, { branchId });
     toast(`Kirim WA selesai: ${terkirim} terkirim, ${gagal} gagal, ${dilewati} dilewati.`, gagal ? 'warn' : 'success');
   } catch (err) {
     const msg = err && err.message ? err.message : 'Gagal mengirim ringkasan WA.';
@@ -17888,6 +18114,7 @@ async function bootCloudApp() {
     showBootFatal('Gagal memuat pustaka Supabase JS dari CDN: ' + (err && err.message ? err.message : err));
     return;
   }
+  auditFetchIp();
   await loadPublicBranches();
   try {
     const { data: authData } = await sbClient.auth.getSession();

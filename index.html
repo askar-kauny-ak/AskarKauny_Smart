@@ -7331,7 +7331,7 @@ function normalizeTanggal(value) {
 const importState = {
   santri: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   pengajar: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
-  harian: { jenis: 'setoran', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
+  harian: { jenis: 'gabungan', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   restore: null
 };
 
@@ -7725,7 +7725,7 @@ function onImportModeChange(kind, value) {
 function batalImport(kind) {
   if (!requireOps()) return;
   if (kind === 'harian') {
-    const cur = importState.harian || { jenis: 'setoran', mode: 'skip' };
+    const cur = importState.harian || { jenis: 'gabungan', mode: 'skip' };
     importState.harian = { jenis: cur.jenis, fileName: '', rows: [], header: [], mode: cur.mode, preview: null, result: null };
   } else {
     importState[kind] = { fileName: '', rows: [], header: [], mode: importState[kind].mode, preview: null, result: null };
@@ -8077,8 +8077,13 @@ function restoreSummaryHTML() {
    IMPORT MASSAL CATATAN HARIAN & REKAP HARIAN
    (setoran, murojaah, tilawah, tasmi', absensi)
    ========================================================================== */
-const HARIAN_ORDER = ['setoran', 'murojaah', 'tilawah', 'tasmi', 'absensi'];
+const HARIAN_ORDER = ['gabungan', 'setoran', 'murojaah', 'tilawah', 'tasmi', 'absensi'];
 const HARIAN_META = {
+  gabungan: {
+    label: 'Semua Jenis (Gabungan)', stateKey: null, prefix: '', sheet: 'Catatan Harian', slug: 'catatan-harian-gabungan',
+    headers: ['NIS', 'Tanggal', 'Jenis Catatan', 'Juz', 'Surah', 'Ayat Awal', 'Ayat Akhir', 'Metode', 'Status', 'Nilai', 'Kelancaran', 'Kesalahan', 'Nilai Akhir', 'Halaman', 'Halaman Awal', 'Halaman Akhir', 'Jilid', 'Jenis Tilawah/Tasmi', 'Ayat', 'Tajwid', 'Pembimbing/Penguji', 'Catatan'],
+    widths: [10, 14, 16, 7, 20, 10, 10, 12, 10, 8, 11, 10, 11, 9, 12, 12, 7, 22, 10, 9, 26, 32], dateCols: [1]
+  },
   setoran: {
     label: 'Setoran Hafalan', stateKey: 'setoran', prefix: 'set', sheet: 'Setoran', slug: 'setoran-hafalan',
     headers: ['NIS', 'Tanggal', 'Juz', 'Surah', 'Ayat Awal', 'Ayat Akhir', 'Metode', 'Status', 'Nilai', 'Pembimbing', 'Catatan'],
@@ -8251,7 +8256,49 @@ function harianPembimbingNama(santri) {
   const fb = p || state.pengajar[0] || null;
   return fb ? fb.nama : '';
 }
+function harianTemplateRowsGabungan() {
+  const samples = harianSampleList();
+  const tgl = xlsxFormatDateDisplay(todayISO());
+  const out = [];
+  const blank = (nis, jenis, jenisSub, p) => [nis, tgl, jenis, '', '', '', '', '', '', '', '', '', '', '', '', '', '', jenisSub || '', '', '', p || '', ''];
+  samples.forEach((s, i) => {
+    const p = harianPembimbingNama(s);
+    const juzS = i === 0 ? 30 : (i === 1 ? 29 : 1);
+    const infoS = JUZ_DATA.find(j => j.juz === juzS);
+    const rowS = blank(s.nis, 'Setoran', '', p);
+    rowS[3] = String(juzS); rowS[4] = infoS ? infoS.awal : ''; rowS[5] = '1'; rowS[6] = '20';
+    rowS[7] = i % 2 === 0 ? 'Ziyadah' : 'Setoran'; rowS[8] = 'Lulus'; rowS[9] = String(85 + i * 3);
+    rowS[21] = i === 0 ? 'Hafalan lancar, pertahankan murojaah.' : 'Perhatikan tajwid dan mad.';
+    out.push(rowS);
+
+    const juzM = i === 0 ? 30 : (i === 1 ? 29 : 28);
+    const infoM = JUZ_DATA.find(j => j.juz === juzM);
+    const rowM = blank(s.nis, 'Murojaah', '', p);
+    rowM[3] = String(juzM); rowM[4] = infoM ? infoM.awal : ''; rowM[5] = '1'; rowM[6] = '15';
+    rowM[10] = String(88 - i * 2); rowM[11] = String(i); rowM[12] = String(87 - i * 2);
+    rowM[13] = String(580 - juzM * 2); rowM[8] = 'Lulus'; rowM[21] = 'Murojaah harian, lancar.';
+    out.push(rowM);
+  });
+  const s0 = samples[0];
+  if (s0) {
+    const p0 = harianPembimbingNama(s0);
+    const rowT = blank(s0.nis, 'Tilawah', 'Iqro', p0);
+    rowT[16] = '1'; rowT[14] = '4'; rowT[10] = '85'; rowT[19] = '82'; rowT[21] = "Latihan membaca Iqro', perhatikan makhraj.";
+    out.push(rowT);
+    const rowQ = blank(s0.nis, 'Tilawah', 'Al-Quran', p0);
+    rowQ[4] = 'Al-Baqarah'; rowQ[18] = '1-5'; rowQ[14] = '1'; rowQ[15] = '5'; rowQ[10] = '88'; rowQ[19] = '85'; rowQ[21] = 'Bacaan lancar, perhatikan panjang mad.';
+    out.push(rowQ);
+    const rowTa = blank(s0.nis, "Tasmi'", "Tasmi' Juz 30", p0);
+    rowTa[3] = '30'; rowTa[4] = 'An-Naba'; rowTa[5] = '1'; rowTa[6] = '20'; rowTa[10] = '86'; rowTa[11] = '1'; rowTa[12] = '85'; rowTa[8] = 'Lulus'; rowTa[21] = "Evaluasi tasmi' berjalan baik.";
+    out.push(rowTa);
+    const rowA = blank(s0.nis, 'Absensi', '', p0);
+    rowA[8] = 'Hadir';
+    out.push(rowA);
+  }
+  return out;
+}
 function harianTemplateRows(jenis) {
+  if (jenis === 'gabungan') return harianTemplateRowsGabungan();
   const samples = harianSampleList();
   const tgl = xlsxFormatDateDisplay(todayISO());
   const out = [];
@@ -8305,7 +8352,51 @@ function harianPengajarName(id) {
   const p = getPengajar(id);
   return p ? p.nama : '';
 }
+function harianExportRowsGabungan() {
+  const nisOf = (id) => { const s = state.santri.find(x => x.id === id); return s ? (s.nis || '') : ''; };
+  const out = [];
+  const base = (r, jenis, sub, p) => [nisOf(r.santriId), r.tanggal || '', jenis, '', '', '', '', '', '', '', '', '', '', '', '', '', '', sub || '', '', '', p || '', r.catatan || ''];
+  (state.setoran || []).forEach(r => {
+    const row = base(r, 'Setoran', '', harianPengajarName(r.pengajarId));
+    row[3] = r.juz == null ? '' : String(r.juz); row[4] = r.surah || '';
+    row[5] = r.ayatStart == null ? '' : String(r.ayatStart); row[6] = r.ayatEnd == null ? '' : String(r.ayatEnd);
+    row[7] = r.metode || 'Ziyadah'; row[8] = r.status || 'Lulus'; row[9] = r.nilai == null ? '' : String(r.nilai);
+    out.push(row);
+  });
+  (state.murojaah || []).forEach(r => {
+    const row = base(r, 'Murojaah', '', harianPengajarName(r.pengajarId));
+    row[3] = r.juz == null ? '' : String(r.juz); row[4] = r.surah || '';
+    row[5] = r.ayatStart == null ? '' : String(r.ayatStart); row[6] = r.ayatEnd == null ? '' : String(r.ayatEnd);
+    row[10] = r.kelancaran == null ? '' : String(r.kelancaran); row[11] = r.kesalahan == null ? '' : String(r.kesalahan);
+    row[12] = r.nilaiAkhir == null ? '' : String(r.nilaiAkhir); row[13] = r.halaman == null ? '' : String(r.halaman);
+    row[8] = r.status || '';
+    out.push(row);
+  });
+  (state.tilawah || []).forEach(r => {
+    const row = base(r, 'Tilawah', r.jenis === 'quran' ? 'Al-Quran' : 'Iqro', harianPengajarName(r.pengajarId));
+    row[16] = r.jilid == null ? '' : String(r.jilid);
+    row[14] = r.halamanAwal == null ? '' : String(r.halamanAwal); row[15] = r.halamanAkhir == null ? '' : String(r.halamanAkhir);
+    row[4] = r.surah || ''; row[18] = r.ayat || '';
+    row[10] = r.kelancaran == null ? '' : String(r.kelancaran); row[19] = r.tajwid == null ? '' : String(r.tajwid);
+    out.push(row);
+  });
+  (state.tasmi || []).forEach(r => {
+    const row = base(r, "Tasmi'", r.jenis || '', harianPengajarName(r.pengujiId));
+    row[3] = r.juz == null ? '' : String(r.juz); row[4] = r.surah || '';
+    row[5] = r.ayatStart == null ? '' : String(r.ayatStart); row[6] = r.ayatEnd == null ? '' : String(r.ayatEnd);
+    row[10] = r.kelancaran == null ? '' : String(r.kelancaran); row[11] = r.kesalahan == null ? '' : String(r.kesalahan);
+    row[12] = r.nilaiAkhir == null ? '' : String(r.nilaiAkhir); row[8] = r.status || 'Lulus';
+    out.push(row);
+  });
+  (state.absensi || []).forEach(r => {
+    const row = base(r, 'Absensi', '', '');
+    row[8] = r.status || 'Hadir'; row[21] = r.keterangan || '';
+    out.push(row);
+  });
+  return out;
+}
 function harianExportRows(jenis) {
+  if (jenis === 'gabungan') return harianExportRowsGabungan();
   const santriName = (id) => { const s = state.santri.find(x => x.id === id); return s ? s.nis : ''; };
   if (jenis === 'setoran') return (state.setoran || []).map(r => [santriName(r.santriId), r.tanggal || '', r.juz === null || r.juz === undefined ? '' : String(r.juz), r.surah || '', r.ayatStart === null || r.ayatStart === undefined ? '' : String(r.ayatStart), r.ayatEnd === null || r.ayatEnd === undefined ? '' : String(r.ayatEnd), r.metode || 'Ziyadah', r.status || 'Lulus', r.nilai === null || r.nilai === undefined ? '' : String(r.nilai), harianPengajarName(r.pengajarId), r.catatan || '']);
   if (jenis === 'murojaah') return (state.murojaah || []).map(r => [santriName(r.santriId), r.tanggal || '', r.juz === null || r.juz === undefined ? '' : String(r.juz), r.surah || '', r.ayatStart === null || r.ayatStart === undefined ? '' : String(r.ayatStart), r.ayatEnd === null || r.ayatEnd === undefined ? '' : String(r.ayatEnd), r.halaman === null || r.halaman === undefined ? '' : String(r.halaman), r.kelancaran === null || r.kelancaran === undefined ? '' : String(r.kelancaran), r.kesalahan === null || r.kesalahan === undefined ? '' : String(r.kesalahan), r.nilaiAkhir === null || r.nilaiAkhir === undefined ? '' : String(r.nilaiAkhir), r.status || '', harianPengajarName(r.pengajarId), r.catatan || '']);
@@ -8381,6 +8472,29 @@ function rowsFromHarianCSV(jenis, parsed) {
     });
   }
   if (idx.nis < 0 || idx.tanggal < 0) return { header, rows: [], missingRequired: true };
+  if (jenis === 'gabungan') {
+    Object.assign(idx, {
+      catatanJenis: colIndex(map, ['Jenis Catatan', 'Jenis Catatan Harian', 'Komponen', 'Kategori']),
+      juz: colIndex(map, ['Juz']), surah: colIndex(map, ['Surah', 'Surat']),
+      ayatStart: colIndex(map, ['Ayat Awal', 'Ayat Start']), ayatEnd: colIndex(map, ['Ayat Akhir', 'Ayat End']),
+      metode: colIndex(map, ['Metode', 'Metode Setoran']), status: colIndex(map, ['Status']),
+      nilai: colIndex(map, ['Nilai', 'Nilai Setoran']), kelancaran: colIndex(map, ['Kelancaran']),
+      kesalahan: colIndex(map, ['Kesalahan']), nilaiAkhir: colIndex(map, ['Nilai Akhir']),
+      halaman: colIndex(map, ['Halaman', 'Hal']), halamanAwal: colIndex(map, ['Halaman Awal', 'Hal Awal']),
+      halamanAkhir: colIndex(map, ['Halaman Akhir', 'Hal Akhir']), jilid: colIndex(map, ['Jilid']),
+      jenisSub: colIndex(map, ['Jenis Tilawah/Tasmi', 'Jenis Tilawah', 'Jenis Tasmi', 'Sub Jenis']),
+      ayat: colIndex(map, ['Ayat']), tajwid: colIndex(map, ['Tajwid']),
+      pembimbing: colIndex(map, ['Pembimbing/Penguji', 'Pembimbing', 'Penguji', 'Pengajar', 'Guru']),
+      catatan: colIndex(map, ['Catatan', 'Keterangan'])
+    });
+    if (idx.catatanJenis < 0) return { header, rows: [], missingRequired: true };
+    const gRows = parsed.slice(1).map(r => {
+      const base = { nis: cell(r, idx.nis), tanggal: cell(r, idx.tanggal), catatanJenis: cell(r, idx.catatanJenis) };
+      Object.keys(idx).forEach(k => { if (k !== 'nis' && k !== 'tanggal' && k !== 'catatanJenis') base[k] = cell(r, idx[k]); });
+      return base;
+    });
+    return { header, rows: gRows };
+  }
   const rows = parsed.slice(1).map(r => {
     const base = { nis: cell(r, idx.nis), tanggal: cell(r, idx.tanggal) };
     Object.keys(idx).forEach(k => { if (k !== 'nis' && k !== 'tanggal') base[k] = cell(r, idx[k]); });
@@ -8388,7 +8502,65 @@ function rowsFromHarianCSV(jenis, parsed) {
   });
   return { header, rows };
 }
+function harianJenisFromLabel(raw) {
+  const v = String(raw || '').trim().toLowerCase();
+  if (!v) return '';
+  if (v.includes('setor') || v.includes('ziyadah')) return 'setoran';
+  if (v.includes('muroj') || v.includes('muraj') || v.includes('muraja')) return 'murojaah';
+  if (v.includes('tilawah') || v.includes('iqro') || v.includes('iqra') || v.includes('qur')) return 'tilawah';
+  if (v.includes('tasmi') || v.includes('ujian')) return 'tasmi';
+  if (v.includes('absen') || v.includes('hadir') || v.includes('kehadiran')) return 'absensi';
+  return '';
+}
+function harianRawForType(jenis, r) {
+  const base = { nis: r.nis, tanggal: r.tanggal };
+  if (jenis === 'setoran') return { ...base, juz: r.juz, surah: r.surah, ayatStart: r.ayatStart, ayatEnd: r.ayatEnd, metode: r.metode, status: r.status, nilai: r.nilai, pembimbing: r.pembimbing, catatan: r.catatan };
+  if (jenis === 'murojaah') return { ...base, juz: r.juz, surah: r.surah, ayatStart: r.ayatStart, ayatEnd: r.ayatEnd, halaman: r.halaman, kelancaran: r.kelancaran, kesalahan: r.kesalahan, nilaiAkhir: r.nilaiAkhir, status: r.status, pembimbing: r.pembimbing, catatan: r.catatan };
+  if (jenis === 'tilawah') return { ...base, jenis: r.jenisSub, jilid: r.jilid, halamanAwal: r.halamanAwal, halamanAkhir: r.halamanAkhir, surah: r.surah, ayat: r.ayat, kelancaran: r.kelancaran, tajwid: r.tajwid, pembimbing: r.pembimbing, catatan: r.catatan };
+  if (jenis === 'tasmi') return { ...base, jenis: r.jenisSub, juz: r.juz, surah: r.surah, ayatStart: r.ayatStart, ayatEnd: r.ayatEnd, kelancaran: r.kelancaran, kesalahan: r.kesalahan, nilaiAkhir: r.nilaiAkhir, status: r.status, penguji: r.pembimbing, catatan: r.catatan };
+  return { ...base, status: r.status, keterangan: r.catatan || r.keterangan };
+}
+function buildHarianPreviewGabungan(rows, mode) {
+  const out = [];
+  const seen = new Set();
+  let siap = 0, error = 0, peringatan = 0, lewati = 0;
+  rows.forEach((r, i) => {
+    const jenis = harianJenisFromLabel(r.catatanJenis);
+    if (!jenis) {
+      const nis = String(r.nis || '').trim();
+      const santri = nis ? (state.santri.find(s => String(s.nis || '').trim().toLowerCase() === nis.toLowerCase()) || null) : null;
+      out.push({
+        rowNo: i + 1, status: 'Error', errors: [`Jenis catatan tidak dikenali: "${r.catatanJenis || ''}" (gunakan Setoran / Murojaah / Tilawah / Tasmi' / Absensi)`],
+        warnings: [], willSkip: false, jenisCatatan: '',
+        data: { nis, nama: santri ? santri.nama : '', tanggal: harianParseTanggal(r.tanggal) }, ringkasan: ''
+      });
+      error++;
+      return;
+    }
+    const single = buildHarianPreview(jenis, [harianRawForType(jenis, r)], mode);
+    const row = single.rows[0];
+    row.rowNo = i + 1;
+    row.jenisCatatan = jenis;
+    if (row.status !== 'Error' && row.data && row.data.santriId) {
+      const key = harianKeyFromData(jenis, row.data);
+      if (seen.has(key)) {
+        row.status = 'Error';
+        row.errors.push('Duplikat di dalam file');
+        row.willSkip = false;
+        row.warnings = [];
+      } else {
+        seen.add(key);
+      }
+    }
+    if (row.status === 'Error') error++;
+    else if (row.willSkip) lewati++;
+    else { siap++; if (row.warnings.length) peringatan++; }
+    out.push(row);
+  });
+  return { rows: out, total: rows.length, siap, error, peringatan, lewati };
+}
 function buildHarianPreview(jenis, rows, mode) {
+  if (jenis === 'gabungan') return buildHarianPreviewGabungan(rows, mode);
   const m = HARIAN_META[jenis];
   const out = [];
   const seenKeys = new Set();
@@ -8534,7 +8706,9 @@ function applyHarianParsed(name, parsed) {
   if (res.missingRequired) {
     st.fileName = name; st.rows = []; st.header = res.header; st.preview = null; st.result = null;
     renderApp();
-    toast('Kolom wajib "NIS" dan "Tanggal" tidak ditemukan pada baris header file.', 'error');
+    toast(st.jenis === 'gabungan'
+      ? 'Kolom wajib "NIS", "Tanggal", dan "Jenis Catatan" tidak ditemukan pada baris header file.'
+      : 'Kolom wajib "NIS" dan "Tanggal" tidak ditemukan pada baris header file.', 'error');
     return;
   }
   if (!res.rows.length) {
@@ -8581,7 +8755,7 @@ function handleImportHarianFile(input) {
 }
 function setHarianJenis(value) {
   if (!requireOps()) return;
-  const jenis = HARIAN_ORDER.includes(value) ? value : 'setoran';
+  const jenis = HARIAN_ORDER.includes(value) ? value : 'gabungan';
   const st = importState.harian;
   st.jenis = jenis;
   st.fileName = ''; st.rows = []; st.header = []; st.preview = null; st.result = null;
@@ -8608,19 +8782,23 @@ function runConfirmHarian(jenis, preview) {
   const st = importState.harian;
   const m = HARIAN_META[jenis];
   const result = { added: 0, updated: 0, skipped: 0, errors: 0 };
-  if (!Array.isArray(state[m.stateKey])) state[m.stateKey] = [];
+  if (jenis !== 'gabungan' && !Array.isArray(state[m.stateKey])) state[m.stateKey] = [];
   preview.rows.forEach(row => {
     if (row.status === 'Error') { result.errors++; return; }
     if (row.willSkip) { result.skipped++; return; }
+    const j = jenis === 'gabungan' ? row.jenisCatatan : jenis;
+    const mj = HARIAN_META[j];
+    if (!mj || !mj.stateKey) { result.errors++; return; }
+    if (!Array.isArray(state[mj.stateKey])) state[mj.stateKey] = [];
     const d = row.data;
-    const key = harianKeyFromData(jenis, d);
-    const existing = state[m.stateKey].find(rec => harianKeyFromRecord(jenis, rec) === key);
-    const payload = harianPayload(jenis, d);
+    const key = harianKeyFromData(j, d);
+    const existing = state[mj.stateKey].find(rec => harianKeyFromRecord(j, rec) === key);
+    const payload = harianPayload(j, d);
     if (existing) {
       if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
       else result.skipped++;
     } else {
-      state[m.stateKey].push({ id: uid(m.prefix), ...payload });
+      state[mj.stateKey].push({ id: uid(mj.prefix), ...payload });
       result.added++;
     }
   });
@@ -8642,16 +8820,19 @@ function importPreviewHarianHTML() {
   }
   if (!st.preview) return '';
   const p = st.preview;
+  const isGab = st.jenis === 'gabungan';
   const rowsHtml = p.rows.map(row => {
     const d = row.data;
     const badgeCls = row.status === 'Error' ? 'red' : row.status === 'Dilewati' ? 'amber' : row.warnings.length ? 'teal' : 'green';
     const notes = row.errors.concat(row.warnings);
+    const jenisCell = isGab ? `<td>${esc(row.jenisCatatan ? HARIAN_META[row.jenisCatatan].label : '—')}</td>` : '';
     return `<tr>
       <td class="col-no">${row.rowNo}</td>
       <td><span class="badge ${badgeCls}">${esc(row.status)}</span></td>
       <td><span class="mono">${esc(d.nis || '—')}</span></td>
       <td>${esc(d.nama || '—')}</td>
       <td class="nowrap">${esc(d.tanggal || '—')}</td>
+      ${jenisCell}
       <td>${esc(row.ringkasan || '—')}</td>
       <td class="import-note">${notes.length ? notes.map(n => `<span class="import-note-item ${row.errors.length && row.errors.includes(n) ? 'err' : ''}">${esc(n)}</span>`).join('') : '<span class="text-muted">—</span>'}</td>
     </tr>`;
@@ -8669,7 +8850,7 @@ function importPreviewHarianHTML() {
       </div>
     </div>
     <div class="table-wrap table-scroll" style="max-height:340px;margin-top:10px"><table class="table compact import-table">
-      <thead><tr><th class="col-no">#</th><th>Status</th><th>NIS</th><th>Nama Santri</th><th>Tanggal</th><th>Ringkasan</th><th>Catatan Validasi</th></tr></thead>
+      <thead><tr><th class="col-no">#</th><th>Status</th><th>NIS</th><th>Nama Santri</th><th>Tanggal</th>${isGab ? '<th>Jenis</th>' : ''}<th>Ringkasan</th><th>Catatan Validasi</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table></div>
     ${rejectedHtml}
@@ -8797,7 +8978,7 @@ PAGES.impor = {
   render() {
     const stS = importState.santri;
     const stP = importState.pengajar;
-    const stH = importState.harian || { jenis: 'setoran', mode: 'skip' };
+    const stH = importState.harian || { jenis: 'gabungan', mode: 'skip' };
     return `${pageHead('Import / Ekspor Data', 'Unduh template Excel (.xlsx), impor data santri dan pengajar dari Excel (.xlsx) atau CSV, ekspor data ke Excel/CSV, serta cadangkan dan pulihkan seluruh data melalui backup JSON. Halaman ini hanya untuk admin atau pengajar.', `<span class="portal-readonly">${icon('shield', 12)} Admin Only</span>`)}
       <div class="form-note section-gap">${icon('building', 15)}<div><b>Cabang aktif:</b> <b>${esc(getActiveBranch() ? getActiveBranch().nama : '—')}</b> (${esc(getActiveBranch() ? getActiveBranch().kode : '—')}). Import santri/pengajar dan ekspor Excel/CSV hanya berlaku untuk cabang aktif. ${isPusatSession() ? 'Backup JSON mencakup <b>seluruh cabang</b>.' : 'Backup JSON hanya mencakup <b>cabang ini</b>.'}</div></div>
       <div class="form-note section-gap">${icon('check', 15)}<div><b>Format Excel (.xlsx) — bisa langsung dibuka di Excel.</b> Template &amp; ekspor berformat <b>.xlsx</b> asli (kolom rapi, header tebal, tanggal teks dd/mm/yyyy) sehingga langsung terbuka benar di Excel. Tersedia juga opsi <b>CSV</b> ramah Excel Indonesia (pemisah titik koma, BOM UTF-8). Untuk impor, aplikasi membaca <b>.xlsx</b> buatan aplikasi ini, serta <b>.csv/.txt</b> (pemisah koma, titik koma, atau tab). Jika file .xlsx hasil edit Excel tidak dapat dibaca, simpan sebagai <b>CSV UTF-8</b> lalu unggah.</div></div>
@@ -8940,7 +9121,7 @@ PAGES.impor = {
               </select>
             </div>
           </div>
-          <div class="field-hint" style="margin-top:8px">Baris ditolak jika NIS tidak ditemukan, tanggal tidak valid, nilai di luar 0–100, Juz di luar 1–30, atau jenis/status tidak dikenali. Duplikat dideteksi per santri, tanggal, dan materi. Jika kolom Pembimbing kosong atau tidak cocok, dipakai pembimbing halaqah santri (atau pengajar pertama). Semua data langsung tersinkron ke Supabase setelah impor.</div>
+          <div class="field-hint" style="margin-top:8px">Pilih <b>Semua Jenis (Gabungan)</b> untuk mengisi setoran, murojaah, tilawah, tasmi', dan absensi dalam <b>satu file</b> — tentukan jenis tiap baris pada kolom <b>Jenis Catatan</b> (Setoran / Murojaah / Tilawah / Tasmi' / Absensi); kolom yang tidak dipakai untuk jenis tersebut boleh dikosongkan. Baris ditolak jika NIS tidak ditemukan, tanggal tidak valid, nilai di luar 0–100, Juz di luar 1–30, atau jenis/status tidak dikenali. Duplikat dideteksi per santri, tanggal, dan materi. Jika kolom Pembimbing kosong atau tidak cocok, dipakai pembimbing halaqah santri (atau pengajar pertama). Semua data langsung tersinkron ke Supabase setelah impor.</div>
           <div id="importHarianPreview" class="import-preview">${importPreviewHarianHTML()}</div>
         </div>
       </section>

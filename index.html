@@ -222,6 +222,7 @@ svg{flex-shrink:0}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#f1f6f3;border:1px solid #e2ebe6;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:600;color:#476157;white-space:nowrap}
 .chip.green{background:#eaf7ef;border-color:#cfe9da;color:#166534}
 .chip.amber{background:#fff7e6;border-color:#f3e1bb;color:#8a5a0b}
+.chip.gray{background:#f1f5f2;border-color:#e2eae5;color:#657a71}
 .nilai-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .nilai-cell b{font-size:13px;font-variant-numeric:tabular-nums}
 .empty{padding:36px 18px;text-align:center;color:var(--muted)}
@@ -3052,6 +3053,12 @@ const ui = {
   kenCatatan: '',
   kenExclude: {},
   kenRiwayatTA: 'all',
+  monTanggal: '',
+  monCabang: '__all__',
+  monSearch: '',
+  monStatus: 'all',
+  monLevel: '',
+  monDetail: null,
   setoranSearch: '',
   murojaahSearch: '',
   tasmiSearch: '',
@@ -3180,6 +3187,7 @@ function hideModalError() {
   el.textContent = '';
 }
 function closeModal() {
+  if (typeof ui !== 'undefined' && ui) ui.monDetail = null;
   const root = document.getElementById('modalRoot');
   if (!root) return;
   root.hidden = true;
@@ -3255,12 +3263,13 @@ const NAV_GROUPS = [
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
+  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart']] },
+  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3269,6 +3278,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
+  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const WALI_NAV_GROUPS = [
@@ -3288,6 +3298,7 @@ const WAKIF_NAV_GROUPS = [
   { label: 'Portal Wakif', items: [
     ['wakif_dashboard', 'Dashboard Wakif', 'dashboard'],
     ['wakif_laporan', 'Laporan Capaian Program', 'chart'],
+    ['monitoring', 'Monitoring Progres', 'eye'],
     ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'],
     ['wakif_rapor', 'Rapor Santri', 'file'],
     ['wakif_keuangan', 'Keuangan Cabang', 'wallet'],
@@ -3306,14 +3317,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'portal', 'keuangan', 'keuangan_laporan', 'impor'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3327,7 +3338,7 @@ const ROLE_PERMS = {
     manage_keuangan: false, view_keuangan: false, rekap_keuangan: false, manage_wakif: false, manage_admincabang: false
   },
   wakif: {
-    label: 'Wakif', pages: ['wakif_dashboard', 'wakif_laporan', 'rekap_santri', 'wakif_rapor', 'wakif_keuangan', 'wakif_keuangan_laporan', 'wakif_cetak'],
+    label: 'Wakif', pages: ['wakif_dashboard', 'wakif_laporan', 'monitoring', 'rekap_santri', 'wakif_rapor', 'wakif_keuangan', 'wakif_keuangan_laporan', 'wakif_cetak'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: false, manage_absensi: false, manage_penilaian: false,
@@ -3343,7 +3354,7 @@ const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
-  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru',
+  impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang',
   keuangan: 'Keuangan', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
@@ -13141,6 +13152,628 @@ function dashboardLevelRekapHTML() {
   if (isPusat && !isAllBranchMode()) html += levelSemuaCabangTableHTML();
   return html;
 }
+
+/* ==========================================================================
+   MONITORING PROGRES PENGISIAN & CAPAIAN
+   ========================================================================== */
+function monState() {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ui.monTanggal || '')) ui.monTanggal = todayISO();
+  if (ui.monCabang === undefined) ui.monCabang = '__all__';
+  if (ui.monSearch === undefined) ui.monSearch = '';
+  if (!['all','sudah','sebagian','belum'].includes(ui.monStatus)) ui.monStatus = 'all';
+  if (ui.monLevel === undefined) ui.monLevel = '';
+  return { tanggal: ui.monTanggal, cabang: ui.monCabang, search: ui.monSearch, status: ui.monStatus, level: ui.monLevel };
+}
+function monSetTanggal(v) { if (/^\d{4}-\d{2}-\d{2}$/.test(v || '')) ui.monTanggal = v; renderApp(); }
+function monSetPreset(kind) {
+  ui.monTanggal = kind === 'kemarin' ? rekapAddDaysIso(todayISO(), -1) : todayISO();
+  renderApp();
+}
+function monReload() { ui.monTanggal = ui.monTanggal || todayISO(); renderApp(); toast('Data monitoring dimuat ulang.', 'info'); }
+function monSetCabang(v) { ui.monCabang = v || '__all__'; renderApp(); }
+function monSetSearch(v) { ui.monSearch = String(v || ''); }
+function monApplySearch(v) { ui.monSearch = String(v || ''); renderApp(); }
+function monSetStatus(v) { ui.monStatus = ['all','sudah','sebagian','belum'].includes(v) ? v : 'all'; renderApp(); }
+function monSetLevel(v) { ui.monLevel = String(v || ''); renderApp(); }
+function monDetailHalaqah(branchId, halaqahId) {
+  ui.monDetail = { branchId, halaqahId };
+  renderApp();
+}
+function monCloseDetail() { ui.monDetail = null; renderApp(); }
+function monLihatHalaman(branchId, page) {
+  if (isPusatSession() && branchId && db && db.activeBranchId !== branchId && getBranchById(branchId)) {
+    switchBranch(branchId);
+  }
+  monCloseDetail();
+  navigate(page);
+}
+
+/* Hitung monitoring satu cabang pada tanggal tertentu (sekali lintas, Map per santriId/halaqahId). */
+function monHitungCabang(branch, tanggal) {
+  const data = (branch && branch.data) ? branch.data : {};
+  const santriAktif = (data.santri || []).filter(isSantriAktif);
+  const halaqahList = data.halaqah || [];
+  const pengajarList = data.pengajar || [];
+  const pengajarById = new Map(pengajarList.map(p => [p.id, p]));
+  const santriById = new Map(santriAktif.map(s => [s.id, s]));
+  const santriByHal = new Map();
+  santriAktif.forEach(s => {
+    const hid = s.halaqahId || '__none__';
+    if (!santriByHal.has(hid)) santriByHal.set(hid, []);
+    santriByHal.get(hid).push(s);
+  });
+  const halAgg = new Map();
+  halaqahList.forEach(h => {
+    halAgg.set(h.id, {
+      halaqah: h, santri: 0, absensi: 0, setoran: 0, murojaah: 0, tilawah: 0, tasmi: 0, penilaian: 0,
+      nilaiSetoran: [], lastUpdate: '', guruIds: new Set()
+    });
+  });
+  const ensureHal = (hid) => {
+    if (!halAgg.has(hid)) {
+      halAgg.set(hid, {
+        halaqah: { id: hid, nama: hid === '__none__' ? 'Tanpa Halaqah' : 'Halaqah dihapus', tingkat: '', level: 'Level 1', pengajarId: '' },
+        santri: 0, absensi: 0, setoran: 0, murojaah: 0, tilawah: 0, tasmi: 0, penilaian: 0, nilaiSetoran: [], lastUpdate: '', guruIds: new Set()
+      });
+    }
+    return halAgg.get(hid);
+  };
+  const halOfSantri = (sid) => {
+    const s = santriById.get(sid);
+    return s ? (s.halaqahId || '__none__') : null;
+  };
+  santriByHal.forEach((list, hid) => { ensureHal(hid).santri = list.length; });
+  const today = tanggal;
+  const touch = (agg, rec) => {
+    const p = rec && rec.pengajarId ? pengajarById.get(rec.pengajarId) : null;
+    if (p) agg.guruIds.add(p.id);
+    const stamp = rec && rec.createdAt ? String(rec.createdAt) : '';
+    if (stamp && (!agg.lastUpdate || stamp > agg.lastUpdate)) agg.lastUpdate = stamp;
+  };
+  (data.absensi || []).forEach(r => {
+    if (!r || r.tanggal !== today) return;
+    const s = santriById.get(r.santriId);
+    if (!s) return;
+    const agg = ensureHal(s.halaqahId || r.halaqahId || '__none__');
+    agg.absensi++;
+  });
+  (data.setoran || []).forEach(r => {
+    if (!r || r.tanggal !== today) return;
+    const hid = halOfSantri(r.santriId); if (hid === null) return;
+    const agg = ensureHal(hid);
+    agg.setoran++;
+    if (r.nilai !== null && r.nilai !== undefined && r.nilai !== '' && Number.isFinite(Number(r.nilai))) agg.nilaiSetoran.push(Number(r.nilai));
+    touch(agg, r);
+  });
+  (data.murojaah || []).forEach(r => {
+    if (!r || r.tanggal !== today) return;
+    const hid = halOfSantri(r.santriId); if (hid === null) return;
+    const agg = ensureHal(hid); agg.murojaah++; touch(agg, r);
+  });
+  (data.tilawah || []).forEach(r => {
+    if (!r || r.tanggal !== today) return;
+    const hid = halOfSantri(r.santriId); if (hid === null) return;
+    const agg = ensureHal(hid); agg.tilawah++; touch(agg, r);
+  });
+  (data.tasmi || []).forEach(r => {
+    if (!r || r.tanggal !== today) return;
+    const hid = halOfSantri(r.santriId); if (hid === null) return;
+    const agg = ensureHal(hid); agg.tasmi++; touch(agg, r);
+  });
+  (data.penilaian || []).forEach(p => {
+    if (!p) return;
+    /* Penilaian tidak punya tanggal harian: hitung yang periode/updated hari ini bila ada. */
+    const tgl = p.tanggal || p.updatedAt || '';
+    if (String(tgl).slice(0, 10) !== today) return;
+    const hid = halOfSantri(p.santriId); if (hid === null) return;
+    const agg = ensureHal(hid); agg.penilaian++;
+  });
+
+  const halaqahRows = [];
+  halAgg.forEach(agg => {
+    const total = agg.santri;
+    const filled = total > 0 && agg.absensi >= total;
+    const any = agg.absensi > 0 || agg.setoran > 0 || agg.murojaah > 0 || agg.tilawah > 0 || agg.tasmi > 0 || agg.penilaian > 0;
+    const status = filled ? 'sudah' : (any ? 'sebagian' : 'belum');
+    const guru = agg.halaqah && agg.halaqah.pengajarId ? pengajarById.get(agg.halaqah.pengajarId) : null;
+    halaqahRows.push({
+      branchId: branch.id, branchNama: branch.nama || '', branchKode: branch.kode || '',
+      halaqah: agg.halaqah, halaqahNama: agg.halaqah.nama || '—',
+      level: normalizeLevel(agg.halaqah.level || agg.halaqah.tingkat),
+      guruNama: guru ? guru.nama : '—', guruId: agg.halaqah.pengajarId || '',
+      santri: total, absensi: agg.absensi, setoran: agg.setoran, murojaah: agg.murojaah,
+      tilawah: agg.tilawah, tasmi: agg.tasmi, penilaian: agg.penilaian,
+      rataSetoran: agg.nilaiSetoran.length ? Math.round(agg.nilaiSetoran.reduce((a, v) => a + v, 0) / agg.nilaiSetoran.length * 10) / 10 : null,
+      lastUpdate: agg.lastUpdate, status
+    });
+  });
+  halaqahRows.sort((a, b) => String(a.halaqahNama).localeCompare(String(b.halaqahNama)));
+
+  const totalHal = halaqahRows.length;
+  const terisiAbsensi = halaqahRows.filter(r => r.santri > 0 && r.absensi >= r.santri).length;
+  const terisiSetoran = halaqahRows.filter(r => r.setoran > 0).length;
+  const santriAdaSetoran = new Set((data.setoran || []).filter(r => r && r.tanggal === today && santriById.has(r.santriId)).map(r => r.santriId)).size;
+  const guruInput = new Set();
+  halaqahRows.forEach(r => { if (r.status !== 'belum' && r.guruId) guruInput.add(r.guruId); });
+  const totalAktivitas = halaqahRows.reduce((a, r) => a + r.absensi + r.setoran + r.murojaah + r.tilawah + r.tasmi, 0);
+  return {
+    branch, tanggal, halaqahRows,
+    totalHal, terisiAbsensi, terisiSetoran,
+    totalSantri: santriAktif.length,
+    santriAdaSetoran, guruInput: guruInput.size, totalAktivitas,
+    status: totalHal === 0 ? 'belum' : (terisiAbsensi >= totalHal ? 'sudah' : (halaqahRows.some(r => r.status !== 'belum') ? 'sebagian' : 'belum'))
+  };
+}
+function monData() {
+  const st = monState();
+  const isPusat = isPusatSession();
+  const isGuru = isGuruSession();
+  const isWakif = isWakifSession();
+  let branchList = [];
+  if (isGuru || (!isPusat && !isWakif)) {
+    const b = getActiveBranch();
+    if (b) branchList = [b];
+  } else if (isWakif) {
+    const b = getActiveBranch();
+    if (b) branchList = [b];
+  } else {
+    // Pusat
+    if (st.cabang && st.cabang !== '__all__') {
+      const b = getBranchById(st.cabang);
+      if (b) branchList = [b];
+    } else if (isAllBranchMode()) {
+      // mode __all__: pakai gabungan state sebagai satu cabang virtual
+      const view = getActiveBranch();
+      if (view) branchList = [view];
+    } else {
+      branchList = (db && Array.isArray(db.branches)) ? db.branches : [];
+    }
+  }
+  const hasil = branchList.map(b => monHitungCabang(b, st.tanggal));
+  let halaqahRows = [];
+  hasil.forEach(h => { halaqahRows = halaqahRows.concat(h.halaqahRows); });
+  if (isGuru) {
+    const scopedH = new Set(guruScopedHalaqah().map(h => h.id));
+    const scopedS = new Set(guruScopedSantri().map(s => s.id));
+    halaqahRows = halaqahRows.filter(r => scopedH.has(r.halaqah.id));
+  }
+  const q = String(st.search || '').trim().toLowerCase();
+  halaqahRows = halaqahRows.filter(r => {
+    if (st.level && r.level !== st.level) return false;
+    if (st.status !== 'all' && r.status !== st.status) return false;
+    if (!q) return true;
+    return [r.halaqahNama, r.guruNama, r.branchNama, r.branchKode].join(' ').toLowerCase().includes(q);
+  });
+  const cabangRows = hasil.map(h => {
+    const rows = h.halaqahRows;
+    const totalHal = rows.length;
+    const terisi = rows.filter(r => r.status === 'sudah').length;
+    const sebagian = rows.filter(r => r.status === 'sebagian').length;
+    return {
+      ...h,
+      statusCabang: totalHal === 0 ? 'belum' : (terisi >= totalHal ? 'sudah' : (rows.some(r => r.status !== 'belum') ? 'sebagian' : 'belum')),
+      persenAbsensi: totalHal ? Math.round(terisi / totalHal * 100) : 0
+    };
+  });
+  return { st, hasil, cabangRows, halaqahRows, isPusat, isGuru, isWakif, showCabangTable: isPusat && (!st.cabang || st.cabang === '__all__') };
+}
+function monStatusBadge(status) {
+  if (status === 'sudah') return '<span class="badge green">Sudah</span>';
+  if (status === 'sebagian') return '<span class="badge amber">Sebagian</span>';
+  return '<span class="badge red">Belum</span>';
+}
+function monFormatJam(stamp) {
+  if (!stamp) return '';
+  const d = new Date(stamp);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${pad2(d.getHours())}.${pad2(d.getMinutes())}`;
+}
+function monSantriDetail(branchId, halaqahId, tanggal) {
+  const branch = getBranchById(branchId) || getActiveBranch();
+  const data = branch && branch.data ? branch.data : {};
+  const list = (data.santri || []).filter(s => isSantriAktif(s) && (s.halaqahId || '__none__') === halaqahId);
+  const has = (arr, sid, extra) => (arr || []).some(r => r && r.santriId === sid && r.tanggal === tanggal && (!extra || extra(r)));
+  const rows = list.map(s => ({
+    s,
+    absen: has(data.absensi, s.id),
+    setoran: has(data.setoran, s.id),
+    murojaah: has(data.murojaah, s.id),
+    tilawah: has(data.tilawah, s.id),
+    tasmi: has(data.tasmi, s.id),
+    penilaian: (data.penilaian || []).some(p => p && p.santriId === s.id && String(p.tanggal || p.updatedAt || '').slice(0, 10) === tanggal)
+  }));
+  return rows;
+}
+function monCapaianHalaqah(branchId, halaqahId) {
+  const branch = getBranchById(branchId) || getActiveBranch();
+  const data = branch && branch.data ? branch.data : {};
+  const list = (data.santri || []).filter(s => isSantriAktif(s) && (s.halaqahId || '__none__') === halaqahId);
+  const ids = new Set(list.map(s => s.id));
+  const set = (data.setoran || []).filter(r => r && ids.has(r.santriId) && r.status === 'Lulus' && r.nilai !== null && r.nilai !== undefined && r.nilai !== '' && Number.isFinite(Number(r.nilai)));
+  const rata = set.length ? Math.round(set.reduce((a, r) => a + Number(r.nilai), 0) / set.length * 10) / 10 : null;
+  const abs = (data.absensi || []).filter(r => r && ids.has(r.santriId));
+  const hadir = abs.filter(r => r.status === 'Hadir' || r.status === 'Terlambat').length;
+  const persenHadir = abs.length ? Math.round(hadir / abs.length * 1000) / 10 : null;
+  const juzMap = new Map();
+  (data.setoran || []).forEach(r => {
+    if (!r || !ids.has(r.santriId) || r.status !== 'Lulus') return;
+    const j = Number(r.juz);
+    if (!Number.isInteger(j) || j < 1 || j > 30) return;
+    if (!juzMap.has(r.santriId)) juzMap.set(r.santriId, new Set());
+    juzMap.get(r.santriId).add(j);
+  });
+  let totalJuz = 0, totalTarget = 0;
+  list.forEach(s => {
+    totalJuz += (juzMap.get(s.id) ? juzMap.get(s.id).size : 0);
+    totalTarget += Number(s.targetJuz) || 0;
+  });
+  return { jumlah: list.length, rataNilai: rata, persenHadir, totalJuz, totalTarget, persenTarget: totalTarget ? Math.round(totalJuz / totalTarget * 100) : 0 };
+}
+function monCapaian30(branchId, guruId) {
+  const branch = getBranchById(branchId) || getActiveBranch();
+  const data = branch && branch.data ? branch.data : {};
+  const halIds = new Set((data.halaqah || []).filter(h => h.pengajarId === guruId).map(h => h.id));
+  const ids = new Set((data.santri || []).filter(s => isSantriAktif(s) && halIds.has(s.halaqahId)).map(s => s.id));
+  const start = rekapAddDaysIso(todayISO(), -29);
+  const set = (data.setoran || []).filter(r => r && ids.has(r.santriId) && String(r.tanggal || '') >= start);
+  const abs = (data.absensi || []).filter(r => r && ids.has(r.santriId) && String(r.tanggal || '') >= start);
+  const hadir = abs.filter(r => r.status === 'Hadir' || r.status === 'Terlambat').length;
+  return {
+    rataSetoranHari: Math.round(set.length / 30 * 10) / 10,
+    persenHadir: abs.length ? Math.round(hadir / abs.length * 1000) / 10 : null
+  };
+}
+function monBuildLaporanHTML() {
+  const d = monData();
+  const st = d.st;
+  const lem = getActiveLembaga();
+  const branch = getActiveBranch();
+  const kontak = [lem.telepon, lem.email].filter(Boolean).join(' · ');
+  const kop = `<div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">${esc(lem.nama || (branch ? branch.nama : '—'))}</div>
+        <div class="rp-addr">${esc(lem.alamat || (branch ? branch.alamat : '—'))}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">Laporan Monitoring Progres Pengisian &amp; Capaian</div>
+        <div class="rp-year">${esc(ACADEMIC_YEAR)} · <b>Tahfidz Metode Kauny</b></div>
+      </div>
+    </div>
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Tanggal Monitoring</span><span>:</span><span class="v">${esc(formatDateLong(st.tanggal))}</span></div>
+        <div class="rp-id-row"><span class="k">Cakupan</span><span>:</span><span class="v">${esc(d.showCabangTable ? 'Semua Cabang' : (d.cabangRows[0] ? d.cabangRows[0].branch.nama : '—'))}</span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Total Halaqah</span><span>:</span><span class="v">${d.cabangRows.reduce((a, c) => a + c.totalHal, 0)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Dicetak</span><span>:</span><span class="v">${esc(formatDateLong(todayISO()))}</span></div>
+      </div>
+    </div>`;
+  const cabangTable = d.showCabangTable ? `<div class="rp-section">
+      <h4 class="rp-section-title">A. Ringkasan per Cabang</h4>
+      <table class="rp-table">
+        <thead><tr><th>Cabang</th><th class="c">Halaqah</th><th class="c">Santri Aktif</th><th class="c">% Absensi</th><th class="c">Setoran</th><th class="c">Murojaah</th><th class="c">Tilawah</th><th class="c">Tasmi</th><th class="c">Guru Input</th><th class="c">Status</th></tr></thead>
+        <tbody>${d.cabangRows.map(c => `<tr>
+          <td><b>${esc(c.branch.nama)}</b> <span style="font-size:7pt;color:#61756c">${esc(c.branch.kode || '')}</span></td>
+          <td class="c">${c.totalHal}</td><td class="c">${c.totalSantri}</td><td class="c">${c.persenAbsensi}%</td>
+          <td class="c">${c.halaqahRows.reduce((a, r) => a + r.setoran, 0)}</td>
+          <td class="c">${c.halaqahRows.reduce((a, r) => a + r.murojaah, 0)}</td>
+          <td class="c">${c.halaqahRows.reduce((a, r) => a + r.tilawah, 0)}</td>
+          <td class="c">${c.halaqahRows.reduce((a, r) => a + r.tasmi, 0)}</td>
+          <td class="c">${c.guruInput}</td>
+          <td class="c">${c.statusCabang === 'sudah' ? 'Sudah' : c.statusCabang === 'sebagian' ? 'Sebagian' : 'Belum'}</td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr style="background:#dcece2;font-weight:800"><td>TOTAL</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.totalHal, 0)}</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.totalSantri, 0)}</td>
+          <td class="c">—</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.setoran, 0), 0)}</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.murojaah, 0), 0)}</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.tilawah, 0), 0)}</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.tasmi, 0), 0)}</td>
+          <td class="c">${d.cabangRows.reduce((a, c) => a + c.guruInput, 0)}</td>
+          <td class="c">—</td>
+        </tr></tfoot>
+      </table>
+    </div>` : '';
+  const halTable = `<div class="rp-section">
+      <h4 class="rp-section-title">${d.showCabangTable ? 'B' : 'A'}. Rincian per Halaqah</h4>
+      <table class="rp-table">
+        <thead><tr><th>Cabang</th><th>Halaqah</th><th>Guru Pembimbing</th><th class="c">Santri</th><th class="c">Absensi</th><th class="c">Setoran</th><th class="c">Murojaah</th><th class="c">Tilawah</th><th class="c">Tasmi</th><th class="c">Status</th></tr></thead>
+        <tbody>${d.halaqahRows.length ? d.halaqahRows.map(r => `<tr>
+          <td>${esc(r.branchKode || r.branchNama)}</td><td><b>${esc(r.halaqahNama)}</b></td><td>${esc(r.guruNama)}</td>
+          <td class="c">${r.santri}</td><td class="c">${r.absensi}/${r.santri}</td><td class="c">${r.setoran}</td>
+          <td class="c">${r.murojaah}</td><td class="c">${r.tilawah}</td><td class="c">${r.tasmi}</td>
+          <td class="c">${r.status === 'sudah' ? 'Sudah' : r.status === 'sebagian' ? 'Sebagian' : 'Belum'}</td>
+        </tr>`).join('') : '<tr><td colspan="10" class="c">Tidak ada data halaqah.</td></tr>'}</tbody>
+      </table>
+      <p class="rp-note">Status Sudah = seluruh santri aktif pada halaqah sudah memiliki absensi pada tanggal tersebut; Sebagian = baru sebagian komponen/santri terisi; Belum = belum ada aktivitas.</p>
+    </div>`;
+  const sign = `<div class="rp-sign">
+      <div><div class="role">Mengetahui,<br>Kepala Madrasah</div><div class="rp-sign-space"></div><div class="name">${esc(lem.kepala || (branch ? branch.kepala : '') || '—')}</div></div>
+      <div><div class="role">Koordinator Tahfidz</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+      <div><div class="role">Dicetak pada ${esc(formatDateLong(todayISO()))}<br>Petugas Monitoring</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+    </div>`;
+  return `<article class="rapor-doc rekap-report" aria-label="Laporan Monitoring Progres">${kop}${cabangTable}${halTable}${sign}
+    <div class="rp-foot"><span>${APP_NAME} · ${esc(lem.nama || '')}</span><span>Dokumen monitoring internal</span></div>
+  </article>`;
+}
+function monCetak() {
+  const root = document.getElementById('printRoot');
+  root.innerHTML = monBuildLaporanHTML();
+  const prevTitle = document.title;
+  document.title = `Monitoring Progres ${monState().tanggal}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function monExportRows() {
+  const d = monData();
+  const rows = [];
+  if (d.showCabangTable) {
+    d.cabangRows.forEach(c => {
+      rows.push(['CABANG', c.branch.nama, c.branch.kode || '', c.totalHal, c.totalSantri, c.persenAbsensi + '%',
+        c.halaqahRows.reduce((a, r) => a + r.setoran, 0), c.halaqahRows.reduce((a, r) => a + r.murojaah, 0),
+        c.halaqahRows.reduce((a, r) => a + r.tilawah, 0), c.halaqahRows.reduce((a, r) => a + r.tasmi, 0),
+        c.guruInput, c.statusCabang === 'sudah' ? 'Sudah' : c.statusCabang === 'sebagian' ? 'Sebagian' : 'Belum']);
+    });
+  }
+  d.halaqahRows.forEach(r => {
+    rows.push(['HALAQAH', r.branchNama, r.halaqahNama, r.guruNama, r.santri, r.absensi + '/' + r.santri, r.setoran,
+      r.murojaah, r.tilawah, r.tasmi, r.status === 'sudah' ? 'Sudah' : r.status === 'sebagian' ? 'Sebagian' : 'Belum',
+      r.rataSetoran === null ? '' : r.rataSetoran]);
+  });
+  return rows;
+}
+function monExportHeaders() {
+  return ['Tipe', 'Cabang / Nama', 'Kode / Halaqah', 'Guru / Santri', 'Halaqah / Absensi', 'Santri / Setoran', '% Absensi / Murojaah', 'Setoran / Tilawah', 'Murojaah / Tasmi', 'Tilawah / Status', 'Tasmi / Guru Input', 'Status / Rata Nilai', 'Rata Nilai'];
+}
+function monExportFlat() {
+  const d = monData();
+  const headers = ['Tanggal', 'Tipe', 'Cabang', 'Kode', 'Halaqah', 'Guru', 'Level', 'Santri Aktif', 'Absensi', 'Setoran', 'Murojaah', 'Tilawah', 'Tasmi', 'Penilaian', 'Rata Nilai Setoran', 'Status', 'Terakhir Update'];
+  const rows = [];
+  if (d.showCabangTable) {
+    d.cabangRows.forEach(c => {
+      rows.push([monState().tanggal, 'CABANG', c.branch.nama, c.branch.kode || '', '', '', '', c.totalSantri,
+        c.persenAbsensi + '%', c.halaqahRows.reduce((a, r) => a + r.setoran, 0), c.halaqahRows.reduce((a, r) => a + r.murojaah, 0),
+        c.halaqahRows.reduce((a, r) => a + r.tilawah, 0), c.halaqahRows.reduce((a, r) => a + r.tasmi, 0), '', '', c.statusCabang, '']);
+    });
+  }
+  d.halaqahRows.forEach(r => {
+    rows.push([monState().tanggal, 'HALAQAH', r.branchNama, r.branchKode || '', r.halaqahNama, r.guruNama, r.level, r.santri,
+      r.absensi, r.setoran, r.murojaah, r.tilawah, r.tasmi, r.penilaian, r.rataSetoran === null ? '' : r.rataSetoran,
+      r.status === 'sudah' ? 'Sudah' : r.status === 'sebagian' ? 'Sebagian' : 'Belum', r.lastUpdate ? formatDateTime(r.lastUpdate) : '']);
+  });
+  return { headers, rows };
+}
+function monExportXLSX() {
+  const { headers, rows } = monExportFlat();
+  if (!rows.length) { toast('Belum ada data monitoring untuk diekspor.', 'warn'); return; }
+  downloadXLSX(`monitoring-progres-${monState().tanggal}.xlsx`, 'Monitoring', headers, rows, [12, 10, 22, 8, 22, 24, 10, 9, 8, 8, 9, 8, 8, 9, 11, 10, 16], []);
+  toast(`Data monitoring (${rows.length} baris) berhasil diekspor ke Excel (.xlsx).`);
+}
+function monExportCSV() {
+  const { headers, rows } = monExportFlat();
+  if (!rows.length) { toast('Belum ada data monitoring untuk diekspor.', 'warn'); return; }
+  downloadCSV(`monitoring-progres-${monState().tanggal}.csv`, headers, rows);
+  toast(`Data monitoring (${rows.length} baris) berhasil diekspor ke CSV.`);
+}
+function monModalDetailHTML() {
+  const det = ui.monDetail;
+  if (!det) return '';
+  const st = monState();
+  const branch = getBranchById(det.branchId) || getActiveBranch();
+  const data = branch && branch.data ? branch.data : {};
+  const h = (data.halaqah || []).find(x => x.id === det.halaqahId) || { id: det.halaqahId, nama: 'Halaqah', level: 'Level 1', tingkat: '', pengajarId: '' };
+  const p = (data.pengajar || []).find(x => x.id === h.pengajarId) || null;
+  const list = monSantriDetail(det.branchId, det.halaqahId, st.tanggal);
+  const cap = monCapaianHalaqah(det.branchId, det.halaqahId);
+  const mark = (ok) => ok ? '<span style="color:#15803d;font-weight:800">✓</span>' : '<span class="text-muted">—</span>';
+  return `<div class="modal-head"><div><h3 id="modalTitle">${esc(h.nama)}</h3><p>${esc(branch ? branch.nama : '')} · ${esc(p ? p.nama : 'Belum ada pembimbing')} · ${esc(formatDateLong(st.tanggal))}</p></div><button type="button" class="icon-btn" data-modal-close aria-label="Tutup">${icon('x', 18)}</button></div>
+    <div class="modal-body">
+      <div class="mini-stats" style="margin-bottom:12px">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 16)}</div><div><div class="k">Santri Aktif</div><div class="v">${cap.jumlah}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('award', 16)}</div><div><div class="k">Rata Nilai Setoran</div><div class="v">${cap.rataNilai !== null ? fmtAngka(cap.rataNilai) : '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon green">${icon('calendar', 16)}</div><div><div class="k">Kehadiran</div><div class="v">${cap.persenHadir !== null ? fmtAngka(cap.persenHadir) + '%' : '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('bookOpen', 16)}</div><div><div class="k">Juz Lulus / Target</div><div class="v">${cap.totalJuz}/${cap.totalTarget} <small>${cap.persenTarget}%</small></div></div></div>
+      </div>
+      ${list.length ? `<div class="table-wrap table-scroll" style="max-height:360px"><table class="table compact" style="min-width:640px">
+        <thead><tr><th>NIS</th><th>Nama Santri</th><th class="c">Absensi</th><th class="c">Setoran</th><th class="c">Murojaah</th><th class="c">Tilawah</th><th class="c">Tasmi</th><th class="c">Penilaian</th></tr></thead>
+        <tbody>${list.map(r => `<tr>
+          <td><span class="mono">${esc(r.s.nis)}</span></td>
+          <td>${esc(r.s.nama)}</td>
+          <td class="c">${mark(r.absen)}</td><td class="c">${mark(r.setoran)}</td><td class="c">${mark(r.murojaah)}</td>
+          <td class="c">${mark(r.tilawah)}</td><td class="c">${mark(r.tasmi)}</td><td class="c">${mark(r.penilaian)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : emptyState('users', 'Belum ada santri aktif', 'Halaqah ini belum memiliki santri aktif.', '', true)}
+      <div class="form-actions" style="margin-top:12px">
+        <button type="button" class="btn soft sm" onclick="monLihatHalaman('${esc(det.branchId)}', 'setoran')">${icon('bookOpen', 14)} Lihat di Setoran</button>
+        <button type="button" class="btn soft sm" onclick="monLihatHalaman('${esc(det.branchId)}', 'absensi')">${icon('calendar', 14)} Lihat di Absensi</button>
+        <button type="button" class="btn outline sm" data-modal-close>Tutup</button>
+      </div>
+    </div>`;
+}
+function openMonDetailModal() {
+  const det = ui.monDetail;
+  if (!det) return;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">${monModalDetailHTML()}</div>`;
+  root.hidden = false;
+  document.body.classList.add('modal-open');
+  root.querySelectorAll('[data-modal-close]').forEach(btn => btn.addEventListener('click', () => { monCloseDetail(); closeModal(); }));
+}
+PAGES.monitoring = {
+  render() {
+    if (ui.monDetail) setTimeout(() => { try { openMonDetailModal(); } catch (e) {} }, 0);
+    const d = monData();
+    const st = d.st;
+    const isPusat = d.isPusat;
+    const readOnly = d.isGuru || d.isWakif;
+    const totalHal = d.halaqahRows.length;
+    const sudah = d.halaqahRows.filter(r => r.status === 'sudah').length;
+    const sebagian = d.halaqahRows.filter(r => r.status === 'sebagian').length;
+    const belum = d.halaqahRows.filter(r => r.status === 'belum').length;
+    const persenIsi = totalHal ? Math.round((sudah + sebagian * 0.5) / totalHal * 100) : 0;
+    const totalSantri = d.halaqahRows.reduce((a, r) => a + r.santri, 0);
+    const totalSetoran = d.halaqahRows.reduce((a, r) => a + r.setoran, 0);
+    const totalAbsensi = d.halaqahRows.reduce((a, r) => a + r.absensi, 0);
+    const totalAktivitas = d.halaqahRows.reduce((a, r) => a + r.absensi + r.setoran + r.murojaah + r.tilawah + r.tasmi, 0);
+    const guruInput = new Set();
+    d.halaqahRows.forEach(r => { if (r.status !== 'belum' && r.guruId) guruInput.add(r.branchId + '|' + r.guruId); });
+    const pctAbsensi = totalSantri ? Math.min(100, Math.round(totalAbsensi / totalSantri * 100)) : 0;
+    const halSetoran = d.halaqahRows.filter(r => r.setoran > 0).length;
+    const pctSetoran = totalHal ? Math.round(halSetoran / totalHal * 100) : 0;
+    const santriSetoran = new Set();
+    d.halaqahRows.forEach(r => { if (r.setoran > 0) santriSetoran.add(r.branchId + '|' + r.halaqah.id); });
+    const cabangOpts = isPusat
+      ? `<option value="__all__"${st.cabang === '__all__' ? ' selected' : ''}>Semua Cabang</option>` + (db.branches || []).map(b => `<option value="${esc(b.id)}"${st.cabang === b.id ? ' selected' : ''}>${esc(b.nama)} (${esc(b.kode)})</option>`).join('')
+      : '';
+    const levelOpts = `<option value="">Semua Level</option>` + LEVEL_LIST.map(lv => `<option value="${lv}"${st.level === lv ? ' selected' : ''}>${lv}</option>`).join('');
+    const chips = d.halaqahRows.map(r => {
+      const cls = r.status === 'sudah' ? 'green' : r.status === 'sebagian' ? 'amber' : 'gray';
+      return `<span class="chip ${cls}" title="${esc(r.branchNama)} · ${esc(r.halaqahNama)} · ${r.status}">${esc(r.guruNama !== '—' ? r.guruNama : r.halaqahNama)}</span>`;
+    }).join('');
+    const cards = d.halaqahRows.map(r => {
+      const last = r.lastUpdate ? `Terakhir update: ${esc(formatDate(r.lastUpdate))} ${esc(monFormatJam(r.lastUpdate))}` : 'Belum ada aktivitas tercatat';
+      const badgeCls = r.status === 'sudah' ? 'green' : r.status === 'sebagian' ? 'amber' : 'red';
+      const labelStatus = r.status === 'sudah' ? 'Sudah' : r.status === 'sebagian' ? 'Sebagian' : 'Belum';
+      return `<article class="card" style="cursor:pointer" onclick="monDetailHalaqah('${esc(r.branchId)}', '${esc(r.halaqah.id)}')" title="Klik untuk detail halaqah">
+        <div class="card-body" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div style="min-width:0">
+              <div style="font-weight:800;font-size:13.5px;line-height:1.25">${esc(r.halaqahNama)}</div>
+              <div class="sub" style="font-size:11px;color:#657a71;margin-top:2px">${levelBadge(r.level)} ${esc(r.halaqah.tingkat && r.halaqah.tingkat !== r.level ? r.halaqah.tingkat : '')} ${esc(r.branchNama)}</div>
+            </div>
+            <span class="badge ${badgeCls}">${labelStatus}</span>
+          </div>
+          <div style="font-size:11.5px;margin-top:8px;color:#334155">${icon('teacher', 13)} ${esc(r.guruNama)}</div>
+          <div style="font-size:11.5px;color:#334155;margin-top:2px">${icon('users', 13)} ${r.santri} santri aktif</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:8px;font-size:11px;color:#475569">
+            <span>Absensi <b>${r.absensi}/${r.santri}</b></span>
+            <span>Setoran <b>${r.setoran}</b></span>
+            <span>Murojaah <b>${r.murojaah}</b></span>
+            <span>Tilawah <b>${r.tilawah}</b></span>
+            <span>Tasmi <b>${r.tasmi}</b></span>
+            <span>Penilaian <b>${r.penilaian}</b></span>
+          </div>
+          <div style="font-size:10.5px;color:#85978f;margin-top:8px">${esc(last)}</div>
+          <div style="font-size:11px;color:#15803d;font-weight:700;margin-top:6px">Klik untuk detail halaqah ${icon('arrowRight', 12)}</div>
+        </div>
+      </article>`;
+    }).join('');
+    const cabangTable = d.showCabangTable ? `<section class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Ringkasan per Cabang</h3><p class="card-sub">Klik Detail untuk memfilter halaman ke cabang tersebut. Tanggal ${esc(formatDateLong(st.tanggal))}.</p></div><span class="badge outline">${d.cabangRows.length} cabang</span></div>
+        <div class="card-body">
+          ${d.cabangRows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1100px">
+            <thead><tr><th>Cabang</th><th class="num">Halaqah</th><th class="num">Santri Aktif</th><th class="num">% Absensi</th><th class="num">Setoran</th><th class="num">Murojaah</th><th class="num">Tilawah</th><th class="num">Tasmi</th><th class="num">Penilaian</th><th class="num">Guru Input</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+            <tbody>${d.cabangRows.map(c => {
+              const sum = (k) => c.halaqahRows.reduce((a, r) => a + r[k], 0);
+              return `<tr>
+                <td><b>${esc(c.branch.nama)}</b><span class="sub">${esc(c.branch.kode || '')}</span></td>
+                <td class="num">${c.totalHal}</td><td class="num">${c.totalSantri}</td>
+                <td class="num">${c.persenAbsensi}%</td>
+                <td class="num">${sum('setoran')}</td><td class="num">${sum('murojaah')}</td><td class="num">${sum('tilawah')}</td><td class="num">${sum('tasmi')}</td><td class="num">${sum('penilaian')}</td>
+                <td class="num">${c.guruInput}</td>
+                <td>${monStatusBadge(c.statusCabang)}</td>
+                <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="monSetCabang('${esc(c.branch.id)}')">Detail ${icon('arrowRight', 12)}</button></div></td>
+              </tr>`;
+            }).join('')}</tbody>
+            <tfoot><tr class="keu-total-row"><td>TOTAL</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.totalHal, 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.totalSantri, 0)}</td>
+              <td class="num">—</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.setoran, 0), 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.murojaah, 0), 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.tilawah, 0), 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.tasmi, 0), 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.halaqahRows.reduce((x, r) => x + r.penilaian, 0), 0)}</td>
+              <td class="num">${d.cabangRows.reduce((a, c) => a + c.guruInput, 0)}</td>
+              <td>—</td><td></td>
+            </tr></tfoot>
+          </table></div>` : emptyState('building', 'Belum ada cabang', 'Data cabang belum tersedia.', '', true)}
+        </div>
+      </section>` : '';
+    const guruMap = new Map();
+    d.halaqahRows.forEach(r => {
+      const key = r.branchId + '|' + (r.guruId || r.guruNama);
+      if (!guruMap.has(key)) guruMap.set(key, { nama: r.guruNama, cabang: r.branchNama, branchId: r.branchId, guruId: r.guruId, halaqah: [], santri: 0, input: 0, aktif: false, detail: {} });
+      const g = guruMap.get(key);
+      g.halaqah.push(r.halaqahNama);
+      g.santri += r.santri;
+      g.input += r.absensi + r.setoran + r.murojaah + r.tilawah + r.tasmi;
+      if (r.status !== 'belum') g.aktif = true;
+      ['absensi','setoran','murojaah','tilawah','tasmi'].forEach(k => { g.detail[k] = (g.detail[k] || 0) + r[k]; });
+    });
+    const guruRows = Array.from(guruMap.values()).sort((a, b) => String(a.cabang).localeCompare(String(b.cabang)) || String(a.nama).localeCompare(String(b.nama)));
+    const guruTable = `<section class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('teacher', 17)} Ringkasan per Guru</h3><p class="card-sub">Status input guru pada tanggal ${esc(formatDateLong(st.tanggal))} dan capaian 30 hari terakhir.</p></div><span class="badge outline">${guruRows.length} guru</span></div>
+        <div class="card-body">
+          ${guruRows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1000px">
+            <thead><tr><th>Guru</th><th>Cabang</th><th>Halaqah Dibimbing</th><th class="num">Santri</th><th>Input Hari Ini</th><th class="num">Jml Input</th><th class="num">Rata Setoran/Hari (30 hr)</th><th class="num">Kehadiran (30 hr)</th></tr></thead>
+            <tbody>${guruRows.map(g => {
+              const cap = g.guruId ? monCapaian30(g.branchId, g.guruId) : { rataSetoranHari: 0, persenHadir: null };
+              const comp = ['absensi','setoran','murojaah','tilawah','tasmi'].filter(k => g.detail[k] > 0).map(k => `<span class="badge outline" style="margin:1px">${k} ${g.detail[k]}</span>`).join(' ');
+              return `<tr>
+                <td><b>${esc(g.nama)}</b></td><td>${esc(g.cabang)}</td>
+                <td>${esc(g.halaqah.join(', '))}</td><td class="num">${g.santri}</td>
+                <td>${g.aktif ? '<span class="badge green">Sudah input</span>' : '<span class="badge red">Belum input</span>'} ${comp}</td>
+                <td class="num">${g.input}</td>
+                <td class="num">${fmtAngka(cap.rataSetoranHari)}</td>
+                <td class="num">${cap.persenHadir !== null ? fmtAngka(cap.persenHadir) + '%' : '—'}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>` : emptyState('teacher', 'Belum ada data guru', 'Data halaqah/pengajar belum tersedia.', '', true)}
+        </div>
+      </section>`;
+    return `${pageHead('Monitoring Progres Cabang', `Rekap progres pengisian harian seluruh cabang, halaqah, dan guru pada <b>${esc(formatDateLong(st.tanggal))}</b>: absensi, setoran, murojaah, tilawah, tasmi, dan capaian.`, `${readOnly ? `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>` : ''}<button type="button" class="btn soft" onclick="monCetak()">${icon('print', 15)} Cetak Laporan Monitoring</button><button type="button" class="btn outline" onclick="monExportXLSX()">${icon('download', 15)} Ekspor Excel (.xlsx)</button><button type="button" class="btn ghost sm" onclick="monExportCSV()">${icon('download', 13)} CSV</button>`)}
+      <div class="card section-gap">
+        <div class="card-body" style="padding:13px 16px">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div><label class="label" for="monTanggal">Tanggal</label><input class="input" id="monTanggal" type="date" value="${esc(st.tanggal)}" onchange="monSetTanggal(this.value)"></div>
+            <div style="display:flex;gap:6px;align-items:flex-end">
+              <button type="button" class="btn ${st.tanggal === todayISO() ? 'primary' : 'outline'} sm" onclick="monSetPreset('hari')">Hari Ini</button>
+              <button type="button" class="btn ${st.tanggal === rekapAddDaysIso(todayISO(), -1) ? 'primary' : 'outline'} sm" onclick="monSetPreset('kemarin')">Kemarin</button>
+              <button type="button" class="btn soft sm" onclick="monReload()">${icon('refresh', 14)} Muat Ulang</button>
+            </div>
+            ${isPusat ? `<div style="min-width:200px"><label class="label" for="monCabang">Cabang</label><select class="select" id="monCabang" onchange="monSetCabang(this.value)">${cabangOpts}</select></div>` : ''}
+            <div style="min-width:170px"><label class="label" for="monStatus">Status Pengisian</label><select class="select" id="monStatus" onchange="monSetStatus(this.value)">
+              <option value="all"${st.status === 'all' ? ' selected' : ''}>Semua</option>
+              <option value="sudah"${st.status === 'sudah' ? ' selected' : ''}>Sudah</option>
+              <option value="sebagian"${st.status === 'sebagian' ? ' selected' : ''}>Sebagian</option>
+              <option value="belum"${st.status === 'belum' ? ' selected' : ''}>Belum</option>
+            </select></div>
+            <div style="min-width:150px"><label class="label" for="monLevel">Level Halaqah</label><select class="select" id="monLevel" onchange="monSetLevel(this.value)">${levelOpts}</select></div>
+            <div style="min-width:210px"><label class="label" for="monSearch">Cari</label><input class="input" id="monSearch" type="search" value="${esc(st.search || '')}" placeholder="Cari halaqah, guru, atau cabang..." onchange="monApplySearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();monApplySearch(this.value);}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        ${isPusat ? `<div class="mini-stat"><div class="mini-stat-icon">${icon('building', 17)}</div><div><div class="k">Total Cabang</div><div class="v">${d.cabangRows.length}</div></div></div>` : ''}
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('layers', 17)}</div><div><div class="k">Total Halaqah</div><div class="v">${totalHal}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('users', 17)}</div><div><div class="k">Santri Aktif</div><div class="v">${totalSantri}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon green">${icon('calendar', 17)}</div><div><div class="k">Pengisian Absensi</div><div class="v">${pctAbsensi}% <small>${totalAbsensi} entri</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('bookOpen', 17)}</div><div><div class="k">Pengisian Setoran</div><div class="v">${pctSetoran}% <small>${totalSetoran} setoran</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon teal">${icon('teacher', 17)}</div><div><div class="k">Guru Sudah Input</div><div class="v">${guruInput.size} <small>guru</small></div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon dark">${icon('chart', 17)}</div><div><div class="k">Aktivitas Hari Ini</div><div class="v">${totalAktivitas} <small>entri</small></div></div></div>
+      </div>
+
+      <section class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Progres Pengisian Hari Ini</h3><p class="card-sub">${esc(formatDateLong(st.tanggal))} · ${sudah + sebagian} dari ${totalHal} halaqah terisi (${sudah} sudah lengkap, ${sebagian} sebagian, ${belum} belum).</p></div><span class="badge outline">${sudah} / ${totalHal} halaqah</span></div>
+        <div class="card-body">
+          <div class="progress" style="height:10px;margin-bottom:10px"><span style="width:${totalHal ? Math.round((sudah + sebagian) / totalHal * 100) : 0}%"></span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${chips || '<span class="text-muted">Belum ada halaqah.</span>'}</div>
+          <div class="field-hint" style="margin-top:8px">Chip hijau = sudah lengkap, kuning = sebagian, abu = belum diisi.</div>
+        </div>
+      </section>
+
+      ${cabangTable}
+
+      <section class="section-gap">
+        <div class="card-head" style="padding:0 2px 8px"><div><h3 class="card-title">${icon('layers', 17)} Daftar Halaqah</h3><p class="card-sub">Klik kartu untuk melihat detail santri dan capaian halaqah.</p></div><span class="badge outline">${d.halaqahRows.length} halaqah</span></div>
+        ${d.halaqahRows.length ? `<div class="halaqah-grid">${cards}</div>` : `<div class="card">${emptyState('layers', 'Tidak ada halaqah pada filter ini', 'Ubah filter tanggal, cabang, status, atau kata kunci pencarian.', '', true)}</div>`}
+      </section>
+
+      ${guruTable}`;
+  }
+};
 
 /* ===== 09d_branch.js ===== */
 /* ==========================================================================

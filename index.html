@@ -1112,6 +1112,8 @@ svg{flex-shrink:0}
   #printRoot .rekap-report .rekap-rp-table td{font-size:6.2pt !important;padding:1.4px 2px !important;line-height:1.25 !important}
   #printRoot .rekap-report .rp-table tr{page-break-inside:avoid}
   #printRoot .rekap-report .rp-sign{margin-top:16px !important}
+  #printRoot .bulk-rapor-page .rapor-doc{page-break-inside:auto}
+  #printRoot .bulk-rapor-page:last-child{page-break-after:auto !important;break-after:auto !important}
 }
 
 function keteranganBadgeHTML(ket) {
@@ -1782,6 +1784,24 @@ function normalizeState(s) {
     if (x.keteranganTanggal === undefined || x.keteranganTanggal === null) x.keteranganTanggal = '';
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
     x.aktif = (x.keterangan === 'Aktif');
+  });
+  /* Normalisasi snapshot rapor: status & jenis periode (kompatibel snapshot lama). */
+  s.raporSnapshots = (s.raporSnapshots || []).filter(r => r && typeof r === 'object').map(x => {
+    const st = ['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(x.status) ? x.status : 'Diterbitkan';
+    const jp = ['bulanan','khusus','semester','tahunan'].includes(x.jenisPeriode) ? x.jenisPeriode : 'semester';
+    return {
+      ...x,
+      status: st,
+      jenisPeriode: jp,
+      nomor: x.nomor || '',
+      santriNama: x.santriNama || (x.data && x.data.nama) || '',
+      tahunAjaran: x.tahunAjaran || (x.data && x.data.tahunAjaran) || ACADEMIC_YEAR,
+      periodeLabel: x.periodeLabel || (x.data && x.data.periodeLabel) || '',
+      tanggalMulai: x.tanggalMulai || (x.data && x.data.periodeMulai) || '',
+      tanggalSelesai: x.tanggalSelesai || (x.data && x.data.periodeSelesai) || '',
+      tanggalTerbit: x.tanggalTerbit || x.createdAt || new Date().toISOString(),
+      createdAt: Number(x.createdAt) || Date.parse(x.tanggalTerbit || '') || Date.now()
+    };
   });
   /* Normalisasi level halaqah & santri (default 'Level 1'). */
   s.halaqah.forEach(h => {
@@ -2908,10 +2928,18 @@ function santriOptions(selectedId) {
 }
 
 /* ---------- Komputasi tahfidz ---------- */
-function lulusJuz(santriId) {
+function inTanggalRange(tgl, start, end) {
+  if (!start && !end) return true;
+  const t = String(tgl || '').slice(0, 10);
+  if (!t) return false;
+  if (start && t < start) return false;
+  if (end && t > end) return false;
+  return true;
+}
+function lulusJuz(santriId, start, end) {
   const set = new Set();
   state.setoran.forEach(r => {
-    if (r.santriId === santriId && r.status === 'Lulus') set.add(Number(r.juz));
+    if (r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, start, end)) set.add(Number(r.juz));
   });
   return [...set].filter(j => j >= 1 && j <= 30).sort((a, b) => a - b);
 }
@@ -2953,8 +2981,8 @@ function juzLevel(count, totalSantri) {
   if (count >= 3 || ratio >= 0.3) return 2;
   return 1;
 }
-function kehadiranSantri(santriId) {
-  const recs = state.absensi.filter(a => a.santriId === santriId);
+function kehadiranSantri(santriId, start, end) {
+  const recs = state.absensi.filter(a => a.santriId === santriId && inTanggalRange(a.tanggal, start, end));
   const out = { hadir: 0, terlambat: 0, izin: 0, sakit: 0, alpa: 0, total: recs.length, persen: 0 };
   recs.forEach(r => {
     if (r.status === 'Hadir') out.hadir++;
@@ -3059,6 +3087,9 @@ const ui = {
   monStatus: 'all',
   monLevel: '',
   monDetail: null,
+  raporPeriode: null,
+  raporArsip: { ta: 'all', jenis: 'all', status: 'all', cabang: '__all__', kelas: '', halaqah: '', q: '' },
+  raporMassal: { cabang: '__all__', kelas: '', halaqah: '', q: '', selected: {}, statusPublish: 'Diterbitkan' },
   setoranSearch: '',
   murojaahSearch: '',
   tasmiSearch: '',
@@ -5876,9 +5907,9 @@ PAGES.tasmi = {
    ========================================================================== */
 const TILAWAH_JILID = [1, 2, 3, 4, 5, 6];
 
-function tilawahSorted(santriId) {
+function tilawahSorted(santriId, start, end) {
   return (state.tilawah || [])
-    .filter(r => r.santriId === santriId)
+    .filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, start, end))
     .slice()
     .sort((a, b) => {
       const d = String(b.tanggal || '').localeCompare(String(a.tanggal || ''));
@@ -5909,8 +5940,8 @@ function tilawahLastProgressText(r) {
   return `Al-Qur'an: ${r.surah || '—'}${r.ayat ? ` ayat ${r.ayat}` : ''}${hal}`;
 }
 /* Ringkasan level tilawah per santri. */
-function tilawahSummary(santriId) {
-  const records = tilawahSorted(santriId);
+function tilawahSummary(santriId, start, end) {
+  const records = tilawahSorted(santriId, start, end);
   const latest = records[0] || null;
   const jenis = latest ? latest.jenis : 'iqro';
   const jilid = jenis === 'iqro' ? (latest ? latest.jilid : 1) : null;
@@ -5944,8 +5975,8 @@ function tilawahJilidProgressHTML(jilid) {
     return `<span class="jilid-step ${cls}" title="Jilid ${j}${j < cur ? ' — selesai' : j === cur ? ' — sedang berjalan' : ''}">${j}</span>`;
   }).join('')}</div>`;
 }
-function tilawahRaporData(santriId) {
-  const sum = tilawahSummary(santriId);
+function tilawahRaporData(santriId, start, end) {
+  const sum = tilawahSummary(santriId, start, end);
   const latest = sum.latest;
   return {
     jenis: sum.jenis,
@@ -10073,14 +10104,98 @@ PAGES.impor = {
 /* ==========================================================================
    RAPOR DIGITAL
    ========================================================================== */
-function buildLiveRapor(santriId) {
+/* ---------- Periode Rapor Fleksibel ---------- */
+const RAPOR_BULAN_NAMA = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function raporTahunAjaranDari(mulaiIso) {
+  const m = /^(\d{4})-(\d{2})/.exec(String(mulaiIso || ''));
+  if (!m) return ACADEMIC_YEAR.replace(/^TA\s*/i, '').replace(/\s*-.*$/, '');
+  const y = Number(m[1]), mo = Number(m[2]);
+  return mo >= 7 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+}
+function raporPeriodeDefault() {
+  const now = new Date();
+  const y = now.getFullYear(), mo = now.getMonth() + 1;
+  const ta = mo >= 7 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+  return {
+    jenis: 'semester',
+    semester: mo >= 7 ? 'Ganjil' : 'Genap',
+    tahunAjaran: ta,
+    bulan: mo,
+    tahun: y,
+    mulai: '',
+    selesai: '',
+    nama: ''
+  };
+}
+function raporPeriodeCfg() {
+  if (!ui.raporPeriode || typeof ui.raporPeriode !== 'object') ui.raporPeriode = raporPeriodeDefault();
+  const c = ui.raporPeriode;
+  if (!['bulanan','khusus','semester','tahunan'].includes(c.jenis)) c.jenis = 'semester';
+  if (!c.semester) c.semester = 'Genap';
+  if (!c.tahunAjaran) c.tahunAjaran = raporPeriodeDefault().tahunAjaran;
+  if (!c.bulan) c.bulan = new Date().getMonth() + 1;
+  if (!c.tahun) c.tahun = new Date().getFullYear();
+  if (c.mulai === undefined) c.mulai = '';
+  if (c.selesai === undefined) c.selesai = '';
+  if (c.nama === undefined) c.nama = '';
+  return c;
+}
+function raporHitungPeriode(cfg) {
+  const c = cfg || raporPeriodeCfg();
+  if (c.jenis === 'bulanan') {
+    const y = Number(c.tahun) || new Date().getFullYear();
+    const m = Math.min(12, Math.max(1, Number(c.bulan) || 1));
+    const last = new Date(y, m, 0).getDate();
+    const mulai = `${y}-${pad2(m)}-01`;
+    const selesai = `${y}-${pad2(m)}-${pad2(last)}`;
+    return { kode: `bulanan-${y}-${pad2(m)}`, label: `Raport Bulanan ${RAPOR_BULAN_NAMA[m - 1]} ${y}`, jenis: 'bulanan', mulai, selesai, tahunAjaran: raporTahunAjaranDari(mulai) };
+  }
+  if (c.jenis === 'khusus') {
+    let mulai = /^\d{4}-\d{2}-\d{2}$/.test(c.mulai || '') ? c.mulai : '';
+    let selesai = /^\d{4}-\d{2}-\d{2}$/.test(c.selesai || '') ? c.selesai : '';
+    if (!mulai) mulai = todayISO();
+    if (!selesai) selesai = mulai;
+    if (selesai < mulai) { const t = mulai; mulai = selesai; selesai = t; }
+    const nama = String(c.nama || '').trim();
+    return { kode: `khusus-${mulai}-${selesai}`, label: `Raport Periode Khusus${nama ? ' — ' + nama : ''}`, jenis: 'khusus', mulai, selesai, tahunAjaran: raporTahunAjaranDari(mulai) };
+  }
+  const taMatch = /^(\d{4})\/(\d{4})$/.exec(String(c.tahunAjaran || '').trim());
+  const y1 = taMatch ? Number(taMatch[1]) : Number(String(c.tahunAjaran || '').slice(0, 4)) || new Date().getFullYear();
+  const y2 = taMatch ? Number(taMatch[2]) : y1 + 1;
+  const ta = `${y1}/${y2}`;
+  if (c.jenis === 'tahunan') {
+    return { kode: `tahunan-${y1}-${y2}`, label: `Raport Tahunan TA ${ta}`, jenis: 'tahunan', mulai: `${y1}-07-01`, selesai: `${y2}-06-30`, tahunAjaran: ta };
+  }
+  const sem = c.semester === 'Ganjil' ? 'Ganjil' : 'Genap';
+  if (sem === 'Ganjil') {
+    return { kode: `semester-ganjil-${y1}-${y2}`, label: `Semester Ganjil TA ${ta}`, jenis: 'semester', mulai: `${y1}-07-01`, selesai: `${y1}-12-31`, tahunAjaran: ta };
+  }
+  return { kode: `semester-genap-${y1}-${y2}`, label: `Semester Genap TA ${ta}`, jenis: 'semester', mulai: `${y2}-01-01`, selesai: `${y2}-06-30`, tahunAjaran: ta };
+}
+function raporPeriodeAktif() { return raporHitungPeriode(raporPeriodeCfg()); }
+function raporSetPeriode(patch) {
+  if (!requireStaff()) return;
+  const c = raporPeriodeCfg();
+  Object.assign(c, patch || {});
+  ui.raporPeriode = c;
+  renderApp();
+}
+function raporPeriodeBadgeLabel(p) {
+  const r = raporHitungPeriode(p);
+  return r.label;
+}
+
+function buildLiveRapor(santriId, periode) {
   const s = getSantri(santriId);
   if (!s) return null;
   const h = getHalaqah(s.halaqahId);
   const p = h ? getPengajar(h.pengajarId) : null;
   const w = getWali(s.waliId);
+  const per = periode ? raporHitungPeriode(periode) : null;
+  const pStart = per ? per.mulai : '';
+  const pEnd = per ? per.selesai : '';
   const pen = findPenilaian(santriId);
-  const lulus = lulusJuz(santriId);
+  const lulus = lulusJuz(santriId, pStart, pEnd);
   const komponen = activeKomponen().map(b => {
     const raw = pen && pen.nilai ? pen.nilai[b.id] : null;
     const has = raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(Number(raw));
@@ -10090,7 +10205,7 @@ function buildLiveRapor(santriId) {
   const pkt = predikat(nilaiAkhir);
   const predikatList = getPredikatList().map(p => ({ id: p.id, nama: p.nama, min: Number(p.min), lulus: !!p.lulus, warna: p.warna || 'gray', desc: p.desc || '' }));
   const kkm = getKkm();
-  const hadir = kehadiranSantri(santriId);
+  const hadir = kehadiranSantri(santriId, pStart, pEnd);
   const lembaga = getActiveLembaga();
   const catatan = pen && pen.catatan && pen.catatan.trim() ? pen.catatan.trim() : defaultCatatan(nilaiAkhir, hadir.persen, lulus.length);
   return {
@@ -10106,11 +10221,11 @@ function buildLiveRapor(santriId) {
     targetJuz: Number(s.targetJuz) || 0,
     totalJuz: lulus.length,
     lulusJuz: lulus,
-    setoranLulus: state.setoran.filter(r => r.santriId === santriId && r.status === 'Lulus').length,
-    murojaahCount: state.murojaah.filter(r => r.santriId === santriId).length,
-    tasmiCount: state.tasmi.filter(r => r.santriId === santriId).length,
+    setoranLulus: state.setoran.filter(r => r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, pStart, pEnd)).length,
+    murojaahCount: state.murojaah.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd)).length,
+    tasmiCount: state.tasmi.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd)).length,
     kehadiran: hadir,
-    tilawah: tilawahRaporData(santriId),
+    tilawah: tilawahRaporData(santriId, pStart, pEnd),
     komponen,
     nilaiAkhir,
     predikat: pkt.label,
@@ -10124,8 +10239,12 @@ function buildLiveRapor(santriId) {
       alamat: lembaga.alamat || '—', kepala: lembaga.kepala || '—', npsn: lembaga.npsn || '—',
       telepon: lembaga.telepon || '', email: lembaga.email || ''
     },
-    tahunAjaran: ACADEMIC_YEAR,
-    periode: PERIODE
+    tahunAjaran: per ? per.tahunAjaran : ACADEMIC_YEAR,
+    periode: per ? per.label : PERIODE,
+    periodeLabel: per ? per.label : '',
+    periodeJenis: per ? per.jenis : 'semester',
+    periodeMulai: pStart,
+    periodeSelesai: pEnd
   };
 }
 
@@ -10175,7 +10294,7 @@ function buildRaporHTML(data, meta) {
         <div class="rp-inst">${esc(data.lembaga.nama)}</div>
         <div class="rp-addr">${esc(data.lembaga.alamat)}${kontak ? ` · ${esc(kontak)}` : ''}</div>
         <div class="rp-title">Laporan Capaian Tahfidzul Qur'an</div>
-        <div class="rp-year">${esc(data.tahunAjaran)} · <b>Tahfidz Metode Kauny</b></div>
+        <div class="rp-year">${esc(data.tahunAjaran)}${data.periodeLabel ? ` · ${esc(data.periodeLabel)}` : ''} · <b>Tahfidz Metode Kauny</b></div>
       </div>
     </div>
 
@@ -10280,7 +10399,7 @@ function buildRaporHTML(data, meta) {
     </div>
 
     <div class="rp-foot">
-      <span>${APP_NAME} · ${esc(data.lembaga.nama)} · Dokumen dicetak dari aplikasi</span>
+      <span>${APP_NAME} · ${esc(data.lembaga.nama)}${data.periodeLabel ? ` · ${esc(data.periodeLabel)}${data.periodeMulai && data.periodeSelesai ? ` (${esc(formatDate(data.periodeMulai))} – ${esc(formatDate(data.periodeSelesai))})` : ''}` : ''} · Dokumen dicetak dari aplikasi</span>
       <span>${terkunci ? `Snapshot terkunci ${esc(nomor)} · diterbitkan ${esc(formatDateTime(tanggalTerbit))}` : 'Draf langsung · belum diterbitkan'}</span>
     </div>
   </article>`;
@@ -10291,29 +10410,38 @@ function getRaporSantriId() {
   if (ui.raporSantriId && aktifR.some(s => s.id === ui.raporSantriId)) return ui.raporSantriId;
   return aktifR[0] ? aktifR[0].id : null;
 }
+function raporSnapStatus(x) {
+  return ['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(x && x.status) ? x.status : 'Diterbitkan';
+}
+function raporStatusBadge(status) {
+  const st = status || 'Diterbitkan';
+  const cls = st === 'Diterbitkan' ? 'green' : st === 'Disetujui' ? 'teal' : st === 'Menunggu Verifikasi' ? 'amber' : 'gray';
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
 function getDisplayedRapor() {
+  const per = raporPeriodeAktif();
   if (session && session.role === 'wali') {
     const sid = getWaliChildId();
     if (!sid) return { data: null, meta: { terkunci: false }, snapshot: null };
     if (ui.raporSnapshotId) {
-      const snap = state.raporSnapshots.find(x => x.id === ui.raporSnapshotId && x.santriId === sid);
-      if (snap) return { data: snap.data, meta: { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit }, snapshot: snap };
+      const snap = state.raporSnapshots.find(x => x.id === ui.raporSnapshotId && x.santriId === sid && raporSnapStatus(x) === 'Diterbitkan');
+      if (snap) return { data: snap.data, meta: { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit, status: snap.status, periodeLabel: snap.periodeLabel }, snapshot: snap };
     }
-    return { data: buildLiveRapor(sid), meta: { terkunci: false }, snapshot: null };
+    return { data: buildLiveRapor(sid, per), meta: { terkunci: false, periodeLabel: per.label }, snapshot: null };
   }
   if (ui.raporSnapshotId) {
     const snap = state.raporSnapshots.find(x => x.id === ui.raporSnapshotId);
-    if (snap) return { data: snap.data, meta: { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit }, snapshot: snap };
+    if (snap) return { data: snap.data, meta: { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit, status: raporSnapStatus(snap), periodeLabel: snap.periodeLabel }, snapshot: snap };
   }
   const sid = getRaporSantriId();
-  const data = sid ? buildLiveRapor(sid) : null;
-  return { data, meta: { terkunci: false }, snapshot: null };
+  const data = sid ? buildLiveRapor(sid, per) : null;
+  return { data, meta: { terkunci: false, periodeLabel: per.label }, snapshot: null };
 }
 function lihatSnapshotWali(id) {
   if (!session || session.role !== 'wali') return;
   const sid = getWaliChildId();
-  const snap = state.raporSnapshots.find(x => x.id === id && x.santriId === sid);
-  if (!snap) { toast('Snapshot tidak tersedia untuk anak ini.', 'warn'); return; }
+  const snap = state.raporSnapshots.find(x => x.id === id && x.santriId === sid && raporSnapStatus(x) === 'Diterbitkan');
+  if (!snap) { toast('Snapshot tidak tersedia atau belum diterbitkan untuk anak ini.', 'warn'); return; }
   ui.raporSnapshotId = id;
   renderApp();
   try { window.scrollTo(0, 0); } catch (e) { /* abaikan */ }
@@ -10361,6 +10489,63 @@ function cetakRapor() {
     document.title = prevTitle;
   }
 }
+function raporNamaUser() {
+  if (!session) return 'Admin';
+  if (session.role === 'pusat') return 'Pusat';
+  if (session.role === 'admincabang') {
+    const b = getActiveBranch();
+    return (b && b.data && b.data.adminCabang && b.data.adminCabang.nama) || 'Admin Cabang';
+  }
+  return 'Pembimbing';
+}
+function raporBuatNomor(branchKode) {
+  const now = new Date();
+  const seq = (state.raporSnapshots || []).length + 1;
+  const kode = String(branchKode || 'MIT').replace(/[^A-Za-z0-9]/g, '').slice(0, 6) || 'MIT';
+  return `RPR/${String(seq).padStart(3, '0')}/${kode}/${now.getFullYear()}`;
+}
+/* Buat objek snapshot dari data live pada state aktif saat ini. */
+function raporBuatSnapshotObj(santriId, per, status, opts) {
+  const o = opts || {};
+  const s = getSantri(santriId);
+  if (!s) return null;
+  const live = buildLiveRapor(santriId, per);
+  if (!live) return null;
+  const branch = getActiveBranch();
+  const h = getHalaqah(s.halaqahId);
+  const now = new Date();
+  return {
+    id: uid('rpr'),
+    nomor: raporBuatNomor(branch ? branch.kode : ''),
+    santriId,
+    santriNama: live.nama,
+    branchId: branch ? branch.id : '',
+    branchNama: branch ? branch.nama : '',
+    kelas: live.kelas || s.kelas || '',
+    halaqahId: s.halaqahId || '',
+    halaqahNama: h ? h.nama : (live.halaqah || '—'),
+    tahunAjaran: live.tahunAjaran || ACADEMIC_YEAR,
+    jenisPeriode: per.jenis || 'semester',
+    periodeLabel: live.periodeLabel || per.label || PERIODE,
+    periode: live.periodeLabel || per.label || PERIODE,
+    tanggalMulai: per.mulai || '',
+    tanggalSelesai: per.selesai || '',
+    tanggalTerbit: now.toISOString(),
+    createdAt: Date.now(),
+    status: status || 'Diterbitkan',
+    catatanStatus: o.catatanStatus || '',
+    diterbitkanOleh: raporNamaUser(),
+    data: JSON.parse(JSON.stringify(live))
+  };
+}
+function raporCekPenilaian(santriId) {
+  const pen = findPenilaian(santriId);
+  if (!pen) return { ok: false, msg: 'Santri ini belum memiliki penilaian. Lengkapi nilai di menu Penilaian terlebih dahulu.' };
+  const live = buildLiveRapor(santriId, raporPeriodeAktif());
+  if (!live || live.nilaiAkhir === null || live.nilaiAkhir === undefined) return { ok: false, msg: 'Nilai akhir belum dapat dihitung. Lengkapi seluruh komponen penilaian terlebih dahulu.' };
+  return { ok: true, live };
+}
+/* Tombol lama: terbitkan & kunci langsung dengan status Diterbitkan. */
 function terbitkanRapor() {
   if (!requireOps()) return;
   let selectedId = getRaporSantriId();
@@ -10370,29 +10555,82 @@ function terbitkanRapor() {
   }
   const s = getSantri(selectedId);
   if (!s) { toast('Pilih santri terlebih dahulu.', 'warn'); return; }
+  const cek = raporCekPenilaian(selectedId);
+  if (!cek.ok) { toast(cek.msg, 'error'); return; }
   const pen = findPenilaian(selectedId);
-  if (!pen) { toast('Santri ini belum memiliki penilaian. Lengkapi nilai di menu Penilaian sebelum menerbitkan rapor.', 'error'); return; }
-  const live = buildLiveRapor(selectedId);
-  if (!live || live.nilaiAkhir === null || live.nilaiAkhir === undefined) { toast('Nilai akhir belum dapat dihitung. Lengkapi seluruh komponen penilaian terlebih dahulu.', 'error'); return; }
   const ta = document.getElementById('raporCatatan');
   if (ta) {
     pen.catatan = ta.value.trim();
-    live.catatan = pen.catatan || defaultCatatan(live.nilaiAkhir, live.kehadiran.persen, live.totalJuz);
   }
-  const now = new Date();
-  const seq = state.raporSnapshots.length + 1;
-  const nomor = `RPR/${String(seq).padStart(3, '0')}/MIT/${now.getFullYear()}`;
-  const snap = {
-    id: uid('rpr'), nomor, santriId: selectedId, santriNama: live.nama,
-    tanggalTerbit: now.toISOString(), createdAt: Date.now(),
-    data: JSON.parse(JSON.stringify(live))
-  };
+  const per = raporPeriodeAktif();
+  const snap = raporBuatSnapshotObj(selectedId, per, 'Diterbitkan');
+  if (ta) snap.data.catatan = pen.catatan || snap.data.catatan;
   state.raporSnapshots.push(snap);
   saveState();
   ui.raporSantriId = selectedId;
   ui.raporSnapshotId = snap.id;
   renderApp();
-  toast(`Rapor ${live.nama} diterbitkan dan dikunci sebagai snapshot (${nomor}).`);
+  toast(`Rapor ${snap.santriNama} diterbitkan dan dikunci sebagai snapshot (${snap.nomor}).`);
+}
+/* Simpan Draft */
+function simpanDraftRapor() {
+  if (!requireStaff()) return;
+  let selectedId = getRaporSantriId();
+  if (ui.raporSnapshotId) {
+    const cur = state.raporSnapshots.find(x => x.id === ui.raporSnapshotId);
+    if (cur) selectedId = cur.santriId;
+  }
+  const s = getSantri(selectedId);
+  if (!s) { toast('Pilih santri terlebih dahulu.', 'warn'); return; }
+  const per = raporPeriodeAktif();
+  const snap = raporBuatSnapshotObj(selectedId, per, 'Draft', { catatanStatus: 'Draft disimpan ' + formatDateTime(new Date().toISOString()) });
+  if (!snap) { toast('Data santri tidak ditemukan.', 'warn'); return; }
+  state.raporSnapshots.push(snap);
+  saveState();
+  ui.raporSantriId = selectedId;
+  ui.raporSnapshotId = snap.id;
+  renderApp();
+  toast(`Draft rapor ${snap.santriNama} (${per.label}) berhasil disimpan.`);
+}
+function ubahStatusSnapshot(id, statusBaru, catatan) {
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  snap.status = statusBaru;
+  snap.catatanStatus = catatan || snap.catatanStatus || '';
+  if (statusBaru === 'Diterbitkan') { snap.tanggalTerbit = new Date().toISOString(); snap.diterbitkanOleh = raporNamaUser(); }
+  saveState();
+  renderApp();
+}
+function ajukanVerifikasiRapor(id) {
+  if (!requireStaff()) return;
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  if (raporSnapStatus(snap) !== 'Draft') { toast('Hanya snapshot berstatus Draft yang dapat diajukan verifikasi.', 'warn'); return; }
+  ubahStatusSnapshot(id, 'Menunggu Verifikasi', `Diajukan oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  toast(`Rapor ${snap.santriNama} diajukan untuk verifikasi.`);
+}
+function setujuiRapor(id) {
+  if (!requireOps()) return;
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  if (raporSnapStatus(snap) !== 'Menunggu Verifikasi') { toast('Hanya snapshot Menunggu Verifikasi yang dapat disetujui.', 'warn'); return; }
+  ubahStatusSnapshot(id, 'Disetujui', `Disetujui oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  toast(`Rapor ${snap.santriNama} disetujui.`);
+}
+function terbitkanSnapshot(id) {
+  if (!requireOps()) return;
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  if (raporSnapStatus(snap) !== 'Disetujui') { toast('Hanya snapshot Disetujui yang dapat diterbitkan.', 'warn'); return; }
+  ubahStatusSnapshot(id, 'Diterbitkan', `Diterbitkan oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  toast(`Rapor ${snap.santriNama} diterbitkan dan terkunci.`);
+}
+function kembalikanKeDraft(id) {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengembalikan snapshot ke Draft.', 'error'); return; }
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  ubahStatusSnapshot(id, 'Draft', `Dikembalikan ke Draft oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}`);
+  toast(`Rapor ${snap.santriNama} dikembalikan ke Draft.`);
 }
 function hapusSnapshot(id) {
   if (!requireOps()) return;
@@ -10400,7 +10638,7 @@ function hapusSnapshot(id) {
   if (!snap) return;
   confirmModal({
     title: 'Hapus Snapshot Rapor?',
-    message: `Snapshot <b>${esc(snap.nomor)}</b> untuk <b>${esc(snap.santriNama)}</b> akan dihapus dari arsip. Rapor draf langsung tetap dapat diterbitkan ulang.`,
+    message: `Snapshot <b>${esc(snap.nomor)}</b> untuk <b>${esc(snap.santriNama)}</b> (${esc(snap.periodeLabel || '')}) akan dihapus dari arsip. Rapor draf langsung tetap dapat diterbitkan ulang.`,
     confirmLabel: 'Hapus Snapshot',
     onConfirm() {
       state.raporSnapshots = state.raporSnapshots.filter(x => x.id !== id);
@@ -10412,8 +10650,272 @@ function hapusSnapshot(id) {
   });
 }
 
+/* ---------- Filter Arsip Rapor ---------- */
+function raporArsipCfg() {
+  if (!ui.raporArsip) ui.raporArsip = { ta: 'all', jenis: 'all', status: 'all', cabang: '__all__', kelas: '', halaqah: '', q: '' };
+  return ui.raporArsip;
+}
+function raporSetArsip(patch) {
+  if (!requireStaff()) return;
+  Object.assign(raporArsipCfg(), patch || {});
+  renderApp();
+}
+function raporArsipList() {
+  const c = raporArsipCfg();
+  const q = String(c.q || '').trim().toLowerCase();
+  const branch = getActiveBranch();
+  return (state.raporSnapshots || []).filter(x => {
+    if (isGuruScopedSession()) {
+      const hids = new Set(guruScopedHalaqah().map(h => h.id));
+      const sids = new Set(guruScopedSantri().map(s => s.id));
+      if (x.halaqahId && !hids.has(x.halaqahId)) return false;
+      if (!x.halaqahId && !sids.has(x.santriId)) return false;
+    }
+    if (isPusatSession() && c.cabang && c.cabang !== '__all__' && x.branchId && x.branchId !== c.cabang) return false;
+    if (!isPusatSession() && branch && x.branchId && x.branchId !== branch.id) return false;
+    if (c.ta !== 'all' && String(x.tahunAjaran || '') !== c.ta) return false;
+    if (c.jenis !== 'all' && String(x.jenisPeriode || 'semester') !== c.jenis) return false;
+    if (c.status !== 'all' && raporSnapStatus(x) !== c.status) return false;
+    if (c.kelas && String(x.kelas || (x.data && x.data.kelas) || '') !== c.kelas) return false;
+    if (c.halaqah && String(x.halaqahId || '') !== c.halaqah) return false;
+    if (q) {
+      const s = (x.data && x.data.nis) || '';
+      if (![x.santriNama || '', s, x.nomor || '', x.periodeLabel || ''].join(' ').toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+/* ---------- Cetak & Unduh Massal ---------- */
+function raporMassalCfg() {
+  if (!ui.raporMassal) ui.raporMassal = { cabang: '__all__', kelas: '', halaqah: '', q: '', selected: {}, statusPublish: 'Diterbitkan' };
+  if (!ui.raporMassal.selected || typeof ui.raporMassal.selected !== 'object') ui.raporMassal.selected = {};
+  return ui.raporMassal;
+}
+function raporSetMassal(patch) {
+  if (!requireStaff()) return;
+  Object.assign(raporMassalCfg(), patch || {});
+  renderApp();
+}
+function raporMassalKey(branchId, santriId) { return `${branchId}|${santriId}`; }
+function raporMassalList() {
+  const c = raporMassalCfg();
+  const q = String(c.q || '').trim().toLowerCase();
+  const out = [];
+  let branches = [];
+  if (isGuruSession()) {
+    const b = getActiveBranch(); if (b) branches = [b];
+  } else if (isPusatSession()) {
+    if (c.cabang && c.cabang !== '__all__') { const b = getBranchById(c.cabang); if (b) branches = [b]; }
+    else branches = (db && Array.isArray(db.branches)) ? db.branches : [];
+  } else {
+    const b = getActiveBranch(); if (b) branches = [b];
+  }
+  branches.forEach(b => {
+    const data = b.data || {};
+    let list = (data.santri || []).filter(isSantriAktif);
+    if (isGuruSession()) {
+      const sids = new Set(guruScopedSantri().map(s => s.id));
+      list = list.filter(s => sids.has(s.id));
+    }
+    list.forEach(s => {
+      const h = (data.halaqah || []).find(x => x.id === s.halaqahId) || null;
+      if (c.kelas && String(s.kelas || '') !== c.kelas) return;
+      if (c.halaqah && String(s.halaqahId || '') !== c.halaqah) return;
+      if (q && ![s.nama || '', s.nis || '', s.kelas || '', h ? h.nama : ''].join(' ').toLowerCase().includes(q)) return;
+      out.push({ branchId: b.id, branchNama: b.nama, santri: s, halaqah: h ? h.nama : '—' });
+    });
+  });
+  return out.sort((a, b) => String(a.branchNama).localeCompare(String(b.branchNama)) || String(a.santri.nama).localeCompare(String(b.santri.nama)));
+}
+function raporMassalSelectedList() {
+  const c = raporMassalCfg();
+  return raporMassalList().filter(it => c.selected[raporMassalKey(it.branchId, it.santri.id)]);
+}
+function raporToggleMassal(branchId, santriId, checked) {
+  const c = raporMassalCfg();
+  const k = raporMassalKey(branchId, santriId);
+  if (checked) c.selected[k] = true; else delete c.selected[k];
+  renderApp();
+}
+function raporCentangSemuaMassal(checked) {
+  const c = raporMassalCfg();
+  if (!checked) { c.selected = {}; }
+  else { raporMassalList().forEach(it => { c.selected[raporMassalKey(it.branchId, it.santri.id)] = true; }); }
+  renderApp();
+}
+/* Jalankan fungsi pada konteks data cabang tertentu (untuk Pusat lintas cabang). */
+function withBranchData(branchId, fn) {
+  const b = getBranchById(branchId);
+  if (!b) return fn();
+  const prevState = state;
+  const prevActive = db.activeBranchId;
+  state = b.data;
+  db.activeBranchId = b.id;
+  try { return fn(); } finally { state = prevState; db.activeBranchId = prevActive; }
+}
+function raporDataUntukSantri(branchId, santriId, per) {
+  return withBranchData(branchId, () => {
+    const p = per || raporPeriodeAktif();
+    const snap = (state.raporSnapshots || []).find(x => x.santriId === santriId && raporSnapStatus(x) === 'Diterbitkan'
+      && ((x.periodeLabel && x.periodeLabel === p.label) || (x.tanggalMulai === p.mulai && x.tanggalSelesai === p.selesai && x.tahunAjaran === p.tahunAjaran)));
+    if (snap) return { data: snap.data, meta: { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit, status: snap.status, periodeLabel: snap.periodeLabel }, snapshot: snap, live: false };
+    const data = buildLiveRapor(santriId, p);
+    return { data, meta: { terkunci: false, status: 'Draf Langsung', periodeLabel: p.label }, snapshot: null, live: true };
+  });
+}
+function raporCetakMassal() {
+  if (!requireStaff()) return;
+  const list = raporMassalSelectedList();
+  if (!list.length) { toast('Centang minimal satu santri untuk dicetak.', 'warn'); return; }
+  const per = raporPeriodeAktif();
+  const pages = [];
+  list.forEach(it => {
+    const res = raporDataUntukSantri(it.branchId, it.santri.id, per);
+    if (res && res.data) pages.push(`<div class="bulk-rapor-page" style="page-break-after:always;break-after:page">${buildRaporHTML(res.data, res.meta)}</div>`);
+  });
+  if (!pages.length) { toast('Tidak ada data rapor untuk dicetak.', 'warn'); return; }
+  const root = document.getElementById('printRoot');
+  root.innerHTML = pages.join('');
+  const prevTitle = document.title;
+  document.title = `Raport Massal ${per.label} (${pages.length})`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function raporTerbitkanMassal() {
+  if (!requireOps()) return;
+  const list = raporMassalSelectedList();
+  if (!list.length) { toast('Centang minimal satu santri untuk diterbitkan.', 'warn'); return; }
+  const per = raporPeriodeAktif();
+  const c = raporMassalCfg();
+  const status = ['Draft','Diterbitkan'].includes(c.statusPublish) ? c.statusPublish : 'Diterbitkan';
+  confirmModal({
+    title: 'Terbitkan Massal?',
+    message: `<b>${list.length} santri</b> terpilih akan dibuatkan snapshot rapor <b>${esc(per.label)}</b> dengan status <b>${esc(status)}</b>. Santri yang belum memiliki penilaian akan dilewati.`,
+    confirmLabel: `Ya, Proses ${list.length} Santri`,
+    danger: false,
+    onConfirm() {
+      let ok = 0, lewat = 0, sudah = 0;
+      const lewatNama = [];
+      list.forEach(it => {
+        withBranchData(it.branchId, () => {
+          const cek = raporCekPenilaian(it.santri.id);
+          if (!cek.ok) { lewat++; lewatNama.push(it.santri.nama); return; }
+          const dup = (state.raporSnapshots || []).some(x => x.santriId === it.santri.id && raporSnapStatus(x) === status && ((x.periodeLabel || '') === per.label || (x.tanggalMulai === per.mulai && x.tanggalSelesai === per.selesai)));
+          if (dup) { sudah++; return; }
+          const snap = raporBuatSnapshotObj(it.santri.id, per, status, { catatanStatus: `Massal oleh ${raporNamaUser()} pada ${formatDateTime(new Date().toISOString())}` });
+          if (snap) { state.raporSnapshots.push(snap); ok++; } else lewat++;
+        });
+      });
+      saveState();
+      renderApp();
+      let msg = `${ok} snapshot ${status} dibuat`;
+      if (sudah) msg += ` · ${sudah} sudah ada (dilewati)`;
+      if (lewat) msg += ` · ${lewat} dilewati tanpa penilaian`;
+      toast(msg + (lewatNama.length ? `: ${lewatNama.slice(0, 5).join(', ')}${lewatNama.length > 5 ? '…' : ''}` : ''), lewat ? 'warn' : 'success');
+    }
+  });
+}
+function raporSanitizeNama(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'Santri';
+}
+function raporNamaFilePdf(data, per) {
+  const bulan = RAPOR_BULAN_NAMA[Math.max(0, Math.min(11, (Number(String(per.selesai || '').slice(5, 7)) || new Date().getMonth() + 1) - 1))];
+  const tahun = String(per.selesai || '').slice(0, 4) || String(new Date().getFullYear());
+  return `Raport_${raporSanitizeNama(data.nama)}_${raporSanitizeNama(per.label)}_${bulan}_${tahun}.pdf`;
+}
+function raporSetZipProgress(text) {
+  const el = document.getElementById('raporZipProgress');
+  if (el) { el.hidden = !text; el.innerHTML = text ? `<div class="form-note">${icon('clock', 15)}<div>${esc(text)}</div></div>` : ''; }
+}
+async function raporUnduhZipPdf() {
+  if (!requireStaff()) return;
+  const list = raporMassalSelectedList();
+  if (!list.length) { toast('Centang minimal satu santri untuk diunduh PDF-nya.', 'warn'); return; }
+  const per = raporPeriodeAktif();
+  const btn = document.getElementById('btnRaporZip');
+  if (btn) btn.disabled = true;
+  raporSetZipProgress('Menyiapkan pustaka PDF (jsPDF, html2canvas, JSZip)...');
+  let jsPDF, html2canvas, JSZip;
+  try {
+    const jspdfMod = await import('https://esm.sh/jspdf@2.5.1');
+    jsPDF = jspdfMod.jsPDF;
+    html2canvas = (await import('https://esm.sh/html2canvas@1.4.1')).default;
+    JSZip = (await import('https://esm.sh/jszip@3.10.1')).default;
+  } catch (err) {
+    raporSetZipProgress('');
+    if (btn) btn.disabled = false;
+    toast('Gagal memuat pustaka PDF dari CDN (mungkin offline/diblokir). Gunakan tombol "Cetak Raport Terpilih" lalu simpan sebagai PDF.', 'error');
+    return;
+  }
+  let stage = document.getElementById('raporZipStage');
+  if (!stage) {
+    stage = document.createElement('div');
+    stage.id = 'raporZipStage';
+    stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';
+    document.body.appendChild(stage);
+  }
+  const zip = new JSZip();
+  let berhasil = 0, gagal = 0;
+  const gagalNama = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      raporSetZipProgress(`Memproses ${i + 1}/${list.length} … (${it.santri.nama})`);
+      try {
+        const res = raporDataUntukSantri(it.branchId, it.santri.id, per);
+        if (!res || !res.data) throw new Error('data rapor kosong');
+        stage.innerHTML = buildRaporHTML(res.data, res.meta);
+        const node = stage.firstElementChild;
+        await new Promise(r => setTimeout(r, 30));
+        const canvas = await html2canvas(node, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 794 });
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const imgW = 210;
+        const pageH = 297;
+        const imgH = canvas.height * imgW / canvas.width;
+        const imgData = canvas.toDataURL('image/jpeg', 0.92);
+        let heightLeft = imgH;
+        let position = 0;
+        pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+        heightLeft -= pageH;
+        while (heightLeft > 0.5) {
+          position = heightLeft - imgH;
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+          heightLeft -= pageH;
+        }
+        const blob = pdf.output('blob');
+        zip.file(raporNamaFilePdf(res.data, per), blob);
+        berhasil++;
+      } catch (err) {
+        gagal++;
+        gagalNama.push(it.santri.nama);
+        console.warn('Gagal membuat PDF', it.santri.nama, err);
+      }
+    }
+    if (!berhasil) {
+      raporSetZipProgress('');
+      toast('Tidak ada PDF yang berhasil dibuat. Coba tombol "Cetak Raport Terpilih".', 'error');
+      return;
+    }
+    raporSetZipProgress('Menyusun file ZIP...');
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const buf = await zipBlob.arrayBuffer();
+    downloadBlobBytes(`Raport_${raporSanitizeNama(per.label)}_${todayISO()}.zip`, new Uint8Array(buf), 'application/zip');
+    raporSetZipProgress(`Selesai: ${berhasil} PDF dibuat${gagal ? `, ${gagal} gagal (${gagalNama.slice(0, 5).join(', ')})` : ''}.`);
+    toast(`ZIP PDF berhasil diunduh: ${berhasil} rapor${gagal ? `, ${gagal} gagal` : ''}.`, gagal ? 'warn' : 'success');
+  } catch (err) {
+    raporSetZipProgress('');
+    toast('Gagal membuat ZIP PDF: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'error');
+  } finally {
+    stage.innerHTML = '';
+    if (btn) btn.disabled = false;
+  }
+}
+
 PAGES.rapor = {
   render() {
+    const perCfg = raporPeriodeCfg();
+    const per = raporHitungPeriode(perCfg);
     const shown = getDisplayedRapor();
     const data = shown.data;
     const meta = shown.meta;
@@ -10422,74 +10924,240 @@ PAGES.rapor = {
     const s = getSantri(selectedId);
     const pen = s ? findPenilaian(selectedId) : null;
     const hasPen = !!(data && data.nilaiAkhir !== null && data.nilaiAkhir !== undefined);
-    const snaps = [...state.raporSnapshots].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const snaps = raporArsipList();
+    const allSnaps = state.raporSnapshots || [];
     const canPublish = rolePerm('publish_rapor');
     const canCatatan = isStaffSession();
+    const isPusat = isPusatSession();
+    const statusSnap = snap ? raporSnapStatus(snap) : null;
 
-    const archiveHTML = snaps.length ? snaps.map(x => `
-      <div class="archive-item ${x.id === ui.raporSnapshotId ? 'active' : ''}">
-        <div class="archive-main">
-          <div class="archive-nomor">${esc(x.nomor)}</div>
-          <div class="archive-name">${esc(x.santriNama)}</div>
-          <div class="archive-meta">${esc(formatDate(x.tanggalTerbit))} ${predikatBadge(x.data ? x.data.nilaiAkhir : null)}</div>
-        </div>
-        <div class="archive-actions">
+    const arsipCfg = raporArsipCfg();
+    const taSet = new Set(['all']);
+    allSnaps.forEach(x => { if (x.tahunAjaran) taSet.add(String(x.tahunAjaran)); });
+    if (perCfg.tahunAjaran) taSet.add(String(perCfg.tahunAjaran));
+    const taOpts = Array.from(taSet).sort().map(ta => `<option value="${esc(ta)}"${arsipCfg.ta === ta ? ' selected' : ''}>${ta === 'all' ? 'Semua Tahun Ajaran' : esc(ta)}</option>`).join('');
+    const jenisOpts = [['all','Semua Jenis'],['bulanan','Bulanan'],['khusus','Khusus'],['semester','Semester'],['tahunan','Tahunan']].map(j => `<option value="${j[0]}"${arsipCfg.jenis === j[0] ? ' selected' : ''}>${j[1]}</option>`).join('');
+    const statusOpts = ['all','Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].map(st => `<option value="${st}"${arsipCfg.status === st ? ' selected' : ''}>${st === 'all' ? 'Semua Status' : st}</option>`).join('');
+    const kelasSet = new Set();
+    allSnaps.forEach(x => { const k = x.kelas || (x.data && x.data.kelas) || ''; if (k) kelasSet.add(k); });
+    (state.santri || []).forEach(s2 => { if (s2.kelas) kelasSet.add(s2.kelas); });
+    const kelasOpts = `<option value="">Semua Kelas</option>` + Array.from(kelasSet).sort().map(k => `<option value="${esc(k)}"${arsipCfg.kelas === k ? ' selected' : ''}>${esc(k)}</option>`).join('');
+    const halOptsArsip = `<option value="">Semua Halaqah</option>` + (state.halaqah || []).map(h => `<option value="${esc(h.id)}"${arsipCfg.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    const cabangOptsArsip = isPusat ? `<option value="__all__"${arsipCfg.cabang === '__all__' ? ' selected' : ''}>Semua Cabang</option>` + (db.branches || []).map(b => `<option value="${esc(b.id)}"${arsipCfg.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('') : '';
+    const hitungStatus = (st) => allSnaps.filter(x => raporSnapStatus(x) === st).length;
+
+    const archiveRows = snaps.map(x => {
+      const st = raporSnapStatus(x);
+      const nilai = x.data ? x.data.nilaiAkhir : null;
+      return `<tr class="${x.id === ui.raporSnapshotId ? 'row-active' : ''}">
+        <td><span class="mono" style="font-size:11px">${esc(x.nomor || '—')}</span></td>
+        <td><b>${esc(x.santriNama)}</b><span class="sub">${esc(x.data && x.data.nis ? 'NIS ' + x.data.nis : '')}${x.branchNama ? ` · ${esc(x.branchNama)}` : ''}</span></td>
+        <td>${esc(x.kelas || (x.data && x.data.kelas) || '—')}<span class="sub">${esc(x.halaqahNama || '—')}</span></td>
+        <td>${esc(x.periodeLabel || '—')}<span class="sub">${esc(x.tahunAjaran || '')} · ${esc(x.jenisPeriode || 'semester')}</span></td>
+        <td class="nowrap">${esc(formatDate(x.tanggalTerbit))}</td>
+        <td>${raporStatusBadge(st)}</td>
+        <td>${nilai !== null && nilai !== undefined ? `<div class="nilai-cell"><b>${fmtAngka(nilai)}</b>${predikatBadge(nilai)}</div>` : '—'}</td>
+        <td><div class="row-actions" style="flex-wrap:wrap">
           <button type="button" class="btn soft sm" onclick="lihatSnapshot('${x.id}')">${icon('eye', 13)} Lihat</button>
+          <button type="button" class="btn soft sm" onclick="cetakSnapshotById('${x.id}')">${icon('print', 13)} Cetak</button>
+          <button type="button" class="btn soft sm" onclick="unduhPdfSnapshot('${x.id}')">${icon('download', 13)} PDF</button>
+          ${st === 'Draft' ? `<button type="button" class="btn outline sm" onclick="ajukanVerifikasiRapor('${x.id}')">Ajukan Verifikasi</button>` : ''}
+          ${st === 'Menunggu Verifikasi' && canPublish ? `<button type="button" class="btn primary sm" onclick="setujuiRapor('${x.id}')">Setujui</button>` : ''}
+          ${st === 'Disetujui' && canPublish ? `<button type="button" class="btn primary sm" onclick="terbitkanSnapshot('${x.id}')">Terbitkan</button>` : ''}
+          ${isPusat && st !== 'Draft' ? `<button type="button" class="btn ghost sm" onclick="kembalikanKeDraft('${x.id}')">Ke Draft</button>` : ''}
           ${canPublish ? `<button type="button" class="btn icon danger" title="Hapus snapshot" aria-label="Hapus snapshot ${esc(x.nomor)}" onclick="hapusSnapshot('${x.id}')">${icon('trash', 14)}</button>` : ''}
-        </div>
-      </div>`).join('') : emptyState('inbox', 'Belum ada arsip rapor', 'Belum ada rapor diterbitkan. Pilih santri lalu klik “Terbitkan & Kunci Snapshot”.', '', true);
+        </div></td>
+      </tr>`;
+    }).join('');
+
+    const archiveTable = snaps.length ? `<div class="table-wrap table-scroll" style="max-height:440px"><table class="table compact" style="min-width:1100px">
+        <thead><tr><th>Nomor</th><th>Santri</th><th>Kelas / Halaqah</th><th>Periode</th><th>Tanggal</th><th>Status</th><th>Predikat</th><th style="text-align:right">Aksi</th></tr></thead>
+        <tbody>${archiveRows}</tbody>
+      </table></div>` : emptyState('inbox', 'Belum ada arsip rapor sesuai filter', 'Ubah filter arsip atau terbitkan snapshot rapor baru.', '', true);
 
     let previewNotice = '';
     if (snap) {
-      previewNotice = `<div class="form-note" style="margin-bottom:12px">${icon('lock', 15)}<div><b>Snapshot terkunci.</b> Isi rapor diambil dari arsip yang diterbitkan ${esc(formatDateTime(snap.tanggalTerbit))}. Perubahan data terbaru tidak memengaruhi snapshot ini.</div></div>`;
+      previewNotice = `<div class="form-note" style="margin-bottom:12px">${icon('lock', 15)}<div><b>Snapshot ${esc(statusSnap)}.</b> Isi rapor diambil dari arsip ${esc(formatDateTime(snap.tanggalTerbit))} · ${esc(snap.periodeLabel || '')} ${snap.catatanStatus ? `· ${esc(snap.catatanStatus)}` : ''}. ${statusSnap === 'Diterbitkan' ? 'Perubahan data terbaru tidak memengaruhi snapshot ini.' : 'Snapshot belum diterbitkan; wali belum dapat melihatnya.'}</div></div>`;
     } else if (s && !hasPen) {
-      previewNotice = `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Penilaian belum lengkap.</b> Rapor dapat dipratinjau, tetapi belum dapat diterbitkan sampai nilai ketujuh komponen diisi. <button type="button" class="link-btn" onclick="editPenilaian('${s.id}')">Isi penilaian sekarang ${icon('arrowRight', 13)}</button></div></div>`;
+      previewNotice = `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Penilaian belum lengkap.</b> Rapor dapat dipratinjau, tetapi belum dapat diterbitkan sampai seluruh komponen penilaian diisi. <button type="button" class="link-btn" onclick="editPenilaian('${s.id}')">Isi penilaian sekarang ${icon('arrowRight', 13)}</button></div></div>`;
     }
 
     const catatanEditor = (!snap && s && canCatatan) ? `<div class="catatan-editor">
-      <div class="field"><label class="label" for="raporCatatan">Catatan Pembimbing untuk Rapor</label><textarea class="textarea" id="raporCatatan" rows="2" maxlength="600" placeholder="Tuliskan catatan perkembangan ananda...">${esc(pen ? (pen.catatan || '') : '')}</textarea><div class="field-hint">Kosongkan untuk memakai catatan otomatis. Catatan ikut tersimpan saat snapshot diterbitkan.</div></div>
+      <div class="field"><label class="label" for="raporCatatan">Catatan Pembimbing untuk Rapor</label><textarea class="textarea" id="raporCatatan" rows="2" maxlength="600" placeholder="Tuliskan catatan perkembangan ananda...">${esc(pen ? (pen.catatan || '') : '')}</textarea><div class="field-hint">Kosongkan untuk memakai catatan otomatis. Catatan ikut tersimpan saat snapshot dibuat.</div></div>
       <button type="button" class="btn soft" onclick="simpanCatatanRapor()" ${pen ? '' : 'disabled'}>${icon('save', 15)} Simpan Catatan</button>
     </div>` : '';
 
-    return `${pageHead('Rapor Digital Tahfidz & Arsip Terkunci', 'Pratinjau rapor semester, cetak menjadi PDF melalui dialog cetak peramban, dan terbitkan snapshot terkunci agar isi rapor tidak berubah oleh pembaruan data.', '')}
+    /* Panel pengaturan periode */
+    const periodePanel = `<section class="card section-gap">
+      <div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Pengaturan Periode Raport</h3><p class="card-sub">Periode aktif: <b>${esc(per.label)}</b> (${esc(formatDate(per.mulai))} – ${esc(formatDate(per.selesai))}) · TA ${esc(per.tahunAjaran)}.</p></div><span class="badge outline">${esc(per.jenis.toUpperCase())}</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div><label class="label" for="raporJenisPeriode">Jenis Periode</label><select class="select" id="raporJenisPeriode" onchange="raporSetPeriode({jenis:this.value})">
+            <option value="bulanan"${perCfg.jenis === 'bulanan' ? ' selected' : ''}>Bulanan</option>
+            <option value="khusus"${perCfg.jenis === 'khusus' ? ' selected' : ''}>Periode Khusus</option>
+            <option value="semester"${perCfg.jenis === 'semester' ? ' selected' : ''}>Semester</option>
+            <option value="tahunan"${perCfg.jenis === 'tahunan' ? ' selected' : ''}>Tahunan</option>
+          </select></div>
+          ${perCfg.jenis === 'bulanan' ? `
+            <div><label class="label" for="raporBulan">Bulan</label><select class="select" id="raporBulan" onchange="raporSetPeriode({bulan:Number(this.value)})">${RAPOR_BULAN_NAMA.map((b, i) => `<option value="${i + 1}"${Number(perCfg.bulan) === i + 1 ? ' selected' : ''}>${b}</option>`).join('')}</select></div>
+            <div><label class="label" for="raporTahunBulan">Tahun</label><input class="input" id="raporTahunBulan" type="number" min="2000" max="2100" value="${esc(perCfg.tahun)}" onchange="raporSetPeriode({tahun:Number(this.value)})"></div>` : ''}
+          ${perCfg.jenis === 'khusus' ? `
+            <div><label class="label" for="raporNamaKhusus">Nama Periode Khusus</label><input class="input" id="raporNamaKhusus" type="text" maxlength="60" placeholder="mis. Tengah Semester Ganjil" value="${esc(perCfg.nama || '')}" onchange="raporSetPeriode({nama:this.value})"></div>
+            <div><label class="label" for="raporMulai">Tanggal Mulai</label><input class="input" id="raporMulai" type="date" value="${esc(perCfg.mulai || per.mulai)}" onchange="raporSetPeriode({mulai:this.value})"></div>
+            <div><label class="label" for="raporSelesai">Tanggal Selesai</label><input class="input" id="raporSelesai" type="date" value="${esc(perCfg.selesai || per.selesai)}" onchange="raporSetPeriode({selesai:this.value})"></div>` : ''}
+          ${(perCfg.jenis === 'semester' || perCfg.jenis === 'tahunan') ? `
+            <div><label class="label" for="raporTA">Tahun Ajaran</label><input class="input" id="raporTA" type="text" placeholder="2025/2026" value="${esc(perCfg.tahunAjaran || '')}" onchange="raporSetPeriode({tahunAjaran:this.value})"></div>` : ''}
+          ${perCfg.jenis === 'semester' ? `
+            <div><label class="label" for="raporSemester">Semester</label><select class="select" id="raporSemester" onchange="raporSetPeriode({semester:this.value})">
+              <option value="Ganjil"${perCfg.semester === 'Ganjil' ? ' selected' : ''}>Ganjil (1 Jul – 31 Des)</option>
+              <option value="Genap"${perCfg.semester === 'Genap' ? ' selected' : ''}>Genap (1 Jan – 30 Jun)</option>
+            </select></div>` : ''}
+        </div>
+        <div class="field-hint" style="margin-top:8px">Rentang: <b>${esc(formatDate(per.mulai))} – ${esc(formatDate(per.selesai))}</b>. Data setoran, murojaah, tasmi, tilawah, absensi, dan juz lulus pada pratinjau rapor dihitung dalam rentang ini; penilaian tetap memakai nilai semester yang tersimpan.</div>
+      </div>
+    </section>`;
+
+    /* Panel cetak & unduh massal */
+    const mc = raporMassalCfg();
+    const massalList = raporMassalList();
+    const selectedCount = raporMassalSelectedList().length;
+    const massalCabangOpts = isPusat ? `<option value="__all__"${mc.cabang === '__all__' ? ' selected' : ''}>Semua Cabang</option>` + (db.branches || []).map(b => `<option value="${esc(b.id)}"${mc.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('') : '';
+    const massalKelasSet = new Set(massalList.map(it => it.santri.kelas || '').filter(Boolean));
+    const massalKelasOpts = `<option value="">Semua Kelas</option>` + Array.from(massalKelasSet).sort().map(k => `<option value="${esc(k)}"${mc.kelas === k ? ' selected' : ''}>${esc(k)}</option>`).join('');
+    const massalHalOpts = `<option value="">Semua Halaqah</option>` + (state.halaqah || []).map(h => `<option value="${esc(h.id)}"${mc.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    const massalRows = massalList.map(it => {
+      const k = raporMassalKey(it.branchId, it.santri.id);
+      const chk = !!mc.selected[k];
+      return `<tr>
+        <td style="text-align:center"><input type="checkbox" ${chk ? 'checked' : ''} onchange="raporToggleMassal('${esc(it.branchId)}','${esc(it.santri.id)}', this.checked)" aria-label="Pilih ${esc(it.santri.nama)}"></td>
+        <td><span class="mono">${esc(it.santri.nis)}</span></td>
+        <td>${esc(it.santri.nama)}</td>
+        <td>${esc(it.santri.kelas || '—')}</td>
+        <td>${esc(it.halaqah)}</td>
+        ${isPusat ? `<td>${esc(it.branchNama)}</td>` : ''}
+      </tr>`;
+    }).join('');
+    const massalPanel = `<section class="card section-gap">
+      <div class="card-head"><div><h3 class="card-title">${icon('print', 17)} Cetak &amp; Unduh Massal</h3><p class="card-sub">Periode aktif: <b>${esc(per.label)}</b>. Jika snapshot berstatus Diterbitkan untuk periode ini sudah ada, datanya dipakai; jika belum, rapor dibuat dari data live periode ini.</p></div><span class="badge outline">${selectedCount} dipilih</span></div>
+      <div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          ${isPusat ? `<div style="min-width:180px"><label class="label" for="raporMassalCabang">Cabang</label><select class="select" id="raporMassalCabang" onchange="raporSetMassal({cabang:this.value})">${massalCabangOpts}</select></div>` : ''}
+          <div style="min-width:150px"><label class="label" for="raporMassalKelas">Kelas</label><select class="select" id="raporMassalKelas" onchange="raporSetMassal({kelas:this.value})">${massalKelasOpts}</select></div>
+          <div style="min-width:170px"><label class="label" for="raporMassalHalaqah">Halaqah</label><select class="select" id="raporMassalHalaqah" onchange="raporSetMassal({halaqah:this.value})">${massalHalOpts}</select></div>
+          <div style="min-width:190px"><label class="label" for="raporMassalCari">Cari Nama / NIS</label><input class="input" id="raporMassalCari" type="search" value="${esc(mc.q || '')}" placeholder="Cari..." onchange="raporSetMassal({q:this.value})"></div>
+          <div style="min-width:170px"><label class="label" for="raporMassalStatus">Status Snapshot Massal</label><select class="select" id="raporMassalStatus" onchange="raporSetMassal({statusPublish:this.value})">
+            <option value="Diterbitkan"${mc.statusPublish === 'Diterbitkan' ? ' selected' : ''}>Langsung Diterbitkan</option>
+            <option value="Draft"${mc.statusPublish === 'Draft' ? ' selected' : ''}>Simpan sebagai Draft</option>
+          </select></div>
+        </div>
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <button type="button" class="btn soft sm" onclick="raporCentangSemuaMassal(true)">Centang Semua</button>
+          <button type="button" class="btn outline sm" onclick="raporCentangSemuaMassal(false)">Kosongkan</button>
+          <span class="result-count">${selectedCount} dari ${massalList.length} santri dipilih</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn outline" onclick="raporCetakMassal()" ${selectedCount ? '' : 'disabled'}>${icon('print', 15)} Cetak Raport Terpilih</button>
+          ${canPublish ? `<button type="button" class="btn primary" onclick="raporTerbitkanMassal()" ${selectedCount ? '' : 'disabled'}>${icon('lock', 15)} Terbitkan Massal</button>` : ''}
+          <button type="button" class="btn soft" id="btnRaporZip" onclick="raporUnduhZipPdf()" ${selectedCount ? '' : 'disabled'}>${icon('download', 15)} Unduh ZIP PDF</button>
+        </div>
+        <div id="raporZipProgress" hidden style="margin-bottom:10px"></div>
+        ${massalList.length ? `<div class="table-wrap table-scroll" style="max-height:340px"><table class="table compact" style="min-width:${isPusat ? 760 : 620}px">
+          <thead><tr><th style="width:36px;text-align:center">✓</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Halaqah</th>${isPusat ? '<th>Cabang</th>' : ''}</tr></thead>
+          <tbody>${massalRows}</tbody>
+        </table></div>` : emptyState('users', 'Tidak ada santri aktif pada filter ini', 'Ubah filter cabang, kelas, halaqah, atau pencarian.', '', true)}
+      </div>
+    </section>`;
+
+    return `${pageHead('Rapor Digital Tahfidz & Arsip Terkunci', 'Pratinjau rapor dengan periode fleksibel (bulanan, khusus, semester, tahunan), cetak individual maupun massal, unduh ZIP PDF, dan kelola arsip rapor berstatus Draft hingga Diterbitkan.', '')}
+      ${periodePanel}
       <div class="card section-gap">
         <div class="rapor-topbar">
           <div class="field">
             <label class="label" for="raporSantri">Pilih Santri</label>
             <select class="select" id="raporSantri" onchange="onRaporSantriChange(this.value)" ${state.santri.length ? '' : 'disabled'}>${state.santri.length ? santriOptions(selectedId) : '<option value="">Belum ada santri</option>'}</select>
           </div>
-          <div class="page-actions">
+          <div class="page-actions" style="flex-wrap:wrap">
             <button type="button" class="btn outline" onclick="cetakRapor()" ${data ? '' : 'disabled'}>${icon('print', 16)} Cetak / PDF</button>
-            ${canPublish ? `<button type="button" class="btn primary" onclick="terbitkanRapor()" ${selectedId ? '' : 'disabled'}>${icon('lock', 16)} Terbitkan &amp; Kunci Snapshot</button>` : `<span class="portal-readonly">${icon('lock', 12)} Terbitkan snapshot hanya oleh Pusat</span>`}
+            ${canCatatan ? `<button type="button" class="btn soft" onclick="simpanDraftRapor()" ${selectedId ? '' : 'disabled'}>${icon('save', 15)} Simpan Draft</button>` : ''}
+            ${canPublish ? `<button type="button" class="btn primary" onclick="terbitkanRapor()" ${selectedId ? '' : 'disabled'}>${icon('lock', 16)} Terbitkan &amp; Kunci Snapshot</button>` : `<span class="portal-readonly">${icon('lock', 12)} Terbitkan snapshot hanya oleh Pusat/Admin</span>`}
           </div>
         </div>
       </div>
 
       <div class="rapor-layout">
-        <div class="card archive-card sticky-col">
-          <div class="card-head">
-            <div><h3 class="card-title">${icon('inbox', 17)} Arsip Rapor <span class="history-count">${snaps.length}</span></h3><p class="card-sub">Snapshot rapor yang telah diterbitkan.</p></div>
-          </div>
-          <div class="archive-list">
-            ${snap ? `<button type="button" class="btn outline sm block" onclick="kembaliKeDraf()">${icon('unlock', 14)} Kembali ke Draf Langsung</button>` : ''}
-            ${archiveHTML}
-          </div>
-        </div>
-
         <div class="card rapor-preview-card">
           <div class="card-head">
-            <div><h3 class="card-title">${icon('file', 17)} Pratinjau Rapor Semester</h3><p class="card-sub">${data ? `${esc(data.nama)} · ${esc(data.kelas)} · ${esc(data.tahunAjaran)}` : 'Pilih santri untuk menampilkan rapor.'}</p></div>
-            <span class="badge ${snap ? 'dark' : 'outline'}">${snap ? `${icon('lock', 12)} Snapshot Terkunci` : `${icon('unlock', 12)} Draf Langsung`}</span>
+            <div><h3 class="card-title">${icon('file', 17)} Pratinjau Rapor — ${esc(per.label)}</h3><p class="card-sub">${data ? `${esc(data.nama)} · ${esc(data.kelas)} · ${esc(data.tahunAjaran)} · ${esc(formatDate(per.mulai))} – ${esc(formatDate(per.selesai))}` : 'Pilih santri untuk menampilkan rapor.'}</p></div>
+            <span class="badge ${snap ? 'dark' : 'outline'}">${snap ? `${icon('lock', 12)} Snapshot ${esc(statusSnap)}` : `${icon('unlock', 12)} Draf Langsung`}</span>
           </div>
           <div class="rapor-preview-body">
             ${previewNotice}
+            ${snap ? `<div class="form-actions" style="margin-bottom:10px"><button type="button" class="btn outline sm" onclick="kembaliKeDraf()">${icon('unlock', 14)} Kembali ke Draf Langsung</button>${statusSnap === 'Draft' ? `<button type="button" class="btn soft sm" onclick="ajukanVerifikasiRapor('${snap.id}')">Ajukan Verifikasi</button>` : ''}${statusSnap === 'Menunggu Verifikasi' && canPublish ? `<button type="button" class="btn primary sm" onclick="setujuiRapor('${snap.id}')">Setujui</button>` : ''}${statusSnap === 'Disetujui' && canPublish ? `<button type="button" class="btn primary sm" onclick="terbitkanSnapshot('${snap.id}')">Terbitkan</button>` : ''}</div>` : ''}
             ${catatanEditor}
             ${data ? `<div class="rapor-preview-wrap" id="raporPreview">${buildRaporHTML(data, meta)}</div>` : `<div class="rapor-preview-wrap">${emptyState('file', 'Belum ada rapor', 'Tambahkan santri dan lengkapi penilaian untuk mulai menyusun rapor digital.', `<button type="button" class="btn primary sm" onclick="navigate('santri')">${icon('plus', 14)} Ke Data Santri</button>`)}</div>`}
           </div>
         </div>
-      </div>`;
+      </div>
+
+      ${massalPanel}
+
+      <section class="card section-gap">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('inbox', 17)} Arsip &amp; Riwayat Rapor <span class="history-count">${snaps.length}</span></h3><p class="card-sub">Ringkasan status: ${['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].map(st => `${st} ${hitungStatus(st)}`).join(' · ')}.</p></div>
+        </div>
+        <div class="card-body">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            ${isPusat ? `<div style="min-width:160px"><label class="label" for="arsipCabang">Cabang</label><select class="select" id="arsipCabang" onchange="raporSetArsip({cabang:this.value})">${cabangOptsArsip}</select></div>` : ''}
+            <div style="min-width:140px"><label class="label" for="arsipTA">Tahun Ajaran</label><select class="select" id="arsipTA" onchange="raporSetArsip({ta:this.value})">${taOpts}</select></div>
+            <div style="min-width:140px"><label class="label" for="arsipJenis">Jenis Periode</label><select class="select" id="arsipJenis" onchange="raporSetArsip({jenis:this.value})">${jenisOpts}</select></div>
+            <div style="min-width:170px"><label class="label" for="arsipStatus">Status</label><select class="select" id="arsipStatus" onchange="raporSetArsip({status:this.value})">${statusOpts}</select></div>
+            <div style="min-width:130px"><label class="label" for="arsipKelas">Kelas</label><select class="select" id="arsipKelas" onchange="raporSetArsip({kelas:this.value})">${kelasOpts}</select></div>
+            <div style="min-width:160px"><label class="label" for="arsipHalaqah">Halaqah</label><select class="select" id="arsipHalaqah" onchange="raporSetArsip({halaqah:this.value})">${halOptsArsip}</select></div>
+            <div style="min-width:190px"><label class="label" for="arsipCari">Cari Nama / NIS / Nomor</label><input class="input" id="arsipCari" type="search" value="${esc(arsipCfg.q || '')}" placeholder="Cari..." onchange="raporSetArsip({q:this.value})"></div>
+          </div>
+          ${archiveTable}
+        </div>
+      </section>`;
   }
 };
+function cetakSnapshotById(id) {
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  const root = document.getElementById('printRoot');
+  root.innerHTML = buildRaporHTML(snap.data, { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit, status: raporSnapStatus(snap), periodeLabel: snap.periodeLabel });
+  const prevTitle = document.title;
+  document.title = `Rapor ${snap.santriNama} - ${snap.periodeLabel || ''}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+async function unduhPdfSnapshot(id) {
+  const snap = state.raporSnapshots.find(x => x.id === id);
+  if (!snap) return;
+  try {
+    const jspdfMod = await import('https://esm.sh/jspdf@2.5.1');
+    const html2canvas = (await import('https://esm.sh/html2canvas@1.4.1')).default;
+    const jsPDF = jspdfMod.jsPDF;
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';
+    stage.innerHTML = buildRaporHTML(snap.data, { terkunci: true, nomor: snap.nomor, tanggalTerbit: snap.tanggalTerbit, status: raporSnapStatus(snap), periodeLabel: snap.periodeLabel });
+    document.body.appendChild(stage);
+    await new Promise(r => setTimeout(r, 40));
+    const canvas = await html2canvas(stage.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 794 });
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const imgW = 210, pageH = 297, imgH = canvas.height * imgW / canvas.width;
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    let heightLeft = imgH, position = 0;
+    pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+    heightLeft -= pageH;
+    while (heightLeft > 0.5) { position = heightLeft - imgH; pdf.addPage(); pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH); heightLeft -= pageH; }
+    const blob = pdf.output('blob');
+    const buf = await blob.arrayBuffer();
+    const per = { label: snap.periodeLabel || 'Rapor', selesai: snap.tanggalSelesai || '' };
+    downloadBlobBytes(raporNamaFilePdf(snap.data, per), new Uint8Array(buf), 'application/pdf');
+    stage.remove();
+    toast('PDF rapor berhasil diunduh.');
+  } catch (err) {
+    toast('Gagal membuat PDF: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui') + '. Gunakan tombol Cetak.', 'error');
+  }
+}
 
 /* ==========================================================================
    PORTAL WALI SANTRI (BACA-SAJA)
@@ -11898,7 +12566,7 @@ PAGES.w_rapor = {
     const snap = shown.snapshot;
     const c = waliChildSummary(child);
     const hasPen = !!(data && data.nilaiAkhir !== null && data.nilaiAkhir !== undefined);
-    const snaps = state.raporSnapshots.filter(x => x.santriId === child.id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const snaps = state.raporSnapshots.filter(x => x.santriId === child.id && raporSnapStatus(x) === 'Diterbitkan').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
     let notice = '';
     if (snap) {
@@ -15819,11 +16487,29 @@ function mapRowsToState(branchRow, rows, adminRow) {
     const snapVal = r.snapshot && typeof r.snapshot === 'object' ? r.snapshot : {};
     const data = snapVal.data !== undefined ? snapVal.data : snapVal;
     const createdMs = Number(snapVal.createdAt) || (r.created_at ? Date.parse(r.created_at) : Date.now());
+    const status = ['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(r.status) ? r.status : (['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(snapVal.status) ? snapVal.status : 'Diterbitkan');
     return {
-      id: r.id, nomor: snapVal.nomor || '', santriId: r.santri_id,
-      santriNama: snapVal.santriNama || '', periode: r.periode,
+      id: r.id,
+      nomor: r.nomor || snapVal.nomor || '',
+      santriId: r.santri_id,
+      santriNama: snapVal.santriNama || (data && data.nama) || '',
+      branchId: snapVal.branchId || r.branch_id || '',
+      branchNama: snapVal.branchNama || '',
+      kelas: snapVal.kelas || (data && data.kelas) || '',
+      halaqahId: snapVal.halaqahId || '',
+      halaqahNama: snapVal.halaqahNama || (data && data.halaqah) || '',
+      tahunAjaran: r.tahun_ajaran || snapVal.tahunAjaran || (data && data.tahunAjaran) || '',
+      jenisPeriode: r.jenis_periode || snapVal.jenisPeriode || 'semester',
+      periodeLabel: snapVal.periodeLabel || (data && data.periodeLabel) || r.periode || '',
+      periode: r.periode,
+      tanggalMulai: r.tanggal_mulai || snapVal.tanggalMulai || '',
+      tanggalSelesai: r.tanggal_selesai || snapVal.tanggalSelesai || '',
       tanggalTerbit: snapVal.tanggalTerbit || r.created_at || new Date().toISOString(),
-      createdAt: createdMs, diterbitkanOleh: r.diterbitkan_oleh || '', data
+      createdAt: createdMs,
+      status,
+      catatanStatus: snapVal.catatanStatus || '',
+      diterbitkanOleh: snapVal.diterbitkanOleh || r.diterbitkan_oleh || '',
+      data
     };
   });
   const riwayatLevel = (rows.riwayat_level || []).map(r => ({
@@ -15975,7 +16661,13 @@ function buildRowsForBranch(branch) {
     lulus: p.lulus === null || p.lulus === undefined ? null : !!p.lulus, catatan: p.catatan || ''
   }));
   rows.rapor_snapshots = (data.raporSnapshots || []).map(s => ({
-    id: s.id, branch_id: bid, santri_id: s.santriId, periode: s.periode || PERIODE,
+    id: s.id, branch_id: bid, santri_id: s.santriId, periode: s.periode || s.periodeLabel || PERIODE,
+    nomor: s.nomor || '',
+    jenis_periode: ['bulanan','khusus','semester','tahunan'].includes(s.jenisPeriode) ? s.jenisPeriode : 'semester',
+    tahun_ajaran: s.tahunAjaran || ACADEMIC_YEAR,
+    tanggal_mulai: cloudDateOrNull(s.tanggalMulai),
+    tanggal_selesai: cloudDateOrNull(s.tanggalSelesai),
+    status: ['Draft','Menunggu Verifikasi','Disetujui','Diterbitkan'].includes(s.status) ? s.status : 'Diterbitkan',
     snapshot: s, diterbitkan_oleh: s.diterbitkanOleh || ''
   }));
   const keu = data.keuangan || defaultKeuangan();

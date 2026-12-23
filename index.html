@@ -1777,10 +1777,7 @@ function normalizeState(s) {
     if (x.jenisKelamin !== 'P' && x.jenisKelamin !== 'L') x.jenisKelamin = 'L';
     if (!x.targetJuz || Number(x.targetJuz) < 1) x.targetJuz = 1;
     /* Status/keterangan santri: kompatibel dengan data lama yang hanya punya aktif=false. */
-    const ketValid = ['Aktif', 'Lulus', 'Keluar', 'Pindah'];
-    if (!ketValid.includes(x.keterangan)) {
-      x.keterangan = (x.aktif === false && !x.keterangan) ? 'Keluar' : 'Aktif';
-    }
+    x.keterangan = santriKeteranganOf(x);
     if (x.keteranganTanggal === undefined || x.keteranganTanggal === null) x.keteranganTanggal = '';
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
     x.aktif = (x.keterangan === 'Aktif');
@@ -3693,6 +3690,9 @@ function renderApp() {
     return;
   }
   content.innerHTML = page.render();
+  if (_cloudSyncError) {
+    content.insertAdjacentHTML('afterbegin', `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Perubahan terakhir gagal disimpan ke Supabase.</b> ${esc(_cloudSyncError)}<br><span style="font-size:11.5px">Data di layar bisa kembali ke versi lama setelah halaman dimuat ulang. Periksa pesan di atas (mis. kolom/tabel belum ada di database) lalu simpan ulang setelah diperbaiki.</span></div></div>`);
+  }
   if (typeof page.bind === 'function') page.bind();
   renderFooter();
 }
@@ -13336,11 +13336,21 @@ PAGES.rekap_santri = {
 };
 
 /* ---------- Alumni & Santri Nonaktif (Lulus / Keluar / Pindah) ---------- */
+function santriKeteranganOf(s) {
+  if (!s) return 'Aktif';
+  const raw = String(s.keterangan || '').trim();
+  const norm = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  if (['Aktif','Lulus','Keluar','Pindah'].includes(norm)) return norm;
+  if (['Lulus','Keluar','Pindah'].includes(raw)) return raw;
+  return isSantriAktif(s) ? 'Aktif' : 'Keluar';
+}
 function alumniFilterRows() {
   const tab = ['Lulus','Keluar','Pindah','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
   const q = String(ui.alumniSearch || '').trim().toLowerCase();
+  const halIds = new Set(guruScopedHalaqah().map(h => h.id));
+  if (ui.alumniHalaqah && !halIds.has(ui.alumniHalaqah)) ui.alumniHalaqah = '';
   const list = scopedSantriSemua().filter(s => {
-    const ket = s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar');
+    const ket = santriKeteranganOf(s);
     if (ket === 'Aktif') return false;
     if (tab !== 'Semua' && ket !== tab) return false;
     if (ui.alumniHalaqah && s.halaqahId !== ui.alumniHalaqah) return false;
@@ -13381,7 +13391,7 @@ PAGES.alumni = {
     const tab = ['Lulus','Keluar','Pindah','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
     const rows = alumniFilterRows();
     const allNonaktif = scopedSantriSemua().filter(s => !isSantriAktif(s));
-    const countBy = (k) => allNonaktif.filter(s => (s.keterangan || 'Keluar') === k).length;
+    const countBy = (k) => allNonaktif.filter(s => santriKeteranganOf(s) === k).length;
     const canManage = rolePerm('manage_santri');
     const halaqahList = guruScopedHalaqah();
     const halaqahOpts = halaqahList.map(h => `<option value="${h.id}"${ui.alumniHalaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
@@ -16311,6 +16321,7 @@ let _realtimeTimer = null;
 let _publicBranchRows = [];
 let _publicBranchesError = '';
 let _cloudBusy = false;
+let _cloudSyncError = '';
 
 const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
@@ -16417,7 +16428,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     tempatLahir: s.tempat_lahir || '', tanggalLahir: s.tanggal_lahir || '', kelas: s.kelas || '',
     halaqahId: s.halaqah_id || '', waliId: s.wali_id || '', targetJuz: Number(s.target_juz) || 1,
     alamat: s.alamat || '', aktif: s.aktif !== false,
-    keterangan: (['Aktif','Lulus','Keluar','Pindah'].includes(s.keterangan) ? s.keterangan : ((s.aktif === false && !s.keterangan) ? 'Keluar' : 'Aktif')),
+    keterangan: santriKeteranganOf({ keterangan: s.keterangan, aktif: s.aktif }),
     keteranganTanggal: s.keterangan_tanggal || '',
     keteranganCatatan: s.keterangan_catatan || '',
     level: normalizeLevel(s.level)
@@ -16824,7 +16835,13 @@ async function flushCloudSync() {
   if (errors.length) {
     const first = errors[0];
     const detail = errors.length > 1 ? ` (+${errors.length - 1} tabel lain)` : '';
-    cloudToastError(`Gagal menyimpan ke Supabase (${first.table}): ${first.message}${detail}`);
+    const msg = `Gagal menyimpan ke Supabase (${first.table}): ${first.message}${detail}`;
+    _cloudSyncError = msg;
+    toast(msg, 'error');
+    try { renderApp(); } catch (e) { /* abaikan */ }
+  } else if (_cloudSyncError) {
+    _cloudSyncError = '';
+    try { renderApp(); } catch (e) { /* abaikan */ }
   }
 }
 async function syncAllBranchesNow() {

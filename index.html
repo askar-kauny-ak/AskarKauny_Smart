@@ -1316,6 +1316,7 @@ function keteranganBadgeHTML(ket) {
   if (k === 'Lulus') return `<span class="badge green">Lulus</span>`;
   if (k === 'Keluar') return `<span class="badge red">Keluar</span>`;
   if (k === 'Pindah') return `<span class="badge amber">Pindah</span>`;
+  if (k === 'Dikeluarkan') return `<span class="badge dark" style="background:#7f1d1d;color:#fff">Dikeluarkan</span>`;
   return `<span class="badge gray">Aktif</span>`;
 }
 
@@ -1780,6 +1781,8 @@ function normalizeState(s) {
     x.keterangan = santriKeteranganOf(x);
     if (x.keteranganTanggal === undefined || x.keteranganTanggal === null) x.keteranganTanggal = '';
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
+    x.statusKeluarga = ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(x.statusKeluarga) ? x.statusKeluarga : 'Lengkap';
+    x.statusEkonomi = ['Dhuafa','Mampu'].includes(x.statusEkonomi) ? x.statusEkonomi : 'Mampu';
     x.aktif = (x.keterangan === 'Aktif');
   });
   /* Normalisasi hak akses per role (override atas default ROLE_PERMS). */
@@ -2202,17 +2205,17 @@ function seedState() {
   ];
 
   const santri = [
-    { id: 's1', nis: '24001', nama: 'Khalila Rizda', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2013-04-12', kelas: '7A', halaqahId: 'h1', waliId: 'w1', alamat: 'Kp. Cikundul, Karangtengah, Garut', targetJuz: 1 },
-    { id: 's2', nis: '24002', nama: 'Ahmad Fauzan Ramadhan', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2013-08-21', kelas: '7A', halaqahId: 'h1', waliId: 'w2', alamat: 'Perum Griya Asri Blok C2, Garut', targetJuz: 3 },
-    { id: 's3', nis: '24003', nama: 'Siti Aisyah Nur Fadhilah', jenisKelamin: 'P', tempatLahir: 'Bandung', tanggalLahir: '2013-02-05', kelas: '7A', halaqahId: 'h1', waliId: 'w3', alamat: 'Jl. Pasar Baru No. 12, Garut', targetJuz: 2 },
-    { id: 's4', nis: '24004', nama: 'Muhammad Raka Pratama', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2012-11-17', kelas: '8A', halaqahId: 'h2', waliId: 'w4', alamat: 'Kp. Babakan RT 02/RW 05, Garut', targetJuz: 2 },
-    { id: 's5', nis: '24005', nama: 'Nabila Putri Zahra', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2012-06-30', kelas: '8A', halaqahId: 'h2', waliId: 'w5', alamat: 'Jl. Merdeka No. 45, Garut', targetJuz: 3 },
-    { id: 's6', nis: '24006', nama: 'Zaid Abdullah Hakim', jenisKelamin: 'L', tempatLahir: 'Tasikmalaya', tanggalLahir: '2012-09-09', kelas: '8A', halaqahId: 'h2', waliId: 'w6', alamat: 'Kp. Sukamaju, Wanaraja, Garut', targetJuz: 2 },
-    { id: 's7', nis: '24007', nama: 'Fatimah Az-Zahra', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2011-12-01', kelas: '9A', halaqahId: 'h3', waliId: 'w7', alamat: 'Jl. RSUD No. 8, Garut', targetJuz: 5 },
-    { id: 's8', nis: '24008', nama: 'Muhammad Ihsan Kamil', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2011-03-14', kelas: '9A', halaqahId: 'h3', waliId: 'w8', alamat: 'Komplek Pemda Blok A3, Garut', targetJuz: 5 },
-    { id: 's9', nis: '24009', nama: 'Aisyah Humaira', jenisKelamin: 'P', tempatLahir: 'Ciamis', tanggalLahir: '2011-07-23', kelas: '9A', halaqahId: 'h3', waliId: 'w9', alamat: 'Jl. Cimanuk No. 21, Garut', targetJuz: 5 },
-    { id: 's10', nis: '24010', nama: 'Umar Faruq Al-Ghifari', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2011-01-28', kelas: '9A', halaqahId: 'h3', waliId: 'w10', alamat: 'Perum Bumi Indah Blok D1, Garut', targetJuz: 4 },
-    { id: 's11', nis: '24011', nama: 'Hafizhah Nabila', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2012-10-10', kelas: '8A', halaqahId: 'h2', waliId: 'w5', alamat: 'Jl. Merdeka No. 45, Garut', targetJuz: 2 }
+    { id: 's1', nis: '24001', nama: 'Khalila Rizda', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2013-04-12', kelas: '7A', halaqahId: 'h1', waliId: 'w1', alamat: 'Kp. Cikundul, Karangtengah, Garut', targetJuz: 1 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' },
+    { id: 's2', nis: '24002', nama: 'Ahmad Fauzan Ramadhan', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2013-08-21', kelas: '7A', halaqahId: 'h1', waliId: 'w2', alamat: 'Perum Griya Asri Blok C2, Garut', targetJuz: 3 , statusKeluarga: 'Yatim', statusEkonomi: 'Dhuafa' },
+    { id: 's3', nis: '24003', nama: 'Siti Aisyah Nur Fadhilah', jenisKelamin: 'P', tempatLahir: 'Bandung', tanggalLahir: '2013-02-05', kelas: '7A', halaqahId: 'h1', waliId: 'w3', alamat: 'Jl. Pasar Baru No. 12, Garut', targetJuz: 2 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' },
+    { id: 's4', nis: '24004', nama: 'Muhammad Raka Pratama', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2012-11-17', kelas: '8A', halaqahId: 'h2', waliId: 'w4', alamat: 'Kp. Babakan RT 02/RW 05, Garut', targetJuz: 2 , statusKeluarga: 'Lengkap', statusEkonomi: 'Dhuafa' },
+    { id: 's5', nis: '24005', nama: 'Nabila Putri Zahra', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2012-06-30', kelas: '8A', halaqahId: 'h2', waliId: 'w5', alamat: 'Jl. Merdeka No. 45, Garut', targetJuz: 3 , statusKeluarga: 'Piatu', statusEkonomi: 'Mampu' },
+    { id: 's6', nis: '24006', nama: 'Zaid Abdullah Hakim', jenisKelamin: 'L', tempatLahir: 'Tasikmalaya', tanggalLahir: '2012-09-09', kelas: '8A', halaqahId: 'h2', waliId: 'w6', alamat: 'Kp. Sukamaju, Wanaraja, Garut', targetJuz: 2 , statusKeluarga: 'Lengkap', statusEkonomi: 'Dhuafa' },
+    { id: 's7', nis: '24007', nama: 'Fatimah Az-Zahra', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2011-12-01', kelas: '9A', halaqahId: 'h3', waliId: 'w7', alamat: 'Jl. RSUD No. 8, Garut', targetJuz: 5 , statusKeluarga: 'Yatim', statusEkonomi: 'Dhuafa' },
+    { id: 's8', nis: '24008', nama: 'Muhammad Ihsan Kamil', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2011-03-14', kelas: '9A', halaqahId: 'h3', waliId: 'w8', alamat: 'Komplek Pemda Blok A3, Garut', targetJuz: 5 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' },
+    { id: 's9', nis: '24009', nama: 'Aisyah Humaira', jenisKelamin: 'P', tempatLahir: 'Ciamis', tanggalLahir: '2011-07-23', kelas: '9A', halaqahId: 'h3', waliId: 'w9', alamat: 'Jl. Cimanuk No. 21, Garut', targetJuz: 5 , statusKeluarga: 'Lengkap', statusEkonomi: 'Dhuafa' },
+    { id: 's10', nis: '24010', nama: 'Umar Faruq Al-Ghifari', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2011-01-28', kelas: '9A', halaqahId: 'h3', waliId: 'w10', alamat: 'Perum Bumi Indah Blok D1, Garut', targetJuz: 4 , statusKeluarga: 'Piatu', statusEkonomi: 'Mampu' },
+    { id: 's11', nis: '24011', nama: 'Hafizhah Nabila', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2012-10-10', kelas: '8A', halaqahId: 'h2', waliId: 'w5', alamat: 'Jl. Merdeka No. 45, Garut', targetJuz: 2, statusKeluarga: 'Lengkap', statusEkonomi: 'Dhuafa' }
   ];
 
   const pengajarBySantri = (sid) => {
@@ -2492,7 +2495,9 @@ function buildBranchDataset(cfg) {
     tanggalLahir: s.tanggalLahir || `2012-0${(i % 9) + 1}-1${(i % 8) + 1}`, kelas: s.kelas,
     halaqahId: halaqah[Math.min(s.halaqahIdx, halaqah.length - 1)].id, waliId: wali[Math.min(s.waliIdx, wali.length - 1)].id,
     alamat: s.alamat || cfg.alamat, targetJuz: s.targetJuz,
-    level: halaqah[Math.min(s.halaqahIdx, halaqah.length - 1)].level
+    level: halaqah[Math.min(s.halaqahIdx, halaqah.length - 1)].level,
+    statusKeluarga: s.statusKeluarga || (['Yatim','Lengkap','Lengkap','Piatu','Lengkap'][i % 5]),
+    statusEkonomi: s.statusEkonomi || (['Dhuafa','Dhuafa','Mampu','Dhuafa','Mampu'][i % 5])
   }));
   const juzSample = {
     30: [['An-Naba', 1, 20], ['An-Nazi\'at', 1, 26]],
@@ -4182,7 +4187,8 @@ PAGES.dashboard = {
         </div>
       </section>`;
     })() : ''}
-    ${dashboardLevelRekapHTML()}`;
+    ${dashboardLevelRekapHTML()}
+    ${dashboardDemografiHTML()}`;
   }
 };
 
@@ -4495,7 +4501,7 @@ function refreshSantriTable() {
 function onSantriSearch(value) { ui.santriSearch = value; refreshSantriTable(); }
 function onSantriHalaqahFilter(value) { ui.santriHalaqah = value; refreshSantriTable(); }
 function onSantriStatusFilter(value) {
-  ui.santriStatus = ['Aktif','Lulus','Keluar','Pindah','Semua'].includes(value) ? value : 'Aktif';
+  ui.santriStatus = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(value) ? value : 'Aktif';
   renderApp();
 }
 function resetSantriFilter() {
@@ -4529,7 +4535,9 @@ function kumpulanSantriExport(opts) {
       wali: w ? w.nama : '', waliHubungan: w ? (w.hubungan || 'Wali') : '', waliHp: w ? (w.telepon || '') : '',
       alamat: s.alamat || (w ? (w.alamat || '') : ''), targetJuz: Number(s.targetJuz) || 0,
       keterangan: ket, keteranganTanggal: s.keteranganTanggal ? formatDate(s.keteranganTanggal) : '',
-      keteranganCatatan: s.keteranganCatatan || ''
+      keteranganCatatan: s.keteranganCatatan || '',
+      statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.statusKeluarga) ? s.statusKeluarga : 'Lengkap',
+      statusEkonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu'
     });
   };
   if (cakupan === 'view') {
@@ -4562,10 +4570,10 @@ function kumpulanSantriExport(opts) {
   return { rows: out, label };
 }
 function santriExportHeaders() {
-  return ['No', 'Cabang', 'NIS', 'Nama Santri', 'JK', 'Tempat, Tanggal Lahir', 'Kelas', 'Level', 'Halaqah', 'Pembimbing', 'Wali Santri', 'Hubungan', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Tanggal Keterangan', 'Catatan Keterangan'];
+  return ['No', 'Cabang', 'NIS', 'Nama Santri', 'JK', 'Tempat, Tanggal Lahir', 'Kelas', 'Level', 'Halaqah', 'Pembimbing', 'Wali Santri', 'Hubungan', 'No HP Wali', 'Alamat', 'Target Juz', 'Status Keluarga', 'Status Ekonomi', 'Keterangan', 'Tanggal Keterangan', 'Catatan Keterangan'];
 }
 function santriExportMatrix(rows) {
-  return rows.map((r, i) => [i + 1, r.branchNama, r.nis, r.nama, r.jk, r.ttl, r.kelas, r.level, r.halaqah, r.pembimbing, r.wali, r.waliHubungan, r.waliHp, r.alamat, r.targetJuz, r.keterangan, r.keteranganTanggal, r.keteranganCatatan]);
+  return rows.map((r, i) => [i + 1, r.branchNama, r.nis, r.nama, r.jk, r.ttl, r.kelas, r.level, r.halaqah, r.pembimbing, r.wali, r.waliHubungan, r.waliHp, r.alamat, r.targetJuz, r.statusKeluarga || 'Lengkap', r.statusEkonomi || 'Mampu', r.keterangan, r.keteranganTanggal, r.keteranganCatatan]);
 }
 function santriExportSlug(txt) {
   return String(txt || 'data').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'data';
@@ -4575,7 +4583,7 @@ function unduhSantriExcel(opts) {
   const { rows, label } = kumpulanSantriExport(o);
   if (!rows.length) { toast('Tidak ada data santri pada pilihan tersebut.', 'warn'); return; }
   const headers = santriExportHeaders();
-  const widths = [5, 24, 10, 26, 5, 24, 8, 10, 22, 22, 22, 10, 15, 34, 8, 12, 14, 26];
+  const widths = [5, 24, 10, 26, 5, 24, 8, 10, 22, 22, 22, 10, 15, 34, 8, 14, 14, 12, 14, 26];
   downloadXLSX(`data-santri-${santriExportSlug(label)}-${todayISO()}.xlsx`, 'Data Santri', headers, santriExportMatrix(rows), widths, []);
   toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke Excel (.xlsx).`);
 }
@@ -4622,7 +4630,7 @@ async function unduhSantriPdf(opts) {
     const cols = [
       ['No', 7, 'no'], ['NIS', 15, 'nis'], ['Nama Santri', 38, 'nama'], ['JK', 7, 'jk'], ['Tempat, Tgl Lahir', 28, 'ttl'],
       ['Kelas', 12, 'kelas'], ['Level', 13, 'level'], ['Halaqah', 25, 'halaqah'], ['Pembimbing', 24, 'pembimbing'],
-      ['Wali Santri', 26, 'wali'], ['No HP Wali', 21, 'waliHp'], ['Alamat', 33, 'alamat'], ['Target', 10, 'targetJuz'], ['Status', 16, 'keterangan']
+      ['Wali Santri', 22, 'wali'], ['No HP Wali', 19, 'waliHp'], ['Alamat', 27, 'alamat'], ['Target', 9, 'targetJuz'], ['Kel.', 15, 'statusKeluarga'], ['Eko.', 12, 'statusEkonomi'], ['Status', 15, 'keterangan']
     ];
     const colX = [];
     let x = margin;
@@ -4704,7 +4712,7 @@ function openUnduhSantriModal() {
         <div class="field-hint">Tampilan saat ini mengikuti filter halaqah, status, dan pencarian yang aktif di halaman Data Santri.</div></div>
       <div class="full"><label class="label" for="unduhSantriStatus">Status / Keterangan Santri</label>
         <select class="select" id="unduhSantriStatus">
-          ${['Aktif','Lulus','Keluar','Pindah','Semua'].map(k => `<option value="${k}"${curStatus === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}
+          ${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].map(k => `<option value="${k}"${curStatus === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}
         </select></div>
       <div class="full">
         <div class="form-note">${icon('download', 15)}<div>Tombol di bawah mengunduh <b>Excel (.xlsx)</b>. Untuk <b>PDF</b>, gunakan tombol di bawah ini.</div></div>
@@ -4744,7 +4752,7 @@ PAGES.santri = {
               <option value="">Semua Halaqah</option>${halaqahOpts}
             </select>
             <select class="select" id="santriStatusFilter" onchange="onSantriStatusFilter(this.value)" aria-label="Filter keterangan santri" style="max-width:170px">
-              ${['Aktif','Lulus','Keluar','Pindah','Semua'].map(k => `<option value="${k}"${(ui.santriStatus || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}
+              ${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].map(k => `<option value="${k}"${(ui.santriStatus || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}
             </select>
             <span class="result-count" id="santriCount">${filteredSantri().length} dari ${state.santri.length} santri</span>
           </div>
@@ -4768,7 +4776,7 @@ function syncSantriLevelFromHalaqah(halaqahId) {
   if (h) sel.value = normalizeLevel(h.level || h.tingkat);
 }
 function toggleKeteranganFields(value) {
-  const ket = ['Aktif','Lulus','Keluar','Pindah'].includes(value) ? value : 'Aktif';
+  const ket = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].includes(value) ? value : 'Aktif';
   const hint = document.getElementById('sanKeteranganHint');
   if (hint) hint.textContent = ket === 'Aktif' ? 'Santri aktif tampil di semua modul.' : `Santri akan masuk ke menu Alumni & Santri Nonaktif sebagai ${ket}.`;
 }
@@ -4778,7 +4786,7 @@ function openSantriModal(id) {
   const existing = id ? getSantri(id) : null;
   const scopedHalDefault = guruScopedHalaqah();
   const defaultHal = scopedHalDefault[0] || null;
-  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: defaultHal ? defaultHal.id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1, keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: defaultHal ? normalizeLevel(defaultHal.level || defaultHal.tingkat) : 'Level 1' };
+  const s = existing || { nis: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '', kelas: '', halaqahId: defaultHal ? defaultHal.id : '', waliId: state.wali[0] ? state.wali[0].id : '__new__', alamat: '', targetJuz: 1, keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: defaultHal ? normalizeLevel(defaultHal.level || defaultHal.tingkat) : 'Level 1', statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' };
   const waliValue = existing ? existing.waliId : (state.wali[0] ? state.wali[0].id : '__new__');
   const isNewWali = waliValue === '__new__';
   const waliOpts = state.wali.map(w => `<option value="${w.id}"${w.id === waliValue ? ' selected' : ''}>${esc(w.nama)} (${esc(w.hubungan)})</option>`).join('') + `<option value="__new__"${isNewWali ? ' selected' : ''}>+ Tambah wali baru...</option>`;
@@ -4799,10 +4807,12 @@ function openSantriModal(id) {
       <div><label class="label" for="sanTanggalLahir">Tanggal Lahir</label><input class="input" id="sanTanggalLahir" name="tanggalLahir" type="date" value="${esc(s.tanggalLahir || '')}"></div>
       <div class="full"><label class="label" for="sanAlamat">Alamat</label><input class="input" id="sanAlamat" name="alamat" type="text" maxlength="160" value="${esc(s.alamat || '')}" placeholder="Alamat tempat tinggal santri"></div>
       <div><label class="label" for="sanKeterangan">Keterangan / Status <span class="req">*</span></label><select class="select" id="sanKeterangan" name="keterangan" required onchange="toggleKeteranganFields(this.value)">
-        ${['Aktif','Lulus','Keluar','Pindah'].map(k => `<option value="${k}"${(s.keterangan || 'Aktif') === k ? ' selected' : ''}>${k}</option>`).join('')}
+        ${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].map(k => `<option value="${k}"${(s.keterangan || 'Aktif') === k ? ' selected' : ''}>${k}</option>`).join('')}
       </select><div class="field-hint">Santri berstatus Lulus/Keluar/Pindah tidak tampil di daftar santri aktif dan modul input harian; masuk ke menu Alumni &amp; Santri Nonaktif.</div></div>
       <div><label class="label" for="sanKeteranganTanggal">Tanggal Keterangan</label><input class="input" id="sanKeteranganTanggal" name="keteranganTanggal" type="date" value="${esc(s.keteranganTanggal || '')}"><div class="field-hint">Opsional, mis. tanggal lulus/keluar/pindah.</div></div>
       <div class="full"><label class="label" for="sanKeteranganCatatan">Catatan Keterangan</label><input class="input" id="sanKeteranganCatatan" name="keteranganCatatan" type="text" maxlength="160" value="${esc(s.keteranganCatatan || '')}" placeholder="Opsional, mis. alasan pindah/keluar atau tahun lulus"></div>
+      <div><label class="label" for="sanStatusKeluarga">Status Keluarga <span class="req">*</span></label><select class="select" id="sanStatusKeluarga" name="statusKeluarga" required>${['Yatim','Piatu','Yatim Piatu','Lengkap'].map(k => `<option value="${k}"${(s.statusKeluarga || 'Lengkap') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label" for="sanStatusEkonomi">Status Ekonomi <span class="req">*</span></label><select class="select" id="sanStatusEkonomi" name="statusEkonomi" required>${['Dhuafa','Mampu'].map(k => `<option value="${k}"${(s.statusEkonomi || 'Mampu') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div class="full"><label class="label" for="sanWali">Wali Santri <span class="req">*</span></label><select class="select" id="sanWali" name="waliId" required onchange="toggleNewWali(this.value)">${waliOpts}</select></div>
       <div class="full" id="newWaliFields" ${isNewWali ? '' : 'hidden'} style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f5faf7">
         <div class="form-section-title" style="margin-bottom:9px">Data Wali Baru</div>
@@ -4833,7 +4843,7 @@ function openSantriModal(id) {
       } else if (!getWali(waliId)) {
         throw new Error('Pilih wali santri yang tersedia atau tambahkan wali baru.');
       }
-      const keterangan = ['Aktif','Lulus','Keluar','Pindah'].includes(String(fd.get('keterangan') || '')) ? String(fd.get('keterangan')) : 'Aktif';
+      const keterangan = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].includes(String(fd.get('keterangan') || '')) ? String(fd.get('keterangan')) : 'Aktif';
       const keteranganTanggal = String(fd.get('keteranganTanggal') || '').trim();
       const keteranganCatatan = String(fd.get('keteranganCatatan') || '').trim();
       const data = {
@@ -4841,7 +4851,9 @@ function openSantriModal(id) {
         tanggalLahir: String(fd.get('tanggalLahir') || '').trim(), kelas, halaqahId, waliId,
         alamat: String(fd.get('alamat') || '').trim(), targetJuz,
         keterangan, keteranganTanggal, keteranganCatatan, aktif: keterangan === 'Aktif',
-        level: normalizeLevel(fd.get('level') || (getHalaqah(halaqahId) ? (getHalaqah(halaqahId).level || getHalaqah(halaqahId).tingkat) : 'Level 1'))
+        level: normalizeLevel(fd.get('level') || (getHalaqah(halaqahId) ? (getHalaqah(halaqahId).level || getHalaqah(halaqahId).tingkat) : 'Level 1')),
+        statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(String(fd.get('statusKeluarga') || '')) ? String(fd.get('statusKeluarga')) : 'Lengkap',
+        statusEkonomi: ['Dhuafa','Mampu'].includes(String(fd.get('statusEkonomi') || '')) ? String(fd.get('statusEkonomi')) : 'Mampu'
       };
       const prevKet = existing ? (existing.keterangan || 'Aktif') : null;
       const prevLevel = existing ? normalizeLevel(existing.level) : null;
@@ -7566,10 +7578,10 @@ PAGES.penilaian = {
 const IMPORT_TEMPLATES = {
   santri: {
     file: 'template-data-santri.xlsx',
-    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Level'],
+    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Level', 'Status Keluarga', 'Status Ekonomi'],
     rows: [
-      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif', 'Level 1'],
-      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif', 'Level 2']
+      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif', 'Level 1', 'Lengkap', 'Mampu'],
+      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif', 'Level 2', 'Yatim', 'Dhuafa']
     ]
   },
   pengajar: {
@@ -8038,7 +8050,7 @@ const importState = {
 
 /* ---------- Template & ekspor ---------- */
 const XLSX_WIDTHS = {
-  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12, 12],
+  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12, 12, 14, 14],
   pengajar: [20, 28, 12, 16, 24, 16, 28],
   wali: [22, 16, 28, 12, 28, 12, 36]
 };
@@ -8046,7 +8058,7 @@ function barisDataSantriExcel() {
   return state.santri.map(s => {
     const h = getHalaqah(s.halaqahId);
     const w = getWali(s.waliId);
-    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif', s.level || 'Level 1'];
+    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif', s.level || 'Level 1', s.statusKeluarga || 'Lengkap', s.statusEkonomi || 'Mampu'];
   });
 }
 function barisDataPengajarExcel() {
@@ -8206,8 +8218,10 @@ function buildSantriPreview(rows, mode) {
         nis, nama, jenisKelamin: jk || 'L', tempatLahir: String(r.tempatLahir || '').trim(),
         tanggalLahir: normalizeTanggal(r.tanggalLahir), kelas, halaqahName, waliName, waliHp,
         alamat: String(r.alamat || '').trim(), targetJuz: Number.isInteger(target) && target >= 1 && target <= 30 ? target : 1,
-        keterangan: (() => { const v = String(r.keterangan || '').trim().toLowerCase(); if (v === 'lulus') return 'Lulus'; if (v === 'keluar' || v === 'nonaktif') return 'Keluar'; if (v === 'pindah') return 'Pindah'; return 'Aktif'; })(),
-        level: r.level ? normalizeLevel(r.level) : ''
+        keterangan: (() => { const v = String(r.keterangan || '').trim().toLowerCase(); if (v === 'lulus') return 'Lulus'; if (v === 'keluar' || v === 'nonaktif') return 'Keluar'; if (v === 'pindah') return 'Pindah'; if (v === 'dikeluarkan') return 'Dikeluarkan'; return 'Aktif'; })(),
+        level: r.level ? normalizeLevel(r.level) : '',
+        statusKeluarga: (() => { const v = String(r.statusKeluarga || '').trim().toLowerCase().replace(/[^a-z]/g, ''); if (v === 'yatimpiatu' || v === 'yatimpiyatu') return 'Yatim Piatu'; if (v === 'yatim') return 'Yatim'; if (v === 'piatu') return 'Piatu'; return 'Lengkap'; })(),
+        statusEkonomi: (() => { const v = String(r.statusEkonomi || '').trim().toLowerCase(); if (v === 'dhuafa' || v === 'tidak mampu') return 'Dhuafa'; return 'Mampu'; })()
       }
     });
   });
@@ -8271,7 +8285,9 @@ function rowsFromSantriCSV(parsed) {
     alamat: colIndex(map, ['Alamat', 'Alamat Santri']),
     targetJuz: colIndex(map, ['Target Juz', 'Target', 'Target Hafalan']),
     keterangan: colIndex(map, ['Keterangan', 'Status Santri', 'Status']),
-    level: colIndex(map, ['Level', 'Jenjang', 'Level Santri'])
+    level: colIndex(map, ['Level', 'Jenjang', 'Level Santri']),
+    statusKeluarga: colIndex(map, ['Status Keluarga', 'Keluarga']),
+    statusEkonomi: colIndex(map, ['Status Ekonomi', 'Ekonomi'])
   };
   if (idx.nis < 0 || idx.nama < 0) return { header, rows: [], missingRequired: true };
   const rows = parsed.slice(1).map(r => ({
@@ -8279,7 +8295,8 @@ function rowsFromSantriCSV(parsed) {
     tempatLahir: cell(r, idx.tempatLahir), tanggalLahir: cell(r, idx.tanggalLahir),
     kelas: cell(r, idx.kelas), halaqah: cell(r, idx.halaqah), waliNama: cell(r, idx.waliNama),
     waliHp: cell(r, idx.waliHp), alamat: cell(r, idx.alamat), targetJuz: cell(r, idx.targetJuz),
-    keterangan: cell(r, idx.keterangan), level: cell(r, idx.level)
+    keterangan: cell(r, idx.keterangan), level: cell(r, idx.level),
+    statusKeluarga: cell(r, idx.statusKeluarga), statusEkonomi: cell(r, idx.statusEkonomi)
   }));
   return { header, rows };
 }
@@ -8487,12 +8504,14 @@ function confirmImportSantri() {
     const h = resolveImportHalaqah(d.halaqahName, d.kelas, result.halaqahBaru);
     const w = resolveImportWali(d.waliName, d.waliHp, d.alamat, result.waliBaru);
     const kelas = d.kelas || h.tingkat || '—';
-    const ketImport = ['Aktif','Lulus','Keluar','Pindah'].includes(d.keterangan) ? d.keterangan : 'Aktif';
+    const ketImport = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].includes(d.keterangan) ? d.keterangan : 'Aktif';
     const payload = {
       nis: d.nis, nama: d.nama, jenisKelamin: d.jenisKelamin, tempatLahir: d.tempatLahir,
       tanggalLahir: d.tanggalLahir, kelas, halaqahId: h.id, waliId: w.id, alamat: d.alamat, targetJuz: d.targetJuz,
       keterangan: ketImport, aktif: ketImport === 'Aktif',
-      level: d.level ? normalizeLevel(d.level) : normalizeLevel(h.level || h.tingkat)
+      level: d.level ? normalizeLevel(d.level) : normalizeLevel(h.level || h.tingkat),
+      statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(d.statusKeluarga) ? d.statusKeluarga : 'Lengkap',
+      statusEkonomi: ['Dhuafa','Mampu'].includes(d.statusEkonomi) ? d.statusEkonomi : 'Mampu'
     };
     if (existing) {
       if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
@@ -13175,7 +13194,7 @@ function rekapSetTanggal(which, value) {
 function rekapSetHalaqah(value) { ui.rekapHalaqah = String(value || ''); renderApp(); }
 function rekapSetSearch(value) { ui.rekapSearch = String(value || ''); renderApp(); }
 function rekapSetAktif(checked) { ui.rekapAktif = !!checked; renderApp(); }
-function rekapSetKeterangan(value) { ui.rekapKeterangan = ['Aktif','Lulus','Keluar','Pindah','Semua'].includes(value) ? value : 'Aktif'; renderApp(); }
+function rekapSetKeterangan(value) { ui.rekapKeterangan = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(value) ? value : 'Aktif'; renderApp(); }
 
 /* Bobot akademik: proporsi bobot komponen penilaian cabang (jika ada), total 90%;
    kehadiran 10%. Jika komponen kosong, dipakai default Setoran 40, Murojaah 20, Tasmi 20, Tilawah 10. */
@@ -13657,7 +13676,7 @@ PAGES.rekap_santri = {
             <div><label class="label" for="rekapAkhir">Tanggal Akhir</label><input class="input" id="rekapAkhir" type="date" value="${esc(info.r.end)}" onchange="rekapSetTanggal('end', this.value)"></div>
             <div style="min-width:190px"><label class="label" for="rekapHalaqah">Filter Halaqah</label><select class="select" id="rekapHalaqah" onchange="rekapSetHalaqah(this.value)">${rekapHalaqahOptions(ui.rekapHalaqah)}</select></div>
             <div style="min-width:200px"><label class="label" for="rekapSearch">Cari Nama / NIS</label><input class="input" id="rekapSearch" type="search" value="${esc(ui.rekapSearch || '')}" placeholder="Ketik nama atau NIS" onchange="rekapSetSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rekapSetSearch(this.value);}"></div>
-            <div style="min-width:150px"><label class="label" for="rekapKeterangan">Status Santri</label><select class="select" id="rekapKeterangan" onchange="rekapSetKeterangan(this.value)">${['Aktif','Lulus','Keluar','Pindah','Semua'].map(k => `<option value="${k}"${(ui.rekapKeterangan || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}</select></div>
+            <div style="min-width:150px"><label class="label" for="rekapKeterangan">Status Santri</label><select class="select" id="rekapKeterangan" onchange="rekapSetKeterangan(this.value)">${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].map(k => `<option value="${k}"${(ui.rekapKeterangan || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}</select></div>
             <label style="display:flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;white-space:nowrap"><input type="checkbox" ${ui.rekapAktif ? 'checked' : ''} onchange="rekapSetAktif(this.checked)"> Hanya santri aktif</label>
           </div>
           <div class="field-hint">Rentang terbaca: <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b> (${esc(info.h)}) · ${rows.length} santri ditampilkan. ${readOnly ? 'Mode baca-saja untuk Wakif.' : (isGuruScopedSession() ? 'Data dibatasi pada halaqah yang Anda bimbing.' : '')}</div>
@@ -13700,12 +13719,12 @@ function santriKeteranganOf(s) {
   if (!s) return 'Aktif';
   const raw = String(s.keterangan || '').trim();
   const norm = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
-  if (['Aktif','Lulus','Keluar','Pindah'].includes(norm)) return norm;
-  if (['Lulus','Keluar','Pindah'].includes(raw)) return raw;
+  if (['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].includes(norm)) return norm;
+  if (['Lulus','Keluar','Pindah','Dikeluarkan'].includes(raw)) return raw;
   return isSantriAktif(s) ? 'Aktif' : 'Keluar';
 }
 function alumniFilterRows() {
-  const tab = ['Lulus','Keluar','Pindah','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
+  const tab = ['Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
   let q = String(ui.alumniSearch || '').trim().toLowerCase();
   const halIds = new Set(guruScopedHalaqah().map(h => h.id));
   if (ui.alumniHalaqah && !halIds.has(ui.alumniHalaqah)) ui.alumniHalaqah = '';
@@ -13732,7 +13751,7 @@ function alumniFilterRows() {
   return list.sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || '')));
 }
 function onAlumniTabChange(tab) {
-  ui.alumniTab = ['Lulus','Keluar','Pindah','Semua'].includes(tab) ? tab : 'Lulus';
+  ui.alumniTab = ['Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(tab) ? tab : 'Lulus';
   renderApp();
 }
 function onAlumniSearch(value) { ui.alumniSearch = String(value || ''); renderApp(); }
@@ -13760,7 +13779,7 @@ function aktifkanKembaliSantri(id) {
 }
 PAGES.alumni = {
   render() {
-    const tab = ['Lulus','Keluar','Pindah','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
+    const tab = ['Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(ui.alumniTab) ? ui.alumniTab : 'Lulus';
     const rows = alumniFilterRows();
     const allNonaktif = scopedSantriSemua().filter(s => !isSantriAktif(s));
     const countBy = (k) => allNonaktif.filter(s => santriKeteranganOf(s) === k).length;
@@ -13786,7 +13805,7 @@ PAGES.alumni = {
         </div></td>
       </tr>`;
     }).join('') : '';
-    const tabs = [['Lulus', `Alumni Lulus (${countBy('Lulus')})`], ['Keluar', `Keluar (${countBy('Keluar')})`], ['Pindah', `Pindah (${countBy('Pindah')})`], ['Semua', `Semua Nonaktif (${allNonaktif.length})`]];
+    const tabs = [['Lulus', `Alumni Lulus (${countBy('Lulus')})`], ['Keluar', `Keluar (${countBy('Keluar')})`], ['Pindah', `Pindah (${countBy('Pindah')})`], ['Dikeluarkan', `Dikeluarkan (${countBy('Dikeluarkan')})`], ['Semua', `Semua Nonaktif (${allNonaktif.length})`]];
     const curBranch = getActiveBranch();
     const allMode = isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID);
     const branchNote = (isPusatSession() && !allMode)
@@ -14196,6 +14215,86 @@ function levelSemuaCabangTableHTML() {
     </div>
   </section>`;
 }
+/* ---------- Ringkasan Demografis Santri (Dashboard) ---------- */
+function demoHitungSantri(santriList) {
+  const out = {
+    yatim: 0, piatu: 0, yatimPiatu: 0, lengkap: 0, dhuafa: 0, mampu: 0, ikhwan: 0, akhwat: 0,
+    aktif: 0, lulus: 0, pindah: 0, keluar: 0, dikeluarkan: 0, totalAktif: 0
+  };
+  (santriList || []).forEach(s => {
+    if (!s) return;
+    const ket = (typeof santriKeteranganOf === 'function') ? santriKeteranganOf(s) : (s.keterangan || 'Aktif');
+    if (ket === 'Aktif') out.aktif++;
+    else if (ket === 'Lulus') out.lulus++;
+    else if (ket === 'Pindah') out.pindah++;
+    else if (ket === 'Keluar') out.keluar++;
+    else if (ket === 'Dikeluarkan') out.dikeluarkan++;
+    if (ket !== 'Aktif') return;
+    const sk = ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.statusKeluarga) ? s.statusKeluarga : 'Lengkap';
+    if (sk === 'Yatim') out.yatim++; else if (sk === 'Piatu') out.piatu++; else if (sk === 'Yatim Piatu') out.yatimPiatu++; else out.lengkap++;
+    const se = ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu';
+    if (se === 'Dhuafa') out.dhuafa++; else out.mampu++;
+    if (s.jenisKelamin === 'P') out.akhwat++; else out.ikhwan++;
+    out.totalAktif++;
+  });
+  return out;
+}
+function demoBarisHTML(label, val, isTotal) {
+  if (isTotal) return `<tr style="background:#fff8d6;font-weight:800"><td>${esc(label)}</td><td style="text-align:right;font-weight:800">${val}</td></tr>`;
+  return `<tr><td>${esc(label)}</td><td style="text-align:right"><b>${val}</b></td></tr>`;
+}
+function demoGrupTableHTML(title, rows) {
+  return `<div style="min-width:200px;flex:1">
+    <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;color:#0b3d2e">${esc(title)}</div>
+    <table class="table compact" style="margin:0;font-size:12px"><tbody>${rows}</tbody></table>
+  </div>`;
+}
+function dashboardDemografiHTML() {
+  const isGuru = isGuruSession();
+  const isPusat = isPusatSession();
+  let santriList;
+  if (isGuru) santriList = scopedSantriSemua().filter(isSantriAktif);
+  else santriList = (state.santri || []);
+  const d = demoHitungSantri(santriList);
+  const scopeLabel = isGuru ? 'halaqah yang Anda bimbing' : (isAllBranchMode() ? 'semua cabang (konsolidasi)' : (isPusat ? 'seluruh cabang' : 'cabang aktif'));
+  const table = demoGrupTableHTML('Status Keluarga', [
+    demoBarisHTML('Yatim', d.yatim), demoBarisHTML('Piatu', d.piatu), demoBarisHTML('Yatim Piatu', d.yatimPiatu), demoBarisHTML('Lengkap', d.lengkap), demoBarisHTML('Jumlah', d.totalAktif, true)
+  ].join('')) + demoGrupTableHTML('Status Ekonomi', [
+    demoBarisHTML('Dhuafa', d.dhuafa), demoBarisHTML('Mampu', d.mampu), demoBarisHTML('Jumlah', d.totalAktif, true)
+  ].join('')) + demoGrupTableHTML('Jumlah Santri', [
+    demoBarisHTML('Ikhwan (Laki-laki)', d.ikhwan), demoBarisHTML('Akhwat (Perempuan)', d.akhwat), demoBarisHTML('Jumlah', d.totalAktif, true)
+  ].join('')) + demoGrupTableHTML('Keterangan Lainnya', [
+    demoBarisHTML('Aktif', d.aktif), demoBarisHTML('Lulus', d.lulus), demoBarisHTML('Pindah', d.pindah), demoBarisHTML('Keluar', d.keluar), demoBarisHTML('Dikeluarkan', d.dikeluarkan)
+  ].join(''));
+
+  let pusatTable = '';
+  if (isPusat) {
+    const branches = (db && Array.isArray(db.branches)) ? db.branches : [];
+    const per = branches.map(b => ({ b, d: demoHitungSantri((b.data && b.data.santri) || []) }));
+    const tot = per.reduce((acc, r) => {
+      ['yatim','piatu','yatimPiatu','lengkap','dhuafa','mampu','ikhwan','akhwat','totalAktif'].forEach(k => { acc[k] += r.d[k]; });
+      return acc;
+    }, { yatim: 0, piatu: 0, yatimPiatu: 0, lengkap: 0, dhuafa: 0, mampu: 0, ikhwan: 0, akhwat: 0, totalAktif: 0 });
+    pusatTable = `<div class="table-wrap" style="margin-top:12px"><table class="table compact" style="min-width:720px">
+      <thead><tr><th>Cabang</th><th class="num">Yatim</th><th class="num">Piatu</th><th class="num">Yatim Piatu</th><th class="num">Lengkap</th><th class="num">Dhuafa</th><th class="num">Mampu</th><th class="num">Ikhwan</th><th class="num">Akhwat</th><th class="num">Total Aktif</th></tr></thead>
+      <tbody>${per.map(r => `<tr>
+        <td><b>${esc(r.b.nama)}</b><span class="sub">${esc(r.b.kode || '')}</span></td>
+        <td class="num">${r.d.yatim}</td><td class="num">${r.d.piatu}</td><td class="num">${r.d.yatimPiatu}</td><td class="num">${r.d.lengkap}</td>
+        <td class="num">${r.d.dhuafa}</td><td class="num">${r.d.mampu}</td><td class="num">${r.d.ikhwan}</td><td class="num">${r.d.akhwat}</td><td class="num"><b>${r.d.totalAktif}</b></td>
+      </tr>`).join('')}</tbody>
+      <tfoot><tr class="keu-total-row"><td>TOTAL</td><td class="num">${tot.yatim}</td><td class="num">${tot.piatu}</td><td class="num">${tot.yatimPiatu}</td><td class="num">${tot.lengkap}</td><td class="num">${tot.dhuafa}</td><td class="num">${tot.mampu}</td><td class="num">${tot.ikhwan}</td><td class="num">${tot.akhwat}</td><td class="num">${tot.totalAktif}</td></tr></tfoot>
+    </table></div>`;
+  }
+
+  return `<section class="card" style="margin-top:16px">
+    <div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Demografi Santri</h3><p class="card-sub">Ringkasan Status Keluarga, Status Ekonomi, Jumlah Santri (Ikhwan/Akhwat), dan Keterangan Lainnya — ${esc(scopeLabel)}. Status keluarga/ekonomi dan Ikhwan/Akhwat dihitung dari santri <b>aktif</b>; Keterangan Lainnya dihitung dari seluruh santri (termasuk nonaktif).</p></div></div>
+    <div class="card-body">
+      <div style="display:flex;flex-wrap:wrap;gap:18px">${table}</div>
+      ${pusatTable}
+    </div>
+  </section>`;
+}
+
 function dashboardLevelRekapHTML() {
   const isPusat = isPusatSession();
   const isGuru = isGuruSession();
@@ -17166,7 +17265,9 @@ function mapRowsToState(branchRow, rows, adminRow) {
     keterangan: santriKeteranganOf({ keterangan: s.keterangan, aktif: s.aktif }),
     keteranganTanggal: s.keterangan_tanggal || '',
     keteranganCatatan: s.keterangan_catatan || '',
-    level: normalizeLevel(s.level)
+    level: normalizeLevel(s.level),
+    statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.status_keluarga) ? s.status_keluarga : 'Lengkap',
+    statusEkonomi: ['Dhuafa','Mampu'].includes(s.status_ekonomi) ? s.status_ekonomi : 'Mampu'
   }));
   const setoran = (rows.setoran || []).map(r => {
     const parsed = parseAyatRange(r.ayat);
@@ -17346,10 +17447,12 @@ function buildRowsForBranch(branch) {
     tempat_lahir: s.tempatLahir || '', tanggal_lahir: cloudDateOrNull(s.tanggalLahir), kelas: s.kelas || '',
     halaqah_id: s.halaqahId || null, wali_id: s.waliId || null, target_juz: Number(s.targetJuz) || 1,
     alamat: s.alamat || '', aktif: s.aktif !== false,
-    keterangan: (['Aktif','Lulus','Keluar','Pindah'].includes(s.keterangan) ? s.keterangan : 'Aktif'),
+    keterangan: (['Aktif','Lulus','Keluar','Pindah','Dikeluarkan'].includes(s.keterangan) ? s.keterangan : 'Aktif'),
     keterangan_tanggal: cloudDateOrNull(s.keteranganTanggal),
     keterangan_catatan: s.keteranganCatatan || '',
-    level: normalizeLevel(s.level)
+    level: normalizeLevel(s.level),
+    status_keluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.statusKeluarga) ? s.statusKeluarga : 'Lengkap',
+    status_ekonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu'
   }));
   rows.hak_akses = (data.hakAkses || []).map(r => ({
     id: r.id || `${r.role}:${r.modul}`,

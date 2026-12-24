@@ -27991,26 +27991,35 @@ function ppDataAspekScores(data, santriId, periode) {
   return { quran: q ? ppQuranAvg(q) : 0, quranRow: q, pengetahuan: pen.score, pengetahuanSource: pen.source, karakter: k ? ppKarakterAvg(k) : 0, karakterRow: k, sosial: s ? ppSosialAvg(s) : 0, potensi: s ? ppPotensiAvg(s) : 0, sosialRow: s };
 }
 function ppRekapFilter() {
-  if (!ui.ppRekapFilter) ui.ppRekapFilter = { cakupan: 'cabang', halaqah: '', kelas: '', santri: '', periode: '' };
+  if (!ui.ppRekapFilter) ui.ppRekapFilter = { cakupan: 'cabang', cabang: '', halaqah: '', kelas: '', santri: '', periode: '' };
+  if (ui.ppRekapFilter.cabang === undefined) ui.ppRekapFilter.cabang = '';
   return ui.ppRekapFilter;
+}
+function ppRekapBranchList() {
+  const f = ppRekapFilter();
+  if (isPusatSession() && db && Array.isArray(db.branches) && db.branches.length) {
+    if (f.cabang) {
+      const b = db.branches.find(x => x.id === f.cabang);
+      return b ? [b] : [];
+    }
+    if (f.cakupan === 'semua_cabang') return db.branches.slice();
+    const act = getActiveBranch();
+    return act ? [act] : db.branches.slice();
+  }
+  const b = getActiveBranch();
+  return b ? [b] : [];
 }
 function ppRekapEntries() {
   const f = ppRekapFilter();
   const entries = [];
-  if (f.cakupan === 'semua_cabang' && isPusatSession() && db && Array.isArray(db.branches)) {
-    db.branches.forEach(b => {
-      const d = b.data || {};
-      (d.santri || []).forEach(s => entries.push({ santri: s, branchId: b.id, branchNama: b.nama, data: d }));
-    });
-  } else {
-    const b = getActiveBranch();
-    const d = state || {};
+  ppRekapBranchList().forEach(b => {
+    const d = b.data || {};
     let list = (d.santri || []).slice();
     if (f.cakupan === 'halaqah' && f.halaqah) list = list.filter(s => s.halaqahId === f.halaqah);
     else if (f.cakupan === 'kelas' && f.kelas) list = list.filter(s => String(s.kelas || '') === f.kelas);
     else if (f.cakupan === 'santri' && f.santri) list = list.filter(s => s.id === f.santri);
-    list.forEach(s => entries.push({ santri: s, branchId: b ? b.id : '', branchNama: b ? b.nama : '—', data: d }));
-  }
+    list.forEach(s => entries.push({ santri: s, branchId: b.id, branchNama: b.nama, data: d }));
+  });
   return entries.map(e => {
     const sc = ppDataAspekScores(e.data, e.santri.id, f.periode);
     return { ...e, sc, comp: ppComposite(sc) };
@@ -28018,10 +28027,12 @@ function ppRekapEntries() {
 }
 function ppRekapCakupanLabel() {
   const f = ppRekapFilter();
-  if (f.cakupan === 'halaqah') return 'Halaqah ' + ppHalaqahName(f.halaqah);
-  if (f.cakupan === 'kelas') return 'Kelas ' + (f.kelas || '—');
-  if (f.cakupan === 'santri') return 'Santri ' + ppSantriName(f.santri);
-  if (f.cakupan === 'semua_cabang') return 'Semua Cabang';
+  const bl = ppRekapBranchList();
+  const cabLabel = bl.length > 1 ? 'Semua Cabang' : ('Cabang ' + ((bl[0] && bl[0].nama) || '—'));
+  if (f.cakupan === 'halaqah') return cabLabel + ' · Halaqah ' + ppHalaqahName(f.halaqah);
+  if (f.cakupan === 'kelas') return cabLabel + ' · Kelas ' + (f.kelas || '—');
+  if (f.cakupan === 'santri') return cabLabel + ' · Santri ' + ppSantriName(f.santri);
+  if (f.cakupan === 'semua_cabang') return cabLabel;
   return 'Cabang ' + ((getActiveBranch() || {}).nama || 'Aktif');
 }
 function ppRekapLaporanDocHtml(entries, meta, forPrint) {
@@ -28090,7 +28101,8 @@ function ppExportRekapLaporan(fmt) {
   const entries = ppRekapEntries();
   if (!entries.length) { toast('Tidak ada santri pada cakupan ini untuk diekspor.', 'warn'); return; }
   const f = ppRekapFilter();
-  const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: ppMeta().cabang, oleh: ppMeta().oleh };
+  const bl = ppRekapBranchList();
+  const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: bl.length > 1 ? 'Semua Cabang' : ((bl[0] && bl[0].nama) || ppMeta().cabang), oleh: ppMeta().oleh };
   const base = `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`;
   ppExportSave(base, fmt, (print) => ppRekapLaporanDocHtml(entries, meta, print));
 }
@@ -28100,8 +28112,12 @@ PAGES.pp_rekap = {
     const entries = ppRekapEntries();
     const avg = (k) => entries.length ? Math.round((entries.reduce((a, e) => a + (e.sc[k] || 0), 0) / entries.length) * 100) / 100 : 0;
     const avgComp = entries.length ? Math.round((entries.reduce((a, e) => a + e.comp, 0) / entries.length) * 100) / 100 : 0;
-    const kelasList = Array.from(new Set(ppSantriList().map(s => s.kelas).filter(Boolean)));
-    const cabangOpts = (db && db.branches || []).map(b => `<option value="${esc(b.id)}">${esc(b.nama)}</option>`).join('');
+    const _rbList = ppRekapBranchList();
+    const _rbData = _rbList.length === 1 ? (_rbList[0].data || {}) : null;
+    const kelasList = Array.from(new Set((_rbData ? (_rbData.santri || []) : []).map(s => s.kelas).filter(Boolean)));
+    const halaqahList = (_rbData ? (_rbData.halaqah || []) : []);
+    const santriList = (_rbData ? (_rbData.santri || []) : []);
+    const cabangOpts = (db && db.branches || []).map(b => `<option value="${esc(b.id)}"${f.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('');
     const cakupanOpts = [['cabang', 'Semua Santri (Cabang Aktif)'], ['halaqah', 'Per Halaqah'], ['kelas', 'Per Kelas'], ['santri', 'Santri Tertentu']];
     if (isPusatSession()) cakupanOpts.push(['semua_cabang', 'Semua Cabang']);
     const rows = entries.slice().sort((a, b) => String(a.santri.nama || '').localeCompare(String(b.santri.nama || ''))).map(e => `<tr>
@@ -28112,11 +28128,12 @@ PAGES.pp_rekap = {
     return `${pageHead('Rekap Laporan Pengembangan Santri', 'Rekap seluruh data Pengembangan Santri menjadi satu dokumen laporan (PDF, Word, Excel): ringkasan agregat, tabel 5 aspek per santri, dan rincian karakter, Al-Qur\'an, sosial, pengetahuan, pembinaan, prestasi, portofolio.', `<button type="button" class="btn primary" onclick="ppOpenRekapExportModal()">${icon('download', 15)} Unduh Laporan</button>`)}
       <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('filter', 17)} Cakupan Laporan</h3><p class="card-sub">Pilih cakupan santri yang akan direkap dalam satu dokumen.</p></div></div>
         <div class="card-body"><div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:0">
-          <div style="min-width:220px"><label class="label">Cakupan</label><select class="select" onchange="ui.ppRekapFilter.cakupan=this.value;renderApp()">${cakupanOpts.map(c => `<option value="${c[0]}"${f.cakupan === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
-          ${f.cakupan === 'halaqah' ? `<div style="min-width:180px"><label class="label">Halaqah</label><select class="select" onchange="ui.ppRekapFilter.halaqah=this.value;renderApp()"><option value="">— Pilih halaqah —</option>${(state.halaqah || []).map(h => `<option value="${esc(h.id)}"${f.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('')}</select></div>` : ''}
+          <div style="min-width:220px"><label class="label">Cakupan</label><select class="select" onchange="ui.ppRekapFilter.cakupan=this.value;ui.ppRekapFilter.halaqah='';ui.ppRekapFilter.kelas='';ui.ppRekapFilter.santri='';renderApp()">${cakupanOpts.map(c => `<option value="${c[0]}"${f.cakupan === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
+          ${isPusatSession() ? `<div style="min-width:220px"><label class="label">Pilih Cabang</label><select class="select" onchange="ui.ppRekapFilter.cabang=this.value;ui.ppRekapFilter.halaqah='';ui.ppRekapFilter.kelas='';ui.ppRekapFilter.santri='';renderApp()"><option value=""${!f.cabang ? ' selected' : ''}>— Semua Cabang —</option>${cabangOpts}</select></div>` : ''}
+          ${f.cakupan === 'halaqah' ? `<div style="min-width:180px"><label class="label">Halaqah</label><select class="select" onchange="ui.ppRekapFilter.halaqah=this.value;renderApp()"><option value="">— Pilih halaqah —</option>${halaqahList.map(h => `<option value="${esc(h.id)}"${f.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('')}</select></div>` : ''}
           ${f.cakupan === 'kelas' ? `<div style="min-width:160px"><label class="label">Kelas</label><select class="select" onchange="ui.ppRekapFilter.kelas=this.value;renderApp()"><option value="">— Pilih kelas —</option>${kelasList.map(k => `<option value="${esc(k)}"${f.kelas === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></div>` : ''}
-          ${f.cakupan === 'santri' ? `<div style="min-width:240px"><label class="label">Santri</label><select class="select" onchange="ui.ppRekapFilter.santri=this.value;renderApp()">${ppSantriOptions(f.santri, true)}</select></div>` : ''}
-          ${f.cakupan === 'semua_cabang' ? `<div style="min-width:180px"><label class="label">Info</label><div class="form-note" style="margin:0;padding:7px 9px">${icon('building', 14)}<div>Rekap gabungan ${(db && db.branches || []).length} cabang: ${esc(cabangOpts ? '' : '')}</div></div></div>` : ''}
+          ${f.cakupan === 'santri' ? `<div style="min-width:240px"><label class="label">Santri</label><select class="select" onchange="ui.ppRekapFilter.santri=this.value;renderApp()"><option value="">— Pilih santri —</option>${santriList.map(s => `<option value="${esc(s.id)}"${f.santri === s.id ? ' selected' : ''}>${esc(s.nama)}${s.kelas ? ' (' + esc(s.kelas) + ')' : ''}</option>`).join('')}</select></div>` : ''}
+          ${(_rbList.length > 1) ? `<div style="min-width:200px"><label class="label">Info</label><div class="form-note" style="margin:0;padding:7px 9px">${icon('building', 14)}<div>Rekap gabungan ${_rbList.length} cabang. Pilih cabang di atas untuk membatasi satu cabang saja.</div></div></div>` : ''}
           <div style="min-width:180px"><label class="label">Periode (opsional)</label><select class="select" onchange="ui.ppRekapFilter.periode=this.value;renderApp()"><option value="">Semua Periode</option>${ppPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
         </div></div></div>
       <section class="stats-grid">

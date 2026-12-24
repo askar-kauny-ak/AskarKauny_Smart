@@ -23368,14 +23368,232 @@ PAGES.mg_kompetensi = {
   }
 };
 
+/* ---------- Ekspor Jadwal Mengajar (PDF / Word / Excel) ---------- */
+let _mgJadwalExportGuru = '';
+function mgJadwalSlug(txt) {
+  return String(txt || 'Guru').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Guru';
+}
+function mgJadwalTahunAjaran() {
+  const l = (state && state.lembaga && state.lembaga[0]) || {};
+  const ta = String(l.tahunAjaran || ACADEMIC_YEAR || '');
+  const m = ta.match(/(\d{4})\s*[\/\-]\s*(\d{4})/);
+  if (m) return `${m[1]}-${m[2]}`;
+  return String(new Date().getFullYear());
+}
+function mgJadwalPeriodeLabel() {
+  const l = (state && state.lembaga && state.lembaga[0]) || {};
+  return String(l.tahunAjaran || ACADEMIC_YEAR || '—');
+}
+function mgJadwalVisibleList() { return mgFilterOwn(mgList('guruJadwal'), 'guruJadwal'); }
+function mgJadwalSort(list) {
+  return (list || []).slice().sort((a, b) => {
+    const da = MG_HARI.indexOf(a.hari), db = MG_HARI.indexOf(b.hari);
+    return (da - db) || String(a.jamMulai || '').localeCompare(String(b.jamMulai || '')) || String(a.id || '').localeCompare(String(b.id || ''));
+  });
+}
+function mgJadwalGuruOptions() {
+  const ids = new Set(mgJadwalVisibleList().map(j => j.pengajarId).filter(Boolean));
+  let list = (state.pengajar || []).filter(p => ids.has(p.id));
+  if (!list.length) list = (state.pengajar || []).filter(p => !mgIsGuruRole() || normId(p.id) === normId(mgMyPengajarId()));
+  return list.slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
+}
+function mgJadwalRowsForExport(pengajarId) {
+  let list = mgJadwalVisibleList();
+  if (pengajarId) list = list.filter(j => normId(j.pengajarId) === normId(pengajarId));
+  return mgJadwalSort(list);
+}
+function mgJadwalRekap(list) {
+  const arr = Array.isArray(list) ? list : [];
+  return {
+    total: arr.length,
+    aktif: arr.filter(x => x.aktif !== false).length,
+    totalJam: Math.round(arr.reduce((a, x) => a + (Number(x.jumlahJam) || 0), 0) * 100) / 100
+  };
+}
+function mgJadwalGuruGroups(pengajarId) {
+  if (pengajarId) {
+    return [{ id: pengajarId, nama: mgPengajarName(pengajarId), rows: mgJadwalRowsForExport(pengajarId) }];
+  }
+  const map = new Map();
+  mgJadwalRowsForExport('').forEach(j => {
+    const key = j.pengajarId || '';
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(j);
+  });
+  return Array.from(map.entries()).map(([id, rows]) => ({ id, nama: mgPengajarName(id), rows }))
+    .sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
+}
+function mgJadwalHalaqahKelas(x) {
+  const h = x.halaqahId ? mgHalaqahName(x.halaqahId) : '';
+  const parts = [];
+  if (h && h !== '—') parts.push(h);
+  if (x.kelas) parts.push('Kelas ' + x.kelas);
+  return parts.length ? parts.join(' · ') : '—';
+}
+function mgJadwalTableHtml(rows, includeGuru) {
+  const head = ['No'].concat(includeGuru ? ['Guru'] : [], ['Hari', 'Jam Mulai', 'Jam Selesai', 'Halaqah / Kelas', 'Jenis', 'Penugasan', 'Jam', 'Guru Pengganti', 'Status']);
+  const body = rows.length ? rows.map((x, i) => {
+    const cols = [i + 1].concat(includeGuru ? [mgPengajarName(x.pengajarId)] : [], [
+      x.hari || '—', x.jamMulai || '—', x.jamSelesai || '—', mgJadwalHalaqahKelas(x),
+      x.jenis || 'Reguler', x.penugasan || '—', (Number(x.jumlahJam) || 0) + ' jam',
+      x.guruPenggantiId ? mgPengajarName(x.guruPenggantiId) : '—', x.aktif !== false ? 'Aktif' : 'Nonaktif'
+    ]);
+    return `<tr>${cols.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${head.length}" style="text-align:center;font-style:italic">Belum ada jadwal mengajar.</td></tr>`;
+  return `<table border="1" cellpadding="4" cellspacing="0" class="mg-export-table">
+    <thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+function mgJadwalBodyHtml(groups, isAll, meta) {
+  const branch = getActiveBranch();
+  const grand = groups.reduce((acc, g) => {
+    const rk = mgJadwalRekap(g.rows);
+    acc.guru += 1; acc.total += rk.total; acc.aktif += rk.aktif; acc.totalJam += rk.totalJam;
+    return acc;
+  }, { guru: 0, total: 0, aktif: 0, totalJam: 0 });
+  let html = `<div class="mg-export-head">
+    <h1>${isAll ? 'JADWAL MENGAJAR SELURUH GURU' : 'JADWAL MENGAJAR GURU'}</h1>
+    <div class="mg-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(branch ? branch.nama : '—')}${branch && branch.kode ? ` (${esc(branch.kode)})` : ''}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="mg-export-meta">
+      <tr><td><b>Nama Guru</b></td><td>: ${esc(isAll ? `Semua Guru (${groups.length} guru)` : (groups[0] ? groups[0].nama : '—'))}</td>
+          <td><b>Periode</b></td><td>: ${esc(meta.periode)}</td></tr>
+      <tr><td><b>Cabang</b></td><td>: ${esc(branch ? branch.nama : '—')}</td>
+          <td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td></tr>
+      <tr><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td>
+          <td><b>Jumlah Jadwal</b></td><td>: ${isAll ? grand.total : (groups[0] ? groups[0].rows.length : 0)} jadwal</td></tr>
+    </table>
+  </div>`;
+  if (isAll) {
+    html += `<div class="mg-export-summary"><b>Ringkasan Keseluruhan:</b> ${grand.guru} guru · ${grand.total} jadwal (${grand.aktif} aktif) · total beban ${grand.totalJam} jam/minggu</div>`;
+  }
+  groups.forEach((g, gi) => {
+    const rk = mgJadwalRekap(g.rows);
+    if (gi > 0) html += `<div class="mg-pagebreak"></div>`;
+    html += `<div class="mg-export-section">
+      <h2>${isAll ? `${gi + 1}. ${esc(g.nama)}` : esc(g.nama)}</h2>
+      <table border="1" cellpadding="4" cellspacing="0" class="mg-export-rekap">
+        <tr><th>Total Beban</th><th>Jadwal Aktif</th><th>Total Jadwal</th></tr>
+        <tr><td>${rk.totalJam} jam/minggu</td><td>${rk.aktif} jadwal aktif</td><td>${rk.total} jadwal</td></tr>
+      </table>
+      ${mgJadwalTableHtml(g.rows, isAll)}
+    </div>`;
+  });
+  html += `<div class="mg-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}. Isi mengikuti cabang aktif dan filter guru yang berlaku.</div>`;
+  return html;
+}
+const MG_EXPORT_CSS = `
+  body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:18px;font-size:10pt}
+  h1{font-size:16pt;margin:0 0 3px;color:#0b3d2e;letter-spacing:.2px}
+  h2{font-size:12pt;margin:14px 0 6px;color:#0b3d2e;border-bottom:1.5px solid #15803d;padding-bottom:3px}
+  .mg-export-sub{font-size:10pt;color:#52665d;margin-bottom:8px}
+  .mg-export-meta{font-size:9.5pt;margin-bottom:10px;border-collapse:collapse}
+  .mg-export-meta td{padding:1px 8px 1px 0;vertical-align:top}
+  .mg-export-summary{background:#ecfdf5;border:1px solid #b9dcc8;padding:7px 9px;margin:8px 0 12px;font-size:9.5pt;border-radius:4px}
+  .mg-export-section{margin-bottom:16px}
+  .mg-export-rekap{border-collapse:collapse;margin-bottom:8px;font-size:9pt}
+  .mg-export-rekap th{background:#dcfce7;color:#0b3d2e;padding:4px 10px;border:1px solid #9fcbb3}
+  .mg-export-rekap td{padding:4px 10px;border:1px solid #9fcbb3}
+  .mg-export-table{width:100%;border-collapse:collapse;font-size:9pt}
+  .mg-export-table th{background:#15803d;color:#ffffff;border:1px solid #0f5132;padding:5px 6px;text-align:left;vertical-align:middle}
+  .mg-export-table td{border:1px solid #b9c8c0;padding:4px 6px;vertical-align:top}
+  .mg-export-table tr:nth-child(even) td{background:#f6fbf8}
+  .mg-export-foot{margin-top:14px;font-size:8.5pt;color:#64748b;border-top:1px solid #d7e3dc;padding-top:6px}
+  .mg-pagebreak{page-break-before:always}
+  @media print{
+    @page{size:A4 landscape;margin:11mm}
+    body{margin:0;font-size:9.5pt}
+    .mg-export-table{font-size:8.5pt}
+    .mg-export-table tr{page-break-inside:avoid}
+    h2{page-break-after:avoid}
+    .mg-export-section{page-break-inside:auto}
+  }
+`;
+function mgJadwalExportDocHtml(groups, isAll, meta, forPrint) {
+  const body = mgJadwalBodyHtml(groups, isAll, meta);
+  if (forPrint) {
+    return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(isAll ? 'Jadwal Semua Guru' : ('Jadwal ' + (groups[0] ? groups[0].nama : '')))}</title><style>${MG_EXPORT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  }
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Jadwal Mengajar</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${MG_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function mgJadwalPrintPDF(groups, isAll, meta) {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak/menyimpan PDF.', 'warn'); return false; }
+  w.document.open();
+  w.document.write(mgJadwalExportDocHtml(groups, isAll, meta, true));
+  w.document.close();
+  return true;
+}
+function mgJadwalExportMeta() {
+  return { periode: mgJadwalPeriodeLabel(), oleh: mgNamaPelaku() };
+}
+function mgJadwalExport(fmt, pengajarId) {
+  const pid = pengajarId || _mgJadwalExportGuru;
+  if (!pid) { toast('Pilih guru terlebih dahulu.', 'warn'); return; }
+  if (mgIsGuruRole() && normId(pid) !== normId(mgMyPengajarId())) { toast('Akses ditolak. Anda hanya dapat mengekspor jadwal sendiri.', 'error'); return; }
+  const groups = mgJadwalGuruGroups(pid);
+  if (!groups.length) { toast('Data guru tidak ditemukan.', 'error'); return; }
+  const meta = mgJadwalExportMeta();
+  const base = `Jadwal-${mgJadwalSlug(groups[0].nama)}-${mgJadwalTahunAjaran()}`;
+  const label = fmt === 'pdf' ? 'PDF' : fmt === 'word' ? 'Word (.doc)' : 'Excel (.xls)';
+  if (fmt === 'pdf') { if (mgJadwalPrintPDF(groups, false, meta)) toast(`Jendela cetak PDF jadwal ${groups[0].nama} dibuka. Pilih "Save as PDF".`); return; }
+  if (fmt === 'word') {
+    downloadBlob(base + '.doc', mgJadwalExportDocHtml(groups, false, meta, false), 'application/msword;charset=utf-8');
+  } else {
+    downloadBlob(base + '.xls', mgJadwalExportDocHtml(groups, false, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+  }
+  toast(`Jadwal ${groups[0].nama} berhasil diunduh (${label}).`);
+}
+function mgJadwalExportAll(fmt) {
+  const groups = mgJadwalGuruGroups('');
+  if (!groups.length) { toast('Belum ada jadwal mengajar untuk diekspor.', 'warn'); return; }
+  const meta = mgJadwalExportMeta();
+  const base = `Jadwal-Semua-Guru-${mgJadwalTahunAjaran()}`;
+  const label = fmt === 'pdf' ? 'PDF' : fmt === 'word' ? 'Word (.doc)' : 'Excel (.xls)';
+  if (fmt === 'pdf') { if (mgJadwalPrintPDF(groups, true, meta)) toast(`Jendela cetak PDF jadwal ${groups.length} guru dibuka. Pilih "Save as PDF".`); return; }
+  if (fmt === 'word') {
+    downloadBlob(base + '.doc', mgJadwalExportDocHtml(groups, true, meta, false), 'application/msword;charset=utf-8');
+  } else {
+    downloadBlob(base + '.xls', mgJadwalExportDocHtml(groups, true, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+  }
+  toast(`Jadwal ${groups.length} guru berhasil diunduh (${label}).`);
+}
+function mgJadwalSetExportGuru(val) {
+  _mgJadwalExportGuru = String(val || '');
+}
+function mgOpenJadwalExportModal(pengajarId) {
+  const rows = mgJadwalRowsForExport(pengajarId);
+  const rk = mgJadwalRekap(rows);
+  const nama = mgPengajarName(pengajarId);
+  openModal({
+    title: 'Ekspor Jadwal Mengajar',
+    subtitle: `${nama} · ${rk.totalJam} jam/minggu · ${rk.aktif} jadwal aktif`,
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan untuk jadwal <b>${esc(nama)}</b> (${rk.total} jadwal). PDF dibuka melalui jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="mgJadwalExport('pdf','${esc(pengajarId)}');closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="mgJadwalExport('word','${esc(pengajarId)}');closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="mgJadwalExport('excel','${esc(pengajarId)}');closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
 /* ---------- Halaman: Jadwal & Beban Mengajar ---------- */
 PAGES.mg_jadwal = {
   render() {
-    const list = mgFilterOwn(mgList('guruJadwal'), 'guruJadwal');
+    const list = mgJadwalVisibleList();
+    const guruOpts = mgJadwalGuruOptions();
+    if (!guruOpts.some(g => g.id === _mgJadwalExportGuru)) _mgJadwalExportGuru = guruOpts[0] ? guruOpts[0].id : '';
     const bebanMap = {};
     list.forEach(j => { const k = j.pengajarId; bebanMap[k] = (bebanMap[k] || 0) + (Number(j.jumlahJam) || 0); });
-    const bebanRows = Object.keys(bebanMap).map(pid => `<tr><td>${esc(mgPengajarName(pid))}</td><td><b>${bebanMap[pid]}</b> jam/minggu</td><td>${list.filter(j => j.pengajarId === pid && j.aktif !== false).length} jadwal aktif</td></tr>`).join('');
-    const rows = list.slice().sort((a, b) => MG_HARI.indexOf(a.hari) - MG_HARI.indexOf(b.hari) || String(a.jamMulai).localeCompare(String(b.jamMulai))).map(x => `<tr>
+    const bebanRows = Object.keys(bebanMap).map(pid => `<tr>
+      <td>${esc(mgPengajarName(pid))}</td>
+      <td><b>${bebanMap[pid]}</b> jam/minggu</td>
+      <td>${list.filter(j => j.pengajarId === pid && j.aktif !== false).length} jadwal aktif</td>
+      <td style="text-align:right"><button type="button" class="btn soft sm" onclick="mgOpenJadwalExportModal('${esc(pid)}')">${icon('download', 13)} Ekspor</button></td>
+    </tr>`).join('');
+    const rows = mgJadwalSort(list).map(x => `<tr>
       <td><b>${esc(x.hari)}</b><span class="sub">${esc(x.jamMulai || '')}–${esc(x.jamSelesai || '')}</span></td>
       <td>${esc(mgPengajarName(x.pengajarId))}</td>
       <td>${esc(mgHalaqahName(x.halaqahId))}${x.kelas ? `<span class="sub">Kelas ${esc(x.kelas)}</span>` : ''}</td>
@@ -23385,8 +23603,31 @@ PAGES.mg_jadwal = {
       <td>${x.aktif !== false ? `<span class="badge green">Aktif</span>` : `<span class="badge gray">Nonaktif</span>`}</td>
       <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenJadwal('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruJadwal','${esc(x.id)}','jadwal mengajar')">${icon('trash', 14)}</button></div>` : ''}</td>
     </tr>`).join('');
+    const exportCard = `<div class="card section-gap">
+      <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Ekspor Jadwal Mengajar</h3><p class="card-sub">Unduh jadwal per guru atau seluruh guru dalam format PDF, Word (.doc), dan Excel (.xls). Isi mengikuti cabang aktif dan guru yang dipilih.</p></div></div>
+      <div class="card-body">
+        <div class="toolbar" style="margin-bottom:0;align-items:flex-end;flex-wrap:wrap;gap:10px">
+          <div style="min-width:230px">
+            <label class="label" for="mgJadwalExportGuru">Pilih Guru</label>
+            <select class="select" id="mgJadwalExportGuru" onchange="mgJadwalSetExportGuru(this.value)">${guruOpts.length ? guruOpts.map(g => `<option value="${esc(g.id)}"${g.id === _mgJadwalExportGuru ? ' selected' : ''}>${esc(g.nama)}</option>`).join('') : '<option value="">Belum ada guru</option>'}</select>
+          </div>
+          <div class="page-actions" style="margin:0;flex-wrap:wrap">
+            <button type="button" class="btn primary sm" onclick="mgJadwalExport('pdf')" ${guruOpts.length ? '' : 'disabled'}>${icon('print', 14)} PDF</button>
+            <button type="button" class="btn soft sm" onclick="mgJadwalExport('word')" ${guruOpts.length ? '' : 'disabled'}>${icon('file', 14)} Word (.doc)</button>
+            <button type="button" class="btn soft sm" onclick="mgJadwalExport('excel')" ${guruOpts.length ? '' : 'disabled'}>${icon('download', 14)} Excel (.xls)</button>
+          </div>
+          <div class="toolbar" style="margin:0;padding-left:10px;border-left:1px solid #d7e3dc">
+            <span class="sub" style="font-size:11px;font-weight:700;color:#52665d">Semua Guru:</span>
+            <button type="button" class="btn outline sm" onclick="mgJadwalExportAll('pdf')">${icon('print', 14)} PDF</button>
+            <button type="button" class="btn outline sm" onclick="mgJadwalExportAll('word')">${icon('file', 14)} Word</button>
+            <button type="button" class="btn outline sm" onclick="mgJadwalExportAll('excel')">${icon('download', 14)} Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
     return `${pageHead('Jadwal & Beban Mengajar', 'Jadwal, kelas, halaqah, jumlah jam mengajar, penugasan, dan guru pengganti.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenJadwal()">${icon('plus', 15)} Tambah Jadwal</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
-      ${bebanRows ? `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap Beban Mengajar</h3><p class="card-sub">Total jam mengajar per guru.</p></div></div><div class="card-body"><div class="table-wrap"><table class="table compact"><thead><tr><th>Guru</th><th>Total Beban</th><th>Jadwal Aktif</th></tr></thead><tbody>${bebanRows}</tbody></table></div></div></div>` : ''}
+      ${exportCard}
+      ${bebanRows ? `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap Beban Mengajar</h3><p class="card-sub">Total jam mengajar per guru. Gunakan tombol Ekspor untuk mengunduh jadwal guru tersebut.</p></div></div><div class="card-body"><div class="table-wrap"><table class="table compact"><thead><tr><th>Guru</th><th>Total Beban</th><th>Jadwal Aktif</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${bebanRows}</tbody></table></div></div></div>` : ''}
       <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:950px"><thead><tr><th>Hari / Jam</th><th>Guru</th><th>Halaqah / Kelas</th><th>Jenis / Penugasan</th><th>Jam</th><th>Guru Pengganti</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada jadwal mengajar', mgCanManage() ? 'Tambahkan jadwal dan beban mengajar guru.' : 'Belum ada jadwal yang ditugaskan untuk Anda.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenJadwal()">${icon('plus', 14)} Tambah Jadwal</button>` : '', true)}</div></div>`;
   }
 };

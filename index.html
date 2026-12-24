@@ -1925,7 +1925,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
@@ -3643,7 +3643,7 @@ const NAV_GROUPS = [
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
-  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3653,7 +3653,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
-  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3664,7 +3664,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
-  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3705,14 +3705,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_laporan'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_laporan'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3753,7 +3753,7 @@ const PAGE_TITLES = {
   mg_kpi: 'KPI & Kinerja Guru', mg_pelatihan: 'Pelatihan & Pengembangan', mg_sertifikasi: 'Sertifikasi & Kualifikasi',
   mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor',
   inv_dashboard: 'Dashboard Inventaris', inv_barang: 'Data Barang / Aset Inventaris', inv_kategori: 'Kategori & Lokasi Inventaris',
-  inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_laporan: 'Laporan & Ekspor Inventaris'
+  inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris'
 };
 const PAGES = {};
 
@@ -3785,7 +3785,7 @@ const MODUL_HAK_AKSES = [
   { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] },
   { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] },
   { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] },
-  { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_laporan'], perm: ['manage_inventaris'] }
+  { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -21082,13 +21082,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21487,7 +21487,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     subKategori: r.sub_kategori || '', merek: r.merek || '', nomorSeri: r.nomor_seri || '',
     jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit', stokMinimum: Number(r.stok_minimum) || 0,
     kondisi: r.kondisi || 'Baik', status: r.status || 'Aktif', lokasiId: r.lokasi_id || '',
-    penanggungJawab: r.penanggung_jawab || '', tanggalPerolehan: r.tanggal_perolehan || '',
+    penanggungJawab: r.penanggung_jawab || '', tanggalPerolehan: r.tanggal_perolehan || '', tanggalCatat: r.tanggal_catat || r.tanggal_perolehan || '',
     hargaSatuan: Number(r.harga_satuan) || 0, nilaiTotal: Number(r.nilai_total) || 0,
     sumberDana: r.sumber_dana || 'Beli', nomorDokumen: r.nomor_dokumen || '',
     tanggalGaransi: r.tanggal_garansi || '', keterangan: r.keterangan || '', fotoUrl: r.foto_url || ''
@@ -21503,6 +21503,19 @@ function mapRowsToState(branchRow, rows, adminRow) {
     id: r.id, barangId: r.barang_id || '', tanggal: r.tanggal || '', jenis: r.jenis || 'Perawatan',
     biaya: Number(r.biaya) || 0, teknisi: r.teknisi || '', hasil: r.hasil || '',
     status: r.status || 'Dijadwalkan', tanggalSelesai: r.tanggal_selesai || '', keterangan: r.keterangan || ''
+  }));
+  const invPengadaan = (rows.inv_pengadaan || []).map(r => ({
+    id: r.id, nomorPengadaan: r.nomor_pengadaan || '', tanggalPengadaan: r.tanggal_pengadaan || '',
+    tanggalTerima: r.tanggal_terima || '', supplier: r.supplier || '', sumberDana: r.sumber_dana || 'Beli',
+    noFaktur: r.no_faktur || '', status: r.status || 'direncanakan', keterangan: r.keterangan || '',
+    oleh: r.oleh || '', sudahDiterima: r.sudah_diterima === true
+  }));
+  const invPengadaanItem = (rows.inv_pengadaan_item || []).map(r => ({
+    id: r.id, pengadaanId: r.pengadaan_id || '', barangId: r.barang_id || '',
+    namaBarang: r.nama_barang || '', kategori: r.kategori || '',
+    jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit',
+    hargaSatuan: Number(r.harga_satuan) || 0, totalHarga: Number(r.total_harga) || 0,
+    keterangan: r.keterangan || '', diterima: r.diterima === true
   }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
@@ -21521,7 +21534,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -21863,6 +21876,7 @@ function buildRowsForBranch(branch) {
     penanggung_jawab: r.penanggungJawab || '', tanggal_perolehan: cloudDateOrNull(r.tanggalPerolehan),
     harga_satuan: Number(r.hargaSatuan) || 0, nilai_total: (Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0),
     sumber_dana: r.sumberDana || 'Beli', nomor_dokumen: r.nomorDokumen || '',
+    tanggal_catat: cloudDateOrNull(r.tanggalCatat) || cloudDateOrNull(r.tanggalPerolehan),
     tanggal_garansi: cloudDateOrNull(r.tanggalGaransi), keterangan: r.keterangan || '', foto_url: r.fotoUrl || ''
   }));
   rows.inv_mutasi = (data.invMutasi || []).map(r => ({
@@ -21876,6 +21890,20 @@ function buildRowsForBranch(branch) {
     id: r.id, branch_id: bid, barang_id: r.barangId || null, tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
     jenis: r.jenis || 'Perawatan', biaya: Number(r.biaya) || 0, teknisi: r.teknisi || '', hasil: r.hasil || '',
     status: r.status || 'Dijadwalkan', tanggal_selesai: cloudDateOrNull(r.tanggalSelesai), keterangan: r.keterangan || ''
+  }));
+  rows.inv_pengadaan = (data.invPengadaan || []).map(r => ({
+    id: r.id, branch_id: bid, nomor_pengadaan: r.nomorPengadaan || '', tanggal_pengadaan: cloudDateOrNull(r.tanggalPengadaan),
+    tanggal_terima: cloudDateOrNull(r.tanggalTerima), supplier: r.supplier || '', sumber_dana: r.sumberDana || 'Beli',
+    no_faktur: r.noFaktur || '', status: r.status || 'direncanakan', keterangan: r.keterangan || '',
+    oleh: r.oleh || '', sudah_diterima: !!r.sudahDiterima
+  }));
+  rows.inv_pengadaan_item = (data.invPengadaanItem || []).map(r => ({
+    id: r.id, branch_id: bid, pengadaan_id: r.pengadaanId || null, barang_id: r.barangId || null,
+    nama_barang: r.namaBarang || '', kategori: r.kategori || '',
+    jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit',
+    harga_satuan: Number(r.hargaSatuan) || 0,
+    total_harga: Number(r.totalHarga) || ((Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0)),
+    keterangan: r.keterangan || '', diterima: !!r.diterima
   }));
   return rows;
 }
@@ -21928,7 +21956,7 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const isCustom = !!(session && session.role === 'custom');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   if (isCustom) {
@@ -21942,7 +21970,7 @@ async function syncBranch(branchId) {
       honor_guru: 'keuangan', honor_pembayaran: 'keuangan',
       guru_profil: 'manajemen_guru', guru_kompetensi: 'manajemen_guru', guru_jadwal: 'manajemen_guru', guru_jurnal: 'manajemen_guru',
       guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru',
-      inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris'
+      inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22172,7 +22200,7 @@ async function loadBranchData(branchId) {
     'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
     'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
     'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
-    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan'
+    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -23339,7 +23367,7 @@ function invOpenBarang(id) {
     kode: '', nama: '', kategoriId: '', subKategori: '', merek: '', nomorSeri: '',
     jumlah: 1, satuan: 'Unit', stokMinimum: 0, kondisi: 'Baik', status: 'Aktif',
     lokasiId: '', penanggungJawab: '', tanggalPerolehan: todayISO(), hargaSatuan: 0,
-    sumberDana: 'Beli', nomorDokumen: '', tanggalGaransi: '', keterangan: '', fotoUrl: ''
+    sumberDana: 'Beli', nomorDokumen: '', tanggalGaransi: '', keterangan: '', fotoUrl: '', tanggalCatat: todayISO()
   };
   _invFotoDraft = b.fotoUrl || '';
   openModal({
@@ -23361,6 +23389,7 @@ function invOpenBarang(id) {
       <div><label class="label">Lokasi / Ruang</label><select class="select" name="lokasiId">${invLokasiOptions(b.lokasiId, true)}</select></div>
       <div><label class="label">Penanggung Jawab</label><input class="input" name="penanggungJawab" type="text" maxlength="100" value="${esc(b.penanggungJawab)}"></div>
       <div><label class="label">Tanggal Perolehan</label><input class="input" name="tanggalPerolehan" type="date" value="${esc(b.tanggalPerolehan)}"></div>
+      <div><label class="label">Tanggal Barang Ada / Pencatatan</label><input class="input" name="tanggalCatat" type="date" value="${esc(b.tanggalCatat || b.tanggalPerolehan || todayISO())}"><div class="field-hint">Kapan barang tercatat ada di lembaga (default hari ini).</div></div>
       <div><label class="label">Harga Satuan (Rp)</label><input class="input" name="hargaSatuan" type="number" min="0" step="1000" value="${Number(b.hargaSatuan) || 0}"></div>
       <div><label class="label">Sumber Dana</label><select class="select" name="sumberDana">${INV_SUMBER_DANA.map(s => `<option value="${s}"${b.sumberDana === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
       <div><label class="label">Nomor Dokumen / Bukti</label><input class="input" name="nomorDokumen" type="text" maxlength="80" value="${esc(b.nomorDokumen)}"></div>
@@ -23393,6 +23422,7 @@ function invOpenBarang(id) {
         lokasiId: String(fd.get('lokasiId') || ''),
         penanggungJawab: String(fd.get('penanggungJawab') || '').trim(),
         tanggalPerolehan: String(fd.get('tanggalPerolehan') || ''),
+        tanggalCatat: String(fd.get('tanggalCatat') || fd.get('tanggalPerolehan') || todayISO()),
         hargaSatuan, nilaiTotal: jumlah * hargaSatuan,
         sumberDana: String(fd.get('sumberDana') || 'Beli'),
         nomorDokumen: String(fd.get('nomorDokumen') || '').trim(),
@@ -23673,11 +23703,11 @@ function invRekap(list) {
 }
 function invExportTableHtml(rows, opts) {
   const o = opts || {};
-  const cols = o.cols || ['No', 'Kode', 'Nama Barang', 'Kategori', 'Sub-kategori', 'Merek/Tipe', 'No. Seri', 'Jumlah', 'Satuan', 'Kondisi', 'Status', 'Lokasi', 'Penanggung Jawab', 'Tgl Perolehan', 'Harga Satuan', 'Nilai Total', 'Sumber Dana', 'No. Dokumen', 'Garansi s/d', 'Keterangan'];
+  const cols = o.cols || ['No', 'Kode', 'Nama Barang', 'Kategori', 'Sub-kategori', 'Merek/Tipe', 'No. Seri', 'Jumlah', 'Satuan', 'Kondisi', 'Status', 'Lokasi', 'Penanggung Jawab', 'Tgl Barang Ada', 'Tgl Perolehan', 'Harga Satuan', 'Nilai Total', 'Sumber Dana', 'No. Dokumen', 'Garansi s/d', 'Keterangan'];
   const body = rows.length ? rows.map((b, i) => {
     const vals = [i + 1, b.kode || '—', b.nama || '—', invKategoriName(b.kategoriId), b.subKategori || '—', b.merek || '—', b.nomorSeri || '—',
       Number(b.jumlah) || 0, b.satuan || '—', b.kondisi || '—', b.status || '—', invLokasiFull(b.lokasiId), b.penanggungJawab || '—',
-      formatDate(b.tanggalPerolehan), invRupiah(b.hargaSatuan), invRupiah(invNilaiTotal(b)), b.sumberDana || '—', b.nomorDokumen || '—',
+      formatDate(invTanggalCatat(b)), formatDate(b.tanggalPerolehan), invRupiah(b.hargaSatuan), invRupiah(invNilaiTotal(b)), b.sumberDana || '—', b.nomorDokumen || '—',
       b.tanggalGaransi ? formatDate(b.tanggalGaransi) : '—', b.keterangan || '—'];
     return `<tr>${vals.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
   }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data inventaris pada filter ini.</td></tr>`;
@@ -23769,6 +23799,7 @@ function invPrintKartu(barangId) {
     ['Kode Inventaris', b.kode], ['Nama Barang', b.nama], ['Kategori', invKategoriName(b.kategoriId) + (b.subKategori ? ' / ' + b.subKategori : '')],
     ['Merek / Tipe', b.merek || '—'], ['Nomor Seri', b.nomorSeri || '—'], ['Jumlah / Stok', `${Number(b.jumlah) || 0} ${b.satuan || ''} (stok min ${Number(b.stokMinimum) || 0})`],
     ['Kondisi', b.kondisi || '—'], ['Status', b.status || '—'], ['Lokasi / Ruang', invLokasiFull(b.lokasiId)], ['Penanggung Jawab', b.penanggungJawab || '—'],
+    ['Tanggal Barang Ada (Pencatatan)', invTanggalCatat(b) ? formatDate(invTanggalCatat(b)) : '—'],
     ['Tanggal Perolehan', formatDate(b.tanggalPerolehan)], ['Harga Satuan', invRupiah(b.hargaSatuan)], ['Nilai Total', invRupiah(invNilaiTotal(b))],
     ['Sumber Dana', b.sumberDana || '—'], ['Nomor Dokumen', b.nomorDokumen || '—'], ['Masa Garansi', b.tanggalGaransi ? formatDate(b.tanggalGaransi) + ' (' + invGaransiStatus(b).label + ')' : '—'],
     ['Keterangan', b.keterangan || '—']
@@ -23861,6 +23892,8 @@ PAGES.inv_barang = {
     const list = invFilteredBarang();
     const rk = invRekap(list);
     const canManage = invCanManage();
+    const unduhOpts = invList('invBarang').slice().sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || '')));
+    if (_invUnduhBarang !== 'all' && !invBarangById(_invUnduhBarang)) _invUnduhBarang = 'all';
     const rows = list.slice().sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || ''))).map(b => `<tr>
       <td><b class="mono">${esc(b.kode || '—')}</b><span class="sub">${esc(b.merek || '')}${b.nomorSeri ? ' · ' + esc(b.nomorSeri) : ''}</span></td>
       <td><div class="person">${b.fotoUrl ? `<img src="${b.fotoUrl}" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid #d7e3dc">` : avatarHTML(b.nama || '?')}<div class="person-text"><div class="person-name">${esc(b.nama || '—')}</div><div class="person-sub">${esc(invKategoriName(b.kategoriId))}${b.subKategori ? ' · ' + esc(b.subKategori) : ''}</div></div></div></td>
@@ -23868,14 +23901,36 @@ PAGES.inv_barang = {
       <td>${invKondisiBadge(b.kondisi)}</td>
       <td>${invStatusBadge(b.status)}</td>
       <td>${esc(invLokasiName(b.lokasiId))}<span class="sub">${esc(b.penanggungJawab || '')}</span></td>
-      <td class="num">${invRupiah(invNilaiTotal(b))}<span class="sub">${formatDate(b.tanggalPerolehan)} · ${esc(b.sumberDana || '—')}</span></td>
+      <td>${invTanggalCatat(b) ? formatDate(invTanggalCatat(b)) : '—'}<span class="sub">perolehan ${formatDate(b.tanggalPerolehan)}</span></td>
+      <td class="num">${invRupiah(invNilaiTotal(b))}<span class="sub">${esc(b.sumberDana || '—')}</span></td>
       <td>${b.tanggalGaransi ? `<span class="badge ${invGaransiStatus(b).cls}">${esc(invGaransiStatus(b).label)}</span>` : '<span class="text-muted">—</span>'}</td>
       <td><div class="row-actions">
         <button type="button" class="btn icon soft" title="Kartu inventaris" onclick="invPrintKartu('${esc(b.id)}')">${icon('print', 14)}</button>
+        <button type="button" class="btn icon soft" title="Unduh barang (PDF/Word/Excel)" onclick="invOpenUnduhBarangModal('${esc(b.id)}')">${icon('download', 14)}</button>
         ${canManage ? `<button type="button" class="btn icon soft" title="Edit" onclick="invOpenBarang('${esc(b.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" title="Hapus" onclick="invDelete('invBarang','${esc(b.id)}','barang ${esc(b.kode)}')">${icon('trash', 14)}</button>` : ''}
       </div></td>
     </tr>`).join('');
     return `${pageHead('Data Barang / Aset Inventaris', 'Kelola data barang milik lembaga: kode, kategori, jumlah/stok, kondisi, status, lokasi, nilai perolehan, sumber dana, dokumen, dan garansi.', canManage ? `<button type="button" class="btn primary" onclick="invOpenBarang()">${icon('plus', 15)} Tambah Barang</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Unduh Data Barang</h3><p class="card-sub">Pilih Semua Barang (sesuai filter) atau satu barang tertentu, lalu unduh dalam format PDF, Word (.doc), atau Excel (.xls).</p></div></div>
+        <div class="card-body">
+          <div class="toolbar" style="margin-bottom:0;align-items:flex-end;flex-wrap:wrap;gap:10px">
+            <div style="min-width:260px">
+              <label class="label" for="invUnduhBarang">Pilih Barang</label>
+              <select class="select" id="invUnduhBarang" onchange="invSetUnduhBarang(this.value)">
+                <option value="all"${_invUnduhBarang === 'all' ? ' selected' : ''}>Semua Barang (${list.length} item sesuai filter)</option>
+                ${unduhOpts.map(b => `<option value="${esc(b.id)}"${_invUnduhBarang === b.id ? ' selected' : ''}>${esc(b.kode || '')} · ${esc(b.nama || '')}</option>`).join('')}
+              </select>
+            </div>
+            <div class="page-actions" style="margin:0;flex-wrap:wrap">
+              <button type="button" class="btn primary sm" onclick="invDownloadBarang('pdf')">${icon('print', 14)} PDF</button>
+              <button type="button" class="btn soft sm" onclick="invDownloadBarang('word')">${icon('file', 14)} Word (.doc)</button>
+              <button type="button" class="btn soft sm" onclick="invDownloadBarang('excel')">${icon('download', 14)} Excel (.xls)</button>
+            </div>
+            <span class="sub" style="font-size:11px;color:#52665d">Gunakan tombol ${icon('download', 12)} pada baris untuk mengunduh detail satu barang.</span>
+          </div>
+        </div>
+      </div>
       <div class="card section-gap"><div class="card-body">
         <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
           <input class="input" style="max-width:240px" type="text" placeholder="Cari kode/nama/merek/lokasi..." value="${esc(f.q || '')}" onchange="invSetFilter({q:this.value})" onkeydown="if(event.key==='Enter')invSetFilter({q:this.value})">
@@ -23887,7 +23942,7 @@ PAGES.inv_barang = {
           <span class="spacer"></span>
           <span class="badge outline">${list.length} item · ${invRupiah(rk.totalNilai)}</span>
         </div>
-        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Kode / Merek</th><th>Nama Barang</th><th>Jumlah / Stok</th><th>Kondisi</th><th>Status</th><th>Lokasi / PJ</th><th>Nilai Total</th><th>Garansi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('layers', 'Belum ada data barang', canManage ? 'Tambahkan barang inventaris pertama atau ubah filter pencarian.' : 'Belum ada barang inventaris yang tercatat.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenBarang()">${icon('plus', 14)} Tambah Barang</button>` : '', true)}
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1250px"><thead><tr><th>Kode / Merek</th><th>Nama Barang</th><th>Jumlah / Stok</th><th>Kondisi</th><th>Status</th><th>Lokasi / PJ</th><th>Tanggal Barang Ada</th><th>Nilai Total</th><th>Garansi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('layers', 'Belum ada data barang', canManage ? 'Tambahkan barang inventaris pertama atau ubah filter pencarian.' : 'Belum ada barang inventaris yang tercatat.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenBarang()">${icon('plus', 14)} Tambah Barang</button>` : '', true)}
       </div></div>`;
   }
 };
@@ -24037,6 +24092,545 @@ PAGES.inv_laporan = {
   }
 };
 
+/* ---------- Ekspor Data Barang (Semua / Per Barang) ---------- */
+let _invUnduhBarang = 'all';
+function invTanggalCatat(b) { return (b && (b.tanggalCatat || b.tanggalPerolehan)) || ''; }
+function invSetUnduhBarang(val) { _invUnduhBarang = String(val || 'all'); }
+function invBarangMeta() {
+  const branch = getActiveBranch();
+  return {
+    cabang: branch ? branch.nama + (branch.kode ? ' (' + branch.kode + ')' : '') : '—',
+    oleh: (typeof mgNamaPelaku === 'function') ? mgNamaPelaku() : (session && session.nama ? session.nama : (isPusatSession() ? 'Administrator Pusat' : 'Pengguna'))
+  };
+}
+function invBarangTableHtml(rows) {
+  const cols = ['No', 'Kode', 'Nama Barang', 'Kategori', 'Sub-kategori', 'Merek/Tipe', 'No. Seri', 'Jumlah', 'Satuan', 'Kondisi', 'Status', 'Lokasi', 'Penanggung Jawab', 'Tanggal Barang Ada', 'Tgl Perolehan', 'Harga Satuan', 'Nilai Total', 'Sumber Dana', 'No. Dokumen', 'Garansi s/d', 'Keterangan'];
+  const body = rows.length ? rows.map((b, i) => {
+    const vals = [i + 1, b.kode || '—', b.nama || '—', invKategoriName(b.kategoriId), b.subKategori || '—', b.merek || '—', b.nomorSeri || '—',
+      Number(b.jumlah) || 0, b.satuan || '—', b.kondisi || '—', b.status || '—', invLokasiFull(b.lokasiId), b.penanggungJawab || '—',
+      formatDate(invTanggalCatat(b)), formatDate(b.tanggalPerolehan), invRupiah(b.hargaSatuan), invRupiah(invNilaiTotal(b)),
+      b.sumberDana || '—', b.nomorDokumen || '—', b.tanggalGaransi ? formatDate(b.tanggalGaransi) : '—', b.keterangan || '—'];
+    return `<tr>${vals.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data barang.</td></tr>`;
+  return `<table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function invBarangListDocHtml(rows, meta, forPrint) {
+  const rk = invRekap(rows);
+  const body = `<div class="inv-export-head">
+    <h1>DATA BARANG INVENTARIS</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${rk.totalItem} item barang · ${rk.totalJumlah} unit · total nilai <b>${invRupiah(rk.totalNilai)}</b> · ${rk.baik} baik, ${rk.rusakRingan} rusak ringan, ${rk.rusakBerat} rusak berat, ${rk.hilang} hilang · ${rk.stokRendah.length} stok menipis</div>
+  ${invBarangTableHtml(rows)}
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Data Barang Inventaris</title><style>${INV_EXPORT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Data Barang Inventaris</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function invBarangDetailRows(b) {
+  return [
+    ['Kode Inventaris', b.kode || '—'], ['Nama Barang', b.nama || '—'],
+    ['Kategori', invKategoriName(b.kategoriId) + (b.subKategori ? ' / ' + b.subKategori : '')],
+    ['Merek / Tipe', b.merek || '—'], ['Nomor Seri', b.nomorSeri || '—'],
+    ['Jumlah / Stok', `${Number(b.jumlah) || 0} ${b.satuan || ''} (stok minimum ${Number(b.stokMinimum) || 0})`],
+    ['Kondisi', b.kondisi || '—'], ['Status', b.status || '—'],
+    ['Lokasi / Ruang', invLokasiFull(b.lokasiId)], ['Penanggung Jawab', b.penanggungJawab || '—'],
+    ['Tanggal Barang Ada (Pencatatan)', invTanggalCatat(b) ? formatDate(invTanggalCatat(b)) : '—'],
+    ['Tanggal Perolehan', b.tanggalPerolehan ? formatDate(b.tanggalPerolehan) : '—'],
+    ['Harga Satuan', invRupiah(b.hargaSatuan)], ['Nilai Total', invRupiah(invNilaiTotal(b))],
+    ['Sumber Dana', b.sumberDana || '—'], ['Nomor Dokumen / Bukti', b.nomorDokumen || '—'],
+    ['Masa Garansi', b.tanggalGaransi ? formatDate(b.tanggalGaransi) + ' (' + invGaransiStatus(b).label + ')' : '—'],
+    ['Keterangan', b.keterangan || '—']
+  ];
+}
+function invBarangDetailDocHtml(b, meta, forPrint) {
+  const mut = invList('invMutasi').filter(m => m.barangId === b.id).slice().sort((a, c) => String(c.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const pem = invList('invPemeliharaan').filter(p => p.barangId === b.id).slice().sort((a, c) => String(c.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const rows = invBarangDetailRows(b);
+  const body = `<div class="inv-kartu">
+    <h1>DETAIL BARANG INVENTARIS</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')} · Dicetak ${esc(formatDateFull(todayISO()))}</div>
+    <table class="inv-kartu-grid">${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+    ${b.fotoUrl && !forPrint ? '' : (b.fotoUrl ? `<div style="margin-top:10px"><img src="${b.fotoUrl}" alt="Foto barang" style="max-height:160px;border-radius:6px;border:1px solid #b9c8c0"></div>` : '')}
+  </div>
+  ${mut.length ? `<h2>Riwayat Mutasi</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Peminjam/Pelaksana</th><th>Jumlah</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${mut.map(m => `<tr><td>${formatDate(m.tanggal)}</td><td>${esc(m.jenis)}</td><td>${esc(m.peminjam || '—')}</td><td>${m.jumlah || 1}</td><td>${esc(m.status)}</td><td>${esc(m.keterangan || '—')}</td></tr>`).join('')}</tbody></table>` : ''}
+  ${pem.length ? `<h2>Riwayat Pemeliharaan</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Teknisi</th><th>Biaya</th><th>Status</th><th>Hasil</th></tr></thead><tbody>${pem.map(p => `<tr><td>${formatDate(p.tanggal)}</td><td>${esc(p.jenis)}</td><td>${esc(p.teknisi || '—')}</td><td>${invRupiah(p.biaya)}</td><td>${esc(p.status)}</td><td>${esc(p.hasil || '—')}</td></tr>`).join('')}</tbody></table>` : ''}
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Barang ${esc(b.kode)}</title><style>${INV_EXPORT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Barang ${esc(b.kode)}</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function invDownloadBarang(fmt, barangId) {
+  const sel = barangId || _invUnduhBarang || 'all';
+  const meta = invBarangMeta();
+  const year = String(todayISO()).slice(0, 4);
+  if (sel === 'all') {
+    const rows = invFilteredBarang();
+    if (!rows.length) { toast('Tidak ada data barang untuk diunduh.', 'warn'); return; }
+    const base = `Data-Barang-Inventaris-${year}`;
+    if (fmt === 'pdf') {
+      const w = window.open('', '_blank');
+      if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+      w.document.open(); w.document.write(invBarangListDocHtml(rows, meta, true)); w.document.close();
+      toast('Jendela cetak PDF data barang dibuka. Pilih "Save as PDF".');
+    } else if (fmt === 'word') {
+      downloadBlob(base + '.doc', invBarangListDocHtml(rows, meta, false), 'application/msword;charset=utf-8');
+      toast('Data semua barang diunduh (Word).');
+    } else {
+      downloadBlob(base + '.xls', invBarangListDocHtml(rows, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+      toast('Data semua barang diunduh (Excel).');
+    }
+    return;
+  }
+  const b = invBarangById(sel);
+  if (!b) { toast('Barang tidak ditemukan.', 'error'); return; }
+  const base = `Barang-${invSlug(b.kode || b.nama)}-${year}`;
+  if (fmt === 'pdf') {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+    w.document.open(); w.document.write(invBarangDetailDocHtml(b, meta, true)); w.document.close();
+    toast('Jendela cetak PDF detail barang dibuka. Pilih "Save as PDF".');
+  } else if (fmt === 'word') {
+    downloadBlob(base + '.doc', invBarangDetailDocHtml(b, meta, false), 'application/msword;charset=utf-8');
+    toast(`Barang ${b.kode} diunduh (Word).`);
+  } else {
+    downloadBlob(base + '.xls', invBarangDetailDocHtml(b, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+    toast(`Barang ${b.kode} diunduh (Excel).`);
+  }
+}
+function invOpenUnduhBarangModal(id) {
+  const b = invBarangById(id);
+  if (!b) { toast('Barang tidak ditemukan.', 'error'); return; }
+  openModal({
+    title: 'Unduh Barang Inventaris',
+    subtitle: `${b.kode || ''} · ${b.nama || ''}`,
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan untuk barang <b>${esc(b.nama)}</b>. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="invDownloadBarang('pdf','${esc(b.id)}');closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="invDownloadBarang('word','${esc(b.id)}');closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="invDownloadBarang('excel','${esc(b.id)}');closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
+/* ---------- Modul Pengadaan Barang ---------- */
+const INV_STATUS_PENGADAAN = ['direncanakan', 'dipesan', 'diterima', 'batal'];
+let _invPengadaanDraftItems = [];
+function invPengadaanList() { return invList('invPengadaan'); }
+function invPengadaanById(id) { return invPengadaanList().find(x => x.id === id) || null; }
+function invPengadaanItems(pengadaanId) { return invList('invPengadaanItem').filter(x => x.pengadaanId === pengadaanId); }
+function invPengadaanFilterState() {
+  if (!ui.invPengadaanFilter) ui.invPengadaanFilter = { q: '', status: '', dari: '', sampai: '' };
+  return ui.invPengadaanFilter;
+}
+function invPengadaanFiltered() {
+  const f = invPengadaanFilterState();
+  const q = String(f.q || '').trim().toLowerCase();
+  return invPengadaanList().filter(p => {
+    if (f.status && p.status !== f.status) return false;
+    if (f.dari && String(p.tanggalPengadaan || '') < f.dari) return false;
+    if (f.sampai && String(p.tanggalPengadaan || '') > f.sampai) return false;
+    if (q) {
+      const items = invPengadaanItems(p.id).map(i => i.namaBarang || '').join(' ');
+      const hay = [p.nomorPengadaan, p.supplier, p.noFaktur, p.keterangan, p.sumberDana, items].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function invSetPengadaanFilter(patch) { Object.assign(invPengadaanFilterState(), patch || {}); renderApp(); }
+function invResetPengadaanFilter() { ui.invPengadaanFilter = { q: '', status: '', dari: '', sampai: '' }; renderApp(); }
+function invPengadaanStatusBadge(s) {
+  const cls = s === 'diterima' ? 'green' : s === 'dipesan' ? 'blue' : s === 'batal' ? 'red' : 'amber';
+  return `<span class="badge ${cls}">${esc(s || '—')}</span>`;
+}
+function invPengadaanTotal(p) { return invPengadaanItems(p.id).reduce((a, it) => a + (Number(it.totalHarga) || (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0)), 0); }
+function invGenerateKodeBarang() {
+  const used = new Set(invList('invBarang').map(b => String(b.kode || '').toLowerCase()));
+  let i = invList('invBarang').length + 1;
+  let code = `INV-${String(i).padStart(4, '0')}`;
+  while (used.has(code.toLowerCase())) { i++; code = `INV-${String(i).padStart(4, '0')}`; }
+  return code;
+}
+function invFindOrCreateKategori(nama) {
+  const n = String(nama || '').trim();
+  if (!n) return '';
+  const found = invList('invKategori').find(k => String(k.nama || '').trim().toLowerCase() === n.toLowerCase());
+  if (found) return found.id;
+  const id = uid('invk');
+  invList('invKategori').push({ id, nama: n, keterangan: 'Dibuat otomatis dari pengadaan barang.' });
+  return id;
+}
+function invGenerateNomorPengadaan() {
+  const d = todayISO().replace(/-/g, '');
+  const used = new Set(invPengadaanList().map(p => String(p.nomorPengadaan || '').toLowerCase()));
+  let i = invPengadaanList().length + 1;
+  let no = `PGD-${d}-${String(i).padStart(3, '0')}`;
+  while (used.has(no.toLowerCase())) { i++; no = `PGD-${d}-${String(i).padStart(3, '0')}`; }
+  return no;
+}
+function invPengadaanItemsTotal(items) { return (items || []).reduce((a, it) => a + (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0), 0); }
+function invPengadaanSyncItems() {
+  const box = document.getElementById('invPengadaanItemsBody');
+  if (!box) return;
+  const rows = Array.from(box.querySelectorAll('tr[data-item-row]'));
+  _invPengadaanDraftItems = rows.map(tr => {
+    const get = (f) => { const el = tr.querySelector(`[data-field="${f}"]`); return el ? el.value : ''; };
+    const jumlah = Math.max(0, Number(get('jumlah')) || 0);
+    const harga = Math.max(0, Number(get('hargaSatuan')) || 0);
+    return {
+      barangId: String(get('barangId') || ''),
+      namaBarang: String(get('namaBarang') || '').trim(),
+      kategori: String(get('kategori') || '').trim(),
+      jumlah, satuan: String(get('satuan') || 'Unit').trim() || 'Unit',
+      hargaSatuan: harga, totalHarga: jumlah * harga,
+      keterangan: String(get('keterangan') || '').trim(),
+      diterima: tr.getAttribute('data-diterima') === '1'
+    };
+  });
+}
+function invPengadaanRenderItems() {
+  const box = document.getElementById('invPengadaanItemsBody');
+  if (!box) return;
+  if (!_invPengadaanDraftItems.length) _invPengadaanDraftItems.push({ barangId: '', namaBarang: '', kategori: '', jumlah: 1, satuan: 'Unit', hargaSatuan: 0, totalHarga: 0, keterangan: '', diterima: false });
+  const barangOpts = (sel) => `<option value="">— Barang baru —</option>` + invList('invBarang').map(b => `<option value="${esc(b.id)}"${b.id === sel ? ' selected' : ''}>${esc(b.kode || '')} · ${esc(b.nama)}</option>`).join('');
+  const katList = invList('invKategori').map(k => k.nama).join(',');
+  box.innerHTML = _invPengadaanDraftItems.map((it, idx) => {
+    const total = (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0);
+    const dis = it.diterima ? 'disabled' : '';
+    return `<tr data-item-row data-diterima="${it.diterima ? '1' : '0'}">
+      <td><select class="select" data-field="barangId" ${dis} onchange="invPengadaanItemBarangChange(${idx}, this.value)">${barangOpts(it.barangId)}</select></td>
+      <td><input class="input" data-field="namaBarang" type="text" value="${esc(it.namaBarang)}" ${dis} onchange="invPengadaanSyncItems()" placeholder="Nama barang"></td>
+      <td><input class="input" data-field="kategori" type="text" list="invPengadaanKatList" value="${esc(it.kategori)}" ${dis} onchange="invPengadaanSyncItems()" placeholder="Kategori"></td>
+      <td><input class="input" data-field="jumlah" type="number" min="0" step="1" value="${Number(it.jumlah) || 0}" ${dis} onchange="invPengadaanSyncItems();invPengadaanRenderItems()" style="width:80px"></td>
+      <td><input class="input" data-field="satuan" type="text" value="${esc(it.satuan)}" ${dis} onchange="invPengadaanSyncItems()" style="width:75px"></td>
+      <td><input class="input" data-field="hargaSatuan" type="number" min="0" step="1000" value="${Number(it.hargaSatuan) || 0}" ${dis} onchange="invPengadaanSyncItems();invPengadaanRenderItems()" style="width:120px"></td>
+      <td class="num"><b>${invRupiah(total)}</b></td>
+      <td><input class="input" data-field="keterangan" type="text" value="${esc(it.keterangan || '')}" ${dis} onchange="invPengadaanSyncItems()"></td>
+      <td>${it.diterima ? '<span class="badge green">Diterima</span>' : `<button type="button" class="btn icon danger" title="Hapus item" onclick="invPengadaanRemoveItem(${idx})">${icon('trash', 14)}</button>`}</td>
+    </tr>`;
+  }).join('') + `<datalist id="invPengadaanKatList">${invList('invKategori').map(k => `<option value="${esc(k.nama)}"></option>`).join('')}</datalist>`;
+  const totEl = document.getElementById('invPengadaanGrandTotal');
+  if (totEl) totEl.textContent = invRupiah(invPengadaanItemsTotal(_invPengadaanDraftItems));
+}
+function invPengadaanItemBarangChange(idx, barangId) {
+  invPengadaanSyncItems();
+  const it = _invPengadaanDraftItems[idx];
+  if (!it) return;
+  it.barangId = barangId;
+  const b = invBarangById(barangId);
+  if (b) {
+    it.namaBarang = b.nama || '';
+    it.kategori = invKategoriName(b.kategoriId) === '—' ? '' : invKategoriName(b.kategoriId);
+    it.satuan = b.satuan || 'Unit';
+    it.hargaSatuan = Number(b.hargaSatuan) || 0;
+  }
+  invPengadaanRenderItems();
+}
+function invPengadaanAddItem() {
+  invPengadaanSyncItems();
+  _invPengadaanDraftItems.push({ barangId: '', namaBarang: '', kategori: '', jumlah: 1, satuan: 'Unit', hargaSatuan: 0, totalHarga: 0, keterangan: '', diterima: false });
+  invPengadaanRenderItems();
+}
+function invPengadaanRemoveItem(idx) {
+  invPengadaanSyncItems();
+  if (_invPengadaanDraftItems[idx] && _invPengadaanDraftItems[idx].diterima) { toast('Item yang sudah diterima tidak dapat dihapus.', 'warn'); return; }
+  _invPengadaanDraftItems.splice(idx, 1);
+  invPengadaanRenderItems();
+}
+function invOpenPengadaan(id) {
+  if (!invCanManage()) { toast('Hanya Pusat/Admin Cabang atau peran dengan izin yang dapat mengelola pengadaan.', 'error'); return; }
+  const existing = id ? invPengadaanById(id) : null;
+  const p = existing || {
+    nomorPengadaan: invGenerateNomorPengadaan(), tanggalPengadaan: todayISO(), tanggalTerima: '',
+    supplier: '', sumberDana: 'Beli', noFaktur: '', status: 'direncanakan', keterangan: '', oleh: '', sudahDiterima: false
+  };
+  _invPengadaanDraftItems = existing
+    ? invPengadaanItems(existing.id).map(it => ({ ...it }))
+    : [{ barangId: '', namaBarang: '', kategori: '', jumlah: 1, satuan: 'Unit', hargaSatuan: 0, totalHarga: 0, keterangan: '', diterima: false }];
+  openModal({
+    title: existing ? 'Edit Pengadaan Barang' : 'Tambah Pengadaan Barang',
+    subtitle: 'Catat pengadaan barang: tanggal pengadaan, tanggal terima, supplier, item barang, dan keterangan. Saat status diterima, stok barang otomatis bertambah.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Nomor Pengadaan <span class="req">*</span></label><input class="input mono" name="nomorPengadaan" type="text" required maxlength="60" value="${esc(p.nomorPengadaan)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${INV_STATUS_PENGADAAN.map(s => `<option value="${s}"${p.status === s ? ' selected' : ''}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal Pengadaan <span class="req">*</span></label><input class="input" name="tanggalPengadaan" type="date" required value="${esc(p.tanggalPengadaan)}"></div>
+      <div><label class="label">Tanggal Barang Diterima</label><input class="input" name="tanggalTerima" type="date" value="${esc(p.tanggalTerima)}"></div>
+      <div><label class="label">Supplier / Penyedia</label><input class="input" name="supplier" type="text" maxlength="120" value="${esc(p.supplier)}"></div>
+      <div><label class="label">Sumber Dana</label><select class="select" name="sumberDana">${INV_SUMBER_DANA.map(s => `<option value="${s}"${p.sumberDana === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">No. Faktur / Bukti</label><input class="input" name="noFaktur" type="text" maxlength="80" value="${esc(p.noFaktur)}"></div>
+      <div><label class="label">Petugas (Oleh)</label><input class="input" name="oleh" type="text" maxlength="100" value="${esc(p.oleh)}" placeholder="Nama petugas pengadaan"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2" placeholder="Keterangan pengadaan / kondisi barang saat diterima">${esc(p.keterangan)}</textarea></div>
+    </div>
+    <div class="form-section-title" style="margin:14px 0 8px">${icon('layers', 14)} Item Barang Pengadaan</div>
+    <div class="table-wrap" style="overflow-x:auto"><table class="table compact" style="min-width:980px">
+      <thead><tr><th>Barang Existing / Baru</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Satuan</th><th>Harga Satuan</th><th>Total</th><th>Keterangan</th><th></th></tr></thead>
+      <tbody id="invPengadaanItemsBody"></tbody>
+    </table></div>
+    <div class="toolbar" style="margin-top:8px;justify-content:space-between;align-items:center">
+      <button type="button" class="btn soft sm" onclick="invPengadaanAddItem()">${icon('plus', 14)} Tambah Item</button>
+      <div style="font-weight:800">Total Pengadaan: <span id="invPengadaanGrandTotal">Rp 0</span></div>
+    </div>`,
+    onSubmit(fd) {
+      invPengadaanSyncItems();
+      const nomor = String(fd.get('nomorPengadaan') || '').trim();
+      const tanggalPengadaan = String(fd.get('tanggalPengadaan') || todayISO());
+      const status = String(fd.get('status') || 'direncanakan');
+      if (!nomor) throw new Error('Nomor pengadaan wajib diisi.');
+      if (invPengadaanList().some(x => x.id !== (existing && existing.id) && String(x.nomorPengadaan || '').toLowerCase() === nomor.toLowerCase())) throw new Error('Nomor pengadaan sudah digunakan.');
+      const items = _invPengadaanDraftItems.filter(it => String(it.namaBarang || '').trim() || it.barangId);
+      if (!items.length) throw new Error('Tambahkan minimal satu item barang.');
+      for (const it of items) {
+        if (!String(it.namaBarang || '').trim()) throw new Error('Nama barang pada setiap item wajib diisi.');
+        if ((Number(it.jumlah) || 0) <= 0) throw new Error(`Jumlah item "${it.namaBarang}" harus lebih dari 0.`);
+      }
+      const id = existing ? existing.id : uid('invg');
+      const data = {
+        nomorPengadaan: nomor, tanggalPengadaan,
+        tanggalTerima: String(fd.get('tanggalTerima') || ''),
+        supplier: String(fd.get('supplier') || '').trim(),
+        sumberDana: String(fd.get('sumberDana') || 'Beli'),
+        noFaktur: String(fd.get('noFaktur') || '').trim(),
+        status, keterangan: String(fd.get('keterangan') || '').trim(),
+        oleh: String(fd.get('oleh') || '').trim() || ((typeof mgNamaPelaku === 'function') ? mgNamaPelaku() : ''),
+        sudahDiterima: existing ? !!existing.sudahDiterima : false
+      };
+      let header = existing;
+      if (header) Object.assign(header, data);
+      else { header = { id, ...data }; invPengadaanList().push(header); }
+      const allItems = invList('invPengadaanItem').filter(x => x.pengadaanId !== id);
+      items.forEach(it => {
+        allItems.push({
+          id: it.id || uid('invi'), pengadaanId: id, barangId: it.barangId || '',
+          namaBarang: String(it.namaBarang || '').trim(), kategori: String(it.kategori || '').trim(),
+          jumlah: Math.max(0, Number(it.jumlah) || 0), satuan: String(it.satuan || 'Unit').trim() || 'Unit',
+          hargaSatuan: Math.max(0, Number(it.hargaSatuan) || 0),
+          totalHarga: (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0),
+          keterangan: String(it.keterangan || '').trim(), diterima: !!it.diterima
+        });
+      });
+      state.invPengadaanItem = allItems;
+      invAudit(existing ? 'inventaris.pengadaan_ubah' : 'inventaris.pengadaan_tambah', `${existing ? 'Mengubah' : 'Menambah'} pengadaan ${nomor} (${status}).`);
+      if (data.status === 'diterima' && !header.sudahDiterima) {
+        invProsesTerima(id, true);
+      } else {
+        saveState(); renderApp(); toast(existing ? 'Pengadaan diperbarui.' : 'Pengadaan ditambahkan.');
+      }
+      return true;
+    }
+  });
+  setTimeout(() => { try { invPengadaanRenderItems(); } catch (e) { /* abaikan */ } }, 30);
+}
+function invProsesTerima(id, fromForm) {
+  const p = invPengadaanById(id);
+  if (!p) return false;
+  if (p.sudahDiterima) { toast('Pengadaan ini sudah diterima. Tidak dapat diterima dua kali.', 'warn'); return false; }
+  const items = invPengadaanItems(id);
+  if (!items.length) { toast('Pengadaan belum memiliki item barang.', 'warn'); return false; }
+  const tglTerima = p.tanggalTerima || todayISO();
+  p.tanggalTerima = tglTerima;
+  let jumlahBaru = 0;
+  let jumlahUpdate = 0;
+  items.forEach(it => {
+    if (it.diterima) return;
+    const qty = Math.max(0, Number(it.jumlah) || 0);
+    const harga = Math.max(0, Number(it.hargaSatuan) || 0);
+    let b = it.barangId ? invBarangById(it.barangId) : null;
+    if (b) {
+      b.jumlah = (Number(b.jumlah) || 0) + qty;
+      b.tanggalPerolehan = tglTerima;
+      if (harga > 0) b.hargaSatuan = harga;
+      b.nilaiTotal = (Number(b.jumlah) || 0) * (Number(b.hargaSatuan) || 0);
+      if (p.sumberDana) b.sumberDana = p.sumberDana;
+      if (p.noFaktur) b.nomorDokumen = p.noFaktur;
+      if (!b.tanggalCatat) b.tanggalCatat = todayISO();
+      if (b.status === 'Dihapuskan') b.status = 'Aktif';
+      it.diterima = true;
+      jumlahUpdate++;
+    } else {
+      const newId = uid('invb');
+      const newB = {
+        id: newId, kode: invGenerateKodeBarang(), nama: String(it.namaBarang || 'Barang Pengadaan').trim(),
+        kategoriId: invFindOrCreateKategori(it.kategori), subKategori: '', merek: '', nomorSeri: '',
+        jumlah: qty, satuan: it.satuan || 'Unit', stokMinimum: 0, kondisi: 'Baik', status: 'Aktif',
+        lokasiId: '', penanggungJawab: p.oleh || '', tanggalPerolehan: tglTerima, tanggalCatat: todayISO(),
+        hargaSatuan: harga, nilaiTotal: qty * harga, sumberDana: p.sumberDana || 'Beli',
+        nomorDokumen: p.noFaktur || '',
+        tanggalGaransi: '',
+        keterangan: [p.keterangan, it.keterangan].filter(Boolean).join(' — '), fotoUrl: ''
+      };
+      invList('invBarang').push(newB);
+      it.barangId = newId;
+      it.diterima = true;
+      jumlahBaru++;
+    }
+  });
+  p.sudahDiterima = true;
+  p.status = 'diterima';
+  invAudit('inventaris.pengadaan_diterima', `Pengadaan ${p.nomorPengadaan} diterima: ${jumlahBaru} barang baru, ${jumlahUpdate} barang stok bertambah.`);
+  saveState(); renderApp();
+  toast(`Pengadaan ${p.nomorPengadaan} diterima: ${jumlahBaru} barang baru, ${jumlahUpdate} stok barang diperbarui.`);
+  return true;
+}
+function invTerimaPengadaan(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const p = invPengadaanById(id);
+  if (!p) return;
+  if (p.sudahDiterima) { toast('Pengadaan ini sudah diterima.', 'warn'); return; }
+  const items = invPengadaanItems(id);
+  confirmModal({
+    title: 'Terima Barang Pengadaan?',
+    message: `Pengadaan <b>${esc(p.nomorPengadaan)}</b> dengan <b>${items.length} item</b> akan ditandai diterima. Stok barang pada Data Barang akan otomatis bertambah / barang baru dibuat dengan tanggal perolehan <b>${esc(formatDate(p.tanggalTerima || todayISO()))}</b>.`,
+    confirmLabel: 'Ya, Terima Barang',
+    danger: false,
+    onConfirm() { invProsesTerima(id); }
+  });
+}
+function invPengadaanListDocHtml(list, meta, forPrint) {
+  const totalNilai = list.reduce((a, p) => a + invPengadaanTotal(p), 0);
+  const cols = ['No', 'Nomor Pengadaan', 'Tanggal Pengadaan', 'Tanggal Terima', 'Supplier', 'Sumber Dana', 'No. Faktur', 'Status', 'Jumlah Item', 'Total Nilai', 'Keterangan'];
+  const body = list.length ? list.map((p, i) => {
+    const items = invPengadaanItems(p.id);
+    const vals = [i + 1, p.nomorPengadaan || '—', formatDate(p.tanggalPengadaan), p.tanggalTerima ? formatDate(p.tanggalTerima) : '—',
+      p.supplier || '—', p.sumberDana || '—', p.noFaktur || '—', p.status || '—', items.length, invRupiah(invPengadaanTotal(p)), p.keterangan || '—'];
+    return `<tr>${vals.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data pengadaan.</td></tr>`;
+  const htmlBody = `<div class="inv-export-head">
+    <h1>DAFTAR PENGADAAN BARANG</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${list.length} pengadaan · total nilai <b>${invRupiah(totalNilai)}</b></div>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Pengadaan Barang</title><style>${INV_EXPORT_CSS}</style></head><body>${htmlBody}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Daftar Pengadaan Barang</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
+}
+function invPengadaanDetailDocHtml(p, meta, forPrint) {
+  const items = invPengadaanItems(p.id);
+  const total = items.reduce((a, it) => a + (Number(it.totalHarga) || (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0)), 0);
+  const headRows = [
+    ['Nomor Pengadaan', p.nomorPengadaan || '—'], ['Status', p.status || '—'],
+    ['Tanggal Pengadaan', p.tanggalPengadaan ? formatDate(p.tanggalPengadaan) : '—'],
+    ['Tanggal Barang Diterima', p.tanggalTerima ? formatDate(p.tanggalTerima) : '—'],
+    ['Supplier / Penyedia', p.supplier || '—'], ['Sumber Dana', p.sumberDana || '—'],
+    ['No. Faktur / Bukti', p.noFaktur || '—'], ['Petugas', p.oleh || '—'],
+    ['Keterangan', p.keterangan || '—']
+  ];
+  const itemRows = items.length ? items.map((it, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(it.namaBarang || '—')}</td><td>${esc(it.kategori || '—')}</td><td>${Number(it.jumlah) || 0} ${esc(it.satuan || '')}</td><td>${invRupiah(it.hargaSatuan)}</td><td>${invRupiah(Number(it.totalHarga) || (Number(it.jumlah) || 0) * (Number(it.hargaSatuan) || 0))}</td><td>${esc(it.keterangan || '—')}</td><td>${it.diterima ? 'Diterima' : 'Belum'}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;font-style:italic">Belum ada item.</td></tr>';
+  const htmlBody = `<div class="inv-kartu">
+    <h1>DETAIL PENGADAAN BARANG</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')} · Dicetak ${esc(formatDateFull(todayISO()))}</div>
+    <table class="inv-kartu-grid">${headRows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+  </div>
+  <h2>Item Barang</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>No</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Harga Satuan</th><th>Total</th><th>Keterangan</th><th>Status Terima</th></tr></thead><tbody>${itemRows}</tbody></table>
+  <div class="inv-export-summary" style="margin-top:10px"><b>Total Nilai Pengadaan:</b> ${invRupiah(total)}</div>
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Pengadaan ${esc(p.nomorPengadaan)}</title><style>${INV_EXPORT_CSS}</style></head><body>${htmlBody}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Pengadaan ${esc(p.nomorPengadaan)}</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
+}
+function invExportPengadaan(fmt, id) {
+  const meta = invBarangMeta();
+  const year = String(todayISO()).slice(0, 4);
+  let htmlDoc;
+  let base;
+  if (id) {
+    const p = invPengadaanById(id);
+    if (!p) { toast('Pengadaan tidak ditemukan.', 'error'); return; }
+    base = `Pengadaan-${invSlug(p.nomorPengadaan || p.id)}-${year}`;
+    htmlDoc = (print) => invPengadaanDetailDocHtml(p, meta, print);
+  } else {
+    const list = invPengadaanFiltered();
+    if (!list.length) { toast('Tidak ada data pengadaan untuk diekspor.', 'warn'); return; }
+    base = `Daftar-Pengadaan-Barang-${year}`;
+    htmlDoc = (print) => invPengadaanListDocHtml(list, meta, print);
+  }
+  if (fmt === 'pdf') {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+    w.document.open(); w.document.write(htmlDoc(true)); w.document.close();
+    toast('Jendela cetak PDF pengadaan dibuka. Pilih "Save as PDF".');
+  } else if (fmt === 'word') {
+    downloadBlob(base + '.doc', htmlDoc(false), 'application/msword;charset=utf-8');
+    toast('Data pengadaan diunduh (Word).');
+  } else {
+    downloadBlob(base + '.xls', htmlDoc(false), 'application/vnd.ms-excel;charset=utf-8');
+    toast('Data pengadaan diunduh (Excel).');
+  }
+}
+function invOpenPengadaanExportModal(id) {
+  const p = id ? invPengadaanById(id) : null;
+  openModal({
+    title: 'Unduh Data Pengadaan',
+    subtitle: p ? `${p.nomorPengadaan} · ${p.supplier || '—'}` : 'Daftar pengadaan sesuai filter',
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="invExportPengadaan('pdf',${id ? `'${esc(id)}'` : 'null'});closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="invExportPengadaan('word',${id ? `'${esc(id)}'` : 'null'});closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="invExportPengadaan('excel',${id ? `'${esc(id)}'` : 'null'});closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
+/* ---------- Halaman: Pengadaan Barang ---------- */
+PAGES.inv_pengadaan = {
+  render() {
+    const canManage = invCanManage();
+    const f = invPengadaanFilterState();
+    const list = invPengadaanFiltered().slice().sort((a, b) => String(b.tanggalPengadaan || '').localeCompare(String(a.tanggalPengadaan || '')));
+    const totalNilai = list.reduce((a, p) => a + invPengadaanTotal(p), 0);
+    const rows = list.map(p => {
+      const items = invPengadaanItems(p.id);
+      const total = invPengadaanTotal(p);
+      const sudah = !!p.sudahDiterima || p.status === 'diterima';
+      return `<tr>
+        <td><b class="mono">${esc(p.nomorPengadaan || '—')}</b><span class="sub">${esc(p.noFaktur || '')}</span></td>
+        <td>${formatDate(p.tanggalPengadaan)}<span class="sub">${p.tanggalTerima ? 'terima ' + formatDate(p.tanggalTerima) : 'belum diterima'}</span></td>
+        <td>${esc(p.supplier || '—')}<span class="sub">${esc(p.sumberDana || '')}${p.oleh ? ' · ' + esc(p.oleh) : ''}</span></td>
+        <td>${items.length} item<span class="sub">${esc(items.slice(0, 3).map(i => i.namaBarang).join(', '))}${items.length > 3 ? ' …' : ''}</span></td>
+        <td class="num"><b>${invRupiah(total)}</b></td>
+        <td>${invPengadaanStatusBadge(p.status)}${sudah ? '<span class="sub">Stok sudah masuk</span>' : ''}</td>
+        <td><span class="sub">${esc(p.keterangan || '—')}</span></td>
+        <td><div class="row-actions">
+          ${canManage && !sudah && p.status !== 'batal' ? `<button type="button" class="btn soft sm" onclick="invTerimaPengadaan('${esc(p.id)}')">${icon('check', 13)} Terima</button>` : ''}
+          <button type="button" class="btn icon soft" title="Unduh detail" onclick="invOpenPengadaanExportModal('${esc(p.id)}')">${icon('download', 14)}</button>
+          ${canManage ? `<button type="button" class="btn icon soft" title="Edit" onclick="invOpenPengadaan('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" title="Hapus" onclick="invDelete('invPengadaan','${esc(p.id)}','pengadaan ${esc(p.nomorPengadaan)}')">${icon('trash', 14)}</button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('');
+    return `${pageHead('Pengadaan Barang', 'Catat pengadaan barang: tanggal pengadaan, tanggal terima, supplier, item barang, dan keterangan. Saat diterima, stok otomatis masuk ke Data Barang.', canManage ? `<button type="button" class="btn primary" onclick="invOpenPengadaan()">${icon('plus', 15)} Tambah Pengadaan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Unduh Data Pengadaan</h3><p class="card-sub">Ekspor daftar pengadaan sesuai filter atau detail satu pengadaan (PDF / Word / Excel).</p></div></div>
+        <div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn primary sm" onclick="invOpenPengadaanExportModal()">${icon('download', 14)} Unduh Daftar Pengadaan</button>
+          <span class="spacer"></span>
+          <span class="badge outline">${list.length} pengadaan · ${invRupiah(totalNilai)}</span>
+        </div></div></div>
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clipboard', 17)}</div><div><div class="k">Total Pengadaan</div><div class="v">${invPengadaanList().length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('calendar', 17)}</div><div><div class="k">Direncanakan / Dipesan</div><div class="v">${invPengadaanList().filter(p => p.status === 'direncanakan' || p.status === 'dipesan').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Diterima</div><div class="v">${invPengadaanList().filter(p => p.sudahDiterima || p.status === 'diterima').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('wallet', 17)}</div><div><div class="k">Total Nilai (Filter)</div><div class="v" style="font-size:14px">${invRupiah(totalNilai)}</div></div></div>
+      </section>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:240px" type="text" placeholder="Cari nomor/supplier/barang..." value="${esc(f.q || '')}" onchange="invSetPengadaanFilter({q:this.value})" onkeydown="if(event.key==='Enter')invSetPengadaanFilter({q:this.value})">
+          <select class="select" onchange="invSetPengadaanFilter({status:this.value})"><option value="">Semua Status</option>${INV_STATUS_PENGADAAN.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}</select>
+          <input class="input" type="date" value="${esc(f.dari || '')}" onchange="invSetPengadaanFilter({dari:this.value})" title="Dari tanggal pengadaan">
+          <input class="input" type="date" value="${esc(f.sampai || '')}" onchange="invSetPengadaanFilter({sampai:this.value})" title="Sampai tanggal pengadaan">
+          <button type="button" class="btn outline sm" onclick="invResetPengadaanFilter()">${icon('refresh', 14)} Reset</button>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1100px"><thead><tr><th>Nomor</th><th>Tanggal Pengadaan / Terima</th><th>Supplier / Dana</th><th>Item</th><th>Total</th><th>Status</th><th>Keterangan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada data pengadaan', canManage ? 'Tambahkan pengadaan barang untuk mencatat tanggal pengadaan dan penerimaan barang.' : 'Belum ada pengadaan barang yang tercatat.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenPengadaan()">${icon('plus', 14)} Tambah Pengadaan</button>` : '', true)}
+      </div></div>`;
+  }
+};
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -24054,7 +24648,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

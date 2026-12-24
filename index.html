@@ -15936,10 +15936,10 @@ function cabangCardsHTML() {
           <div style="flex:1;min-width:0">
             <div class="cabang-label" style="margin-bottom:1px">Admin Cabang</div>
             <b>${esc(b.data.adminCabang ? b.data.adminCabang.nama : '—')}</b>
-            <span class="cabang-admin-pin">PIN <code>${esc(b.data.adminCabang ? b.data.adminCabang.pin : '—')}</code></span>
+            <span class="cabang-admin-pin">PIN <code>••••••</code> <span class="sub">dikelola Pusat</span></span>
             ${b.data.adminCabang && b.data.adminCabang.aktif === false ? ' <span class="badge red">Nonaktif</span>' : ''}
           </div>
-          <button type="button" class="btn icon soft sm" title="Salin PIN Admin Cabang" onclick="salinPinAdminCabang('${b.id}')">${icon('copy', 13)}</button>
+          <button type="button" class="btn icon soft sm" title="Atur PIN Admin Cabang" onclick="openAdminCabangModal('${b.id}')">${icon('key', 13)}</button>
         </div>
         <div class="cabang-actions">
           ${!isActive ? `<button type="button" class="btn primary sm" onclick="switchBranch('${b.id}')">${icon('arrowRight', 14)} Masuk Cabang</button>` : `<button type="button" class="btn soft sm" onclick="navigate('dashboard')">${icon('dashboard', 14)} Buka Dashboard</button>`}
@@ -22243,24 +22243,87 @@ function imporDataContohSupabase() {
   });
 }
 
-/* ---------- Bagian yang hanya boleh dikelola server ---------- */
+/* ---------- Atur PIN Admin Cabang (Pusat) melalui Edge Function server ---------- */
+const ATUR_PIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/atur-pin-admin';
+
 function openAdminCabangModal(branchId) {
   if (!requireAdmin()) return;
   const b = getBranchById(branchId);
   if (!b) return;
-  confirmModal({
-    title: 'Kredensial Admin Cabang (Server)',
-    message: `PIN dan kredensial Admin Cabang <b>${esc(b.nama)}</b> (${esc(b.kode)}) hanya disimpan dan dibaca di server Supabase (<code>admin_cabang</code>) demi keamanan. Ubah melalui SQL/Edge Function dengan service role, lalu minta admin login ulang.`,
-    confirmLabel: 'Mengerti',
-    danger: false,
-    onConfirm() {}
+  const ac = (b.data && b.data.adminCabang) || {};
+  const saranPin = randomKodeAkses(new Set());
+  openModal({
+    title: 'Kredensial Admin Cabang',
+    subtitle: `${b.nama} (${b.kode})`,
+    submitLabel: 'Simpan PIN',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="acNama">Nama Admin Cabang</label><input class="input" id="acNama" name="nama" type="text" value="${esc(ac.nama || 'Admin Cabang')}"></div>
+      <div><label class="label" for="acHp">No HP</label><input class="input" id="acHp" name="noHp" type="text" value="${esc(ac.noHp || '')}"></div>
+      <div><label class="label" for="acAktif">Status</label><select class="select" id="acAktif" name="aktif"><option value="1"${ac.aktif === false ? '' : ' selected'}>Aktif</option><option value="0"${ac.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
+      <div class="full"><label class="label" for="acPin">PIN Baru <span class="req">*</span></label><input class="input mono" id="acPin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required value="${saranPin}">
+        <div class="field-hint">PIN 6 digit untuk login Admin Cabang cabang <b>${esc(b.kode)}</b>. PIN lama tersimpan terenkripsi di server dan tidak dapat dibaca; menyimpan PIN baru akan menggantinya. Setelah disimpan, minta Admin Cabang login ulang.</div></div>
+      <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn outline" onclick="acakPinAdminCabang()">${icon('refresh', 15)} Acak PIN</button>
+        <button type="button" class="btn outline" onclick="salinPinAdminCabang('${b.id}')">${icon('copy', 15)} Salin PIN</button>
+      </div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim() || 'Admin Cabang';
+      const noHp = String(fd.get('noHp') || '').trim();
+      const aktif = String(fd.get('aktif') || '1') !== '0';
+      const pin = normalizeKodeAkses(String(fd.get('pin') || ''));
+      if (!/^[0-9]{6}$/.test(pin)) throw new Error('PIN harus 6 digit angka.');
+      aturPinAdminCabang(b.id, { pin, nama, noHp, aktif });
+      return true;
+    }
   });
 }
-function salinPinAdminCabang() {
-  toast('PIN Admin Cabang tidak dapat dibaca dari browser. PIN hanya tersedia di server Supabase.', 'info');
+async function aturPinAdminCabang(branchId, payload) {
+  const b = getBranchById(branchId);
+  if (!b) return;
+  try {
+    const { data: sess } = await sbClient.auth.getSession();
+    const token = sess && sess.session ? sess.session.access_token : '';
+    if (!token) throw new Error('Sesi Pusat tidak ditemukan. Silakan login ulang.');
+    let res;
+    try {
+      res = await fetch(ATUR_PIN_FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          branch_id: b.id, pin: payload.pin, nama: payload.nama,
+          no_hp: payload.noHp, aktif: payload.aktif
+        })
+      });
+    } catch (err) {
+      throw new Error('Tidak dapat menghubungi fungsi atur-pin-admin. Pastikan Edge Function sudah dideploy.');
+    }
+    let out = null;
+    try { out = await res.json(); } catch (e) { out = null; }
+    if (!res.ok || !out || out.ok === false) {
+      const msg = (out && (out.error || out.message)) ? (out.error || out.message) : `Gagal menyimpan PIN (HTTP ${res.status}).`;
+      throw new Error(msg);
+    }
+    if (b.data) b.data.adminCabang = { nama: payload.nama, noHp: payload.noHp, aktif: payload.aktif, pin: '' };
+    try { catatAudit('admin_cabang.pin_diubah', `PIN Admin Cabang ${b.nama} (${b.kode}) diatur ulang oleh Pusat.`, { branchId: b.id }); } catch (e) { /* abaikan */ }
+    renderApp();
+    toast(`PIN Admin Cabang ${b.nama} berhasil diatur ke ${payload.pin}. Minta Admin Cabang login ulang.`, 'success');
+  } catch (err) {
+    toast('Gagal mengatur PIN: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'error');
+  }
 }
 function acakPinAdminCabang() {
-  toast('PIN Admin Cabang hanya dapat diubah melalui server Supabase.', 'info');
+  const el = document.getElementById('acPin');
+  if (el) el.value = randomKodeAkses(new Set());
+}
+function salinPinAdminCabang(branchId) {
+  const el = document.getElementById('acPin');
+  if (el && el.value) { salinTeks(el.value, 'PIN Admin Cabang'); }
+  else { toast('Klik tombol Admin Cabang untuk mengatur PIN baru.', 'info'); }
 }
 
 /* ---------- Boot aplikasi ---------- */

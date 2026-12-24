@@ -23530,7 +23530,7 @@ function mgJadwalExportMeta() {
 }
 function mgJadwalExport(fmt, pengajarId) {
   const pid = pengajarId || _mgJadwalExportGuru;
-  if (!pid) { toast('Pilih guru terlebih dahulu.', 'warn'); return; }
+  if (!pid) { mgJadwalExportAll(fmt); return; }
   if (mgIsGuruRole() && normId(pid) !== normId(mgMyPengajarId())) { toast('Akses ditolak. Anda hanya dapat mengekspor jadwal sendiri.', 'error'); return; }
   const groups = mgJadwalGuruGroups(pid);
   if (!groups.length) { toast('Data guru tidak ditemukan.', 'error'); return; }
@@ -23584,7 +23584,7 @@ PAGES.mg_jadwal = {
   render() {
     const list = mgJadwalVisibleList();
     const guruOpts = mgJadwalGuruOptions();
-    if (!guruOpts.some(g => g.id === _mgJadwalExportGuru)) _mgJadwalExportGuru = guruOpts[0] ? guruOpts[0].id : '';
+    if (_mgJadwalExportGuru && !guruOpts.some(g => g.id === _mgJadwalExportGuru)) _mgJadwalExportGuru = '';
     const bebanMap = {};
     list.forEach(j => { const k = j.pengajarId; bebanMap[k] = (bebanMap[k] || 0) + (Number(j.jumlahJam) || 0); });
     const bebanRows = Object.keys(bebanMap).map(pid => `<tr>
@@ -23604,12 +23604,12 @@ PAGES.mg_jadwal = {
       <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenJadwal('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruJadwal','${esc(x.id)}','jadwal mengajar')">${icon('trash', 14)}</button></div>` : ''}</td>
     </tr>`).join('');
     const exportCard = `<div class="card section-gap">
-      <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Ekspor Jadwal Mengajar</h3><p class="card-sub">Unduh jadwal per guru atau seluruh guru dalam format PDF, Word (.doc), dan Excel (.xls). Isi mengikuti cabang aktif dan guru yang dipilih.</p></div></div>
+      <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Ekspor Jadwal Mengajar</h3><p class="card-sub">Unduh jadwal per guru atau seluruh guru dalam format PDF, Word (.doc), dan Excel (.xls). Pilih "Semua Guru" untuk mengunduh jadwal seluruh guru di cabang aktif sekaligus.</p></div></div>
       <div class="card-body">
         <div class="toolbar" style="margin-bottom:0;align-items:flex-end;flex-wrap:wrap;gap:10px">
           <div style="min-width:230px">
             <label class="label" for="mgJadwalExportGuru">Pilih Guru</label>
-            <select class="select" id="mgJadwalExportGuru" onchange="mgJadwalSetExportGuru(this.value)">${guruOpts.length ? guruOpts.map(g => `<option value="${esc(g.id)}"${g.id === _mgJadwalExportGuru ? ' selected' : ''}>${esc(g.nama)}</option>`).join('') : '<option value="">Belum ada guru</option>'}</select>
+            <select class="select" id="mgJadwalExportGuru" onchange="mgJadwalSetExportGuru(this.value)"><option value=""${_mgJadwalExportGuru ? '' : ' selected'}>Semua Guru</option>${guruOpts.length ? guruOpts.map(g => `<option value="${esc(g.id)}"${g.id === _mgJadwalExportGuru ? ' selected' : ''}>${esc(g.nama)}</option>`).join('') : ''}</select>
           </div>
           <div class="page-actions" style="margin:0;flex-wrap:wrap">
             <button type="button" class="btn primary sm" onclick="mgJadwalExport('pdf')" ${guruOpts.length ? '' : 'disabled'}>${icon('print', 14)} PDF</button>

@@ -1958,7 +1958,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
@@ -2245,7 +2245,7 @@ function buildAllBranchView() {
   if (!src.length) return null;
   const first = src[0];
   const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
-  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya','mqKpiIndikator','mqKpiCapaian','mqStandarMutu','mqEvaluasiMutu','mqSop','mqSopKepatuhan','mqEvaluasiKepala','mqAudit','mqAuditTemuan','mqRtl','ppKalender','ppSilabus','ppRpp','ppMateri','ppJadwal','ppKarakter','ppQuran','ppSosial','ppPengetahuan','ppPembinaan','ppPortofolio','ppPrestasi'];
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya','mqKpiIndikator','mqKpiCapaian','mqStandarMutu','mqEvaluasiMutu','mqSop','mqSopKepatuhan','mqEvaluasiKepala','mqAudit','mqAuditTemuan','mqRtl','ppKalender','ppSilabus','ppRpp','ppMateri','ppJadwal','ppKarakter','ppQuran','ppSosial','ppPengetahuan','ppPembinaan','ppPortofolio','ppPrestasi','ppKaldikFile'];
   arrays.forEach(k => { base[k] = []; });
   const kategori = [];
   const transaksi = [];
@@ -3683,7 +3683,7 @@ const NAV_GROUPS = [
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
-  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck']] },
+  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3696,7 +3696,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
-  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck']] },
+  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3710,7 +3710,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
-  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck']] },
+  { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3751,14 +3751,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3804,7 +3804,7 @@ const PAGE_TITLES = {
   mq_dashboard: 'Dashboard Mutu & Perkembangan Cabang', mq_kpi: 'KPI Cabang', mq_mutu: 'Evaluasi Mutu Pembelajaran', mq_sop: 'Monitoring Kepatuhan SOP',
   mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang',
   pp_dashboard: 'Dashboard Pengembangan Santri', pp_kurikulum: 'Kurikulum & Perencanaan Pembelajaran', pp_karakter: 'Penilaian Karakter & Adab', pp_quran: 'Evaluasi Kompetensi Al-Qur\'an',
-  pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri'
+  pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri', pp_rekap: 'Rekap Laporan Pengembangan Santri'
 };
 const PAGES = {};
 
@@ -3839,7 +3839,7 @@ const MODUL_HAK_AKSES = [
   { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] },
   { key: 'kegiatan', label: 'Kegiatan & Program', grup: 'Data Master', halaman: ['kp_dashboard','kp_kegiatan','kp_peserta','kp_panitia','kp_biaya','kp_laporan'], perm: ['manage_kegiatan'] },
   { key: 'mutu_cabang', label: 'Mutu & Perkembangan Cabang', grup: 'Data Master', halaman: ['mq_dashboard','mq_kpi','mq_mutu','mq_sop','mq_kepala','mq_audit','mq_rtl','mq_benchmark'], perm: ['manage_mutu_cabang'] },
-  { key: 'pengembangan_santri', label: 'Pengembangan Pendidikan & Santri', grup: 'Data Master', halaman: ['pp_dashboard','pp_kurikulum','pp_karakter','pp_quran','pp_pembinaan','pp_portofolio','pp_prestasi','pp_profil'], perm: ['manage_pengembangan_santri'] }
+  { key: 'pengembangan_santri', label: 'Pengembangan Pendidikan & Santri', grup: 'Data Master', halaman: ['pp_dashboard','pp_kurikulum','pp_karakter','pp_quran','pp_pembinaan','pp_portofolio','pp_prestasi','pp_profil','pp_rekap'], perm: ['manage_pengembangan_santri'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -11365,7 +11365,8 @@ function buildLiveRapor(santriId, periode) {
     periodeLabel: per ? per.label : '',
     periodeJenis: per ? per.jenis : 'semester',
     periodeMulai: pStart,
-    periodeSelesai: pEnd
+    periodeSelesai: pEnd,
+    perkembangan: (typeof buildPerkembanganRapor === 'function') ? buildPerkembanganRapor(santriId, pStart, pEnd) : null
   };
 }
 
@@ -11500,6 +11501,8 @@ function buildRaporHTML(data, meta) {
       <h4 class="rp-section-title">D. Catatan Pembimbing</h4>
       <p class="rp-catatan">${esc(data.catatan || '—')}</p>
     </div>
+
+    ${(typeof buildPerkembanganRaporHTML === 'function') ? buildPerkembanganRaporHTML(data.perkembangan) : ''}
 
     <div class="rp-sign">
       <div>
@@ -12222,6 +12225,7 @@ PAGES.rapor = {
             ${previewNotice}
             ${snap ? `<div class="form-actions" style="margin-bottom:10px"><button type="button" class="btn outline sm" onclick="kembaliKeDraf()">${icon('unlock', 14)} Kembali ke Draf Langsung</button>${statusSnap === 'Draft' ? `<button type="button" class="btn soft sm" onclick="ajukanVerifikasiRapor('${snap.id}')">Ajukan Verifikasi</button>` : ''}${statusSnap === 'Menunggu Verifikasi' && canPublish ? `<button type="button" class="btn primary sm" onclick="setujuiRapor('${snap.id}')">Setujui</button>` : ''}${statusSnap === 'Disetujui' && canPublish ? `<button type="button" class="btn primary sm" onclick="terbitkanSnapshot('${snap.id}')">Terbitkan</button>` : ''}</div>` : ''}
             ${catatanEditor}
+            ${data && data.perkembangan ? `<div class="form-note" style="margin-bottom:10px">${icon('info', 15)}<div><b>Terintegrasi Pengembangan Santri:</b> skor gabungan 5 aspek <b>${fmtAngka(data.perkembangan.gabungan)}</b> (${esc(data.perkembangan.predikat)}) — Al-Qur'an ${fmtAngka(data.perkembangan.quran.score)}, Pengetahuan ${fmtAngka(data.perkembangan.pengetahuan.score)}, Karakter &amp; Adab ${fmtAngka(data.perkembangan.karakter.score)}, Sosial ${fmtAngka(data.perkembangan.sosial.score)}, Kemandirian &amp; Potensi ${fmtAngka(data.perkembangan.potensi.score)}.</div></div>` : ''}
             ${data ? `<div class="rapor-preview-wrap" id="raporPreview">${buildRaporHTML(data, meta)}</div>` : `<div class="rapor-preview-wrap">${emptyState('file', 'Belum ada rapor', 'Tambahkan santri dan lengkapi penilaian untuk mulai menyusun rapor digital.', `<button type="button" class="btn primary sm" onclick="navigate('santri')">${icon('plus', 14)} Ke Data Santri</button>`)}</div>`}
           </div>
         </div>
@@ -21240,13 +21244,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21758,6 +21762,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const ppPembinaan = (rows.pp_pembinaan || []).map(r => ({ id: r.id, santriId: r.santri_id || '', jenis: r.jenis || 'Remedial', aspek: r.aspek || '', masalah: r.masalah || '', targetPerbaikan: r.target_perbaikan || '', pendamping: r.pendamping || '', tanggalMulai: r.tanggal_mulai || '', tenggat: r.tenggat || '', status: r.status || 'Belum Mulai', progres: Number(r.progres) || 0, hasil: r.hasil || '', tindakLanjut: r.tindak_lanjut || '' }));
   const ppPortofolio = (rows.pp_portofolio || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   const ppPrestasi = (rows.pp_prestasi || []).map(r => ({ id: r.id, santriId: r.santri_id || '', nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: r.tanggal || '', penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
+  const ppKaldikFile = (rows.pp_kaldik_file || []).map(r => ({ id: r.id, nama: r.nama || '', tahunAjaran: r.tahun_ajaran || '', semester: r.semester || 'Genap', namaFile: r.nama_file || '', mime: r.mime || '', dataUrl: r.data_url || '', keterangan: r.keterangan || '', uploadedBy: r.uploaded_by || '' }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21775,7 +21780,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya, mqKpiIndikator, mqKpiCapaian, mqStandarMutu, mqEvaluasiMutu, mqSop, mqSopKepatuhan, mqEvaluasiKepala, mqAudit, mqAuditTemuan, mqRtl, ppKalender, ppSilabus, ppRpp, ppMateri, ppJadwal, ppKarakter, ppQuran, ppSosial, ppPengetahuan, ppPembinaan, ppPortofolio, ppPrestasi
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya, mqKpiIndikator, mqKpiCapaian, mqStandarMutu, mqEvaluasiMutu, mqSop, mqSopKepatuhan, mqEvaluasiKepala, mqAudit, mqAuditTemuan, mqRtl, ppKalender, ppSilabus, ppRpp, ppMateri, ppJadwal, ppKarakter, ppQuran, ppSosial, ppPengetahuan, ppPembinaan, ppPortofolio, ppPrestasi, ppKaldikFile
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -22236,6 +22241,7 @@ function buildRowsForBranch(branch) {
   rows.pp_pembinaan = (data.ppPembinaan || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, jenis: r.jenis || 'Remedial', aspek: r.aspek || '', masalah: r.masalah || '', target_perbaikan: r.targetPerbaikan || '', pendamping: r.pendamping || '', tanggal_mulai: cloudDateOrNull(r.tanggalMulai), tenggat: cloudDateOrNull(r.tenggat), status: r.status || 'Belum Mulai', progres: Number(r.progres) || 0, hasil: r.hasil || '', tindak_lanjut: r.tindakLanjut || '' }));
   rows.pp_portofolio = (data.ppPortofolio || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   rows.pp_prestasi = (data.ppPrestasi || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: cloudDateOrNull(r.tanggal), penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
+  rows.pp_kaldik_file = (data.ppKaldikFile || []).map(r => ({ id: r.id, branch_id: bid, nama: r.nama || '', tahun_ajaran: r.tahunAjaran || '', semester: r.semester || 'Genap', nama_file: r.namaFile || '', mime: r.mime || '', data_url: r.dataUrl || '', keterangan: r.keterangan || '', uploaded_by: r.uploadedBy || '' }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -22287,7 +22293,7 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const isCustom = !!(session && session.role === 'custom');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item','kp_jenis','kp_kegiatan','kp_peserta','kp_panitia','kp_rundown','kp_biaya','pp_kalender','pp_silabus','pp_rpp','pp_materi','pp_jadwal','pp_karakter','pp_quran','pp_sosial','pp_pengetahuan','pp_pembinaan','pp_portofolio','pp_prestasi'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item','kp_jenis','kp_kegiatan','kp_peserta','kp_panitia','kp_rundown','kp_biaya','pp_kalender','pp_silabus','pp_rpp','pp_materi','pp_jadwal','pp_karakter','pp_quran','pp_sosial','pp_pengetahuan','pp_pembinaan','pp_portofolio','pp_prestasi','pp_kaldik_file'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   if (isCustom) {
@@ -22304,7 +22310,7 @@ async function syncBranch(branchId) {
       inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris',
       kp_jenis: 'kegiatan', kp_kegiatan: 'kegiatan', kp_peserta: 'kegiatan', kp_panitia: 'kegiatan', kp_rundown: 'kegiatan', kp_biaya: 'kegiatan',
       mq_kpi_indikator: 'mutu_cabang', mq_kpi_capaian: 'mutu_cabang', mq_standar_mutu: 'mutu_cabang', mq_evaluasi_mutu: 'mutu_cabang', mq_sop: 'mutu_cabang', mq_sop_kepatuhan: 'mutu_cabang', mq_evaluasi_kepala: 'mutu_cabang', mq_audit: 'mutu_cabang', mq_audit_temuan: 'mutu_cabang', mq_rtl: 'mutu_cabang',
-      pp_kalender: 'pengembangan_santri', pp_silabus: 'pengembangan_santri', pp_rpp: 'pengembangan_santri', pp_materi: 'pengembangan_santri', pp_jadwal: 'pengembangan_santri', pp_karakter: 'pengembangan_santri', pp_quran: 'pengembangan_santri', pp_sosial: 'pengembangan_santri', pp_pengetahuan: 'pengembangan_santri', pp_pembinaan: 'pengembangan_santri', pp_portofolio: 'pengembangan_santri', pp_prestasi: 'pengembangan_santri'
+      pp_kalender: 'pengembangan_santri', pp_silabus: 'pengembangan_santri', pp_rpp: 'pengembangan_santri', pp_materi: 'pengembangan_santri', pp_jadwal: 'pengembangan_santri', pp_karakter: 'pengembangan_santri', pp_quran: 'pengembangan_santri', pp_sosial: 'pengembangan_santri', pp_pengetahuan: 'pengembangan_santri', pp_pembinaan: 'pengembangan_santri', pp_portofolio: 'pengembangan_santri', pp_prestasi: 'pengembangan_santri', pp_kaldik_file: 'pengembangan_santri'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22537,7 +22543,7 @@ async function loadBranchData(branchId) {
     'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
     'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya',
     'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl',
-    'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi'
+    'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -27425,12 +27431,31 @@ PAGES.pp_dashboard = {
 PAGES.pp_kurikulum = {
   render() {
     const canEdit = ppCanKurikulum();
-    const tab = ['kalender', 'silabus', 'rpp', 'materi', 'jadwal'].includes(ui.ppKurTab) ? ui.ppKurTab : 'kalender';
-    const tabs = `<div class="toolbar" style="gap:6px;flex-wrap:wrap">${[['kalender', 'Kalender Akademik'], ['silabus', 'Silabus'], ['rpp', 'RPP / Modul Ajar'], ['materi', 'Materi per Level'], ['jadwal', 'Jadwal Pembelajaran']].map(t => `<button type="button" class="btn ${tab === t[0] ? 'primary' : 'outline'} sm" onclick="ui.ppKurTab='${t[0]}';renderApp()">${t[1]}</button>`).join('')}</div>`;
+    const tab = ['kaldik', 'kalender', 'silabus', 'rpp', 'materi', 'jadwal'].includes(ui.ppKurTab) ? ui.ppKurTab : 'kaldik';
+    const tabs = `<div class="toolbar" style="gap:6px;flex-wrap:wrap">${[['kaldik', 'Kalender Akademik (File)'], ['kalender', 'Agenda Manual'], ['silabus', 'Silabus'], ['rpp', 'RPP / Modul Ajar'], ['materi', 'Materi per Level'], ['jadwal', 'Jadwal Pembelajaran']].map(t => `<button type="button" class="btn ${tab === t[0] ? 'primary' : 'outline'} sm" onclick="ui.ppKurTab='${t[0]}';renderApp()">${t[1]}</button>`).join('')}</div>`;
     let content = '';
-    if (tab === 'kalender') {
+    if (tab === 'kaldik') {
+      const files = ppKaldikList().slice().sort((a, b) => String(b.tahunAjaran || '').localeCompare(String(a.tahunAjaran || '')));
+      const cards = files.map(f => {
+        const isPdf = String(f.mime || '').indexOf('pdf') !== -1 || /\.pdf$/i.test(f.namaFile || '');
+        const preview = f.dataUrl ? (isPdf
+          ? `<iframe src="${f.dataUrl}" title="${esc(f.nama)}" style="width:100%;height:420px;border:1px solid #d7e3dc;border-radius:10px;background:#fff"></iframe>`
+          : `<img src="${f.dataUrl}" alt="${esc(f.nama)}" style="max-width:100%;max-height:460px;border-radius:10px;border:1px solid #d7e3dc;display:block">`) : '<div class="text-muted">File tidak tersedia.</div>';
+        return `<div class="card section-gap">
+          <div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} ${esc(f.nama)}</h3><p class="card-sub">${esc(f.tahunAjaran || '—')} · Semester ${esc(f.semester || '—')} · ${esc(f.namaFile || '')}${f.uploadedBy ? ' · diunggah ' + esc(f.uploadedBy) : ''}${f.keterangan ? ' · ' + esc(f.keterangan) : ''}</p></div>
+            <div class="page-actions" style="flex-wrap:wrap">
+              <button type="button" class="btn soft sm" onclick="ppUnduhKaldik('${esc(f.id)}')">${icon('download', 14)} Unduh</button>
+              ${canEdit ? `<button type="button" class="btn outline sm" onclick="ppOpenKaldikFile('${esc(f.id)}')">${icon('edit', 14)} Edit</button><button type="button" class="btn icon danger" title="Hapus file" onclick="ppDeleteKaldik('${esc(f.id)}')">${icon('trash', 14)}</button>` : ''}
+            </div>
+          </div>
+          <div class="card-body">${preview}</div>
+        </div>`;
+      }).join('');
+      content = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Kalender Akademik (File per Cabang)</h3><p class="card-sub">Unggah file kaldik (PDF/JPG/PNG, maks 1,5 MB) sesuai kalender masing-masing cabang. File tampil langsung di halaman dan dapat diunduh.</p></div>${canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenKaldikFile()">${icon('plus', 14)} Unggah File Kaldik</button>` : ''}</div>
+        <div class="card-body">${files.length ? cards : emptyState('calendar', 'Belum ada file kalender akademik', 'Unggah file kaldik cabang (PDF/JPG/PNG) agar tampil di halaman ini.', canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenKaldikFile()">${icon('plus', 14)} Unggah File Kaldik</button>` : '', true)}</div></div>`;
+    } else if (tab === 'kalender') {
       const rows = ppList('ppKalender').slice().sort((a, b) => String(a.tanggalMulai || '').localeCompare(String(b.tanggalMulai || ''))).map(k => `<tr><td>${formatDate(k.tanggalMulai)}${k.tanggalSelesai && k.tanggalSelesai !== k.tanggalMulai ? ` – ${formatDate(k.tanggalSelesai)}` : ''}</td><td><b>${esc(k.nama)}</b><span class="sub">${esc(k.keterangan || '')}</span></td><td>${esc(k.jenis)}</td><td>${esc(k.semester)}</td><td>${esc(k.tahunAjaran || '—')}</td><td>${canEdit ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ppOpenKalender('${esc(k.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="ppDelete('ppKalender','${esc(k.id)}','agenda kalender')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
-      content = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Kalender Akademik</h3><p class="card-sub">${ppList('ppKalender').length} agenda.</p></div>${canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenKalender()">${icon('plus', 14)} Tambah Agenda</button>` : ''}</div><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:900px"><thead><tr><th>Tanggal</th><th>Nama Agenda</th><th>Jenis</th><th>Semester</th><th>Tahun Ajaran</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada agenda', 'Tambahkan agenda kalender akademik.', '', true)}</div></div>`;
+      content = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Agenda Kalender Akademik (Manual)</h3><p class="card-sub">${ppList('ppKalender').length} agenda manual.</p></div>${canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenKalender()">${icon('plus', 14)} Tambah Agenda</button>` : ''}</div><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:900px"><thead><tr><th>Tanggal</th><th>Nama Agenda</th><th>Jenis</th><th>Semester</th><th>Tahun Ajaran</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada agenda manual', 'Tambahkan agenda kalender akademik manual.', '', true)}</div></div>`;
     } else if (tab === 'silabus') {
       const rows = ppList('ppSilabus').map(s => `<tr><td><b>${esc(s.mapel)}</b><span class="sub">${esc(s.kategori || '')}</span></td><td>${esc(s.level || '—')}</td><td>${esc(s.semester)}</td><td><span class="sub">${esc(s.capaian || '—')}</span></td><td><span class="sub">${esc(s.materi || '—')}</span></td><td>${ppNum(s.alokasiJam)} jam</td><td>${canEdit ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ppOpenSilabus('${esc(s.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="ppDelete('ppSilabus','${esc(s.id)}','silabus')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
       content = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('book', 17)} Silabus</h3><p class="card-sub">${ppList('ppSilabus').length} silabus.</p></div>${canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenSilabus()">${icon('plus', 14)} Tambah Silabus</button>` : ''}</div><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Mapel / Komponen</th><th>Level</th><th>Semester</th><th>Capaian</th><th>Materi</th><th>Jam</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('book', 'Belum ada silabus', 'Tambahkan silabus pembelajaran.', '', true)}</div></div>`;
@@ -27444,7 +27469,7 @@ PAGES.pp_kurikulum = {
       const rows = ppList('ppJadwal').slice().sort((a, b) => ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].indexOf(a.hari) - ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].indexOf(b.hari) || String(a.jamMulai || '').localeCompare(String(b.jamMulai || ''))).map(j => `<tr><td><b>${esc(j.hari)}</b><span class="sub">${esc(j.jamMulai || '')}–${esc(j.jamSelesai || '')}</span></td><td>${esc(j.mapel || '—')}</td><td>${esc(j.kelas || '—')}<span class="sub">${esc(ppHalaqahName(j.halaqahId))}</span></td><td>${esc((state.pengajar || []).find(p => p.id === j.pengajarId) ? (state.pengajar || []).find(p => p.id === j.pengajarId).nama : '—')}</td><td>${esc(j.ruang || '—')}</td><td>${canEdit ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ppOpenJadwal('${esc(j.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="ppDelete('ppJadwal','${esc(j.id)}','jadwal pembelajaran')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
       content = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Jadwal Pembelajaran</h3><p class="card-sub">${ppList('ppJadwal').length} jadwal.</p></div>${canEdit ? `<button type="button" class="btn primary sm" onclick="ppOpenJadwal()">${icon('plus', 14)} Tambah Jadwal</button>` : ''}</div><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:950px"><thead><tr><th>Hari / Jam</th><th>Mapel</th><th>Kelas / Halaqah</th><th>Pengajar</th><th>Ruang</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada jadwal', 'Tambahkan jadwal pembelajaran.', '', true)}</div></div>`;
     }
-    return `${pageHead('Kurikulum & Perencanaan Pembelajaran', 'Kalender akademik, silabus, RPP/modul ajar, materi per level, dan jadwal pembelajaran.', canEdit ? '' : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+    return `${pageHead('Kurikulum & Perencanaan Pembelajaran', 'Kalender akademik (file per cabang & agenda manual), silabus, RPP/modul ajar, materi per level, dan jadwal pembelajaran.', canEdit ? '' : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
       <div class="card section-gap"><div class="card-body">${tabs}</div></div>
       ${content}`;
   }
@@ -27781,6 +27806,345 @@ function ppExportProfil(fmt) {
   ppExportSave(`Rapor-Perkenbangan-${ppSlug(s.nama)}-${String(todayISO()).slice(0, 4)}`, fmt, (print) => ppProfilDocHtml(s, print));
 }
 
+/* ==========================================================================
+   INTEGRASI PENGEMBANGAN SANTRI KE RAPOR + KALDIK FILE + REKAP LAPORAN
+   ========================================================================== */
+function ppPickRowInRange(list, santriId, pStart, pEnd) {
+  const rows = (Array.isArray(list) ? list : []).filter(r => r && r.santriId === santriId);
+  if (!rows.length) return null;
+  const inRange = rows.filter(r => r.tanggal && pStart && pEnd && inTanggalRange(r.tanggal, pStart, pEnd));
+  const pool = inRange.length ? inRange : rows;
+  return pool.slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.periode || '').localeCompare(String(a.periode || '')))[0] || null;
+}
+function ppScore100(skala) { return Math.round(clamp(ppNum(skala), 0, 5) * 20 * 10) / 10; }
+function buildPerkembanganRapor(santriId, pStart, pEnd) {
+  try {
+    const q = ppPickRowInRange(state.ppQuran, santriId, pStart, pEnd);
+    const k = ppPickRowInRange(state.ppKarakter, santriId, pStart, pEnd);
+    const sos = ppPickRowInRange(state.ppSosial, santriId, pStart, pEnd);
+    const penRows = (Array.isArray(state.ppPengetahuan) ? state.ppPengetahuan : []).filter(r => r && r.santriId === santriId);
+    const penInRange = penRows.filter(r => r.tanggal && pStart && pEnd && inTanggalRange(r.tanggal, pStart, pEnd));
+    const pen = (penInRange.length ? penInRange : penRows).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')) || String(b.periode || '').localeCompare(String(a.periode || '')))[0] || null;
+    let penScore = 0, penSource = '';
+    if (pen) { penScore = clamp(ppNum(pen.nilai), 0, 100); penSource = 'Penilaian Pengetahuan (' + (pen.periode || formatDate(pen.tanggal)) + ')'; }
+    else { const fb = ppKnowledgeScore(santriId); if (fb.score > 0) { penScore = Math.round(fb.score * 20 * 10) / 10; penSource = fb.source; } }
+    const quran = q ? ppScore100(ppQuranAvg(q)) : 0;
+    const karakter = k ? ppScore100(ppKarakterAvg(k)) : 0;
+    const sosial = sos ? ppScore100(ppSosialAvg(sos)) : 0;
+    const potensi = sos ? ppScore100(ppPotensiAvg(sos)) : 0;
+    if (!q && !k && !sos && !pen && penScore <= 0) return null;
+    const vals = [quran, karakter, sosial, potensi, penScore].filter(v => v > 0);
+    const gabungan = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0;
+    const predikat = ppPredikatSkala(gabungan / 20);
+    const catatanCandidates = [];
+    [q, k, sos, pen].forEach(r => { if (r && r.catatan) catatanCandidates.push({ tanggal: r.tanggal || '', periode: r.periode || '', catatan: r.catatan }); });
+    const portoCatatan = (Array.isArray(state.ppPortofolio) ? state.ppPortofolio : []).filter(p => p && p.santriId === santriId && p.kategori === 'Catatan Guru' && p.deskripsi);
+    portoCatatan.forEach(p => catatanCandidates.push({ tanggal: p.tanggal || '', periode: '', catatan: p.deskripsi }));
+    catatanCandidates.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const catatan = catatanCandidates.length ? catatanCandidates[0].catatan : '';
+    const rekomendasi = [];
+    if (quran > 0 && quran < 70) rekomendasi.push("Tingkatkan kompetensi Al-Qur'an melalui tahsin/tahfidz rutin dan pendampingan halaqah.");
+    if (penScore > 0 && penScore < 70) rekomendasi.push('Perkuat pemahaman materi dengan remedial dan pengayaan terarah.');
+    if (karakter > 0 && karakter < 70) rekomendasi.push('Berikan pembinaan karakter & adab serta keteladanan harian.');
+    if (sosial > 0 && sosial < 70) rekomendasi.push('Latih interaksi sosial, kerja sama, dan komunikasi melalui kegiatan kelompok.');
+    if (potensi > 0 && potensi < 70) rekomendasi.push('Dorong keberanian, kepemimpinan, dan kreativitas melalui kegiatan dan lomba.');
+    if (!rekomendasi.length) rekomendasi.push('Pertahankan perkembangan yang baik dan berikan tantangan pengayaan/prestasi lanjutan.');
+    return {
+      quran: { score: quran, detail: q ? PP_QURAN_ASPEK.map(a => ({ nama: a[1], nilai: ppNum(q[a[0]]) })) : [] },
+      pengetahuan: { score: penScore, source: penSource || 'Belum ada data', detail: pen ? [{ nama: 'Nilai Pengetahuan', nilai: penScore }] : [] },
+      karakter: { score: karakter, detail: k ? PP_KARAKTER_ASPEK.map(a => ({ nama: a[1], nilai: ppNum(k[a[0]]) })) : [] },
+      sosial: { score: sosial, detail: sos ? PP_SOSIAL_ASPEK.map(a => ({ nama: a[1], nilai: ppNum(sos[a[0]]) })) : [] },
+      potensi: { score: potensi, detail: sos ? PP_POTENSI_ASPEK.map(a => ({ nama: a[1], nilai: ppNum(sos[a[0]]) })) : [] },
+      gabungan, predikat, catatan, rekomendasi
+    };
+  } catch (e) { return null; }
+}
+function buildPerkembanganRaporHTML(perk) {
+  if (!perk || !(perk.gabungan > 0)) return '';
+  const row = (no, label, obj, srcNote) => {
+    const detail = (obj && obj.detail && obj.detail.length) ? obj.detail.map(d => `${d.nama}: ${fmtAngka(d.nilai)}`).join('; ') : (srcNote || 'Belum ada data');
+    return `<tr><td class="c">${no}</td><td>${esc(label)}</td><td class="c">${fmtAngka(obj ? obj.score : 0)}</td><td>${esc(detail)}</td></tr>`;
+  };
+  const rekom = (perk.rekomendasi || []).map(r => `<li>${esc(r)}</li>`).join('');
+  return `<div class="rp-section">
+      <h4 class="rp-section-title">E. Profil Perkembangan Santri (5 Aspek)</h4>
+      <table class="rp-table">
+        <thead><tr><th style="width:28px" class="c">No</th><th>Aspek Perkembangan</th><th style="width:74px" class="c">Skor (0–100)</th><th>Rincian</th></tr></thead>
+        <tbody>
+          ${row(1, "Al-Qur'an (Tahsin, Tajwid, Makharijul, Kelancaran, Tilawah, Tahfidz, Tafhim)", perk.quran)}
+          ${row(2, 'Pengetahuan (Pemahaman Materi & Kompetensi)', perk.pengetahuan, perk.pengetahuan && perk.pengetahuan.source)}
+          ${row(3, 'Karakter & Adab', perk.karakter)}
+          ${row(4, 'Sosial (Interaksi, Kerja Sama, Kepedulian, Komunikasi)', perk.sosial)}
+          ${row(5, 'Kemandirian & Potensi (Keberanian, Kepemimpinan, Kreativitas, Bakat)', perk.potensi)}
+          <tr class="total-row"><td colspan="2">SKOR GABUNGAN 5 ASPEK</td><td class="c pred">${fmtAngka(perk.gabungan)}</td><td>Predikat: <b>${esc(perk.predikat)}</b></td></tr>
+        </tbody>
+      </table>
+      ${perk.catatan ? `<p class="rp-catatan"><b>Catatan Guru:</b> ${esc(perk.catatan)}</p>` : ''}
+      ${rekom ? `<div class="rp-note"><b>Rekomendasi Pengembangan:</b><ul style="margin:3px 0 0 16px;padding:0">${rekom}</ul></div>` : ''}
+    </div>`;
+}
+
+/* ---------- Kaldik dari File per Cabang ---------- */
+let _ppKaldikDraft = null;
+function ppKaldikList() { return ppList('ppKaldikFile'); }
+function ppKaldikById(id) { return ppKaldikList().find(x => x.id === id) || null; }
+function ppOpenKaldikFile(id) {
+  if (!ppCanKurikulum()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? ppKaldikById(id) : null;
+  const f = existing || { nama: '', tahunAjaran: (state.lembaga && state.lembaga[0] && state.lembaga[0].tahunAjaran) || ACADEMIC_YEAR, semester: 'Genap', keterangan: '', namaFile: '', mime: '', dataUrl: '', uploadedBy: '' };
+  _ppKaldikDraft = existing && existing.dataUrl ? { dataUrl: existing.dataUrl, namaFile: existing.namaFile, mime: existing.mime } : null;
+  openModal({
+    title: existing ? 'Edit File Kalender Akademik' : 'Unggah File Kalender Akademik',
+    subtitle: 'File kaldik per cabang (PDF atau gambar JPG/PNG, maksimal 1,5 MB). File disimpan sebagai data URL pada data cabang.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama / Judul Kaldik <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(f.nama)}" placeholder="Contoh: Kalender Akademik TA 2025/2026"></div>
+      <div><label class="label">Tahun Ajaran</label><input class="input" name="tahunAjaran" type="text" maxlength="60" value="${esc(f.tahunAjaran)}"></div>
+      <div><label class="label">Semester</label><select class="select" name="semester">${['Ganjil', 'Genap', 'Tahunan'].map(s => `<option value="${s}"${f.semester === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(f.keterangan || '')}</textarea></div>
+      <div class="full"><label class="label">File Kaldik ${existing ? '(biarkan kosong bila tidak diubah)' : '<span class="req">*</span>'}</label>
+        <input class="input" id="ppKaldikInput" type="file" accept="application/pdf,image/jpeg,image/png" onchange="ppBacaKaldikFile(this)">
+        <div class="field-hint" id="ppKaldikInfo">${_ppKaldikDraft ? 'File: ' + esc(_ppKaldikDraft.namaFile || '') : 'Format PDF/JPG/PNG, maks 1,5 MB.'}</div>
+      </div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama/judul kaldik wajib diisi.');
+      if (!_ppKaldikDraft || !_ppKaldikDraft.dataUrl) throw new Error('Pilih file kaldik (PDF/JPG/PNG) terlebih dahulu.');
+      const data = {
+        nama, tahunAjaran: String(fd.get('tahunAjaran') || '').trim(), semester: String(fd.get('semester') || 'Genap'),
+        keterangan: String(fd.get('keterangan') || '').trim(),
+        namaFile: _ppKaldikDraft.namaFile || 'kaldik', mime: _ppKaldikDraft.mime || '', dataUrl: _ppKaldikDraft.dataUrl,
+        uploadedBy: (session && (session.nama || (isPusatSession() ? 'Pusat' : 'Pengguna'))) || 'Pengguna'
+      };
+      if (existing) Object.assign(existing, data); else ppList('ppKaldikFile').push({ id: uid('ppkf'), ...data });
+      ppAudit(existing ? 'pp.kaldik_ubah' : 'pp.kaldik_unggah', `File kaldik ${nama} (${data.namaFile}).`);
+      saveState(); renderApp(); toast('File kalender akademik disimpan.'); return true;
+    }
+  });
+}
+function ppBacaKaldikFile(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+  if (allowed.indexOf(file.type) === -1) { toast('Tipe file harus PDF, JPG, atau PNG.', 'warn'); input.value = ''; return; }
+  if (file.size > 1.5 * 1024 * 1024) { toast('Ukuran file melebihi 1,5 MB. Kompres file terlebih dahulu.', 'warn'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function () {
+    _ppKaldikDraft = { dataUrl: String(reader.result || ''), namaFile: file.name, mime: file.type };
+    const info = document.getElementById('ppKaldikInfo');
+    if (info) info.textContent = `File siap disimpan: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+  };
+  reader.readAsDataURL(file);
+}
+function ppUnduhKaldik(id) {
+  const f = ppKaldikById(id);
+  if (!f || !f.dataUrl) { toast('File kaldik tidak ditemukan.', 'error'); return; }
+  try {
+    const a = document.createElement('a');
+    a.href = f.dataUrl;
+    a.download = f.namaFile || 'kalender-akademik';
+    a.rel = 'noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { document.body.removeChild(a); } catch (e) { /* abaikan */ } }, 500);
+    toast('File kaldik diunduh.');
+  } catch (e) { toast('Gagal mengunduh file kaldik.', 'error'); }
+}
+function ppDeleteKaldik(id) {
+  if (!ppCanKurikulum()) { toast('Akses ditolak.', 'error'); return; }
+  const f = ppKaldikById(id);
+  if (!f) return;
+  confirmModal({
+    title: 'Hapus File Kalender Akademik?',
+    message: `File <b>${esc(f.nama)}</b> (${esc(f.namaFile || '')}) akan dihapus dari cabang ini.`,
+    onConfirm() {
+      const arr = ppList('ppKaldikFile'); const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      saveState(); renderApp(); toast('File kaldik dihapus.');
+    }
+  });
+}
+
+/* ---------- Rekap Laporan Pengembangan Santri ---------- */
+function ppDataKnowledgeScore(data, santriId) {
+  const d = data || {};
+  const list = (d.ppPengetahuan || []).filter(p => p.santriId === santriId);
+  if (list.length) {
+    const latest = list.slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')) || String(b.tanggal || '').localeCompare(String(a.tanggal || '')))[0];
+    return { score: Math.round((ppNum(latest.nilai) / 100) * 5 * 100) / 100, source: 'Input Pengetahuan (' + (latest.periode || '-') + ')' };
+  }
+  const pen = (d.penilaian || []).filter(p => p.santriId === santriId && p.nilaiAkhir !== null && p.nilaiAkhir !== undefined);
+  if (pen.length) return { score: Math.round((ppAvg(pen.map(p => ppNum(p.nilaiAkhir))) / 100) * 5 * 100) / 100, source: 'Rata-rata Penilaian (' + pen.length + ')' };
+  const rap = (d.raporSnapshots || []).filter(r => r.santriId === santriId);
+  if (rap.length) {
+    let vals = [];
+    rap.forEach(r => { const dd = r.data || {}; const nilai = dd.nilai && typeof dd.nilai === 'object' ? Object.values(dd.nilai).map(Number).filter(n => Number.isFinite(n)) : []; if (nilai.length) vals = vals.concat(nilai); else if (Number.isFinite(Number(r.nilaiAkhir))) vals.push(Number(r.nilaiAkhir)); });
+    if (vals.length) return { score: Math.round(((vals.reduce((a, b) => a + b, 0) / vals.length) / 100) * 5 * 100) / 100, source: 'Rapor Digital' };
+  }
+  return { score: 0, source: 'Belum ada data' };
+}
+function ppDataAspekScores(data, santriId, periode) {
+  const d = data || {};
+  const pick = (list) => (list || []).filter(r => r && r.santriId === santriId && (!periode || r.periode === periode)).slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')) || String(b.tanggal || '').localeCompare(String(a.tanggal || '')))[0] || null;
+  const q = pick(d.ppQuran), k = pick(d.ppKarakter), s = pick(d.ppSosial);
+  const pen = ppDataKnowledgeScore(d, santriId);
+  return { quran: q ? ppQuranAvg(q) : 0, quranRow: q, pengetahuan: pen.score, pengetahuanSource: pen.source, karakter: k ? ppKarakterAvg(k) : 0, karakterRow: k, sosial: s ? ppSosialAvg(s) : 0, potensi: s ? ppPotensiAvg(s) : 0, sosialRow: s };
+}
+function ppRekapFilter() {
+  if (!ui.ppRekapFilter) ui.ppRekapFilter = { cakupan: 'cabang', halaqah: '', kelas: '', santri: '', periode: '' };
+  return ui.ppRekapFilter;
+}
+function ppRekapEntries() {
+  const f = ppRekapFilter();
+  const entries = [];
+  if (f.cakupan === 'semua_cabang' && isPusatSession() && db && Array.isArray(db.branches)) {
+    db.branches.forEach(b => {
+      const d = b.data || {};
+      (d.santri || []).forEach(s => entries.push({ santri: s, branchId: b.id, branchNama: b.nama, data: d }));
+    });
+  } else {
+    const b = getActiveBranch();
+    const d = state || {};
+    let list = (d.santri || []).slice();
+    if (f.cakupan === 'halaqah' && f.halaqah) list = list.filter(s => s.halaqahId === f.halaqah);
+    else if (f.cakupan === 'kelas' && f.kelas) list = list.filter(s => String(s.kelas || '') === f.kelas);
+    else if (f.cakupan === 'santri' && f.santri) list = list.filter(s => s.id === f.santri);
+    list.forEach(s => entries.push({ santri: s, branchId: b ? b.id : '', branchNama: b ? b.nama : '—', data: d }));
+  }
+  return entries.map(e => {
+    const sc = ppDataAspekScores(e.data, e.santri.id, f.periode);
+    return { ...e, sc, comp: ppComposite(sc) };
+  });
+}
+function ppRekapCakupanLabel() {
+  const f = ppRekapFilter();
+  if (f.cakupan === 'halaqah') return 'Halaqah ' + ppHalaqahName(f.halaqah);
+  if (f.cakupan === 'kelas') return 'Kelas ' + (f.kelas || '—');
+  if (f.cakupan === 'santri') return 'Santri ' + ppSantriName(f.santri);
+  if (f.cakupan === 'semua_cabang') return 'Semua Cabang';
+  return 'Cabang ' + ((getActiveBranch() || {}).nama || 'Aktif');
+}
+function ppRekapLaporanDocHtml(entries, meta, forPrint) {
+  const avg = (k) => entries.length ? Math.round((entries.reduce((a, e) => a + (e.sc[k] || 0), 0) / entries.length) * 100) / 100 : 0;
+  const avgComp = entries.length ? Math.round((entries.reduce((a, e) => a + e.comp, 0) / entries.length) * 100) / 100 : 0;
+  const countPrestasi = entries.reduce((a, e) => a + (e.data.ppPrestasi || []).filter(p => p.santriId === e.santri.id).length, 0);
+  const countPembinaan = entries.reduce((a, e) => a + (e.data.ppPembinaan || []).filter(p => p.santriId === e.santri.id).length, 0);
+  const countPorto = entries.reduce((a, e) => a + (e.data.ppPortofolio || []).filter(p => p.santriId === e.santri.id).length, 0);
+  const cols = ['No', 'NIS', 'Nama Santri', 'Kelas', 'Halaqah', 'Cabang', "Al-Qur'an", 'Pengetahuan', 'Karakter & Adab', 'Sosial', 'Kemandirian & Potensi', 'Gabungan', 'Predikat'];
+  const summaryRows = entries.length ? entries.map((e, i) => `<tr>${[i + 1, e.santri.nis || '—', e.santri.nama || '—', e.santri.kelas || '—', ppHalaqahNameIn(e.data, e.santri.halaqahId), e.branchNama, fmtAngka(e.sc.quran), fmtAngka(e.sc.pengetahuan), fmtAngka(e.sc.karakter), fmtAngka(e.sc.sosial), fmtAngka(e.sc.potensi), fmtAngka(e.comp), ppPredikatSkala(e.comp)].map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada santri pada cakupan ini.</td></tr>`;
+  const halaqahMap = {};
+  entries.forEach(e => { const key = e.branchNama + ' · ' + ppHalaqahNameIn(e.data, e.santri.halaqahId); halaqahMap[key] = halaqahMap[key] || []; halaqahMap[key].push(e); });
+  const halaqahRows = Object.keys(halaqahMap).map(k => { const arr = halaqahMap[k]; const ac = arr.reduce((a, e) => a + e.comp, 0) / arr.length; return `<tr><td>${esc(k)}</td><td>${arr.length}</td><td>${fmtAngka(Math.round(ac * 100) / 100)}</td><td>${esc(ppPredikatSkala(ac))}</td></tr>`; }).join('');
+  const detailHtml = entries.map((e, idx) => {
+    const s = e.santri; const d = e.data;
+    const q = e.sc.quranRow, k = e.sc.karakterRow, sos = e.sc.sosialRow;
+    const prestasi = (d.ppPrestasi || []).filter(p => p.santriId === s.id);
+    const porto = (d.ppPortofolio || []).filter(p => p.santriId === s.id);
+    const pembinaan = (d.ppPembinaan || []).filter(p => p.santriId === s.id);
+    const pen = (d.ppPengetahuan || []).filter(p => p.santriId === s.id);
+    const line = (label, obj, aspek) => `<tr><td><b>${esc(label)}</b></td><td style="text-align:center">${fmtAngka(obj)}</td><td>${esc(aspek || '')}</td></tr>`;
+    return `<div class="inv-kartu" style="page-break-inside:avoid">
+      <h2 style="margin-top:0">${idx + 1}. ${esc(s.nama || '—')}</h2>
+      <div class="inv-export-sub">NIS ${esc(s.nis || '—')} · Kelas ${esc(s.kelas || '—')} · ${esc(ppHalaqahNameIn(d, s.halaqahId))} · ${esc(e.branchNama)} · Skor Gabungan ${fmtAngka(e.comp)} (${esc(ppPredikatSkala(e.comp))})</div>
+      <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Aspek</th><th style="text-align:center">Skor (1–5)</th><th>Rincian</th></tr></thead><tbody>
+        ${line("Al-Qur'an", e.sc.quran, q ? PP_QURAN_ASPEK.map(a => `${a[1]}: ${fmtAngka(q[a[0]])}`).join('; ') : 'Belum ada data')}
+        ${line('Pengetahuan', e.sc.pengetahuan, e.sc.pengetahuanSource + (pen.length ? ' · ' + pen.map(p => `${p.periode}: ${fmtAngka(p.nilai)}`).join('; ') : ''))}
+        ${line('Karakter & Adab', e.sc.karakter, k ? PP_KARAKTER_ASPEK.map(a => `${a[1]}: ${fmtAngka(k[a[0]])}`).join('; ') : 'Belum ada data')}
+        ${line('Sosial', e.sc.sosial, sos ? PP_SOSIAL_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
+        ${line('Kemandirian & Potensi', e.sc.potensi, sos ? PP_POTENSI_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
+      </tbody></table>
+      ${pembinaan.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Pembinaan:</b> ${pembinaan.map(p => `${esc(p.jenis)} (${esc(p.status)}) - ${esc(p.masalah || p.targetPerbaikan || '—')}`).join('; ')}</p>` : ''}
+      ${prestasi.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Prestasi:</b> ${prestasi.map(p => `${esc(p.nama)} (${esc(p.tingkat)}${p.peringkat ? ', ' + esc(p.peringkat) : ''})`).join('; ')}</p>` : ''}
+      ${porto.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Portofolio/Catatan Guru:</b> ${porto.map(p => `${esc(p.kategori)}: ${esc(p.judul)}${p.deskripsi ? ' - ' + esc(p.deskripsi) : ''}`).join('; ')}</p>` : ''}
+    </div>`;
+  }).join('');
+  const prestasiTerbaru = [];
+  entries.forEach(e => (e.data.ppPrestasi || []).filter(p => p.santriId === e.santri.id).forEach(p => prestasiTerbaru.push({ ...p, santriNama: e.santri.nama, branchNama: e.branchNama })));
+  prestasiTerbaru.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const prestasiHtml = prestasiTerbaru.length ? `<h2>Daftar Prestasi Terbaru</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Tanggal</th><th>Santri</th><th>Prestasi</th><th>Jenis</th><th>Tingkat</th><th>Peringkat</th></tr></thead><tbody>${prestasiTerbaru.slice(0, 30).map(p => `<tr><td>${formatDate(p.tanggal)}</td><td>${esc(p.santriNama || '—')}</td><td>${esc(p.nama)}</td><td>${esc(p.jenis)}</td><td>${esc(p.tingkat)}</td><td>${esc(p.peringkat || '—')}</td></tr>`).join('')}</tbody></table>` : '';
+  const isWide = entries.length > 1;
+  const body = `<div class="inv-export-head">
+    <h1>REKAP LAPORAN PENGEMBANGAN SANTRI</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Cakupan</b></td><td>: ${esc(meta.cakupan)}</td><td><b>Periode</b></td><td>: ${esc(meta.periode)}</td></tr>
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${entries.length} santri · rata-rata 5 aspek: Al-Qur'an ${fmtAngka(avg('quran'))}, Pengetahuan ${fmtAngka(avg('pengetahuan'))}, Karakter ${fmtAngka(avg('karakter'))}, Sosial ${fmtAngka(avg('sosial'))}, Kemandirian & Potensi ${fmtAngka(avg('potensi'))} · gabungan ${fmtAngka(avgComp)} (${esc(ppPredikatSkala(avgComp))}) · ${countPrestasi} prestasi · ${countPembinaan} pembinaan · ${countPorto} portofolio</div>
+  <h2>Ringkasan per Santri</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${summaryRows}</tbody></table>
+  ${halaqahRows ? `<h2>Ringkasan per Halaqah / Kelas</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Halaqah / Kelas</th><th>Jumlah Santri</th><th>Rata-rata Gabungan</th><th>Predikat</th></tr></thead><tbody>${halaqahRows}</tbody></table>` : ''}
+  ${prestasiHtml}
+  <h2>Rincian per Santri</h2>
+  ${detailHtml || '<p>Tidak ada data santri.</p>'}
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Rekap Pengembangan Santri</title><style>${ppExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Rekap Pengembangan Santri</title><style>${ppExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function ppHalaqahNameIn(data, halaqahId) {
+  const h = ((data && data.halaqah) || []).find(x => x.id === halaqahId);
+  return h ? h.nama : '—';
+}
+function ppExportRekapLaporan(fmt) {
+  const entries = ppRekapEntries();
+  if (!entries.length) { toast('Tidak ada santri pada cakupan ini untuk diekspor.', 'warn'); return; }
+  const f = ppRekapFilter();
+  const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: ppMeta().cabang, oleh: ppMeta().oleh };
+  const base = `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`;
+  ppExportSave(base, fmt, (print) => ppRekapLaporanDocHtml(entries, meta, print));
+}
+PAGES.pp_rekap = {
+  render() {
+    const f = ppRekapFilter();
+    const entries = ppRekapEntries();
+    const avg = (k) => entries.length ? Math.round((entries.reduce((a, e) => a + (e.sc[k] || 0), 0) / entries.length) * 100) / 100 : 0;
+    const avgComp = entries.length ? Math.round((entries.reduce((a, e) => a + e.comp, 0) / entries.length) * 100) / 100 : 0;
+    const kelasList = Array.from(new Set(ppSantriList().map(s => s.kelas).filter(Boolean)));
+    const cabangOpts = (db && db.branches || []).map(b => `<option value="${esc(b.id)}">${esc(b.nama)}</option>`).join('');
+    const cakupanOpts = [['cabang', 'Semua Santri (Cabang Aktif)'], ['halaqah', 'Per Halaqah'], ['kelas', 'Per Kelas'], ['santri', 'Santri Tertentu']];
+    if (isPusatSession()) cakupanOpts.push(['semua_cabang', 'Semua Cabang']);
+    const rows = entries.slice().sort((a, b) => String(a.santri.nama || '').localeCompare(String(b.santri.nama || ''))).map(e => `<tr>
+      <td><b>${esc(e.santri.nama || '—')}</b><span class="sub">${esc(e.santri.nis || '')}${f.cakupan === 'semua_cabang' ? ' · ' + esc(e.branchNama) : ''}</span></td>
+      <td>${esc(e.santri.kelas || '—')}</td><td>${esc(ppHalaqahNameIn(e.data, e.santri.halaqahId))}</td>
+      <td class="num">${fmtAngka(e.sc.quran)}</td><td class="num">${fmtAngka(e.sc.pengetahuan)}</td><td class="num">${fmtAngka(e.sc.karakter)}</td><td class="num">${fmtAngka(e.sc.sosial)}</td><td class="num">${fmtAngka(e.sc.potensi)}</td>
+      <td>${ppSkalaBadge(e.comp)}<span class="sub"> ${esc(ppPredikatSkala(e.comp))}</span></td></tr>`).join('');
+    return `${pageHead('Rekap Laporan Pengembangan Santri', 'Rekap seluruh data Pengembangan Santri menjadi satu dokumen laporan (PDF, Word, Excel): ringkasan agregat, tabel 5 aspek per santri, dan rincian karakter, Al-Qur\'an, sosial, pengetahuan, pembinaan, prestasi, portofolio.', `<button type="button" class="btn primary" onclick="ppOpenRekapExportModal()">${icon('download', 15)} Unduh Laporan</button>`)}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('filter', 17)} Cakupan Laporan</h3><p class="card-sub">Pilih cakupan santri yang akan direkap dalam satu dokumen.</p></div></div>
+        <div class="card-body"><div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:0">
+          <div style="min-width:220px"><label class="label">Cakupan</label><select class="select" onchange="ui.ppRekapFilter.cakupan=this.value;renderApp()">${cakupanOpts.map(c => `<option value="${c[0]}"${f.cakupan === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
+          ${f.cakupan === 'halaqah' ? `<div style="min-width:180px"><label class="label">Halaqah</label><select class="select" onchange="ui.ppRekapFilter.halaqah=this.value;renderApp()"><option value="">— Pilih halaqah —</option>${(state.halaqah || []).map(h => `<option value="${esc(h.id)}"${f.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('')}</select></div>` : ''}
+          ${f.cakupan === 'kelas' ? `<div style="min-width:160px"><label class="label">Kelas</label><select class="select" onchange="ui.ppRekapFilter.kelas=this.value;renderApp()"><option value="">— Pilih kelas —</option>${kelasList.map(k => `<option value="${esc(k)}"${f.kelas === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></div>` : ''}
+          ${f.cakupan === 'santri' ? `<div style="min-width:240px"><label class="label">Santri</label><select class="select" onchange="ui.ppRekapFilter.santri=this.value;renderApp()">${ppSantriOptions(f.santri, true)}</select></div>` : ''}
+          ${f.cakupan === 'semua_cabang' ? `<div style="min-width:180px"><label class="label">Info</label><div class="form-note" style="margin:0;padding:7px 9px">${icon('building', 14)}<div>Rekap gabungan ${(db && db.branches || []).length} cabang: ${esc(cabangOpts ? '' : '')}</div></div></div>` : ''}
+          <div style="min-width:180px"><label class="label">Periode (opsional)</label><select class="select" onchange="ui.ppRekapFilter.periode=this.value;renderApp()"><option value="">Semua Periode</option>${ppPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+        </div></div></div>
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Jumlah Santri</span><span class="stat-icon">${icon('users', 18)}</span></div><div class="stat-value">${entries.length} <small>santri</small></div><div class="stat-foot">${esc(ppRekapCakupanLabel())}</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Rata-rata Gabungan</span><span class="stat-icon">${icon('chart', 18)}</span></div><div class="stat-value">${entries.length ? fmtAngka(avgComp) : '—'}</div><div class="stat-foot">${entries.length ? esc(ppPredikatSkala(avgComp)) : 'Belum ada data'}</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Rata-rata Al-Qur'an & Karakter</span><span class="stat-icon">${icon('bookOpen', 18)}</span></div><div class="stat-value" style="font-size:16px">${fmtAngka(avg('quran'))} / ${fmtAngka(avg('karakter'))}</div><div class="stat-foot">Pengetahuan ${fmtAngka(avg('pengetahuan'))}</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Sosial & Potensi</span><span class="stat-icon">${icon('heart', 18)}</span></div><div class="stat-value" style="font-size:16px">${fmtAngka(avg('sosial'))} / ${fmtAngka(avg('potensi'))}</div><div class="stat-foot">Skala 1–5</div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Daftar Santri dalam Laporan</h3><p class="card-sub">${entries.length} santri pada cakupan <b>${esc(ppRekapCakupanLabel())}</b>${f.periode ? ` · periode ${esc(f.periode)}` : ''}.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="ppOpenRekapExportModal()">${icon('download', 14)} Unduh PDF / Word / Excel</button></div></div>
+        <div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Santri</th><th>Kelas</th><th>Halaqah</th><th style="text-align:center">Al-Qur'an</th><th style="text-align:center">Pengetahuan</th><th style="text-align:center">Karakter &amp; Adab</th><th style="text-align:center">Sosial</th><th style="text-align:center">Kemandirian &amp; Potensi</th><th>Gabungan</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('users', 'Tidak ada santri pada cakupan ini', 'Ubah cakupan atau pilih halaqah/kelas/santri yang tersedia.', '', true)}</div></div>`;
+  }
+};
+function ppOpenRekapExportModal() {
+  const entries = ppRekapEntries();
+  if (!entries.length) { toast('Tidak ada santri pada cakupan ini untuk diekspor.', 'warn'); return; }
+  openModal({
+    title: 'Unduh Rekap Laporan Pengembangan Santri',
+    subtitle: `${ppRekapCakupanLabel()} · ${entries.length} santri`,
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Satu dokumen laporan berisi ringkasan, tabel 5 aspek, dan rincian per santri. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="ppExportRekapLaporan('pdf');closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="ppExportRekapLaporan('word');closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="ppExportRekapLaporan('excel');closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -27798,7 +28162,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

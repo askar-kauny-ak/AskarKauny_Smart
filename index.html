@@ -24812,6 +24812,7 @@ function invPengadaanListDocHtml(list, meta, forPrint) {
   </div>
   <div class="inv-export-summary"><b>Ringkasan:</b> ${list.length} pengadaan · total nilai <b>${invRupiah(totalNilai)}</b></div>
   <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+  ${rows.length === 1 ? mqBenchmarkDetailHtml(mqCabangDataList().find(c => c.id === rows[0].id)) : ''}
   <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
   if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Pengadaan Barang</title><style>${INV_EXPORT_CSS}</style></head><body>${htmlBody}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Daftar Pengadaan Barang</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
@@ -26394,6 +26395,61 @@ function mqBenchmarkRows() {
   rows.forEach((r, i) => { r.peringkat = i + 1; });
   return rows;
 }
+let _mqBenchCabang = '';
+function mqBenchmarkCabangOptions() {
+  const list = mqCabangDataList().slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id'));
+  if (mqIsPusatRole()) {
+    return `<option value=""${_mqBenchCabang ? '' : ' selected'}>Semua Cabang</option>` + list.map(b => `<option value="${esc(b.id)}"${_mqBenchCabang === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ' (' + esc(b.kode) + ')' : ''}</option>`).join('');
+  }
+  return list.map(b => `<option value="${esc(b.id)}"${(!_mqBenchCabang || _mqBenchCabang === b.id) ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ' (' + esc(b.kode) + ')' : ''}</option>`).join('');
+}
+function mqBenchSetCabang(val) { _mqBenchCabang = String(val || ''); renderApp(); }
+function mqBenchmarkRowsView() {
+  const all = mqBenchmarkRows();
+  if (!_mqBenchCabang) return all;
+  const f = all.filter(r => r.id === _mqBenchCabang);
+  return f.length ? f : all;
+}
+function mqBenchmarkDetailHtml(c) {
+  if (!c) return '';
+  const d = c.data || {};
+  const sec = (title, cols, body) => `<h2 style="font-size:11pt;margin:16px 0 6px">${esc(title)}</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Belum ada data</td></tr>`}</tbody></table>`;
+  const inds = d.mqKpiIndikator || [];
+  const caps = d.mqKpiCapaian || [];
+  const kpiBody = inds.map(ind => {
+    const cs = caps.filter(x => x.indikatorId === ind.id).sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')));
+    const cap = cs[0];
+    const skor = cap ? mqKpiSkorCapaian({ ...cap, indikatorId: ind.id }) : 0;
+    return `<tr><td>${esc(ind.nama)}</td><td>${esc(ind.kategori || '—')}</td><td style="text-align:right">${esc(ind.targetNasional)}</td><td style="text-align:right">${cap ? esc(cap.capaian) : '—'}</td><td style="text-align:center">${cap ? skor : '—'}</td><td>${cap ? esc(mqKpiStatus(ind, cap.capaian)) : 'Belum Ada'}</td></tr>`;
+  }).join('');
+  const standar = d.mqStandarMutu || mqStandarList();
+  const evals = d.mqEvaluasiMutu || [];
+  const mutuBody = evals.map(e => {
+    const st = standar.find(x => x.id === e.standarId);
+    return `<tr><td>${esc(st ? st.komponen : '—')}</td><td>${esc(st ? st.nama : '—')}</td><td>${esc(e.periode || '—')}</td><td style="text-align:center">${esc(e.skor)}</td><td>${esc(e.catatan || '')}</td><td>${esc(e.rekomendasi || '')}</td></tr>`;
+  }).join('');
+  const sops = d.mqSop || [];
+  const pat = d.mqSopKepatuhan || [];
+  const sopBody = sops.map(sp => {
+    const p = pat.find(x => x.sopId === sp.id);
+    return `<tr><td>${esc(sp.kode || '')}</td><td>${esc(sp.nama || '')}</td><td>${sp.wajib !== false ? 'Wajib' : 'Opsional'}</td><td>${esc(p ? p.status : 'Belum Dinilai')}</td><td>${esc(p && p.catatan ? p.catatan : '')}</td></tr>`;
+  }).join('');
+  const kep = (d.mqEvaluasiKepala || []).slice().sort((a, b) => String(b.tanggal || b.periode || '').localeCompare(String(a.tanggal || a.periode || '')))[0];
+  const kepBody = kep ? `<tr><td>${esc(kep.periode || '—')}</td><td>${esc(kep.kepalaNama || '—')}</td><td style="text-align:center">${esc(kep.kepemimpinan)}</td><td style="text-align:center">${esc(kep.manajerial)}</td><td style="text-align:center">${esc(kep.akademik)}</td><td style="text-align:center">${esc(kep.komunikasi)}</td><td style="text-align:center">${esc(kep.kedisiplinan)}</td><td style="text-align:center"><b>${esc(kep.skorAkhir)}</b></td></tr>` : '';
+  const audits = d.mqAudit || [];
+  const auditBody = audits.map(a => `<tr><td>${esc(a.tanggal || '—')}</td><td>${esc(a.auditor || '—')}</td><td>${esc(a.cakupan || '—')}</td><td style="text-align:center">${esc(a.skorKesesuaian)}</td><td>${esc(a.ringkasan || '')}</td></tr>`).join('');
+  const temuan = d.mqAuditTemuan || [];
+  const temuanBody = temuan.map(t => `<tr><td>${esc(t.kategori || '—')}</td><td>${esc(t.uraian || '')}</td><td style="text-align:center">${esc(t.tingkat || '—')}</td><td>${esc(t.status || '—')}</td><td>${esc(t.tindakLanjut || '')}</td></tr>`).join('');
+  const rtls = d.mqRtl || [];
+  const rtlBody = rtls.map(r => `<tr><td>${esc(r.masalah || '')}</td><td>${esc(r.pic || '—')}</td><td>${esc(r.tenggat || '—')}</td><td>${esc(r.prioritas || '—')}</td><td>${esc(mqRtlStatus(r))}</td><td style="text-align:center">${esc(r.progres || 0)}%</td></tr>`).join('');
+  return sec('KPI Cabang', ['Indikator', 'Kategori', 'Target', 'Capaian', 'Skor', 'Status'], kpiBody)
+    + sec('Evaluasi Mutu Pembelajaran', ['Komponen', 'Standar', 'Periode', 'Skor (1-5)', 'Catatan', 'Rekomendasi'], mutuBody)
+    + sec('Kepatuhan SOP', ['Kode', 'SOP', 'Sifat', 'Status', 'Catatan'], sopBody)
+    + sec('Evaluasi Kepala Cabang', ['Periode', 'Kepala Cabang', 'Kepemimpinan', 'Manajerial', 'Akademik', 'Komunikasi', 'Kedisiplinan', 'Skor Akhir'], kepBody)
+    + sec('Audit Akademik', ['Tanggal', 'Auditor', 'Cakupan', 'Skor', 'Ringkasan'], auditBody)
+    + sec('Temuan Audit', ['Kategori', 'Uraian', 'Tingkat', 'Status', 'Tindak Lanjut'], temuanBody)
+    + sec('Rencana Tindak Lanjut (RTL)', ['Masalah', 'PIC', 'Tenggat', 'Prioritas', 'Status', 'Progres'], rtlBody);
+}
 function mqBenchmarkDocHtml(rows, meta, forPrint) {
   const cols = ['Peringkat', 'Cabang', 'Kode', 'Skor Mutu Gabungan', 'Grade', 'Skor KPI', 'Mutu Pembelajaran', 'Kepatuhan SOP (%)', 'Skor Kepala Cabang', 'Skor Audit', 'Temuan Audit', 'Total RTL', 'RTL Terlambat'];
   const body = rows.length ? rows.map(r => `<tr>${[r.peringkat, r.nama, r.kode, r.mutu, mqGrade(r.mutu), r.kpi, r.mutuPembelajaran, r.sop + '%', r.kepala, r.audit, r.temuan, r.rtl, r.rtlTerlambat].map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data cabang.</td></tr>`;
@@ -26411,10 +26467,13 @@ function mqBenchmarkDocHtml(rows, meta, forPrint) {
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Benchmark Mutu Cabang</title><style>${mqExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
 }
 function mqExportBenchmark(fmt) {
-  const rows = mqBenchmarkRows();
+  const rows = mqBenchmarkRowsView();
   if (!rows.length) { toast('Tidak ada data cabang untuk diekspor.', 'warn'); return; }
   const meta = mqExportMeta();
-  const base = `Benchmark-Mutu-Cabang-${String(todayISO()).slice(0, 4)}`;
+  if (_mqBenchCabang && rows.length === 1) meta.cabang = rows[0].nama + (rows[0].kode ? ' (' + rows[0].kode + ')' : '');
+  const base = rows.length === 1
+    ? `Rekap-Mutu-${mqSlug(rows[0].nama)}-${String(todayISO()).slice(0, 4)}`
+    : `Benchmark-Mutu-Cabang-${String(todayISO()).slice(0, 4)}`;
   if (fmt === 'pdf') {
     const w = window.open('', '_blank');
     if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
@@ -26698,8 +26757,21 @@ PAGES.mq_rtl = {
 /* ---------- Halaman: Benchmark Cabang ---------- */
 PAGES.mq_benchmark = {
   render() {
-    const rows = mqBenchmarkRows();
+    const allRows = mqBenchmarkRows();
+    const rows = mqBenchmarkRowsView();
     const canExport = rows.length > 0;
+    const selectedBranch = _mqBenchCabang ? mqCabangDataList().find(c => c.id === _mqBenchCabang) : null;
+    const selectorCard = `<div class="card section-gap"><div class="card-body" style="padding:13px 16px">
+      <div class="toolbar" style="flex-wrap:wrap;gap:10px;margin-bottom:0;align-items:flex-end">
+        <div style="min-width:260px"><label class="label" for="mqBenchCabang">Pilih Cabang</label>
+          <select class="select" id="mqBenchCabang" onchange="mqBenchSetCabang(this.value)">${mqBenchmarkCabangOptions()}</select></div>
+        <div class="page-actions" style="margin:0;flex-wrap:wrap">
+          <button type="button" class="btn primary sm" onclick="mqExportBenchmark('pdf')" ${canExport ? '' : 'disabled'}>${icon('print', 14)} Cetak / PDF</button>
+          <button type="button" class="btn soft sm" onclick="mqExportBenchmark('word')" ${canExport ? '' : 'disabled'}>${icon('file', 14)} Word (.doc)</button>
+          <button type="button" class="btn soft sm" onclick="mqExportBenchmark('excel')" ${canExport ? '' : 'disabled'}>${icon('download', 14)} Excel (.xls)</button>
+        </div>
+        <span class="sub" style="font-size:11.5px;color:#52665d">${selectedBranch ? `Menampilkan rekap mutu <b>${esc(selectedBranch.nama)}</b> (termasuk rincian KPI, SOP, mutu pembelajaran, kepala cabang, audit, RTL).` : 'Menampilkan perbandingan seluruh cabang.'}</span>
+      </div></div></div>`;
     const best = rows[0];
     const avgMutu = rows.length ? Math.round((rows.reduce((a, r) => a + r.mutu, 0) / rows.length) * 10) / 10 : 0;
     const tableRows = rows.map(r => `<tr><td><b>#${r.peringkat}</b></td><td><b>${esc(r.nama)}</b><span class="sub">${esc(r.kode || '')}</span></td>
@@ -26708,6 +26780,7 @@ PAGES.mq_benchmark = {
       <td>${r.temuan}</td><td>${r.rtl}${r.rtlTerlambat ? ` <span class="badge red">${r.rtlTerlambat} terlambat</span>` : ''}</td></tr>`).join('');
     const bars = rows.map(r => mqBarCss(`${r.nama} — ${r.mutu} (${mqGrade(r.mutu)})`, r.mutu, 100, r.mutu >= 80 ? '#15803d' : r.mutu >= 65 ? '#d97706' : '#dc2626')).join('');
     return `${pageHead('Benchmark Cabang', 'Perbandingan antarcabang: skor mutu gabungan, KPI, kepatuhan SOP, skor kepala cabang, temuan audit, dan RTL. Peringkat, grafik bar, dan ekspor PDF/Word/Excel.', canExport ? `<button type="button" class="btn outline" onclick="mqOpenExportModal()">${icon('download', 15)} Unduh Benchmark</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      ${selectorCard}
       <section class="stats-grid">
         <div class="stat-card green"><div class="stat-top"><span class="stat-label">Cabang Dibandingkan</span><span class="stat-icon">${icon('building', 18)}</span></div><div class="stat-value">${rows.length} <small>cabang</small></div><div class="stat-foot">${mqIsPusatRole() ? 'Seluruh cabang' : 'Cabang aktif'}</div></div>
         <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Rata-rata Skor Mutu</span><span class="stat-icon">${icon('chart', 18)}</span></div><div class="stat-value">${avgMutu || '—'}</div><div class="stat-foot">${esc(mqGrade(avgMutu))}</div></div>

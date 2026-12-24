@@ -17995,13 +17995,13 @@ function kljTahunAjaranDefault() {
 function kljRupiah(n) { return formatRupiah(Math.round(Number(n) || 0)); }
 function kljPct(n) { const v = Number(n); return Number.isFinite(v) ? (Math.round(v * 10) / 10) + '%' : '—'; }
 function kljMainTab() {
-  const tabs = ['ringkasan','kas','sahriyah','bantuan','donatur','rab','analisis'];
+  const tabs = ['ringkasan','kas','sahriyah','bantuan','donatur','honor','rekening','persetujuan','rab','aset','analisis'];
   if (!tabs.includes(ui.keuMainTab)) ui.keuMainTab = 'ringkasan';
   return ui.keuMainTab;
 }
 function kljSetMainTab(tab) {
   if (!rolePerm('view_keuangan')) return;
-  ui.keuMainTab = ['ringkasan','kas','sahriyah','bantuan','donatur','rab','analisis'].includes(tab) ? tab : 'ringkasan';
+  ui.keuMainTab = ['ringkasan','kas','sahriyah','bantuan','donatur','honor','rekening','persetujuan','rab','aset','analisis'].includes(tab) ? tab : 'ringkasan';
   renderApp();
 }
 function kljCanManage() {

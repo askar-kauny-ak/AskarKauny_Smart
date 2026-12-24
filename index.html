@@ -1925,8 +1925,10 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
+  if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
   const hasKomponen = Array.isArray(s.komponen) && s.komponen.length > 0;
@@ -3641,6 +3643,7 @@ const NAV_GROUPS = [
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3650,6 +3653,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3660,6 +3664,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
+  { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3696,18 +3701,18 @@ const ROLE_PERMS = {
     manage_branches: true, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_laporan'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_laporan'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3746,7 +3751,9 @@ const PAGE_TITLES = {
   mg_dashboard: 'Dashboard Kinerja Guru', mg_profil: 'Profil & Data Guru', mg_kompetensi: 'Kompetensi Guru',
   mg_jadwal: 'Jadwal & Beban Mengajar', mg_jurnal: 'Jurnal Mengajar', mg_supervisi: 'Supervisi & Evaluasi',
   mg_kpi: 'KPI & Kinerja Guru', mg_pelatihan: 'Pelatihan & Pengembangan', mg_sertifikasi: 'Sertifikasi & Kualifikasi',
-  mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor'
+  mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor',
+  inv_dashboard: 'Dashboard Inventaris', inv_barang: 'Data Barang / Aset Inventaris', inv_kategori: 'Kategori & Lokasi Inventaris',
+  inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_laporan: 'Laporan & Ekspor Inventaris'
 };
 const PAGES = {};
 
@@ -3777,7 +3784,8 @@ const MODUL_HAK_AKSES = [
   { key: 'cabang', label: 'Manajemen Cabang', grup: 'Sistem', halaman: ['cabang'], perm: ['manage_branches'] },
   { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] },
   { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] },
-  { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] }
+  { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] },
+  { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_laporan'], perm: ['manage_inventaris'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -21074,13 +21082,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21468,6 +21476,34 @@ function mapRowsToState(branchRow, rows, adminRow) {
     insentifPrestasi: Number(r.insentif_prestasi) || 0, hakCuti: r.hak_cuti || '', hakKesehatan: r.hak_kesehatan || '',
     catatan: r.catatan || '', status: r.status || 'Aktif'
   }));
+  const invKategori = (rows.inv_kategori || []).map(r => ({
+    id: r.id, nama: r.nama || '', keterangan: r.keterangan || ''
+  }));
+  const invLokasi = (rows.inv_lokasi || []).map(r => ({
+    id: r.id, nama: r.nama || '', gedung: r.gedung || '', keterangan: r.keterangan || ''
+  }));
+  const invBarang = (rows.inv_barang || []).map(r => ({
+    id: r.id, kode: r.kode || '', nama: r.nama || '', kategoriId: r.kategori_id || '',
+    subKategori: r.sub_kategori || '', merek: r.merek || '', nomorSeri: r.nomor_seri || '',
+    jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit', stokMinimum: Number(r.stok_minimum) || 0,
+    kondisi: r.kondisi || 'Baik', status: r.status || 'Aktif', lokasiId: r.lokasi_id || '',
+    penanggungJawab: r.penanggung_jawab || '', tanggalPerolehan: r.tanggal_perolehan || '',
+    hargaSatuan: Number(r.harga_satuan) || 0, nilaiTotal: Number(r.nilai_total) || 0,
+    sumberDana: r.sumber_dana || 'Beli', nomorDokumen: r.nomor_dokumen || '',
+    tanggalGaransi: r.tanggal_garansi || '', keterangan: r.keterangan || '', fotoUrl: r.foto_url || ''
+  }));
+  const invMutasi = (rows.inv_mutasi || []).map(r => ({
+    id: r.id, jenis: r.jenis || 'Peminjaman', barangId: r.barang_id || '', tanggal: r.tanggal || '',
+    peminjam: r.peminjam || '', jumlah: Number(r.jumlah) || 1, tanggalKembali: r.tanggal_kembali || '',
+    tanggalKembaliAktual: r.tanggal_kembali_aktual || '', kondisiKembali: r.kondisi_kembali || 'Baik',
+    lokasiAsalId: r.lokasi_asal_id || '', lokasiTujuanId: r.lokasi_tujuan_id || '',
+    status: r.status || 'Dipinjam', keterangan: r.keterangan || ''
+  }));
+  const invPemeliharaan = (rows.inv_pemeliharaan || []).map(r => ({
+    id: r.id, barangId: r.barang_id || '', tanggal: r.tanggal || '', jenis: r.jenis || 'Perawatan',
+    biaya: Number(r.biaya) || 0, teknisi: r.teknisi || '', hasil: r.hasil || '',
+    status: r.status || 'Dijadwalkan', tanggalSelesai: r.tanggal_selesai || '', keterangan: r.keterangan || ''
+  }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21485,7 +21521,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -21813,6 +21849,34 @@ function buildRowsForBranch(branch) {
     insentif_prestasi: Number(r.insentifPrestasi) || 0, hak_cuti: r.hakCuti || '', hak_kesehatan: r.hakKesehatan || '',
     catatan: r.catatan || '', status: r.status || 'Aktif'
   }));
+  rows.inv_kategori = (data.invKategori || []).map(r => ({
+    id: r.id, branch_id: bid, nama: r.nama || '', keterangan: r.keterangan || ''
+  }));
+  rows.inv_lokasi = (data.invLokasi || []).map(r => ({
+    id: r.id, branch_id: bid, nama: r.nama || '', gedung: r.gedung || '', keterangan: r.keterangan || ''
+  }));
+  rows.inv_barang = (data.invBarang || []).map(r => ({
+    id: r.id, branch_id: bid, kode: r.kode || '', nama: r.nama || '', kategori_id: r.kategoriId || null,
+    sub_kategori: r.subKategori || '', merek: r.merek || '', nomor_seri: r.nomorSeri || '',
+    jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit', stok_minimum: Number(r.stokMinimum) || 0,
+    kondisi: r.kondisi || 'Baik', status: r.status || 'Aktif', lokasi_id: r.lokasiId || null,
+    penanggung_jawab: r.penanggungJawab || '', tanggal_perolehan: cloudDateOrNull(r.tanggalPerolehan),
+    harga_satuan: Number(r.hargaSatuan) || 0, nilai_total: (Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0),
+    sumber_dana: r.sumberDana || 'Beli', nomor_dokumen: r.nomorDokumen || '',
+    tanggal_garansi: cloudDateOrNull(r.tanggalGaransi), keterangan: r.keterangan || '', foto_url: r.fotoUrl || ''
+  }));
+  rows.inv_mutasi = (data.invMutasi || []).map(r => ({
+    id: r.id, branch_id: bid, jenis: r.jenis || 'Peminjaman', barang_id: r.barangId || null,
+    tanggal: cloudDateOrNull(r.tanggal) || todayISO(), peminjam: r.peminjam || '', jumlah: Number(r.jumlah) || 1,
+    tanggal_kembali: cloudDateOrNull(r.tanggalKembali), tanggal_kembali_aktual: cloudDateOrNull(r.tanggalKembaliAktual),
+    kondisi_kembali: r.kondisiKembali || 'Baik', lokasi_asal_id: r.lokasiAsalId || null, lokasi_tujuan_id: r.lokasiTujuanId || null,
+    status: r.status || 'Dipinjam', keterangan: r.keterangan || ''
+  }));
+  rows.inv_pemeliharaan = (data.invPemeliharaan || []).map(r => ({
+    id: r.id, branch_id: bid, barang_id: r.barangId || null, tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
+    jenis: r.jenis || 'Perawatan', biaya: Number(r.biaya) || 0, teknisi: r.teknisi || '', hasil: r.hasil || '',
+    status: r.status || 'Dijadwalkan', tanggal_selesai: cloudDateOrNull(r.tanggalSelesai), keterangan: r.keterangan || ''
+  }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -21864,7 +21928,7 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const isCustom = !!(session && session.role === 'custom');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   if (isCustom) {
@@ -21877,7 +21941,8 @@ async function syncBranch(branchId) {
       tabungan_santri: 'tabungan_santri', tabungan_transaksi: 'tabungan_santri',
       honor_guru: 'keuangan', honor_pembayaran: 'keuangan',
       guru_profil: 'manajemen_guru', guru_kompetensi: 'manajemen_guru', guru_jadwal: 'manajemen_guru', guru_jurnal: 'manajemen_guru',
-      guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru'
+      guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru',
+      inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22106,7 +22171,8 @@ async function loadBranchData(branchId) {
     'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi',
     'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
     'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
-    'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan'
+    'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
+    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -23163,6 +23229,814 @@ async function submitCustomLogin(ev) {
   return false;
 }
 
+/* ==========================================================================
+   MODUL INVENTARIS — Barang Milik Lembaga (Sarpras)
+   Halaman: inv_dashboard, inv_barang, inv_kategori, inv_mutasi,
+            inv_pemeliharaan, inv_laporan
+   ========================================================================== */
+const INV_KONDISI = ['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'];
+const INV_STATUS = ['Aktif', 'Dipinjam', 'Dalam Perbaikan', 'Dihapuskan'];
+const INV_SUMBER_DANA = ['Wakaf', 'Donasi', 'Beli', 'Hibah', 'Lainnya'];
+const INV_JENIS_MUTASI = ['Peminjaman', 'Pengembalian', 'Pindah Lokasi', 'Perbaikan', 'Penghapusan'];
+const INV_STATUS_MUTASI = ['Dipinjam', 'Dikembalikan', 'Terlambat'];
+const INV_STATUS_PEMELIHARAAN = ['Dijadwalkan', 'Berlangsung', 'Selesai'];
+const INV_KATEGORI_DEFAULT = [
+  { id: 'invk-elektronik', nama: 'Elektronik', keterangan: 'Komputer, proyektor, sound system, dan perangkat elektronik.' },
+  { id: 'invk-perabot', nama: 'Perabot', keterangan: 'Meja, kursi, lemari, rak, dan perabot ruangan.' },
+  { id: 'invk-mushaf', nama: 'Mushaf & Kitab', keterangan: 'Mushaf Al-Qur\'an, kitab, dan bahan ajar.' },
+  { id: 'invk-atk', nama: 'ATK', keterangan: 'Alat tulis kantor dan habis pakai.' },
+  { id: 'invk-kendaraan', nama: 'Kendaraan', keterangan: 'Kendaraan operasional lembaga.' },
+  { id: 'invk-kebersihan', nama: 'Alat Kebersihan', keterangan: 'Peralatan kebersihan dan sanitasi.' },
+  { id: 'invk-bangunan', nama: 'Bangunan / Lainnya', keterangan: 'Bangunan, tanah, dan aset lainnya.' }
+];
+const INV_LOKASI_DEFAULT = [
+  { id: 'invl-gudang', nama: 'Gudang', gedung: 'Utama', keterangan: 'Gudang penyimpanan inventaris.' },
+  { id: 'invl-kantor', nama: 'Kantor', gedung: 'Utama', keterangan: 'Ruang kantor / administrasi.' },
+  { id: 'invl-kelas', nama: 'Ruang Kelas', gedung: 'Utama', keterangan: 'Ruang kelas pembelajaran.' }
+];
+
+function invIsGuruRole() { return !!(session && session.role === 'guru'); }
+function invIsPusatRole() { return isPusatSession(); }
+function invIsKepalaRole() { return !!(session && session.role === 'admincabang'); }
+function invCanManage() {
+  if (invIsPusatRole() || invIsKepalaRole()) return true;
+  if (session && session.role === 'custom' && session.roleKey) {
+    return hasAkses(session.roleKey, 'inventaris', 'c') || hasAkses(session.roleKey, 'inventaris', 'u') || hasAkses(session.roleKey, 'inventaris', 'd');
+  }
+  return false;
+}
+function invList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
+function invKategoriName(id) { const k = invList('invKategori').find(x => x.id === id); return k ? k.nama : '—'; }
+function invLokasiName(id) { const l = invList('invLokasi').find(x => x.id === id); return l ? l.nama : '—'; }
+function invLokasiFull(id) {
+  const l = invList('invLokasi').find(x => x.id === id);
+  if (!l) return '—';
+  return l.gedung ? `${l.nama} (${l.gedung})` : l.nama;
+}
+function invBarangName(id) { const b = invList('invBarang').find(x => x.id === id); return b ? b.nama : '—'; }
+function invBarangById(id) { return invList('invBarang').find(x => x.id === id) || null; }
+function invKategoriOptions(selected, allowEmpty) {
+  return `${allowEmpty ? '<option value="">— Pilih kategori —</option>' : ''}` + invList('invKategori').map(k => `<option value="${esc(k.id)}"${k.id === selected ? ' selected' : ''}>${esc(k.nama)}</option>`).join('');
+}
+function invLokasiOptions(selected, allowEmpty) {
+  return `${allowEmpty ? '<option value="">— Pilih lokasi —</option>' : ''}` + invList('invLokasi').map(l => `<option value="${esc(l.id)}"${l.id === selected ? ' selected' : ''}>${esc(l.nama)}${l.gedung ? ` (${esc(l.gedung)})` : ''}</option>`).join('');
+}
+function invBarangOptions(selected, allowEmpty) {
+  return `${allowEmpty ? '<option value="">— Pilih barang —</option>' : ''}` + invList('invBarang').map(b => `<option value="${esc(b.id)}"${b.id === selected ? ' selected' : ''}>${esc(b.kode || '')} · ${esc(b.nama)}</option>`).join('');
+}
+function invNilaiTotal(b) { return (Number(b.jumlah) || 0) * (Number(b.hargaSatuan) || 0); }
+function invRupiah(n) { return formatRupiah(n); }
+function invKondisiBadge(k) {
+  const cls = k === 'Baik' ? 'green' : k === 'Rusak Ringan' ? 'amber' : k === 'Rusak Berat' ? 'red' : k === 'Hilang' ? 'dark' : 'gray';
+  return `<span class="badge ${cls}">${esc(k || '—')}</span>`;
+}
+function invStatusBadge(s) {
+  const cls = s === 'Aktif' ? 'green' : s === 'Dipinjam' ? 'blue' : s === 'Dalam Perbaikan' ? 'amber' : s === 'Dihapuskan' ? 'gray' : 'gray';
+  return `<span class="badge ${cls}">${esc(s || '—')}</span>`;
+}
+function invToday() { return todayISO(); }
+function invDaysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = parseDateAny(dateStr);
+  if (!d) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.ceil((d.getTime() - now.getTime()) / 86400000);
+}
+function invGaransiStatus(b) {
+  const days = invDaysUntil(b.tanggalGaransi);
+  if (days === null) return { label: 'Tanpa garansi', cls: 'gray', days: null };
+  if (days < 0) return { label: 'Garansi habis', cls: 'red', days };
+  if (days <= 60) return { label: `Garansi ${days} hari lagi`, cls: 'amber', days };
+  return { label: `Garansi s/d ${formatDate(b.tanggalGaransi)}`, cls: 'green', days };
+}
+function invStokRendah(b) {
+  return b && (Number(b.stokMinimum) || 0) > 0 && (Number(b.jumlah) || 0) <= (Number(b.stokMinimum) || 0);
+}
+function invDelete(key, id, label, extraCheck) {
+  if (!invCanManage()) { toast('Akses ditolak. Peran Anda hanya dapat melihat data inventaris.', 'error'); return; }
+  if (typeof extraCheck === 'function' && !extraCheck()) return;
+  confirmModal({
+    title: 'Hapus Data Inventaris',
+    message: `Hapus ${label || 'data'} ini secara permanen?`,
+    onConfirm() {
+      const arr = invList(key);
+      const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      saveState();
+      renderApp();
+      toast('Data berhasil dihapus.');
+    }
+  });
+}
+function invAudit(aksi, ket) { try { catatAudit(aksi, ket); } catch (e) { /* abaikan */ } }
+
+/* ---------- Form: Barang Inventaris ---------- */
+let _invFotoDraft = '';
+function invOpenBarang(id) {
+  if (!invCanManage()) { toast('Hanya Pusat/Admin Cabang atau peran dengan izin yang dapat mengubah data inventaris.', 'error'); return; }
+  const existing = id ? invBarangById(id) : null;
+  const b = existing || {
+    kode: '', nama: '', kategoriId: '', subKategori: '', merek: '', nomorSeri: '',
+    jumlah: 1, satuan: 'Unit', stokMinimum: 0, kondisi: 'Baik', status: 'Aktif',
+    lokasiId: '', penanggungJawab: '', tanggalPerolehan: todayISO(), hargaSatuan: 0,
+    sumberDana: 'Beli', nomorDokumen: '', tanggalGaransi: '', keterangan: '', fotoUrl: ''
+  };
+  _invFotoDraft = b.fotoUrl || '';
+  openModal({
+    title: existing ? 'Edit Barang Inventaris' : 'Tambah Barang Inventaris',
+    subtitle: 'Lengkapi identitas barang, jumlah/stok, kondisi, lokasi, nilai perolehan, dan dokumen.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Kode Inventaris <span class="req">*</span></label><input class="input mono" id="invKode" name="kode" type="text" required maxlength="40" value="${esc(b.kode)}" placeholder="Contoh: INV-ELK-001"></div>
+      <div><label class="label">Nama Barang <span class="req">*</span></label><input class="input" id="invNama" name="nama" type="text" required maxlength="120" value="${esc(b.nama)}" placeholder="Contoh: Proyektor Epson"></div>
+      <div><label class="label">Kategori</label><select class="select" name="kategoriId">${invKategoriOptions(b.kategoriId, true)}</select></div>
+      <div><label class="label">Sub-kategori</label><input class="input" name="subKategori" type="text" maxlength="80" value="${esc(b.subKategori)}" placeholder="Contoh: Proyektor"></div>
+      <div><label class="label">Merek / Tipe</label><input class="input" name="merek" type="text" maxlength="100" value="${esc(b.merek)}"></div>
+      <div><label class="label">Nomor Seri</label><input class="input" name="nomorSeri" type="text" maxlength="80" value="${esc(b.nomorSeri)}"></div>
+      <div><label class="label">Jumlah / Stok <span class="req">*</span></label><input class="input" name="jumlah" type="number" min="0" step="1" required value="${Number(b.jumlah) || 0}"></div>
+      <div><label class="label">Satuan</label><input class="input" name="satuan" type="text" maxlength="30" value="${esc(b.satuan || 'Unit')}" placeholder="Unit / Buah / Set"></div>
+      <div><label class="label">Stok Minimum (peringatan)</label><input class="input" name="stokMinimum" type="number" min="0" step="1" value="${Number(b.stokMinimum) || 0}"><div class="field-hint">Dashboard memberi peringatan bila jumlah ≤ stok minimum.</div></div>
+      <div><label class="label">Kondisi</label><select class="select" name="kondisi">${INV_KONDISI.map(k => `<option value="${k}"${b.kondisi === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Status</label><select class="select" name="status">${INV_STATUS.map(s => `<option value="${s}"${b.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Lokasi / Ruang</label><select class="select" name="lokasiId">${invLokasiOptions(b.lokasiId, true)}</select></div>
+      <div><label class="label">Penanggung Jawab</label><input class="input" name="penanggungJawab" type="text" maxlength="100" value="${esc(b.penanggungJawab)}"></div>
+      <div><label class="label">Tanggal Perolehan</label><input class="input" name="tanggalPerolehan" type="date" value="${esc(b.tanggalPerolehan)}"></div>
+      <div><label class="label">Harga Satuan (Rp)</label><input class="input" name="hargaSatuan" type="number" min="0" step="1000" value="${Number(b.hargaSatuan) || 0}"></div>
+      <div><label class="label">Sumber Dana</label><select class="select" name="sumberDana">${INV_SUMBER_DANA.map(s => `<option value="${s}"${b.sumberDana === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Nomor Dokumen / Bukti</label><input class="input" name="nomorDokumen" type="text" maxlength="80" value="${esc(b.nomorDokumen)}"></div>
+      <div><label class="label">Masa Garansi (tanggal berakhir)</label><input class="input" name="tanggalGaransi" type="date" value="${esc(b.tanggalGaransi)}"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(b.keterangan)}</textarea></div>
+      <div class="full"><label class="label">Foto Barang (opsional, maks 250 KB)</label>
+        <input class="input" id="invFotoInput" type="file" accept="image/*" onchange="invBacaFoto(this)">
+        <div class="field-hint" id="invFotoInfo">${_invFotoDraft ? 'Foto tersimpan.' : 'Belum ada foto.'}</div>
+        <div id="invFotoPreview" style="margin-top:8px">${_invFotoDraft ? `<img src="${_invFotoDraft}" alt="Foto barang" style="max-height:120px;border-radius:10px;border:1px solid #d7e3dc"> <button type="button" class="btn outline sm" onclick="invHapusFoto()">Hapus Foto</button>` : ''}</div>
+      </div>
+    </div>`,
+    onSubmit(fd) {
+      const kode = String(fd.get('kode') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      if (!kode) throw new Error('Kode inventaris wajib diisi.');
+      if (!nama) throw new Error('Nama barang wajib diisi.');
+      if (invList('invBarang').some(x => x.id !== (existing && existing.id) && String(x.kode || '').toLowerCase() === kode.toLowerCase())) throw new Error(`Kode inventaris "${kode}" sudah digunakan.`);
+      const jumlah = Math.max(0, Number(fd.get('jumlah')) || 0);
+      const hargaSatuan = Math.max(0, Number(fd.get('hargaSatuan')) || 0);
+      const data = {
+        kode, nama,
+        kategoriId: String(fd.get('kategoriId') || ''),
+        subKategori: String(fd.get('subKategori') || '').trim(),
+        merek: String(fd.get('merek') || '').trim(),
+        nomorSeri: String(fd.get('nomorSeri') || '').trim(),
+        jumlah, satuan: String(fd.get('satuan') || 'Unit').trim() || 'Unit',
+        stokMinimum: Math.max(0, Number(fd.get('stokMinimum')) || 0),
+        kondisi: String(fd.get('kondisi') || 'Baik'),
+        status: String(fd.get('status') || 'Aktif'),
+        lokasiId: String(fd.get('lokasiId') || ''),
+        penanggungJawab: String(fd.get('penanggungJawab') || '').trim(),
+        tanggalPerolehan: String(fd.get('tanggalPerolehan') || ''),
+        hargaSatuan, nilaiTotal: jumlah * hargaSatuan,
+        sumberDana: String(fd.get('sumberDana') || 'Beli'),
+        nomorDokumen: String(fd.get('nomorDokumen') || '').trim(),
+        tanggalGaransi: String(fd.get('tanggalGaransi') || ''),
+        keterangan: String(fd.get('keterangan') || '').trim(),
+        fotoUrl: _invFotoDraft || ''
+      };
+      if (existing) Object.assign(existing, data);
+      else invList('invBarang').push({ id: uid('invb'), ...data });
+      invAudit(existing ? 'inventaris.barang_ubah' : 'inventaris.barang_tambah', `${existing ? 'Mengubah' : 'Menambah'} barang inventaris ${kode} - ${nama}.`);
+      saveState(); renderApp(); toast(existing ? 'Barang inventaris diperbarui.' : 'Barang inventaris ditambahkan.'); return true;
+    }
+  });
+}
+function invBacaFoto(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 250 * 1024) { toast('Ukuran foto melebihi 250 KB. Pilih foto yang lebih kecil.', 'warn'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function () {
+    _invFotoDraft = String(reader.result || '');
+    const prev = document.getElementById('invFotoPreview');
+    const info = document.getElementById('invFotoInfo');
+    if (info) info.textContent = 'Foto siap disimpan.';
+    if (prev) prev.innerHTML = `<img src="${_invFotoDraft}" alt="Foto barang" style="max-height:120px;border-radius:10px;border:1px solid #d7e3dc"> <button type="button" class="btn outline sm" onclick="invHapusFoto()">Hapus Foto</button>`;
+  };
+  reader.readAsDataURL(file);
+}
+function invHapusFoto() {
+  _invFotoDraft = '';
+  const prev = document.getElementById('invFotoPreview');
+  const info = document.getElementById('invFotoInfo');
+  if (info) info.textContent = 'Belum ada foto.';
+  if (prev) prev.innerHTML = '';
+}
+
+/* ---------- Form: Kategori ---------- */
+function invOpenKategori(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? invList('invKategori').find(x => x.id === id) : null;
+  const k = existing || { nama: '', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Kategori Inventaris' : 'Tambah Kategori Inventaris',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama Kategori <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="60" value="${esc(k.nama)}" placeholder="Contoh: Elektronik"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(k.keterangan || '')}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama kategori wajib diisi.');
+      if (invList('invKategori').some(x => x.id !== (existing && existing.id) && String(x.nama || '').toLowerCase() === nama.toLowerCase())) throw new Error('Nama kategori sudah ada.');
+      const data = { nama, keterangan: String(fd.get('keterangan') || '').trim() };
+      if (existing) Object.assign(existing, data);
+      else invList('invKategori').push({ id: uid('invk'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Kategori diperbarui.' : 'Kategori ditambahkan.'); return true;
+    }
+  });
+}
+/* ---------- Form: Lokasi ---------- */
+function invOpenLokasi(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? invList('invLokasi').find(x => x.id === id) : null;
+  const l = existing || { nama: '', gedung: '', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Lokasi / Ruang' : 'Tambah Lokasi / Ruang',
+    body: `<div class="form-grid">
+      <div><label class="label">Nama Lokasi / Ruang <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(l.nama)}" placeholder="Contoh: Ruang Kelas 7A"></div>
+      <div><label class="label">Gedung / Area</label><input class="input" name="gedung" type="text" maxlength="60" value="${esc(l.gedung || '')}" placeholder="Contoh: Gedung Utama"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(l.keterangan || '')}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama lokasi wajib diisi.');
+      const data = { nama, gedung: String(fd.get('gedung') || '').trim(), keterangan: String(fd.get('keterangan') || '').trim() };
+      if (existing) Object.assign(existing, data);
+      else invList('invLokasi').push({ id: uid('invl'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Lokasi diperbarui.' : 'Lokasi ditambahkan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Mutasi / Peminjaman ---------- */
+function invOpenMutasi(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? invList('invMutasi').find(x => x.id === id) : null;
+  const m = existing || {
+    jenis: 'Peminjaman', barangId: '', tanggal: todayISO(), peminjam: '', jumlah: 1,
+    tanggalKembali: '', tanggalKembaliAktual: '', kondisiKembali: 'Baik',
+    lokasiAsalId: '', lokasiTujuanId: '', status: 'Dipinjam', keterangan: ''
+  };
+  openModal({
+    title: existing ? 'Edit Mutasi / Peminjaman' : 'Tambah Mutasi / Peminjaman',
+    subtitle: 'Catat peminjaman, pengembalian, pindah lokasi, perbaikan, atau penghapusan barang. Status barang diperbarui otomatis.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Jenis Mutasi <span class="req">*</span></label><select class="select" name="jenis">${INV_JENIS_MUTASI.map(j => `<option value="${j}"${m.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Barang <span class="req">*</span></label><select class="select" name="barangId" required>${invBarangOptions(m.barangId, true)}</select></div>
+      <div><label class="label">Tanggal <span class="req">*</span></label><input class="input" name="tanggal" type="date" required value="${esc(m.tanggal)}"></div>
+      <div><label class="label">Jumlah</label><input class="input" name="jumlah" type="number" min="1" step="1" value="${Number(m.jumlah) || 1}"></div>
+      <div><label class="label">Peminjam / Penerima / Pelaksana</label><input class="input" name="peminjam" type="text" maxlength="100" value="${esc(m.peminjam)}" placeholder="Nama guru/santri/pihak lain"></div>
+      <div><label class="label">Rencana Tanggal Kembali</label><input class="input" name="tanggalKembali" type="date" value="${esc(m.tanggalKembali)}"></div>
+      <div><label class="label">Tanggal Kembali Aktual</label><input class="input" name="tanggalKembaliAktual" type="date" value="${esc(m.tanggalKembaliAktual)}"></div>
+      <div><label class="label">Kondisi Saat Kembali</label><select class="select" name="kondisiKembali">${INV_KONDISI.map(k => `<option value="${k}"${m.kondisiKembali === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Lokasi Asal</label><select class="select" name="lokasiAsalId">${invLokasiOptions(m.lokasiAsalId, true)}</select></div>
+      <div><label class="label">Lokasi Tujuan</label><select class="select" name="lokasiTujuanId">${invLokasiOptions(m.lokasiTujuanId, true)}</select></div>
+      <div><label class="label">Status</label><select class="select" name="status">${INV_STATUS_MUTASI.map(s => `<option value="${s}"${m.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(m.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const barangId = String(fd.get('barangId') || '').trim();
+      if (!barangId) throw new Error('Pilih barang terlebih dahulu.');
+      const jenis = String(fd.get('jenis') || 'Peminjaman');
+      const tanggal = String(fd.get('tanggal') || todayISO());
+      let status = String(fd.get('status') || 'Dipinjam');
+      const tglKembali = String(fd.get('tanggalKembali') || '');
+      if (jenis === 'Peminjaman' && status !== 'Dikembalikan') {
+        const d = invDaysUntil(tglKembali);
+        if (d !== null && d < 0) status = 'Terlambat';
+      }
+      if (jenis === 'Pengembalian') status = 'Dikembalikan';
+      const data = {
+        jenis, barangId, tanggal, jumlah: Math.max(1, Number(fd.get('jumlah')) || 1),
+        peminjam: String(fd.get('peminjam') || '').trim(),
+        tanggalKembali: tglKembali,
+        tanggalKembaliAktual: String(fd.get('tanggalKembaliAktual') || ''),
+        kondisiKembali: String(fd.get('kondisiKembali') || 'Baik'),
+        lokasiAsalId: String(fd.get('lokasiAsalId') || ''),
+        lokasiTujuanId: String(fd.get('lokasiTujuanId') || ''),
+        status, keterangan: String(fd.get('keterangan') || '').trim()
+      };
+      const prevBarangId = existing ? existing.barangId : '';
+      if (existing) Object.assign(existing, data);
+      else invList('invMutasi').push({ id: uid('invm'), ...data });
+      const b = invBarangById(barangId);
+      if (b) {
+        if (jenis === 'Peminjaman' && status !== 'Dikembalikan') b.status = 'Dipinjam';
+        else if (jenis === 'Pengembalian' || status === 'Dikembalikan') {
+          b.status = 'Aktif';
+          if (data.kondisiKembali) b.kondisi = data.kondisiKembali;
+        } else if (jenis === 'Pindah Lokasi' && data.lokasiTujuanId) b.lokasiId = data.lokasiTujuanId;
+        else if (jenis === 'Perbaikan') b.status = 'Dalam Perbaikan';
+        else if (jenis === 'Penghapusan') b.status = 'Dihapuskan';
+      }
+      if (prevBarangId && prevBarangId !== barangId) {
+        const pb = invBarangById(prevBarangId);
+        if (pb && pb.status === 'Dipinjam') pb.status = 'Aktif';
+      }
+      invAudit('inventaris.mutasi', `Mutasi ${jenis} barang ${b ? b.kode + ' - ' + b.nama : barangId}.`);
+      saveState(); renderApp(); toast('Mutasi barang disimpan.'); return true;
+    }
+  });
+}
+function invKembalikanCepat(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const m = invList('invMutasi').find(x => x.id === id);
+  if (!m) return;
+  m.status = 'Dikembalikan';
+  m.tanggalKembaliAktual = todayISO();
+  if (!m.kondisiKembali) m.kondisiKembali = 'Baik';
+  const b = invBarangById(m.barangId);
+  if (b) { b.status = 'Aktif'; b.kondisi = m.kondisiKembali; }
+  saveState(); renderApp(); toast('Barang ditandai dikembalikan.');
+}
+function invMutasiBadge(m) {
+  let st = m.status || 'Dipinjam';
+  if (st === 'Dipinjam') {
+    const d = invDaysUntil(m.tanggalKembali);
+    if (d !== null && d < 0) st = 'Terlambat';
+  }
+  const cls = st === 'Dikembalikan' ? 'green' : st === 'Terlambat' ? 'red' : 'blue';
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+function invIsTerlambat(m) {
+  if (!m || m.status === 'Dikembalikan') return false;
+  const d = invDaysUntil(m.tanggalKembali);
+  return d !== null && d < 0;
+}
+
+/* ---------- Form: Pemeliharaan ---------- */
+function invOpenPemeliharaan(id) {
+  if (!invCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? invList('invPemeliharaan').find(x => x.id === id) : null;
+  const p = existing || { barangId: '', tanggal: todayISO(), jenis: 'Perawatan', biaya: 0, teknisi: '', hasil: '', status: 'Dijadwalkan', tanggalSelesai: '', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Pemeliharaan / Perbaikan' : 'Tambah Pemeliharaan / Perbaikan',
+    subtitle: 'Catat servis dan perawatan barang beserta biaya, pelaksana, hasil, dan status.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Barang <span class="req">*</span></label><select class="select" name="barangId" required>${invBarangOptions(p.barangId, true)}</select></div>
+      <div><label class="label">Tanggal <span class="req">*</span></label><input class="input" name="tanggal" type="date" required value="${esc(p.tanggal)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${['Perawatan', 'Perbaikan', 'Servis', 'Kalibrasi', 'Lainnya'].map(j => `<option value="${j}"${p.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Biaya (Rp)</label><input class="input" name="biaya" type="number" min="0" step="1000" value="${Number(p.biaya) || 0}"></div>
+      <div><label class="label">Teknisi / Pelaksana</label><input class="input" name="teknisi" type="text" maxlength="100" value="${esc(p.teknisi)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${INV_STATUS_PEMELIHARAAN.map(s => `<option value="${s}"${p.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal Selesai</label><input class="input" name="tanggalSelesai" type="date" value="${esc(p.tanggalSelesai)}"></div>
+      <div class="full"><label class="label">Hasil / Catatan Perbaikan</label><textarea class="textarea" name="hasil" rows="2">${esc(p.hasil)}</textarea></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(p.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const barangId = String(fd.get('barangId') || '').trim();
+      if (!barangId) throw new Error('Pilih barang terlebih dahulu.');
+      const status = String(fd.get('status') || 'Dijadwalkan');
+      const data = {
+        barangId, tanggal: String(fd.get('tanggal') || todayISO()),
+        jenis: String(fd.get('jenis') || 'Perawatan'),
+        biaya: Math.max(0, Number(fd.get('biaya')) || 0),
+        teknisi: String(fd.get('teknisi') || '').trim(),
+        hasil: String(fd.get('hasil') || '').trim(), status,
+        tanggalSelesai: String(fd.get('tanggalSelesai') || ''),
+        keterangan: String(fd.get('keterangan') || '').trim()
+      };
+      if (status === 'Selesai' && !data.tanggalSelesai) data.tanggalSelesai = todayISO();
+      if (existing) Object.assign(existing, data);
+      else invList('invPemeliharaan').push({ id: uid('invp'), ...data });
+      const b = invBarangById(barangId);
+      if (b) {
+        if (status === 'Berlangsung') b.status = 'Dalam Perbaikan';
+        else if (status === 'Selesai' && b.status === 'Dalam Perbaikan') b.status = 'Aktif';
+      }
+      invAudit('inventaris.pemeliharaan', `Pemeliharaan barang ${b ? b.kode + ' - ' + b.nama : barangId} (${data.jenis}, ${status}).`);
+      saveState(); renderApp(); toast('Data pemeliharaan disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Ekspor & Cetak Inventaris ---------- */
+function invSlug(txt) { return String(txt || 'Inventaris').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Inventaris'; }
+function invFilterState() {
+  if (!ui.invFilter) ui.invFilter = { q: '', kategori: '', kondisi: '', status: '', lokasi: '', dari: '', sampai: '' };
+  return ui.invFilter;
+}
+function invFilteredBarang() {
+  const f = invFilterState();
+  const q = String(f.q || '').trim().toLowerCase();
+  return invList('invBarang').filter(b => {
+    if (f.kategori && b.kategoriId !== f.kategori) return false;
+    if (f.kondisi && b.kondisi !== f.kondisi) return false;
+    if (f.status && b.status !== f.status) return false;
+    if (f.lokasi && b.lokasiId !== f.lokasi) return false;
+    if (f.dari && String(b.tanggalPerolehan || '') < f.dari) return false;
+    if (f.sampai && String(b.tanggalPerolehan || '') > f.sampai) return false;
+    if (q) {
+      const hay = [b.kode, b.nama, b.merek, b.nomorSeri, b.subKategori, b.penanggungJawab, invKategoriName(b.kategoriId), invLokasiName(b.lokasiId)].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function invSetFilter(patch) {
+  const f = invFilterState();
+  Object.assign(f, patch || {});
+  if (ui.page === 'inv_laporan') renderApp(); else renderApp();
+}
+function invResetFilter() {
+  ui.invFilter = { q: '', kategori: '', kondisi: '', status: '', lokasi: '', dari: '', sampai: '' };
+  renderApp();
+}
+function invRekap(list) {
+  const arr = Array.isArray(list) ? list : [];
+  const out = { totalItem: arr.length, totalJumlah: 0, totalNilai: 0, baik: 0, rusakRingan: 0, rusakBerat: 0, hilang: 0, perKategori: {}, perLokasi: {}, stokRendah: [], garansiHampir: [] };
+  arr.forEach(b => {
+    const jumlah = Number(b.jumlah) || 0;
+    out.totalJumlah += jumlah;
+    out.totalNilai += invNilaiTotal(b);
+    if (b.kondisi === 'Baik') out.baik++;
+    else if (b.kondisi === 'Rusak Ringan') out.rusakRingan++;
+    else if (b.kondisi === 'Rusak Berat') out.rusakBerat++;
+    else if (b.kondisi === 'Hilang') out.hilang++;
+    const kn = invKategoriName(b.kategoriId);
+    out.perKategori[kn] = (out.perKategori[kn] || 0) + 1;
+    const ln = invLokasiName(b.lokasiId);
+    out.perLokasi[ln] = (out.perLokasi[ln] || 0) + 1;
+    if (invStokRendah(b)) out.stokRendah.push(b);
+    const g = invGaransiStatus(b);
+    if (g.days !== null && g.days <= 60) out.garansiHampir.push(b);
+  });
+  return out;
+}
+function invExportTableHtml(rows, opts) {
+  const o = opts || {};
+  const cols = o.cols || ['No', 'Kode', 'Nama Barang', 'Kategori', 'Sub-kategori', 'Merek/Tipe', 'No. Seri', 'Jumlah', 'Satuan', 'Kondisi', 'Status', 'Lokasi', 'Penanggung Jawab', 'Tgl Perolehan', 'Harga Satuan', 'Nilai Total', 'Sumber Dana', 'No. Dokumen', 'Garansi s/d', 'Keterangan'];
+  const body = rows.length ? rows.map((b, i) => {
+    const vals = [i + 1, b.kode || '—', b.nama || '—', invKategoriName(b.kategoriId), b.subKategori || '—', b.merek || '—', b.nomorSeri || '—',
+      Number(b.jumlah) || 0, b.satuan || '—', b.kondisi || '—', b.status || '—', invLokasiFull(b.lokasiId), b.penanggungJawab || '—',
+      formatDate(b.tanggalPerolehan), invRupiah(b.hargaSatuan), invRupiah(invNilaiTotal(b)), b.sumberDana || '—', b.nomorDokumen || '—',
+      b.tanggalGaransi ? formatDate(b.tanggalGaransi) : '—', b.keterangan || '—'];
+    return `<tr>${vals.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data inventaris pada filter ini.</td></tr>`;
+  return `<table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+const INV_EXPORT_CSS = `
+  body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:18px;font-size:10pt}
+  h1{font-size:16pt;margin:0 0 3px;color:#0b3d2e}
+  h2{font-size:12pt;margin:14px 0 6px;color:#0b3d2e;border-bottom:1.5px solid #15803d;padding-bottom:3px}
+  .inv-export-sub{font-size:10pt;color:#52665d;margin-bottom:8px}
+  .inv-export-meta{font-size:9.5pt;margin-bottom:10px;border-collapse:collapse}
+  .inv-export-meta td{padding:1px 8px 1px 0;vertical-align:top}
+  .inv-export-summary{background:#ecfdf5;border:1px solid #b9dcc8;padding:7px 9px;margin:8px 0 12px;font-size:9.5pt;border-radius:4px}
+  .inv-export-table{width:100%;border-collapse:collapse;font-size:8pt}
+  .inv-export-table th{background:#15803d;color:#ffffff;border:1px solid #0f5132;padding:4px 5px;text-align:left}
+  .inv-export-table td{border:1px solid #b9c8c0;padding:3px 5px;vertical-align:top}
+  .inv-export-table tr:nth-child(even) td{background:#f6fbf8}
+  .inv-export-foot{margin-top:14px;font-size:8.5pt;color:#64748b;border-top:1px solid #d7e3dc;padding-top:6px}
+  .inv-kartu{border:1.5px solid #0b3d2e;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid}
+  .inv-kartu-grid{width:100%;border-collapse:collapse;font-size:10pt}
+  .inv-kartu-grid td{padding:4px 6px;border-bottom:1px solid #d7e3dc;vertical-align:top}
+  .inv-kartu-grid td:first-child{width:34%;font-weight:700;color:#0b3d2e}
+  @media print{
+    @page{size:A4 landscape;margin:11mm}
+    body{margin:0;font-size:9pt}
+    .inv-export-table{font-size:7.5pt}
+    .inv-export-table tr{page-break-inside:avoid}
+  }
+`;
+function invExportDocHtml(rows, meta, forPrint) {
+  const rk = invRekap(rows);
+  const body = `<div class="inv-export-head">
+    <h1>LAPORAN INVENTARIS BARANG MILIK LEMBAGA</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Periode Perolehan</b></td><td>: ${esc(meta.periode)}</td><td><b>Filter</b></td><td>: ${esc(meta.filter)}</td></tr>
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${rk.totalItem} item barang · ${rk.totalJumlah} unit · total nilai perolehan <b>${invRupiah(rk.totalNilai)}</b> · Kondisi: ${rk.baik} baik, ${rk.rusakRingan} rusak ringan, ${rk.rusakBerat} rusak berat, ${rk.hilang} hilang · ${rk.stokRendah.length} stok menipis · ${rk.garansiHampir.length} garansi ≤ 60 hari</div>
+  ${invExportTableHtml(rows)}
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}. Isi mengikuti cabang aktif dan filter laporan yang berlaku.</div>`;
+  if (forPrint) {
+    return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Inventaris</title><style>${INV_EXPORT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  }
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Laporan Inventaris</title><style>${INV_EXPORT_CSS}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function invExportMeta() {
+  const f = invFilterState();
+  const branch = getActiveBranch();
+  const parts = [];
+  if (f.kategori) parts.push('Kategori: ' + invKategoriName(f.kategori));
+  if (f.kondisi) parts.push('Kondisi: ' + f.kondisi);
+  if (f.status) parts.push('Status: ' + f.status);
+  if (f.lokasi) parts.push('Lokasi: ' + invLokasiName(f.lokasi));
+  if (f.q) parts.push('Cari: ' + f.q);
+  return {
+    cabang: branch ? branch.nama + (branch.kode ? ' (' + branch.kode + ')' : '') : '—',
+    periode: (f.dari || f.sampai) ? `${f.dari ? formatDate(f.dari) : '…'} s.d. ${f.sampai ? formatDate(f.sampai) : '…'}` : 'Semua periode',
+    filter: parts.length ? parts.join(' · ') : 'Semua data',
+    oleh: (typeof mgNamaPelaku === 'function') ? mgNamaPelaku() : (session && session.nama ? session.nama : (isPusatSession() ? 'Administrator Pusat' : 'Pengguna'))
+  };
+}
+function invExport(fmt) {
+  const rows = invFilteredBarang();
+  if (!rows.length) { toast('Tidak ada data inventaris untuk diekspor pada filter ini.', 'warn'); return; }
+  const meta = invExportMeta();
+  const base = `Inventaris-${invSlug(meta.cabang.split(' (')[0])}-${todayISO()}`;
+  if (fmt === 'pdf') {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+    w.document.open(); w.document.write(invExportDocHtml(rows, meta, true)); w.document.close();
+    toast('Jendela cetak PDF laporan inventaris dibuka. Pilih "Save as PDF".');
+  } else if (fmt === 'word') {
+    downloadBlob(base + '.doc', invExportDocHtml(rows, meta, false), 'application/msword;charset=utf-8');
+    toast(`Laporan inventaris diunduh (Word).`);
+  } else {
+    downloadBlob(base + '.xls', invExportDocHtml(rows, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+    toast(`Laporan inventaris diunduh (Excel).`);
+  }
+}
+function invPrintKartu(barangId) {
+  const b = invBarangById(barangId);
+  if (!b) { toast('Barang tidak ditemukan.', 'error'); return; }
+  const branch = getActiveBranch();
+  const mut = invList('invMutasi').filter(m => m.barangId === barangId).slice().sort((a, c) => String(c.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const pem = invList('invPemeliharaan').filter(p => p.barangId === barangId).slice().sort((a, c) => String(c.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const rows = [
+    ['Kode Inventaris', b.kode], ['Nama Barang', b.nama], ['Kategori', invKategoriName(b.kategoriId) + (b.subKategori ? ' / ' + b.subKategori : '')],
+    ['Merek / Tipe', b.merek || '—'], ['Nomor Seri', b.nomorSeri || '—'], ['Jumlah / Stok', `${Number(b.jumlah) || 0} ${b.satuan || ''} (stok min ${Number(b.stokMinimum) || 0})`],
+    ['Kondisi', b.kondisi || '—'], ['Status', b.status || '—'], ['Lokasi / Ruang', invLokasiFull(b.lokasiId)], ['Penanggung Jawab', b.penanggungJawab || '—'],
+    ['Tanggal Perolehan', formatDate(b.tanggalPerolehan)], ['Harga Satuan', invRupiah(b.hargaSatuan)], ['Nilai Total', invRupiah(invNilaiTotal(b))],
+    ['Sumber Dana', b.sumberDana || '—'], ['Nomor Dokumen', b.nomorDokumen || '—'], ['Masa Garansi', b.tanggalGaransi ? formatDate(b.tanggalGaransi) + ' (' + invGaransiStatus(b).label + ')' : '—'],
+    ['Keterangan', b.keterangan || '—']
+  ];
+  const riwayatMut = mut.length ? `<h2>Riwayat Mutasi</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Peminjam/Pelaksana</th><th>Jumlah</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${mut.map(m => `<tr><td>${formatDate(m.tanggal)}</td><td>${esc(m.jenis)}</td><td>${esc(m.peminjam || '—')}</td><td>${m.jumlah || 1}</td><td>${esc(m.status)}</td><td>${esc(m.keterangan || '—')}</td></tr>`).join('')}</tbody></table>` : '';
+  const riwayatPem = pem.length ? `<h2>Riwayat Pemeliharaan</h2><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Teknisi</th><th>Biaya</th><th>Status</th><th>Hasil</th></tr></thead><tbody>${pem.map(p => `<tr><td>${formatDate(p.tanggal)}</td><td>${esc(p.jenis)}</td><td>${esc(p.teknisi || '—')}</td><td>${invRupiah(p.biaya)}</td><td>${esc(p.status)}</td><td>${esc(p.hasil || '—')}</td></tr>`).join('')}</tbody></table>` : '';
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kartu Inventaris — ${esc(b.kode)}</title><style>${INV_EXPORT_CSS}</style></head><body>
+    <div class="inv-kartu">
+      <h1>KARTU INVENTARIS BARANG</h1>
+      <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(branch ? branch.nama : '—')}</div>
+      <table class="inv-kartu-grid">${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+      ${b.fotoUrl ? `<div style="margin-top:10px"><img src="${b.fotoUrl}" alt="Foto barang" style="max-height:160px;border-radius:6px;border:1px solid #b9c8c0"></div>` : ''}
+      <div style="margin-top:28px;display:flex;justify-content:space-between">
+        <div style="text-align:center">Petugas Inventaris<br><br><br>____________________</div>
+        <div style="text-align:center">Penanggung Jawab<br><br><br>____________________<br>${esc(b.penanggungJawab || '')}</div>
+      </div>
+    </div>
+    ${riwayatMut}${riwayatPem}
+    <div class="inv-export-foot">Dicetak ${esc(formatDateFull(todayISO()))} dari ${esc(APP_NAME || 'Askar Kauny Smart')}.</div>
+    <script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak kartu inventaris.', 'warn'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  toast('Kartu inventaris dibuka di jendela cetak.');
+}
+
+/* ---------- Halaman: Dashboard Inventaris ---------- */
+function invBarCss(label, val, max, color) {
+  const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+  return `<div style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span>${esc(label)}</span><b>${val}</b></div>
+    <div style="height:8px;background:#e8f1ec;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color || '#15803d'};border-radius:99px"></div></div>
+  </div>`;
+}
+PAGES.inv_dashboard = {
+  render() {
+    const barang = invList('invBarang');
+    const rk = invRekap(barang);
+    const mutasi = invList('invMutasi');
+    const pemeliharaan = invList('invPemeliharaan');
+    const terlambat = mutasi.filter(invIsTerlambat);
+    const dipinjam = barang.filter(b => b.status === 'Dipinjam');
+    const perbaikan = barang.filter(b => b.status === 'Dalam Perbaikan');
+    const pemAktif = pemeliharaan.filter(p => p.status !== 'Selesai');
+    const katEntries = Object.entries(rk.perKategori).sort((a, b) => b[1] - a[1]);
+    const lokEntries = Object.entries(rk.perLokasi).sort((a, b) => b[1] - a[1]);
+    const maxKat = katEntries.length ? katEntries[0][1] : 0;
+    const maxLok = lokEntries.length ? lokEntries[0][1] : 0;
+    const stokList = rk.stokRendah.slice(0, 8).map(b => `<tr><td><b>${esc(b.kode)}</b> · ${esc(b.nama)}</td><td>${Number(b.jumlah) || 0} ${esc(b.satuan || '')}</td><td>${Number(b.stokMinimum) || 0}</td><td>${invLokasiName(b.lokasiId)}</td></tr>`).join('');
+    const garansiList = rk.garansiHampir.slice(0, 8).map(b => { const g = invGaransiStatus(b); return `<tr><td><b>${esc(b.kode)}</b> · ${esc(b.nama)}</td><td>${formatDate(b.tanggalGaransi)}</td><td><span class="badge ${g.cls}">${esc(g.label)}</span></td></tr>`; }).join('');
+    const pemList = pemAktif.slice(0, 8).map(p => `<tr><td>${esc(invBarangName(p.barangId))}</td><td>${esc(p.jenis)}</td><td>${formatDate(p.tanggal)}</td><td><span class="badge ${p.status === 'Berlangsung' ? 'amber' : 'gray'}">${esc(p.status)}</span></td></tr>`).join('');
+    const canManage = invCanManage();
+    return `${pageHead('Dashboard Inventaris', 'Ringkasan barang milik lembaga: jumlah item, nilai perolehan, kondisi, sebaran kategori & lokasi, stok menipis, garansi, dan pemeliharaan.', canManage ? `<button type="button" class="btn primary" onclick="invOpenBarang()">${icon('plus', 15)} Tambah Barang</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Item Barang</span><span class="stat-icon">${icon('layers', 18)}</span></div><div class="stat-value">${rk.totalItem} <small>item</small></div><div class="stat-foot">${rk.totalJumlah} unit · ${invList('invKategori').length} kategori</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Total Nilai Perolehan</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${invRupiah(rk.totalNilai)}</div><div class="stat-foot">Nilai = jumlah × harga satuan</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Kondisi Barang</span><span class="stat-icon">${icon('check', 18)}</span></div><div class="stat-value">${rk.baik} <small>baik</small></div><div class="stat-foot">${rk.rusakRingan} rusak ringan · ${rk.rusakBerat} rusak berat · ${rk.hilang} hilang</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Perlu Perhatian</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${rk.stokRendah.length + rk.garansiHampir.length + terlambat.length} <small>item</small></div><div class="stat-foot">${rk.stokRendah.length} stok menipis · ${rk.garansiHampir.length} garansi · ${terlambat.length} pinjaman terlambat</div></div>
+      </section>
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Jumlah per Kategori</h3><p class="card-sub">Sebaran item barang per kategori.</p></div></div>
+          <div class="card-body">${katEntries.length ? katEntries.map(e => invBarCss(e[0], e[1], maxKat, '#15803d')).join('') : emptyState('layers', 'Belum ada data kategori', 'Tambahkan barang inventaris terlebih dahulu.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Jumlah per Lokasi / Ruang</h3><p class="card-sub">Sebaran item barang per lokasi.</p></div></div>
+          <div class="card-body">${lokEntries.length ? lokEntries.map(e => invBarCss(e[0], e[1], maxLok, '#0f766e')).join('') : emptyState('building', 'Belum ada data lokasi', 'Atur lokasi/ruang pada menu Kategori & Lokasi.', '', true)}</div></div>
+      </div>
+      <div class="dash-grid section-gap">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('alert', 17)} Stok Menipis</h3><p class="card-sub">Jumlah barang ≤ stok minimum.</p></div><div class="page-actions">${canManage ? `<button type="button" class="btn soft sm" onclick="navigate('inv_barang')">Lihat Barang</button>` : ''}</div></div>
+          <div class="card-body">${stokList ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Barang</th><th>Stok</th><th>Min</th><th>Lokasi</th></tr></thead><tbody>${stokList}</tbody></table></div>` : emptyState('check', 'Stok aman', 'Tidak ada barang yang berada di bawah stok minimum.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('shield', 17)} Garansi Hampir Habis / Habis</h3><p class="card-sub">Masa garansi ≤ 60 hari atau sudah lewat.</p></div></div>
+          <div class="card-body">${garansiList ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Barang</th><th>Garansi s/d</th><th>Status</th></tr></thead><tbody>${garansiList}</tbody></table></div>` : emptyState('shield', 'Tidak ada peringatan garansi', 'Semua garansi masih aktif atau belum diisi.', '', true)}</div></div>
+      </div>
+      <div class="dash-grid section-gap">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Peminjaman & Barang Keluar</h3><p class="card-sub">Barang berstatus Dipinjam dan pinjaman terlambat.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('inv_mutasi')">Lihat Mutasi</button></div></div>
+          <div class="card-body"><div class="mini-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px">
+            <div class="mini-stat"><div class="mini-stat-icon blue">${icon('layers', 17)}</div><div><div class="k">Dipinjam</div><div class="v">${dipinjam.length}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Terlambat</div><div class="v">${terlambat.length}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon purple">${icon('refresh', 17)}</div><div><div class="k">Perbaikan</div><div class="v">${perbaikan.length}</div></div></div>
+          </div>
+          ${terlambat.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Barang</th><th>Peminjam</th><th>Rencana Kembali</th><th>Status</th></tr></thead><tbody>${terlambat.slice(0, 8).map(m => `<tr><td>${esc(invBarangName(m.barangId))}</td><td>${esc(m.peminjam || '—')}</td><td>${formatDate(m.tanggalKembali)}</td><td>${invMutasiBadge(m)}</td></tr>`).join('')}</tbody></table></div>` : `<span class="text-muted" style="font-size:12px">Tidak ada peminjaman yang terlambat.</span>`}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('refresh', 17)} Pemeliharaan Berjalan</h3><p class="card-sub">Servis/perbaikan yang belum selesai.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('inv_pemeliharaan')">Lihat Pemeliharaan</button></div></div>
+          <div class="card-body">${pemList ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Barang</th><th>Jenis</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>${pemList}</tbody></table></div>` : emptyState('check', 'Tidak ada pemeliharaan aktif', 'Semua barang dalam kondisi terawat.', '', true)}</div></div>
+      </div>`;
+  }
+};
+
+/* ---------- Halaman: Data Barang / Aset Inventaris ---------- */
+PAGES.inv_barang = {
+  render() {
+    const f = invFilterState();
+    const list = invFilteredBarang();
+    const rk = invRekap(list);
+    const canManage = invCanManage();
+    const rows = list.slice().sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || ''))).map(b => `<tr>
+      <td><b class="mono">${esc(b.kode || '—')}</b><span class="sub">${esc(b.merek || '')}${b.nomorSeri ? ' · ' + esc(b.nomorSeri) : ''}</span></td>
+      <td><div class="person">${b.fotoUrl ? `<img src="${b.fotoUrl}" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid #d7e3dc">` : avatarHTML(b.nama || '?')}<div class="person-text"><div class="person-name">${esc(b.nama || '—')}</div><div class="person-sub">${esc(invKategoriName(b.kategoriId))}${b.subKategori ? ' · ' + esc(b.subKategori) : ''}</div></div></div></td>
+      <td>${Number(b.jumlah) || 0} ${esc(b.satuan || '')}${invStokRendah(b) ? ' <span class="badge amber">stok rendah</span>' : ''}<span class="sub">min ${Number(b.stokMinimum) || 0}</span></td>
+      <td>${invKondisiBadge(b.kondisi)}</td>
+      <td>${invStatusBadge(b.status)}</td>
+      <td>${esc(invLokasiName(b.lokasiId))}<span class="sub">${esc(b.penanggungJawab || '')}</span></td>
+      <td class="num">${invRupiah(invNilaiTotal(b))}<span class="sub">${formatDate(b.tanggalPerolehan)} · ${esc(b.sumberDana || '—')}</span></td>
+      <td>${b.tanggalGaransi ? `<span class="badge ${invGaransiStatus(b).cls}">${esc(invGaransiStatus(b).label)}</span>` : '<span class="text-muted">—</span>'}</td>
+      <td><div class="row-actions">
+        <button type="button" class="btn icon soft" title="Kartu inventaris" onclick="invPrintKartu('${esc(b.id)}')">${icon('print', 14)}</button>
+        ${canManage ? `<button type="button" class="btn icon soft" title="Edit" onclick="invOpenBarang('${esc(b.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" title="Hapus" onclick="invDelete('invBarang','${esc(b.id)}','barang ${esc(b.kode)}')">${icon('trash', 14)}</button>` : ''}
+      </div></td>
+    </tr>`).join('');
+    return `${pageHead('Data Barang / Aset Inventaris', 'Kelola data barang milik lembaga: kode, kategori, jumlah/stok, kondisi, status, lokasi, nilai perolehan, sumber dana, dokumen, dan garansi.', canManage ? `<button type="button" class="btn primary" onclick="invOpenBarang()">${icon('plus', 15)} Tambah Barang</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:240px" type="text" placeholder="Cari kode/nama/merek/lokasi..." value="${esc(f.q || '')}" onchange="invSetFilter({q:this.value})" onkeydown="if(event.key==='Enter')invSetFilter({q:this.value})">
+          <select class="select" onchange="invSetFilter({kategori:this.value})"><option value="">Semua Kategori</option>${invList('invKategori').map(k => `<option value="${esc(k.id)}"${f.kategori === k.id ? ' selected' : ''}>${esc(k.nama)}</option>`).join('')}</select>
+          <select class="select" onchange="invSetFilter({kondisi:this.value})"><option value="">Semua Kondisi</option>${INV_KONDISI.map(k => `<option value="${k}"${f.kondisi === k ? ' selected' : ''}>${k}</option>`).join('')}</select>
+          <select class="select" onchange="invSetFilter({status:this.value})"><option value="">Semua Status</option>${INV_STATUS.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <select class="select" onchange="invSetFilter({lokasi:this.value})"><option value="">Semua Lokasi</option>${invList('invLokasi').map(l => `<option value="${esc(l.id)}"${f.lokasi === l.id ? ' selected' : ''}>${esc(l.nama)}</option>`).join('')}</select>
+          <button type="button" class="btn outline sm" onclick="invResetFilter()">${icon('refresh', 14)} Reset</button>
+          <span class="spacer"></span>
+          <span class="badge outline">${list.length} item · ${invRupiah(rk.totalNilai)}</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Kode / Merek</th><th>Nama Barang</th><th>Jumlah / Stok</th><th>Kondisi</th><th>Status</th><th>Lokasi / PJ</th><th>Nilai Total</th><th>Garansi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('layers', 'Belum ada data barang', canManage ? 'Tambahkan barang inventaris pertama atau ubah filter pencarian.' : 'Belum ada barang inventaris yang tercatat.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenBarang()">${icon('plus', 14)} Tambah Barang</button>` : '', true)}
+      </div></div>`;
+  }
+};
+
+/* ---------- Halaman: Kategori & Lokasi ---------- */
+PAGES.inv_kategori = {
+  render() {
+    const canManage = invCanManage();
+    const katRows = invList('invKategori').map(k => {
+      const cnt = invList('invBarang').filter(b => b.kategoriId === k.id).length;
+      return `<tr><td><b>${esc(k.nama)}</b><span class="sub">${esc(k.keterangan || '—')}</span></td><td>${cnt} barang</td>
+        <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="invOpenKategori('${esc(k.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="invDelete('invKategori','${esc(k.id)}','kategori ${esc(k.nama)}')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`;
+    }).join('');
+    const lokRows = invList('invLokasi').map(l => {
+      const cnt = invList('invBarang').filter(b => b.lokasiId === l.id).length;
+      return `<tr><td><b>${esc(l.nama)}</b><span class="sub">${esc(l.keterangan || '—')}</span></td><td>${esc(l.gedung || '—')}</td><td>${cnt} barang</td>
+        <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="invOpenLokasi('${esc(l.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="invDelete('invLokasi','${esc(l.id)}','lokasi ${esc(l.nama)}')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`;
+    }).join('');
+    return `${pageHead('Kategori & Lokasi Inventaris', 'Kelola kategori barang dan daftar lokasi/ruang penyimpanan inventaris (gedung, kelas, kantor, gudang, asrama, dll).', canManage ? `<button type="button" class="btn outline" onclick="invOpenLokasi()">${icon('plus', 15)} Tambah Lokasi</button><button type="button" class="btn primary" onclick="invOpenKategori()">${icon('plus', 15)} Tambah Kategori</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('layers', 17)} Kategori Inventaris</h3><p class="card-sub">${invList('invKategori').length} kategori terdaftar.</p></div>${canManage ? `<button type="button" class="btn primary sm" onclick="invOpenKategori()">${icon('plus', 14)} Tambah</button>` : ''}</div>
+          <div class="card-body">${katRows ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Kategori</th><th>Dipakai</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${katRows}</tbody></table></div>` : emptyState('layers', 'Belum ada kategori', 'Tambahkan kategori inventaris.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Lokasi / Ruang</h3><p class="card-sub">${invList('invLokasi').length} lokasi terdaftar.</p></div>${canManage ? `<button type="button" class="btn primary sm" onclick="invOpenLokasi()">${icon('plus', 14)} Tambah</button>` : ''}</div>
+          <div class="card-body">${lokRows ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Lokasi</th><th>Gedung</th><th>Dipakai</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${lokRows}</tbody></table></div>` : emptyState('building', 'Belum ada lokasi', 'Tambahkan lokasi/ruang penyimpanan barang.', '', true)}</div></div>
+      </div>`;
+  }
+};
+
+/* ---------- Halaman: Mutasi / Peminjaman & Pengembalian ---------- */
+PAGES.inv_mutasi = {
+  render() {
+    const canManage = invCanManage();
+    const list = invList('invMutasi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const terlambat = list.filter(invIsTerlambat);
+    const aktif = list.filter(m => m.status !== 'Dikembalikan');
+    const rows = list.map(m => `<tr>
+      <td>${formatDate(m.tanggal)}</td>
+      <td><span class="badge ${m.jenis === 'Peminjaman' ? 'blue' : m.jenis === 'Pengembalian' ? 'green' : m.jenis === 'Penghapusan' ? 'red' : m.jenis === 'Perbaikan' ? 'amber' : 'teal'}">${esc(m.jenis)}</span></td>
+      <td><b>${esc(invBarangName(m.barangId))}</b><span class="sub">${m.jumlah || 1} unit</span></td>
+      <td>${esc(m.peminjam || '—')}</td>
+      <td>${m.tanggalKembali ? formatDate(m.tanggalKembali) : '—'}<span class="sub">${m.tanggalKembaliAktual ? 'kembali ' + formatDate(m.tanggalKembaliAktual) : ''}</span></td>
+      <td>${m.jenis === 'Pengembalian' || m.status === 'Dikembalikan' ? invKondisiBadge(m.kondisiKembali || 'Baik') : '—'}</td>
+      <td>${m.lokasiTujuanId ? esc(invLokasiName(m.lokasiTujuanId)) : (m.lokasiAsalId ? esc(invLokasiName(m.lokasiAsalId)) : '—')}</td>
+      <td>${invMutasiBadge(m)}</td>
+      <td><div class="row-actions">
+        ${canManage && m.status !== 'Dikembalikan' && (m.jenis === 'Peminjaman' || m.jenis === 'Perbaikan') ? `<button type="button" class="btn soft sm" onclick="invKembalikanCepat('${esc(m.id)}')">${icon('check', 13)} Kembalikan</button>` : ''}
+        ${canManage ? `<button type="button" class="btn icon soft" onclick="invOpenMutasi('${esc(m.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="invDelete('invMutasi','${esc(m.id)}','mutasi barang')">${icon('trash', 14)}</button>` : ''}
+      </div></td>
+    </tr>`).join('');
+    return `${pageHead('Mutasi / Peminjaman & Pengembalian', 'Catat barang keluar/masuk: peminjaman, pengembalian, pindah lokasi, perbaikan, dan penghapusan. Barang yang dipinjam otomatis berstatus Dipinjam dan kembali Aktif saat dikembalikan.', canManage ? `<button type="button" class="btn primary" onclick="invOpenMutasi()">${icon('plus', 15)} Tambah Mutasi</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('layers', 17)}</div><div><div class="k">Total Mutasi</div><div class="v">${list.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('calendar', 17)}</div><div><div class="k">Sedang Dipinjam</div><div class="v">${aktif.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('alert', 17)}</div><div><div class="k">Terlambat</div><div class="v">${terlambat.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Dikembalikan</div><div class="v">${list.filter(m => m.status === 'Dikembalikan').length}</div></div></div>
+      </section>
+      ${terlambat.length ? `<div class="form-note warn section-gap">${icon('alert', 15)}<div><b>${terlambat.length} peminjaman terlambat.</b> ${terlambat.slice(0, 4).map(m => `${esc(invBarangName(m.barangId))} (${esc(m.peminjam || '—')}, jatuh tempo ${formatDate(m.tanggalKembali)})`).join('; ')}${terlambat.length > 4 ? ' …' : ''}</div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1100px"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Barang</th><th>Peminjam / Pelaksana</th><th>Tgl Kembali</th><th>Kondisi Kembali</th><th>Lokasi</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada mutasi barang', 'Catat peminjaman atau perpindahan barang inventaris.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenMutasi()">${icon('plus', 14)} Tambah Mutasi</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Pemeliharaan / Perbaikan ---------- */
+PAGES.inv_pemeliharaan = {
+  render() {
+    const canManage = invCanManage();
+    const list = invList('invPemeliharaan').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const totalBiaya = list.reduce((a, p) => a + (Number(p.biaya) || 0), 0);
+    const rows = list.map(p => `<tr>
+      <td>${formatDate(p.tanggal)}</td>
+      <td><b>${esc(invBarangName(p.barangId))}</b><span class="sub">${esc(invLokasiName((invBarangById(p.barangId) || {}).lokasiId))}</span></td>
+      <td>${esc(p.jenis)}</td>
+      <td class="num">${invRupiah(p.biaya)}</td>
+      <td>${esc(p.teknisi || '—')}</td>
+      <td><span class="badge ${p.status === 'Selesai' ? 'green' : p.status === 'Berlangsung' ? 'amber' : 'gray'}">${esc(p.status)}</span><span class="sub">${p.tanggalSelesai ? 'selesai ' + formatDate(p.tanggalSelesai) : ''}</span></td>
+      <td><span class="sub">${esc(p.hasil || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="invOpenPemeliharaan('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="invDelete('invPemeliharaan','${esc(p.id)}','data pemeliharaan')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    const riwayatBarang = invList('invBarang').filter(b => list.some(p => p.barangId === b.id)).map(b => {
+      const ps = list.filter(p => p.barangId === b.id);
+      return `<tr><td><b>${esc(b.kode)}</b> · ${esc(b.nama)}</td><td>${ps.length}x</td><td>${invRupiah(ps.reduce((a, p) => a + (Number(p.biaya) || 0), 0))}</td><td>${formatDate(ps[0].tanggal)}</td></tr>`;
+    }).join('');
+    return `${pageHead('Pemeliharaan / Perbaikan', 'Catat servis dan perawatan barang: tanggal, jenis, biaya, teknisi/pelaksana, hasil, status, dan tanggal selesai.', canManage ? `<button type="button" class="btn primary" onclick="invOpenPemeliharaan()">${icon('plus', 15)} Tambah Pemeliharaan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('refresh', 17)}</div><div><div class="k">Total Pemeliharaan</div><div class="v">${list.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Belum Selesai</div><div class="v">${list.filter(p => p.status !== 'Selesai').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Selesai</div><div class="v">${list.filter(p => p.status === 'Selesai').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('wallet', 17)}</div><div><div class="k">Total Biaya</div><div class="v" style="font-size:14px">${invRupiah(totalBiaya)}</div></div></div>
+      </section>
+      ${riwayatBarang ? `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Riwayat per Barang</h3><p class="card-sub">Barang yang paling sering dipelihara/diperbaiki.</p></div></div><div class="card-body"><div class="table-wrap"><table class="table compact"><thead><tr><th>Barang</th><th>Frekuensi</th><th>Total Biaya</th><th>Terakhir</th></tr></thead><tbody>${riwayatBarang}</tbody></table></div></div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Biaya</th><th>Teknisi / Pelaksana</th><th>Status</th><th>Hasil</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('refresh', 'Belum ada data pemeliharaan', 'Catat perawatan atau perbaikan barang inventaris.', canManage ? `<button type="button" class="btn primary sm" onclick="invOpenPemeliharaan()">${icon('plus', 14)} Tambah Pemeliharaan</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Laporan & Ekspor Inventaris ---------- */
+PAGES.inv_laporan = {
+  render() {
+    const f = invFilterState();
+    const list = invFilteredBarang();
+    const rk = invRekap(list);
+    const rows = list.slice().sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || ''))).map(b => `<tr>
+      <td><b class="mono">${esc(b.kode)}</b></td><td>${esc(b.nama)}</td><td>${esc(invKategoriName(b.kategoriId))}</td>
+      <td>${Number(b.jumlah) || 0} ${esc(b.satuan || '')}</td><td>${invKondisiBadge(b.kondisi)}</td><td>${invStatusBadge(b.status)}</td>
+      <td>${esc(invLokasiName(b.lokasiId))}</td><td>${formatDate(b.tanggalPerolehan)}</td>
+      <td class="num">${invRupiah(b.hargaSatuan)}</td><td class="num"><b>${invRupiah(invNilaiTotal(b))}</b></td>
+      <td><button type="button" class="btn icon soft" title="Kartu inventaris" onclick="invPrintKartu('${esc(b.id)}')">${icon('print', 14)}</button></td>
+    </tr>`).join('');
+    const katEntries = Object.entries(rk.perKategori).sort((a, b) => b[1] - a[1]);
+    const maxKat = katEntries.length ? katEntries[0][1] : 0;
+    return `${pageHead('Laporan & Ekspor Inventaris', 'Filter periode perolehan, kategori, kondisi, status, dan lokasi. Ringkasan nilai serta ekspor PDF / Word / Excel dan cetak kartu inventaris.', `<span class="portal-readonly">${icon('shield', 12)} Laporan</span>`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div><label class="label">Dari Tanggal</label><input class="input" type="date" value="${esc(f.dari || '')}" onchange="invSetFilter({dari:this.value})"></div>
+          <div><label class="label">Sampai Tanggal</label><input class="input" type="date" value="${esc(f.sampai || '')}" onchange="invSetFilter({sampai:this.value})"></div>
+          <div><label class="label">Kategori</label><select class="select" onchange="invSetFilter({kategori:this.value})"><option value="">Semua Kategori</option>${invList('invKategori').map(k => `<option value="${esc(k.id)}"${f.kategori === k.id ? ' selected' : ''}>${esc(k.nama)}</option>`).join('')}</select></div>
+          <div><label class="label">Kondisi</label><select class="select" onchange="invSetFilter({kondisi:this.value})"><option value="">Semua Kondisi</option>${INV_KONDISI.map(k => `<option value="${k}"${f.kondisi === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+          <div><label class="label">Status</label><select class="select" onchange="invSetFilter({status:this.value})"><option value="">Semua Status</option>${INV_STATUS.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+          <div><label class="label">Lokasi</label><select class="select" onchange="invSetFilter({lokasi:this.value})"><option value="">Semua Lokasi</option>${invList('invLokasi').map(l => `<option value="${esc(l.id)}"${f.lokasi === l.id ? ' selected' : ''}>${esc(l.nama)}</option>`).join('')}</select></div>
+          <div style="display:flex;align-items:flex-end;gap:6px"><button type="button" class="btn outline sm" onclick="invResetFilter()">${icon('refresh', 14)} Reset</button></div>
+        </div>
+        <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn primary sm" onclick="invExport('pdf')">${icon('print', 14)} PDF</button>
+          <button type="button" class="btn soft sm" onclick="invExport('word')">${icon('file', 14)} Word (.doc)</button>
+          <button type="button" class="btn soft sm" onclick="invExport('excel')">${icon('download', 14)} Excel (.xls)</button>
+          <span class="spacer"></span>
+          <span class="badge outline">${list.length} item · ${invRupiah(rk.totalNilai)}</span>
+        </div>
+      </div></div>
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Jumlah Item</span><span class="stat-icon">${icon('layers', 18)}</span></div><div class="stat-value">${rk.totalItem} <small>item</small></div><div class="stat-foot">${rk.totalJumlah} unit</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Nilai Perolehan</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${invRupiah(rk.totalNilai)}</div><div class="stat-foot">Sesuai filter aktif</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Kondisi Baik</span><span class="stat-icon">${icon('check', 18)}</span></div><div class="stat-value">${rk.baik} <small>item</small></div><div class="stat-foot">${rk.rusakRingan} rusak ringan · ${rk.rusakBerat} rusak berat</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Stok Menipis</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${rk.stokRendah.length} <small>item</small></div><div class="stat-foot">${rk.garansiHampir.length} garansi perlu perhatian</div></div>
+      </section>
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Ringkasan per Kategori</h3><p class="card-sub">Jumlah item pada filter aktif.</p></div></div>
+          <div class="card-body">${katEntries.length ? katEntries.map(e => invBarCss(e[0], e[1], maxKat, '#15803d')).join('') : emptyState('layers', 'Tidak ada data', 'Ubah filter laporan.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('clipboard', 17)} Ringkasan Kondisi</h3><p class="card-sub">Distribusi kondisi barang.</p></div></div>
+          <div class="card-body">
+            ${invBarCss('Baik', rk.baik, rk.totalItem || 1, '#15803d')}
+            ${invBarCss('Rusak Ringan', rk.rusakRingan, rk.totalItem || 1, '#d97706')}
+            ${invBarCss('Rusak Berat', rk.rusakBerat, rk.totalItem || 1, '#dc2626')}
+            ${invBarCss('Hilang', rk.hilang, rk.totalItem || 1, '#64748b')}
+          </div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('layers', 17)} Daftar Inventaris (Filter Aktif)</h3><p class="card-sub">Gunakan tombol cetak pada baris untuk mencetak kartu inventaris per barang.</p></div></div>
+        <div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Kondisi</th><th>Status</th><th>Lokasi</th><th>Tgl Perolehan</th><th>Harga Satuan</th><th>Nilai Total</th><th>Kartu</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('inbox', 'Tidak ada data pada filter ini', 'Ubah periode/kategori/kondisi atau reset filter.', '', true)}</div></div>`;
+  }
+};
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -23180,7 +24054,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

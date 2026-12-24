@@ -1958,7 +1958,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile', 'ppdbPendaftar', 'ppdbSeleksi', 'ppdbDaftarUlang', 'ksPelanggaran', 'ksKonseling', 'ksIzin', 'ksMutasi', 'libBuku', 'libPeminjaman', 'arsSurat', 'arsDokumen'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
@@ -2245,7 +2245,7 @@ function buildAllBranchView() {
   if (!src.length) return null;
   const first = src[0];
   const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
-  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya','mqKpiIndikator','mqKpiCapaian','mqStandarMutu','mqEvaluasiMutu','mqSop','mqSopKepatuhan','mqEvaluasiKepala','mqAudit','mqAuditTemuan','mqRtl','ppKalender','ppSilabus','ppRpp','ppMateri','ppJadwal','ppKarakter','ppQuran','ppSosial','ppPengetahuan','ppPembinaan','ppPortofolio','ppPrestasi','ppKaldikFile'];
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya','mqKpiIndikator','mqKpiCapaian','mqStandarMutu','mqEvaluasiMutu','mqSop','mqSopKepatuhan','mqEvaluasiKepala','mqAudit','mqAuditTemuan','mqRtl','ppKalender','ppSilabus','ppRpp','ppMateri','ppJadwal','ppKarakter','ppQuran','ppSosial','ppPengetahuan','ppPembinaan','ppPortofolio','ppPrestasi','ppKaldikFile','ppdbPendaftar','ppdbSeleksi','ppdbDaftarUlang','ksPelanggaran','ksKonseling','ksIzin','ksMutasi','libBuku','libPeminjaman','arsSurat','arsDokumen'];
   arrays.forEach(k => { base[k] = []; });
   const kategori = [];
   const transaksi = [];
@@ -3675,42 +3675,53 @@ function confirmModal(opts) {
 const NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard'], ['cabang', 'Manajemen Cabang', 'building']] },
   { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['kenaikan_level', 'Kenaikan Level', 'target'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
+  { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
+  { label: 'PPDB', items: [['ppdb_dashboard', 'Dashboard PPDB', 'chart'], ['ppdb_pendaftar', 'Pendaftar PPDB', 'users'], ['ppdb_seleksi', 'Seleksi & Tes', 'clipboard'], ['ppdb_daftarulang', 'Daftar Ulang', 'userCheck']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
-  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Perpustakaan', items: [['lib_katalog', 'Katalog Buku & Mushaf', 'book'], ['lib_peminjaman', 'Peminjaman & Pengembalian', 'bookOpen']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
+  { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
+  { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
+  { label: 'Perpustakaan', items: [['lib_katalog', 'Katalog Buku & Mushaf', 'book'], ['lib_peminjaman', 'Peminjaman & Pengembalian', 'bookOpen']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
+  { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
   { label: 'Data Master', items: [['lembaga', 'Data Lembaga', 'building'], ['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['kenaikan_level', 'Kenaikan Level', 'target'], ['pengajar', 'Data Pengajar', 'teacher'], ['wali', 'Data Wali Santri', 'heart'], ['wakif', 'Data Wakif', 'star'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['kurikulum', 'Kurikulum & Al-Qur\'an', 'book']] },
+  { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
+  { label: 'PPDB', items: [['ppdb_dashboard', 'Dashboard PPDB', 'chart'], ['ppdb_pendaftar', 'Pendaftar PPDB', 'users'], ['ppdb_seleksi', 'Seleksi & Tes', 'clipboard'], ['ppdb_daftarulang', 'Daftar Ulang', 'userCheck']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
-  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Perpustakaan', items: [['lib_katalog', 'Katalog Buku & Mushaf', 'book'], ['lib_peminjaman', 'Peminjaman & Pengembalian', 'bookOpen']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
+  { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3747,18 +3758,18 @@ const ROLE_PERMS = {
     manage_branches: true, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ppdb_dashboard', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftarulang', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3804,7 +3815,10 @@ const PAGE_TITLES = {
   mq_dashboard: 'Dashboard Mutu & Perkembangan Cabang', mq_kpi: 'KPI Cabang', mq_mutu: 'Evaluasi Mutu Pembelajaran', mq_sop: 'Monitoring Kepatuhan SOP',
   mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang',
   pp_dashboard: 'Dashboard Pengembangan Santri', pp_kurikulum: 'Kurikulum & Perencanaan Pembelajaran', pp_karakter: 'Penilaian Karakter & Adab', pp_quran: 'Evaluasi Kompetensi Al-Qur\'an',
-  pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri', pp_rekap: 'Rekap Laporan Pengembangan Santri'
+  pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri', pp_rekap: 'Rekap Laporan Pengembangan Santri',
+  ppdb_dashboard: 'Dashboard PPDB', ppdb_pendaftar: 'Pendaftar PPDB', ppdb_seleksi: 'Seleksi & Tes PPDB', ppdb_daftarulang: 'Daftar Ulang Santri Diterima',
+  ks_dashboard: 'Dashboard Kesiswaan & BK', ks_pelanggaran: 'Pelanggaran Santri', ks_konseling: 'Bimbingan Konseling (BK)', ks_izin: 'Izin Santri', ks_mutasi: 'Mutasi Santri',
+  mon_peringatan: 'Peringatan Dini', lib_katalog: 'Katalog Buku & Mushaf', lib_peminjaman: 'Peminjaman & Pengembalian', ars_surat: 'Surat Masuk / Keluar', ars_dokumen: 'Arsip Dokumen'
 };
 const PAGES = {};
 
@@ -3839,7 +3853,12 @@ const MODUL_HAK_AKSES = [
   { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] },
   { key: 'kegiatan', label: 'Kegiatan & Program', grup: 'Data Master', halaman: ['kp_dashboard','kp_kegiatan','kp_peserta','kp_panitia','kp_biaya','kp_laporan'], perm: ['manage_kegiatan'] },
   { key: 'mutu_cabang', label: 'Mutu & Perkembangan Cabang', grup: 'Data Master', halaman: ['mq_dashboard','mq_kpi','mq_mutu','mq_sop','mq_kepala','mq_audit','mq_rtl','mq_benchmark'], perm: ['manage_mutu_cabang'] },
-  { key: 'pengembangan_santri', label: 'Pengembangan Pendidikan & Santri', grup: 'Data Master', halaman: ['pp_dashboard','pp_kurikulum','pp_karakter','pp_quran','pp_pembinaan','pp_portofolio','pp_prestasi','pp_profil','pp_rekap'], perm: ['manage_pengembangan_santri'] }
+  { key: 'pengembangan_santri', label: 'Pengembangan Pendidikan & Santri', grup: 'Data Master', halaman: ['pp_dashboard','pp_kurikulum','pp_karakter','pp_quran','pp_pembinaan','pp_portofolio','pp_prestasi','pp_profil','pp_rekap'], perm: ['manage_pengembangan_santri'] },
+  { key: 'ppdb', label: 'PPDB (Penerimaan Santri Baru)', grup: 'Data Master', halaman: ['ppdb_dashboard','ppdb_pendaftar','ppdb_seleksi','ppdb_daftarulang'], perm: ['manage_ppdb'] },
+  { key: 'kesiswaan', label: 'Kesiswaan & BK', grup: 'Data Master', halaman: ['ks_dashboard','ks_pelanggaran','ks_konseling','ks_izin','ks_mutasi'], perm: ['manage_kesiswaan'] },
+  { key: 'perpustakaan', label: 'Perpustakaan', grup: 'Data Master', halaman: ['lib_katalog','lib_peminjaman'], perm: ['manage_perpustakaan'] },
+  { key: 'persuratan', label: 'Persuratan & Arsip', grup: 'Data Master', halaman: ['ars_surat','ars_dokumen'], perm: ['manage_persuratan'] },
+  { key: 'peringatan_dini', label: 'Peringatan Dini (Monitoring)', grup: 'Administrasi', halaman: ['mon_peringatan'], perm: [] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -21251,13 +21270,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftar_ulang', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'lib_buku', 'lib_peminjaman', 'ars_surat', 'ars_dokumen', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftar_ulang', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'lib_buku', 'lib_peminjaman', 'ars_surat', 'ars_dokumen', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21770,6 +21789,17 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const ppPortofolio = (rows.pp_portofolio || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   const ppPrestasi = (rows.pp_prestasi || []).map(r => ({ id: r.id, santriId: r.santri_id || '', nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: r.tanggal || '', penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
   const ppKaldikFile = (rows.pp_kaldik_file || []).map(r => ({ id: r.id, nama: r.nama || '', tahunAjaran: r.tahun_ajaran || '', semester: r.semester || 'Genap', namaFile: r.nama_file || '', mime: r.mime || '', dataUrl: r.data_url || '', keterangan: r.keterangan || '', uploadedBy: r.uploaded_by || '' }));
+  const ppdbPendaftar = (rows.ppdb_pendaftar || []).map(r => ({ id: r.id, nomor: r.nomor || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L', tempatLahir: r.tempat_lahir || '', tanggalLahir: r.tanggal_lahir || '', asalSekolah: r.asal_sekolah || '', alamat: r.alamat || '', namaOrtu: r.nama_ortu || '', noHp: r.no_hp || '', email: r.email || '', program: r.program || '', gelombang: r.gelombang || '', tahunAjaran: r.tahun_ajaran || '', status: r.status || 'Baru', catatan: r.catatan || '', biayaPendaftaran: Number(r.biaya_pendaftaran) || 0, statusBayar: r.status_bayar || 'Belum Bayar' }));
+  const ppdbSeleksi = (rows.ppdb_seleksi || []).map(r => ({ id: r.id, pendaftarId: r.pendaftar_id || '', jenis: r.jenis || '', tanggal: r.tanggal || '', penguji: r.penguji || '', skor: Number(r.skor) || 0, hasil: r.hasil || 'Menunggu', catatan: r.catatan || '' }));
+  const ppdbDaftarUlang = (rows.ppdb_daftar_ulang || []).map(r => ({ id: r.id, pendaftarId: r.pendaftar_id || '', tanggal: r.tanggal || '', biaya: Number(r.biaya) || 0, status: r.status || 'Belum', catatan: r.catatan || '', sudahDikonversi: r.sudah_dikonversi === true, santriId: r.santri_id || '' }));
+  const ksPelanggaran = (rows.ks_pelanggaran || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', jenis: r.jenis || '', kategori: r.kategori || 'Ringan', poin: Number(r.poin) || 0, tindakan: r.tindakan || '', catatan: r.catatan || '', pelapor: r.pelapor || '', status: r.status || 'Terbuka' }));
+  const ksKonseling = (rows.ks_konseling || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', jenis: r.jenis || 'Konseling', masalah: r.masalah || '', tindakan: r.tindakan || '', hasil: r.hasil || '', tindakLanjut: r.tindak_lanjut || '', petugas: r.petugas || '', status: r.status || 'Proses', rahasia: r.rahasia !== false }));
+  const ksIzin = (rows.ks_izin || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', jenis: r.jenis || 'Sakit', alasan: r.alasan || '', penjemput: r.penjemput || '', jamKeluar: r.jam_keluar || '', jamKembali: r.jam_kembali || '', status: r.status || 'Menunggu' }));
+  const ksMutasi = (rows.ks_mutasi || []).map(r => ({ id: r.id, santriId: r.santri_id || '', jenis: r.jenis || 'Masuk', tanggal: r.tanggal || '', asalTujuan: r.asal_tujuan || '', alasan: r.alasan || '', dokumen: r.dokumen || '', status: r.status || 'Proses' }));
+  const libBuku = (rows.lib_buku || []).map(r => ({ id: r.id, kode: r.kode || '', judul: r.judul || '', penulis: r.penulis || '', penerbit: r.penerbit || '', kategori: r.kategori || 'Buku', jenis: r.jenis || 'Buku', isbn: r.isbn || '', jumlahTotal: Number(r.jumlah_total) || 0, jumlahTersedia: Number(r.jumlah_tersedia) || 0, rak: r.rak || '', kondisi: r.kondisi || 'Baik', keterangan: r.keterangan || '' }));
+  const libPeminjaman = (rows.lib_peminjaman || []).map(r => ({ id: r.id, bukuId: r.buku_id || '', anggota: r.anggota || '', jenisAnggota: r.jenis_anggota || 'Santri', santriId: r.santri_id || '', tanggalPinjam: r.tanggal_pinjam || '', tanggalKembali: r.tanggal_kembali || '', tanggalDikembalikan: r.tanggal_dikembalikan || '', status: r.status || 'Dipinjam', denda: Number(r.denda) || 0, catatan: r.catatan || '' }));
+  const arsSurat = (rows.ars_surat || []).map(r => ({ id: r.id, nomor: r.nomor || '', jenis: r.jenis || 'Masuk', tanggal: r.tanggal || '', pengirimTujuan: r.pengirim_tujuan || '', perihal: r.perihal || '', isiRingkas: r.isi_ringkas || '', sifat: r.sifat || 'Biasa', status: r.status || 'Diterima', lampiranNama: r.lampiran_nama || '', lampiranMime: r.lampiran_mime || '', lampiranData: r.lampiran_data || '' }));
+  const arsDokumen = (rows.ars_dokumen || []).map(r => ({ id: r.id, nama: r.nama || '', kategori: r.kategori || 'Dokumen', nomor: r.nomor || '', tanggal: r.tanggal || '', pihak: r.pihak || '', keterangan: r.keterangan || '', fileName: r.file_name || '', fileMime: r.file_mime || '', fileData: r.file_data || '' }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21787,7 +21817,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya, mqKpiIndikator, mqKpiCapaian, mqStandarMutu, mqEvaluasiMutu, mqSop, mqSopKepatuhan, mqEvaluasiKepala, mqAudit, mqAuditTemuan, mqRtl, ppKalender, ppSilabus, ppRpp, ppMateri, ppJadwal, ppKarakter, ppQuran, ppSosial, ppPengetahuan, ppPembinaan, ppPortofolio, ppPrestasi, ppKaldikFile
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya, mqKpiIndikator, mqKpiCapaian, mqStandarMutu, mqEvaluasiMutu, mqSop, mqSopKepatuhan, mqEvaluasiKepala, mqAudit, mqAuditTemuan, mqRtl, ppKalender, ppSilabus, ppRpp, ppMateri, ppJadwal, ppKarakter, ppQuran, ppSosial, ppPengetahuan, ppPembinaan, ppPortofolio, ppPrestasi, ppKaldikFile, ppdbPendaftar, ppdbSeleksi, ppdbDaftarUlang, ksPelanggaran, ksKonseling, ksIzin, ksMutasi, libBuku, libPeminjaman, arsSurat, arsDokumen
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -22249,6 +22279,17 @@ function buildRowsForBranch(branch) {
   rows.pp_portofolio = (data.ppPortofolio || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   rows.pp_prestasi = (data.ppPrestasi || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: cloudDateOrNull(r.tanggal), penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
   rows.pp_kaldik_file = (data.ppKaldikFile || []).map(r => ({ id: r.id, branch_id: bid, nama: r.nama || '', tahun_ajaran: r.tahunAjaran || '', semester: r.semester || 'Genap', nama_file: r.namaFile || '', mime: r.mime || '', data_url: r.dataUrl || '', keterangan: r.keterangan || '', uploaded_by: r.uploadedBy || '' }));
+  rows.ppdb_pendaftar = (data.ppdbPendaftar || []).map(r => ({ id: r.id, branch_id: bid, nomor: r.nomor || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L', tempat_lahir: r.tempatLahir || '', tanggal_lahir: cloudDateOrNull(r.tanggalLahir), asal_sekolah: r.asalSekolah || '', alamat: r.alamat || '', nama_ortu: r.namaOrtu || '', no_hp: r.noHp || '', email: r.email || '', program: r.program || '', gelombang: r.gelombang || '', tahun_ajaran: r.tahunAjaran || '', status: r.status || 'Baru', catatan: r.catatan || '', biaya_pendaftaran: Number(r.biayaPendaftaran) || 0, status_bayar: r.statusBayar || 'Belum Bayar' }));
+  rows.ppdb_seleksi = (data.ppdbSeleksi || []).map(r => ({ id: r.id, branch_id: bid, pendaftar_id: r.pendaftarId || null, jenis: r.jenis || '', tanggal: cloudDateOrNull(r.tanggal), penguji: r.penguji || '', skor: Number(r.skor) || 0, hasil: r.hasil || 'Menunggu', catatan: r.catatan || '' }));
+  rows.ppdb_daftar_ulang = (data.ppdbDaftarUlang || []).map(r => ({ id: r.id, branch_id: bid, pendaftar_id: r.pendaftarId || null, tanggal: cloudDateOrNull(r.tanggal), biaya: Number(r.biaya) || 0, status: r.status || 'Belum', catatan: r.catatan || '', sudah_dikonversi: !!r.sudahDikonversi, santri_id: r.santriId || '' }));
+  rows.ks_pelanggaran = (data.ksPelanggaran || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), jenis: r.jenis || '', kategori: r.kategori || 'Ringan', poin: Number(r.poin) || 0, tindakan: r.tindakan || '', catatan: r.catatan || '', pelapor: r.pelapor || '', status: r.status || 'Terbuka' }));
+  rows.ks_konseling = (data.ksKonseling || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), jenis: r.jenis || 'Konseling', masalah: r.masalah || '', tindakan: r.tindakan || '', hasil: r.hasil || '', tindak_lanjut: r.tindakLanjut || '', petugas: r.petugas || '', status: r.status || 'Proses', rahasia: r.rahasia !== false }));
+  rows.ks_izin = (data.ksIzin || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), jenis: r.jenis || 'Sakit', alasan: r.alasan || '', penjemput: r.penjemput || '', jam_keluar: r.jamKeluar || '', jam_kembali: r.jamKembali || '', status: r.status || 'Menunggu' }));
+  rows.ks_mutasi = (data.ksMutasi || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, jenis: r.jenis || 'Masuk', tanggal: cloudDateOrNull(r.tanggal), asal_tujuan: r.asalTujuan || '', alasan: r.alasan || '', dokumen: r.dokumen || '', status: r.status || 'Proses' }));
+  rows.lib_buku = (data.libBuku || []).map(r => ({ id: r.id, branch_id: bid, kode: r.kode || '', judul: r.judul || '', penulis: r.penulis || '', penerbit: r.penerbit || '', kategori: r.kategori || 'Buku', jenis: r.jenis || 'Buku', isbn: r.isbn || '', jumlah_total: Number(r.jumlahTotal) || 0, jumlah_tersedia: Number(r.jumlahTersedia) || 0, rak: r.rak || '', kondisi: r.kondisi || 'Baik', keterangan: r.keterangan || '' }));
+  rows.lib_peminjaman = (data.libPeminjaman || []).map(r => ({ id: r.id, branch_id: bid, buku_id: r.bukuId || null, anggota: r.anggota || '', jenis_anggota: r.jenisAnggota || 'Santri', santri_id: r.santriId || null, tanggal_pinjam: cloudDateOrNull(r.tanggalPinjam), tanggal_kembali: cloudDateOrNull(r.tanggalKembali), tanggal_dikembalikan: cloudDateOrNull(r.tanggalDikembalikan), status: r.status || 'Dipinjam', denda: Number(r.denda) || 0, catatan: r.catatan || '' }));
+  rows.ars_surat = (data.arsSurat || []).map(r => ({ id: r.id, branch_id: bid, nomor: r.nomor || '', jenis: r.jenis || 'Masuk', tanggal: cloudDateOrNull(r.tanggal), pengirim_tujuan: r.pengirimTujuan || '', perihal: r.perihal || '', isi_ringkas: r.isiRingkas || '', sifat: r.sifat || 'Biasa', status: r.status || 'Diterima', lampiran_nama: r.lampiranNama || '', lampiran_mime: r.lampiranMime || '', lampiran_data: r.lampiranData || '' }));
+  rows.ars_dokumen = (data.arsDokumen || []).map(r => ({ id: r.id, branch_id: bid, nama: r.nama || '', kategori: r.kategori || 'Dokumen', nomor: r.nomor || '', tanggal: cloudDateOrNull(r.tanggal), pihak: r.pihak || '', keterangan: r.keterangan || '', file_name: r.fileName || '', file_mime: r.fileMime || '', file_data: r.fileData || '' }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -22300,7 +22341,7 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const isCustom = !!(session && session.role === 'custom');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item','kp_jenis','kp_kegiatan','kp_peserta','kp_panitia','kp_rundown','kp_biaya','pp_kalender','pp_silabus','pp_rpp','pp_materi','pp_jadwal','pp_karakter','pp_quran','pp_sosial','pp_pengetahuan','pp_pembinaan','pp_portofolio','pp_prestasi','pp_kaldik_file'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item','kp_jenis','kp_kegiatan','kp_peserta','kp_panitia','kp_rundown','kp_biaya','pp_kalender','pp_silabus','pp_rpp','pp_materi','pp_jadwal','pp_karakter','pp_quran','pp_sosial','pp_pengetahuan','pp_pembinaan','pp_portofolio','pp_prestasi','pp_kaldik_file','ppdb_pendaftar','ppdb_seleksi','ppdb_daftar_ulang','ks_pelanggaran','ks_konseling','ks_izin','ks_mutasi','lib_buku','lib_peminjaman','ars_surat','ars_dokumen'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   if (isCustom) {
@@ -22317,7 +22358,8 @@ async function syncBranch(branchId) {
       inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris',
       kp_jenis: 'kegiatan', kp_kegiatan: 'kegiatan', kp_peserta: 'kegiatan', kp_panitia: 'kegiatan', kp_rundown: 'kegiatan', kp_biaya: 'kegiatan',
       mq_kpi_indikator: 'mutu_cabang', mq_kpi_capaian: 'mutu_cabang', mq_standar_mutu: 'mutu_cabang', mq_evaluasi_mutu: 'mutu_cabang', mq_sop: 'mutu_cabang', mq_sop_kepatuhan: 'mutu_cabang', mq_evaluasi_kepala: 'mutu_cabang', mq_audit: 'mutu_cabang', mq_audit_temuan: 'mutu_cabang', mq_rtl: 'mutu_cabang',
-      pp_kalender: 'pengembangan_santri', pp_silabus: 'pengembangan_santri', pp_rpp: 'pengembangan_santri', pp_materi: 'pengembangan_santri', pp_jadwal: 'pengembangan_santri', pp_karakter: 'pengembangan_santri', pp_quran: 'pengembangan_santri', pp_sosial: 'pengembangan_santri', pp_pengetahuan: 'pengembangan_santri', pp_pembinaan: 'pengembangan_santri', pp_portofolio: 'pengembangan_santri', pp_prestasi: 'pengembangan_santri', pp_kaldik_file: 'pengembangan_santri'
+      pp_kalender: 'pengembangan_santri', pp_silabus: 'pengembangan_santri', pp_rpp: 'pengembangan_santri', pp_materi: 'pengembangan_santri', pp_jadwal: 'pengembangan_santri', pp_karakter: 'pengembangan_santri', pp_quran: 'pengembangan_santri', pp_sosial: 'pengembangan_santri', pp_pengetahuan: 'pengembangan_santri', pp_pembinaan: 'pengembangan_santri', pp_portofolio: 'pengembangan_santri', pp_prestasi: 'pengembangan_santri', pp_kaldik_file: 'pengembangan_santri',
+      ppdb_pendaftar: 'ppdb', ppdb_seleksi: 'ppdb', ppdb_daftar_ulang: 'ppdb', ks_pelanggaran: 'kesiswaan', ks_konseling: 'kesiswaan', ks_izin: 'kesiswaan', ks_mutasi: 'kesiswaan', lib_buku: 'perpustakaan', lib_peminjaman: 'perpustakaan', ars_surat: 'persuratan', ars_dokumen: 'persuratan'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22550,7 +22592,8 @@ async function loadBranchData(branchId) {
     'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
     'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya',
     'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl',
-    'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file'
+    'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file',
+    'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftar_ulang', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'lib_buku', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -28169,6 +28212,818 @@ function ppOpenRekapExportModal() {
   });
 }
 
+/* ==========================================================================
+   MODUL BARU: PPDB, Kesiswaan & BK, Peringatan Dini, Perpustakaan,
+   Persuratan & Arsip  (+ utilitas ekspor & CRUD)
+   ========================================================================== */
+function nbList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
+function nbNum(v, d) { const n = Number(v); return Number.isFinite(n) ? n : (d || 0); }
+function nbToday() { return todayISO(); }
+function nbAudit(aksi, ket) { try { catatAudit(aksi, ket); } catch (e) { /* abaikan */ } }
+function nbCanManage(modulKey) {
+  if (isPusatSession() || (session && session.role === 'admincabang')) return true;
+  if (session && session.role === 'custom' && session.roleKey) {
+    return hasAkses(session.roleKey, modulKey, 'c') || hasAkses(session.roleKey, modulKey, 'u') || hasAkses(session.roleKey, modulKey, 'd');
+  }
+  return false;
+}
+function nbSantriOptions(sel, emptyLabel) {
+  return `<option value="">${esc(emptyLabel || '— Pilih santri —')}</option>` + (state.santri || []).slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''))).map(s => `<option value="${esc(s.id)}"${s.id === sel ? ' selected' : ''}>${esc(s.nama || '')}${s.nis ? ` (${esc(s.nis)})` : ''}</option>`).join('');
+}
+function nbSantriName(id) { const s = (state.santri || []).find(x => x.id === id); return s ? s.nama : '—'; }
+function nbBadge(st) {
+  const v = String(st || '—');
+  const cls = /Selesai|Aktif|Diterima|Lunas|Dikembalikan|Terkirim|Hadir|Disetujui/i.test(v) && !/Belum|Tidak/i.test(v) ? 'green'
+    : /Ditolak|Terlambat|Hilang|Rusak Berat|Batal|Alpa|Tidak/i.test(v) ? 'red'
+    : /Proses|Seleksi|Cadangan|Daftar Ulang|Dipinjam|Baru|Menunggu|Draf|Draft|Sebagian|Sedang/i.test(v) ? 'amber' : 'gray';
+  return `<span class="badge ${cls}">${esc(v)}</span>`;
+}
+function nbBarCss(label, val, max, color) {
+  const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+  return `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span>${esc(label)}</span><b>${val}</b></div><div style="height:8px;background:#e8f1ec;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color || '#15803d'};border-radius:99px"></div></div></div>`;
+}
+function nbDelete(key, id, label, modulKey) {
+  if (!nbCanManage(modulKey)) { toast('Akses ditolak.', 'error'); return; }
+  confirmModal({
+    title: 'Hapus Data', message: `Hapus ${label || 'data'} ini secara permanen?`,
+    onConfirm() {
+      const arr = nbList(key); const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      if (key === 'ppdbPendaftar') { state.ppdbSeleksi = nbList('ppdbSeleksi').filter(x => x.pendaftarId !== id); state.ppdbDaftarUlang = nbList('ppdbDaftarUlang').filter(x => x.pendaftarId !== id); }
+      if (key === 'libBuku') state.libPeminjaman = nbList('libPeminjaman').filter(x => x.bukuId !== id);
+      saveState(); renderApp(); toast('Data berhasil dihapus.');
+    }
+  });
+}
+function nbExportDocHtml(title, cols, rows, meta, forPrint) {
+  const body = rows.length ? rows.map((r, i) => `<tr>${r.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data.</td></tr>`;
+  const htmlBody = `<div class="inv-export-head"><h1>${esc(title.toUpperCase())}</h1><div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta"><tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr></table></div>
+    <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+    <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${ppExportCss()}</style></head><body>${htmlBody}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${ppExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
+}
+function nbExport(title, base, cols, rows, fmt) {
+  if (!rows.length) { toast('Tidak ada data untuk diekspor.', 'warn'); return; }
+  const meta = ppMeta();
+  ppExportSave(base, fmt, (print) => nbExportDocHtml(title, cols, rows, meta, print));
+}
+function nbOpenExport(title, base, cols, rows) {
+  if (!rows.length) { toast('Tidak ada data untuk diekspor.', 'warn'); return; }
+  window.__nbExp = { title, base, cols, rows };
+  openModal({
+    title: 'Unduh ' + title, subtitle: `${rows.length} data`, hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="nbExport(window.__nbExp.title,window.__nbExp.base,window.__nbExp.cols,window.__nbExp.rows,'pdf');closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="nbExport(window.__nbExp.title,window.__nbExp.base,window.__nbExp.cols,window.__nbExp.rows,'word');closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="nbExport(window.__nbExp.title,window.__nbExp.base,window.__nbExp.cols,window.__nbExp.rows,'excel');closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+function nbSetExport(key, title, base, cols, rows) { if (!window.__nbExpMap) window.__nbExpMap = {}; window.__nbExpMap[key] = { title, base, cols, rows }; return key; }
+function nbOpenExportKey(key) { const d = window.__nbExpMap && window.__nbExpMap[key]; if (!d) { toast('Data ekspor tidak tersedia.', 'warn'); return; } nbOpenExport(d.title, d.base, d.cols, d.rows); }
+let _nbFileDraft = null;
+function nbReadFile(input, maxKb) {
+  const file = input && input.files && input.files[0]; if (!file) return;
+  const ok = ['application/pdf', 'image/jpeg', 'image/png'].indexOf(file.type) !== -1;
+  if (!ok) { toast('Tipe file harus PDF, JPG, atau PNG.', 'warn'); input.value = ''; return; }
+  if (file.size > maxKb * 1024) { toast(`Ukuran file melebihi ${maxKb} KB.`, 'warn'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function () { _nbFileDraft = { dataUrl: String(reader.result || ''), namaFile: file.name, mime: file.type }; const el = document.getElementById('nbFileInfo'); if (el) el.textContent = `File siap disimpan: ${file.name} (${Math.round(file.size / 1024)} KB)`; };
+  reader.readAsDataURL(file);
+}
+function nbUnduhDataUrl(dataUrl, nama) {
+  if (!dataUrl) { toast('File tidak tersedia.', 'warn'); return; }
+  try { const a = document.createElement('a'); a.href = dataUrl; a.download = nama || 'lampiran'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(() => { try { document.body.removeChild(a); } catch (e) { /* abaikan */ } }, 500); } catch (e) { toast('Gagal mengunduh file.', 'error'); }
+}
+
+/* ============================ PPDB ============================ */
+const PPDB_STATUS = ['Baru', 'Seleksi', 'Diterima', 'Ditolak', 'Cadangan', 'Daftar Ulang'];
+function ppdbStatusBadge(s) { return nbBadge(s); }
+function ppdbPendaftarById(id) { return nbList('ppdbPendaftar').find(x => x.id === id) || null; }
+function ppdbNama(id) { const p = ppdbPendaftarById(id); return p ? p.nama : '—'; }
+function ppdbNoDaftar() { const y = String(todayISO()).slice(0, 4); let i = nbList('ppdbPendaftar').length + 1; const used = new Set(nbList('ppdbPendaftar').map(p => String(p.nomor || '').toLowerCase())); let no = `PPDB-${y}-${String(i).padStart(4, '0')}`; while (used.has(no.toLowerCase())) { i++; no = `PPDB-${y}-${String(i).padStart(4, '0')}`; } return no; }
+function ppdbOpenPendaftar(id) {
+  if (!nbCanManage('ppdb')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? ppdbPendaftarById(id) : null;
+  const p = existing || { nomor: ppdbNoDaftar(), nama: '', jk: 'L', tempatLahir: '', tanggalLahir: '', asalSekolah: '', alamat: '', namaOrtu: '', noHp: '', email: '', program: 'Tahfidz', gelombang: 'Gelombang 1', tahunAjaran: (state.lembaga && state.lembaga[0] && state.lembaga[0].tahunAjaran) || ACADEMIC_YEAR, status: 'Baru', catatan: '', biayaPendaftaran: 0, statusBayar: 'Belum Bayar' };
+  openModal({
+    title: existing ? 'Edit Pendaftar PPDB' : 'Tambah Pendaftar PPDB', size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Nomor Pendaftaran <span class="req">*</span></label><input class="input mono" name="nomor" type="text" required maxlength="40" value="${esc(p.nomor)}"></div>
+      <div><label class="label">Nama Calon Santri <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="120" value="${esc(p.nama)}"></div>
+      <div><label class="label">Jenis Kelamin</label><select class="select" name="jk"><option value="L"${p.jk !== 'P' ? ' selected' : ''}>Laki-laki</option><option value="P"${p.jk === 'P' ? ' selected' : ''}>Perempuan</option></select></div>
+      <div><label class="label">Tempat Lahir</label><input class="input" name="tempatLahir" type="text" maxlength="80" value="${esc(p.tempatLahir)}"></div>
+      <div><label class="label">Tanggal Lahir</label><input class="input" name="tanggalLahir" type="date" value="${esc(p.tanggalLahir)}"></div>
+      <div><label class="label">Asal Sekolah</label><input class="input" name="asalSekolah" type="text" maxlength="120" value="${esc(p.asalSekolah)}"></div>
+      <div class="full"><label class="label">Alamat</label><input class="input" name="alamat" type="text" maxlength="200" value="${esc(p.alamat)}"></div>
+      <div><label class="label">Nama Orang Tua / Wali</label><input class="input" name="namaOrtu" type="text" maxlength="120" value="${esc(p.namaOrtu)}"></div>
+      <div><label class="label">No. HP</label><input class="input" name="noHp" type="text" maxlength="30" value="${esc(p.noHp)}"></div>
+      <div><label class="label">Email</label><input class="input" name="email" type="email" maxlength="120" value="${esc(p.email)}"></div>
+      <div><label class="label">Program / Level Dituju</label><input class="input" name="program" type="text" maxlength="80" value="${esc(p.program)}"></div>
+      <div><label class="label">Gelombang</label><input class="input" name="gelombang" type="text" maxlength="60" value="${esc(p.gelombang)}"></div>
+      <div><label class="label">Tahun Ajaran</label><input class="input" name="tahunAjaran" type="text" maxlength="60" value="${esc(p.tahunAjaran)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${PPDB_STATUS.map(s => `<option value="${s}"${p.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Biaya Pendaftaran (Rp)</label><input class="input" name="biayaPendaftaran" type="number" min="0" step="1000" value="${nbNum(p.biayaPendaftaran)}"></div>
+      <div><label class="label">Status Pembayaran</label><select class="select" name="statusBayar">${['Belum Bayar', 'Sebagian', 'Lunas'].map(s => `<option value="${s}"${p.statusBayar === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(p.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nomor = String(fd.get('nomor') || '').trim(), nama = String(fd.get('nama') || '').trim();
+      if (!nomor || !nama) throw new Error('Nomor pendaftaran dan nama wajib diisi.');
+      if (nbList('ppdbPendaftar').some(x => x.id !== (existing && existing.id) && String(x.nomor || '').toLowerCase() === nomor.toLowerCase())) throw new Error('Nomor pendaftaran sudah digunakan.');
+      const data = { nomor, nama, jk: fd.get('jk') === 'P' ? 'P' : 'L', tempatLahir: String(fd.get('tempatLahir') || '').trim(), tanggalLahir: String(fd.get('tanggalLahir') || ''), asalSekolah: String(fd.get('asalSekolah') || '').trim(), alamat: String(fd.get('alamat') || '').trim(), namaOrtu: String(fd.get('namaOrtu') || '').trim(), noHp: String(fd.get('noHp') || '').trim(), email: String(fd.get('email') || '').trim(), program: String(fd.get('program') || '').trim(), gelombang: String(fd.get('gelombang') || '').trim(), tahunAjaran: String(fd.get('tahunAjaran') || '').trim(), status: String(fd.get('status') || 'Baru'), catatan: String(fd.get('catatan') || '').trim(), biayaPendaftaran: Math.max(0, nbNum(fd.get('biayaPendaftaran'))), statusBayar: String(fd.get('statusBayar') || 'Belum Bayar') };
+      if (existing) Object.assign(existing, data); else nbList('ppdbPendaftar').push({ id: uid('ppdb'), ...data });
+      nbAudit(existing ? 'ppdb.ubah' : 'ppdb.tambah', `Pendaftar PPDB ${nomor} - ${nama}.`);
+      saveState(); renderApp(); toast('Pendaftar PPDB disimpan.'); return true;
+    }
+  });
+}
+function ppdbOpenSeleksi(id, pendaftarId) {
+  if (!nbCanManage('ppdb')) { toast('Akses ditolak.', 'error'); return; }
+  if (!nbList('ppdbPendaftar').length) { toast('Tambahkan pendaftar terlebih dahulu.', 'warn'); return; }
+  const existing = id ? nbList('ppdbSeleksi').find(x => x.id === id) : null;
+  const s = existing || { pendaftarId: pendaftarId || (nbList('ppdbPendaftar')[0] || {}).id || '', jenis: "Baca Al-Qur'an", tanggal: todayISO(), penguji: '', skor: 0, hasil: 'Lulus', catatan: '' };
+  const opts = nbList('ppdbPendaftar').map(p => `<option value="${esc(p.id)}"${p.id === s.pendaftarId ? ' selected' : ''}>${esc(p.nomor)} · ${esc(p.nama)}</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Hasil Seleksi' : 'Tambah Jadwal & Hasil Seleksi', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Pendaftar <span class="req">*</span></label><select class="select" name="pendaftarId" required>${opts}</select></div>
+      <div><label class="label">Jenis Tes</label><select class="select" name="jenis">${["Baca Al-Qur'an", 'Tahsin', 'Wawancara', 'Psikotes', 'Lainnya'].map(j => `<option value="${j}"${s.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(s.tanggal)}"></div>
+      <div><label class="label">Penguji</label><input class="input" name="penguji" type="text" maxlength="100" value="${esc(s.penguji)}"></div>
+      <div><label class="label">Skor (0–100)</label><input class="input" name="skor" type="number" min="0" max="100" value="${nbNum(s.skor)}"></div>
+      <div><label class="label">Hasil</label><select class="select" name="hasil">${['Lulus', 'Tidak Lulus', 'Cadangan', 'Menunggu'].map(h => `<option value="${h}"${s.hasil === h ? ' selected' : ''}>${h}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(s.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pendaftarId2 = String(fd.get('pendaftarId') || '').trim(); if (!pendaftarId2) throw new Error('Pilih pendaftar.');
+      const data = { pendaftarId: pendaftarId2, jenis: String(fd.get('jenis') || "Baca Al-Qur'an"), tanggal: String(fd.get('tanggal') || todayISO()), penguji: String(fd.get('penguji') || '').trim(), skor: clamp(nbNum(fd.get('skor')), 0, 100), hasil: String(fd.get('hasil') || 'Menunggu'), catatan: String(fd.get('catatan') || '').trim() };
+      if (existing) Object.assign(existing, data); else nbList('ppdbSeleksi').push({ id: uid('ppdbs'), ...data });
+      const p = ppdbPendaftarById(pendaftarId2);
+      if (p && p.status === 'Baru') p.status = 'Seleksi';
+      saveState(); renderApp(); toast('Hasil seleksi disimpan.'); return true;
+    }
+  });
+}
+function ppdbOpenDaftarUlang(id, pendaftarId) {
+  if (!nbCanManage('ppdb')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('ppdbDaftarUlang').find(x => x.id === id) : null;
+  const d = existing || { pendaftarId: pendaftarId || (nbList('ppdbPendaftar')[0] || {}).id || '', tanggal: todayISO(), biaya: 0, status: 'Belum', catatan: '', sudahDikonversi: false, santriId: '' };
+  const opts = nbList('ppdbPendaftar').map(p => `<option value="${esc(p.id)}"${p.id === d.pendaftarId ? ' selected' : ''}>${esc(p.nomor)} · ${esc(p.nama)} (${esc(p.status)})</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Daftar Ulang' : 'Tambah Daftar Ulang',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Pendaftar <span class="req">*</span></label><select class="select" name="pendaftarId" required>${opts || '<option value="">Belum ada pendaftar</option>'}</select></div>
+      <div><label class="label">Tanggal Daftar Ulang</label><input class="input" name="tanggal" type="date" value="${esc(d.tanggal)}"></div>
+      <div><label class="label">Biaya Daftar Ulang (Rp)</label><input class="input" name="biaya" type="number" min="0" step="1000" value="${nbNum(d.biaya)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Belum', 'Proses', 'Selesai'].map(s => `<option value="${s}"${d.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(d.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pid = String(fd.get('pendaftarId') || '').trim(); if (!pid) throw new Error('Pilih pendaftar.');
+      if (!existing && nbList('ppdbDaftarUlang').some(x => x.pendaftarId === pid)) throw new Error('Pendaftar ini sudah memiliki data daftar ulang.');
+      const data = { pendaftarId: pid, tanggal: String(fd.get('tanggal') || todayISO()), biaya: Math.max(0, nbNum(fd.get('biaya'))), status: String(fd.get('status') || 'Belum'), catatan: String(fd.get('catatan') || '').trim() };
+      if (existing) Object.assign(existing, data); else nbList('ppdbDaftarUlang').push({ id: uid('ppdbd'), sudahDikonversi: false, santriId: '', ...data });
+      const p = ppdbPendaftarById(pid); if (p && data.status === 'Selesai' && p.status !== 'Daftar Ulang') p.status = 'Daftar Ulang';
+      saveState(); renderApp(); toast('Data daftar ulang disimpan.'); return true;
+    }
+  });
+}
+function ppdbJadikanSantri(id) {
+  if (!nbCanManage('ppdb')) { toast('Akses ditolak.', 'error'); return; }
+  const d = nbList('ppdbDaftarUlang').find(x => x.id === id); if (!d) return;
+  if (d.sudahDikonversi) { toast('Pendaftar ini sudah dikonversi menjadi santri.', 'warn'); return; }
+  const p = ppdbPendaftarById(d.pendaftarId); if (!p) { toast('Data pendaftar tidak ditemukan.', 'error'); return; }
+  if ((state.santri || []).some(s => s.nis && p.nomor && s.nis === p.nomor)) { toast('Santri dengan NIS/nomor pendaftaran ini sudah ada.', 'warn'); return; }
+  confirmModal({
+    title: 'Jadikan Santri Aktif?',
+    message: `<b>${esc(p.nama)}</b> akan ditambahkan ke Data Santri aktif dengan data dari PPDB.`,
+    confirmLabel: 'Ya, Jadikan Santri', danger: false,
+    onConfirm() {
+      const firstHal = (state.halaqah || [])[0] || null;
+      let nis = String(p.nomor || '').trim(); if (!nis) nis = 'S' + String((state.santri || []).length + 1).padStart(4, '0');
+      const santriBaru = {
+        id: uid('san'), nis, nama: p.nama || '', jenisKelamin: p.jk === 'P' ? 'P' : 'L',
+        tempatLahir: p.tempatLahir || '', tanggalLahir: p.tanggalLahir || '', kelas: '',
+        halaqahId: firstHal ? firstHal.id : '', waliId: '', targetJuz: 1, alamat: p.alamat || '', aktif: true,
+        keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: normalizeLevel(firstHal ? firstHal.level : 'Level 1'),
+        statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu'
+      };
+      if (!Array.isArray(state.santri)) state.santri = [];
+      state.santri.push(santriBaru);
+      d.sudahDikonversi = true; d.santriId = santriBaru.id; d.status = 'Selesai';
+      p.status = 'Daftar Ulang';
+      nbAudit('ppdb.jadikan_santri', `${p.nama} dikonversi menjadi santri (NIS ${nis}).`);
+      saveState(); renderApp(); toast(`${p.nama} berhasil ditambahkan ke Data Santri.`);
+    }
+  });
+}
+PAGES.ppdb_dashboard = {
+  render() {
+    const list = nbList('ppdbPendaftar');
+    const st = {}; PPDB_STATUS.forEach(s => st[s] = 0); list.forEach(p => { st[p.status] = (st[p.status] || 0) + 1; });
+    const gel = {}; list.forEach(p => { const g = p.gelombang || '—'; gel[g] = (gel[g] || 0) + 1; });
+    const maxG = Math.max(1, ...Object.values(gel));
+    const biayaTotal = list.reduce((a, p) => a + nbNum(p.biayaPendaftaran), 0);
+    const lunas = list.filter(p => p.statusBayar === 'Lunas').length;
+    const canManage = nbCanManage('ppdb');
+    return `${pageHead('Dashboard PPDB', 'Ringkasan pendaftaran santri baru: jumlah pendaftar, status seleksi, gelombang, pembayaran, dan hasil tes.', canManage ? `<button type="button" class="btn primary" onclick="ppdbOpenPendaftar()">${icon('plus', 15)} Tambah Pendaftar</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Pendaftar</span><span class="stat-icon">${icon('users', 18)}</span></div><div class="stat-value">${list.length} <small>pendaftar</small></div><div class="stat-foot">${st.Diterima || 0} diterima · ${st['Daftar Ulang'] || 0} daftar ulang</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Dalam Seleksi</span><span class="stat-icon">${icon('clipboard', 18)}</span></div><div class="stat-value">${(st.Seleksi || 0) + (st.Baru || 0)} <small>calon</small></div><div class="stat-foot">${nbList('ppdbSeleksi').length} hasil tes tercatat</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Biaya Pendaftaran</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${formatRupiah(biayaTotal)}</div><div class="stat-foot">${lunas} pendaftar lunas</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Daftar Ulang</span><span class="stat-icon">${icon('check', 18)}</span></div><div class="stat-value">${nbList('ppdbDaftarUlang').length} <small>daftar ulang</small></div><div class="stat-foot">${nbList('ppdbDaftarUlang').filter(d => d.sudahDikonversi).length} sudah jadi santri</div></div>
+      </section>
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Distribusi Status Pendaftar</h3><p class="card-sub">Jumlah pendaftar per status.</p></div></div>
+          <div class="card-body">${PPDB_STATUS.map(s => nbBarCss(s, st[s] || 0, Math.max(1, list.length), '#15803d')).join('')}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Per Gelombang</h3><p class="card-sub">Jumlah pendaftar per gelombang.</p></div></div>
+          <div class="card-body">${Object.keys(gel).length ? Object.keys(gel).map(g => nbBarCss(g, gel[g], maxG, '#0f766e')).join('') : emptyState('calendar', 'Belum ada pendaftar', 'Tambahkan pendaftar PPDB.', '', true)}</div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Pendaftar Terbaru</h3><p class="card-sub">5 pendaftar terakhir.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('ppdb_pendaftar')">Lihat Semua</button></div></div>
+        <div class="card-body">${list.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Nomor</th><th>Nama</th><th>Program / Gelombang</th><th>Status</th><th>Bayar</th></tr></thead><tbody>${list.slice(-5).reverse().map(p => `<tr><td class="mono">${esc(p.nomor)}</td><td><b>${esc(p.nama)}</b></td><td>${esc(p.program || '—')}<span class="sub">${esc(p.gelombang || '')}</span></td><td>${ppdbStatusBadge(p.status)}</td><td>${nbBadge(p.statusBayar)}</td></tr>`).join('')}</tbody></table></div>` : emptyState('users', 'Belum ada pendaftar', 'Tambahkan calon santri baru.', canManage ? `<button type="button" class="btn primary sm" onclick="ppdbOpenPendaftar()">${icon('plus', 14)} Tambah Pendaftar</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.ppdb_pendaftar = {
+  render() {
+    const canManage = nbCanManage('ppdb');
+    const f = ui.ppdbFilter || (ui.ppdbFilter = { q: '', status: '', gelombang: '' });
+    const list = nbList('ppdbPendaftar').filter(p => {
+      if (f.status && p.status !== f.status) return false;
+      if (f.gelombang && p.gelombang !== f.gelombang) return false;
+      if (f.q) { const hay = [p.nomor, p.nama, p.asalSekolah, p.namaOrtu, p.noHp].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    });
+    const rows = list.map(p => `<tr><td><b class="mono">${esc(p.nomor)}</b></td><td><b>${esc(p.nama)}</b><span class="sub">${p.jk === 'P' ? 'Perempuan' : 'Laki-laki'} · ${esc(p.asalSekolah || '—')}</span></td><td>${esc(p.namaOrtu || '—')}<span class="sub">${esc(p.noHp || '')}</span></td><td>${esc(p.program || '—')}<span class="sub">${esc(p.gelombang || '')} · ${esc(p.tahunAjaran || '')}</span></td><td>${ppdbStatusBadge(p.status)}</td><td>${formatRupiah(p.biayaPendaftaran)}<span class="sub">${esc(p.statusBayar)}</span></td>
+      <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="ppdbOpenSeleksi(null,'${esc(p.id)}')">${canManage ? 'Tes' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="ppdbOpenPendaftar('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ppdbPendaftar','${esc(p.id)}','pendaftar ${esc(p.nama)}','ppdb')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`).join('');
+    const gelList = Array.from(new Set(nbList('ppdbPendaftar').map(p => p.gelombang).filter(Boolean)));
+    const cols = ['No', 'Nomor', 'Nama', 'JK', 'Asal Sekolah', 'Nama Orang Tua', 'No HP', 'Program', 'Gelombang', 'Tahun Ajaran', 'Status', 'Biaya', 'Status Bayar'];
+    const expRows = list.map((p, i) => [i + 1, p.nomor, p.nama, p.jk === 'P' ? 'P' : 'L', p.asalSekolah || '—', p.namaOrtu || '—', p.noHp || '—', p.program || '—', p.gelombang || '—', p.tahunAjaran || '—', p.status, formatRupiah(p.biayaPendaftaran), p.statusBayar]);
+    nbSetExport('data_pendaftar_ppdb', 'Data Pendaftar PPDB', `PPDB-Pendaftar-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Pendaftar PPDB', 'Data calon santri baru: identitas, asal sekolah, orang tua, program, gelombang, status seleksi, dan pembayaran.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('data_pendaftar_ppdb')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ppdbOpenPendaftar()">${icon('plus', 15)} Tambah Pendaftar</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari nama/nomor/orang tua..." value="${esc(f.q || '')}" onchange="ui.ppdbFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.ppdbFilter.status=this.value;renderApp()"><option value="">Semua Status</option>${PPDB_STATUS.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <select class="select" onchange="ui.ppdbFilter.gelombang=this.value;renderApp()"><option value="">Semua Gelombang</option>${gelList.map(g => `<option value="${esc(g)}"${f.gelombang === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} pendaftar</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1200px"><thead><tr><th>Nomor</th><th>Nama</th><th>Orang Tua / HP</th><th>Program / Gelombang</th><th>Status</th><th>Biaya</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('users', 'Belum ada pendaftar', 'Tambahkan calon santri baru.', canManage ? `<button type="button" class="btn primary sm" onclick="ppdbOpenPendaftar()">${icon('plus', 14)} Tambah Pendaftar</button>` : '', true)}
+      </div></div>`;
+  }
+};
+PAGES.ppdb_seleksi = {
+  render() {
+    const canManage = nbCanManage('ppdb');
+    const list = nbList('ppdbSeleksi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(s => `<tr><td>${formatDate(s.tanggal)}</td><td><b>${esc(ppdbNama(s.pendaftarId))}</b></td><td>${esc(s.jenis)}</td><td>${esc(s.penguji || '—')}</td><td class="num">${nbNum(s.skor)}</td><td>${nbBadge(s.hasil)}</td><td><span class="sub">${esc(s.catatan || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ppdbOpenSeleksi('${esc(s.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ppdbSeleksi','${esc(s.id)}','hasil seleksi','ppdb')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Tanggal', 'Pendaftar', 'Jenis Tes', 'Penguji', 'Skor', 'Hasil', 'Catatan'];
+    const expRows = list.map((s, i) => [i + 1, formatDate(s.tanggal), ppdbNama(s.pendaftarId), s.jenis, s.penguji || '—', nbNum(s.skor), s.hasil, s.catatan || '—']);
+    nbSetExport('hasil_seleksi_ppdb', 'Hasil Seleksi PPDB', `PPDB-Seleksi-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Seleksi & Tes PPDB', 'Jadwal dan hasil tes calon santri: baca Al-Qur\'an, tahsin, wawancara, psikotes, skor, hasil, dan catatan.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('hasil_seleksi_ppdb')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ppdbOpenSeleksi()">${icon('plus', 15)} Tambah Seleksi</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Pendaftar</th><th>Jenis Tes</th><th>Penguji</th><th>Skor</th><th>Hasil</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada hasil seleksi', 'Tambahkan jadwal & hasil tes calon santri.', canManage ? `<button type="button" class="btn primary sm" onclick="ppdbOpenSeleksi()">${icon('plus', 14)} Tambah Seleksi</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.ppdb_daftarulang = {
+  render() {
+    const canManage = nbCanManage('ppdb');
+    const list = nbList('ppdbDaftarUlang').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(d => { const p = ppdbPendaftarById(d.pendaftarId); return `<tr><td>${formatDate(d.tanggal)}</td><td><b>${esc(p ? p.nama : '—')}</b><span class="sub">${esc(p ? p.nomor : '')}</span></td><td>${formatRupiah(d.biaya)}</td><td>${nbBadge(d.status)}</td><td>${d.sudahDikonversi ? '<span class="badge green">Sudah Jadi Santri</span>' : '<span class="badge amber">Belum Dikonversi</span>'}</td><td><span class="sub">${esc(d.catatan || '—')}</span></td>
+      <td><div class="row-actions">${canManage && !d.sudahDikonversi ? `<button type="button" class="btn primary sm" onclick="ppdbJadikanSantri('${esc(d.id)}')">${icon('userCheck', 13)} Jadikan Santri</button>` : ''}${canManage ? `<button type="button" class="btn icon soft" onclick="ppdbOpenDaftarUlang('${esc(d.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ppdbDaftarUlang','${esc(d.id)}','daftar ulang','ppdb')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`; }).join('');
+    const cols = ['No', 'Tanggal', 'Pendaftar', 'Biaya', 'Status', 'Sudah Dikonversi', 'Catatan'];
+    const expRows = list.map((d, i) => [i + 1, formatDate(d.tanggal), ppdbNama(d.pendaftarId), formatRupiah(d.biaya), d.status, d.sudahDikonversi ? 'Ya' : 'Belum', d.catatan || '—']);
+    nbSetExport('daftar_ulang_ppdb', 'Daftar Ulang PPDB', `PPDB-Daftar-Ulang-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Daftar Ulang Santri Diterima', 'Daftar ulang santri yang diterima: tanggal, biaya, status, dan tombol Jadikan Santri untuk menambahkan ke Data Santri aktif.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('daftar_ulang_ppdb')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ppdbOpenDaftarUlang()">${icon('plus', 15)} Tambah Daftar Ulang</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Pendaftar</th><th>Biaya</th><th>Status</th><th>Konversi Santri</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada daftar ulang', 'Tambahkan data daftar ulang santri diterima.', canManage ? `<button type="button" class="btn primary sm" onclick="ppdbOpenDaftarUlang()">${icon('plus', 14)} Tambah Daftar Ulang</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ============================ KESISWAAN & BK ============================ */
+function ksOpenPelanggaran(id) {
+  if (!nbCanManage('kesiswaan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('ksPelanggaran').find(x => x.id === id) : null;
+  const r = existing || { santriId: '', tanggal: todayISO(), jenis: '', kategori: 'Ringan', poin: 5, tindakan: '', catatan: '', pelapor: '', status: 'Terbuka' };
+  openModal({
+    title: existing ? 'Edit Pelanggaran' : 'Tambah Pelanggaran Santri', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Santri <span class="req">*</span></label><select class="select" name="santriId" required>${nbSantriOptions(r.santriId)}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Kategori</label><select class="select" name="kategori">${['Ringan', 'Sedang', 'Berat'].map(k => `<option value="${k}"${r.kategori === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Jenis Pelanggaran <span class="req">*</span></label><input class="input" name="jenis" type="text" required maxlength="120" value="${esc(r.jenis)}"></div>
+      <div><label class="label">Poin</label><input class="input" name="poin" type="number" min="0" value="${nbNum(r.poin)}"></div>
+      <div><label class="label">Pelapor</label><input class="input" name="pelapor" type="text" maxlength="100" value="${esc(r.pelapor)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Terbuka', 'Proses', 'Selesai'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Tindakan</label><input class="input" name="tindakan" type="text" maxlength="200" value="${esc(r.tindakan)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const santriId = String(fd.get('santriId') || '').trim(), jenis = String(fd.get('jenis') || '').trim();
+      if (!santriId) throw new Error('Pilih santri.'); if (!jenis) throw new Error('Jenis pelanggaran wajib diisi.');
+      const data = { santriId, tanggal: String(fd.get('tanggal') || todayISO()), jenis, kategori: String(fd.get('kategori') || 'Ringan'), poin: Math.max(0, nbNum(fd.get('poin'))), tindakan: String(fd.get('tindakan') || '').trim(), catatan: String(fd.get('catatan') || '').trim(), pelapor: String(fd.get('pelapor') || '').trim(), status: String(fd.get('status') || 'Terbuka') };
+      if (existing) Object.assign(existing, data); else nbList('ksPelanggaran').push({ id: uid('ksp'), ...data });
+      saveState(); renderApp(); toast('Pelanggaran disimpan.'); return true;
+    }
+  });
+}
+function ksOpenKonseling(id) {
+  if (!nbCanManage('kesiswaan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('ksKonseling').find(x => x.id === id) : null;
+  const r = existing || { santriId: '', tanggal: todayISO(), jenis: 'Konseling', masalah: '', tindakan: '', hasil: '', tindakLanjut: '', petugas: '', status: 'Proses', rahasia: true };
+  openModal({
+    title: existing ? 'Edit Catatan BK' : 'Tambah Catatan BK', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Santri <span class="req">*</span></label><select class="select" name="santriId" required>${nbSantriOptions(r.santriId)}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${['Konseling', 'Bimbingan', 'Home Visit'].map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Petugas</label><input class="input" name="petugas" type="text" maxlength="100" value="${esc(r.petugas)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Proses', 'Selesai', 'Tindak Lanjut'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Rahasia</label><select class="select" name="rahasia"><option value="1"${r.rahasia !== false ? ' selected' : ''}>Ya (rahasia)</option><option value="0"${r.rahasia === false ? ' selected' : ''}>Tidak</option></select></div>
+      <div class="full"><label class="label">Masalah</label><textarea class="textarea" name="masalah" rows="2">${esc(r.masalah)}</textarea></div>
+      <div class="full"><label class="label">Tindakan</label><textarea class="textarea" name="tindakan" rows="2">${esc(r.tindakan)}</textarea></div>
+      <div class="full"><label class="label">Hasil</label><textarea class="textarea" name="hasil" rows="2">${esc(r.hasil)}</textarea></div>
+      <div class="full"><label class="label">Tindak Lanjut</label><input class="input" name="tindakLanjut" type="text" maxlength="200" value="${esc(r.tindakLanjut)}"></div>
+    </div>`,
+    onSubmit(fd) {
+      const santriId = String(fd.get('santriId') || '').trim(); if (!santriId) throw new Error('Pilih santri.');
+      const data = { santriId, tanggal: String(fd.get('tanggal') || todayISO()), jenis: String(fd.get('jenis') || 'Konseling'), masalah: String(fd.get('masalah') || '').trim(), tindakan: String(fd.get('tindakan') || '').trim(), hasil: String(fd.get('hasil') || '').trim(), tindakLanjut: String(fd.get('tindakLanjut') || '').trim(), petugas: String(fd.get('petugas') || '').trim(), status: String(fd.get('status') || 'Proses'), rahasia: fd.get('rahasia') !== '0' };
+      if (existing) Object.assign(existing, data); else nbList('ksKonseling').push({ id: uid('ksk'), ...data });
+      saveState(); renderApp(); toast('Catatan BK disimpan.'); return true;
+    }
+  });
+}
+function ksOpenIzin(id) {
+  if (!nbCanManage('kesiswaan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('ksIzin').find(x => x.id === id) : null;
+  const r = existing || { santriId: '', tanggal: todayISO(), jenis: 'Sakit', alasan: '', penjemput: '', jamKeluar: '', jamKembali: '', status: 'Menunggu' };
+  openModal({
+    title: existing ? 'Edit Izin Santri' : 'Tambah Izin Santri', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Santri <span class="req">*</span></label><select class="select" name="santriId" required>${nbSantriOptions(r.santriId)}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Jenis Izin</label><select class="select" name="jenis">${['Sakit', 'Pulang', 'Keluar', 'Lainnya'].map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Penjemput</label><input class="input" name="penjemput" type="text" maxlength="100" value="${esc(r.penjemput)}"></div>
+      <div><label class="label">Jam Keluar</label><input class="input" name="jamKeluar" type="time" value="${esc(r.jamKeluar)}"></div>
+      <div><label class="label">Jam Kembali</label><input class="input" name="jamKembali" type="time" value="${esc(r.jamKembali)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Menunggu', 'Disetujui', 'Ditolak', 'Selesai'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Alasan</label><textarea class="textarea" name="alasan" rows="2">${esc(r.alasan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const santriId = String(fd.get('santriId') || '').trim(); if (!santriId) throw new Error('Pilih santri.');
+      const data = { santriId, tanggal: String(fd.get('tanggal') || todayISO()), jenis: String(fd.get('jenis') || 'Sakit'), alasan: String(fd.get('alasan') || '').trim(), penjemput: String(fd.get('penjemput') || '').trim(), jamKeluar: String(fd.get('jamKeluar') || ''), jamKembali: String(fd.get('jamKembali') || ''), status: String(fd.get('status') || 'Menunggu') };
+      if (existing) Object.assign(existing, data); else nbList('ksIzin').push({ id: uid('ksiz'), ...data });
+      saveState(); renderApp(); toast('Izin santri disimpan.'); return true;
+    }
+  });
+}
+function ksOpenMutasi(id) {
+  if (!nbCanManage('kesiswaan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('ksMutasi').find(x => x.id === id) : null;
+  const r = existing || { santriId: '', jenis: 'Masuk', tanggal: todayISO(), asalTujuan: '', alasan: '', dokumen: '', status: 'Proses' };
+  openModal({
+    title: existing ? 'Edit Mutasi Santri' : 'Tambah Mutasi Santri', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Santri <span class="req">*</span></label><select class="select" name="santriId" required>${nbSantriOptions(r.santriId)}</select></div>
+      <div><label class="label">Jenis Mutasi</label><select class="select" name="jenis">${['Masuk', 'Keluar', 'Pindah'].map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Proses', 'Selesai', 'Batal'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Asal / Tujuan</label><input class="input" name="asalTujuan" type="text" maxlength="160" value="${esc(r.asalTujuan)}"></div>
+      <div class="full"><label class="label">Alasan</label><textarea class="textarea" name="alasan" rows="2">${esc(r.alasan)}</textarea></div>
+      <div class="full"><label class="label">Dokumen / Referensi</label><input class="input" name="dokumen" type="text" maxlength="160" value="${esc(r.dokumen)}"></div>
+    </div>`,
+    onSubmit(fd) {
+      const santriId = String(fd.get('santriId') || '').trim(); if (!santriId) throw new Error('Pilih santri.');
+      const data = { santriId, jenis: String(fd.get('jenis') || 'Masuk'), tanggal: String(fd.get('tanggal') || todayISO()), asalTujuan: String(fd.get('asalTujuan') || '').trim(), alasan: String(fd.get('alasan') || '').trim(), dokumen: String(fd.get('dokumen') || '').trim(), status: String(fd.get('status') || 'Proses') };
+      if (existing) Object.assign(existing, data); else nbList('ksMutasi').push({ id: uid('ksm'), ...data });
+      saveState(); renderApp(); toast('Mutasi santri disimpan.'); return true;
+    }
+  });
+}
+PAGES.ks_dashboard = {
+  render() {
+    const pel = nbList('ksPelanggaran'), kon = nbList('ksKonseling'), iz = nbList('ksIzin'), mut = nbList('ksMutasi');
+    const totalPoin = pel.reduce((a, p) => a + nbNum(p.poin), 0);
+    const topSantri = {}; pel.forEach(p => { topSantri[p.santriId] = (topSantri[p.santriId] || 0) + nbNum(p.poin); });
+    const topList = Object.keys(topSantri).sort((a, b) => topSantri[b] - topSantri[a]).slice(0, 5);
+    const maxPoin = topList.length ? topSantri[topList[0]] : 1;
+    const canManage = nbCanManage('kesiswaan');
+    return `${pageHead('Dashboard Kesiswaan & BK', 'Ringkasan poin pelanggaran, catatan BK/konseling, izin/sakit, dan mutasi santri.', canManage ? `<button type="button" class="btn primary" onclick="ksOpenPelanggaran()">${icon('plus', 15)} Tambah Pelanggaran</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Poin Pelanggaran</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${totalPoin} <small>poin</small></div><div class="stat-foot">${pel.length} catatan pelanggaran</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Catatan BK</span><span class="stat-icon">${icon('heart', 18)}</span></div><div class="stat-value">${kon.length} <small>catatan</small></div><div class="stat-foot">${kon.filter(k => k.status !== 'Selesai').length} dalam proses</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Izin / Sakit</span><span class="stat-icon">${icon('calendar', 18)}</span></div><div class="stat-value">${iz.length} <small>izin</small></div><div class="stat-foot">${iz.filter(i => i.status === 'Menunggu').length} menunggu persetujuan</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Mutasi Santri</span><span class="stat-icon">${icon('refresh', 18)}</span></div><div class="stat-value">${mut.length} <small>mutasi</small></div><div class="stat-foot">${mut.filter(m => m.status === 'Proses').length} dalam proses</div></div>
+      </section>
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Santri dengan Poin Pelanggaran Tertinggi</h3><p class="card-sub">5 santri teratas.</p></div></div>
+          <div class="card-body">${topList.length ? topList.map(id => nbBarCss(nbSantriName(id), topSantri[id], maxPoin, '#b91c1c')).join('') : emptyState('alert', 'Belum ada pelanggaran', 'Tidak ada catatan pelanggaran.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('heart', 17)} Catatan BK Terbaru</h3><p class="card-sub">Konseling, bimbingan, home visit.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('ks_konseling')">Lihat Semua</button></div></div>
+          <div class="card-body">${kon.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Status</th></tr></thead><tbody>${kon.slice(-5).reverse().map(k => `<tr><td>${formatDate(k.tanggal)}</td><td>${esc(nbSantriName(k.santriId))}</td><td>${esc(k.jenis)}</td><td>${nbBadge(k.status)}</td></tr>`).join('')}</tbody></table></div>` : emptyState('heart', 'Belum ada catatan BK', 'Tambahkan catatan konseling/bimbingan.', '', true)}</div></div>
+      </div>`;
+  }
+};
+PAGES.ks_pelanggaran = {
+  render() {
+    const canManage = nbCanManage('kesiswaan');
+    const f = ui.ksPelFilter || (ui.ksPelFilter = { q: '', kategori: '', status: '' });
+    const list = nbList('ksPelanggaran').filter(p => {
+      if (f.kategori && p.kategori !== f.kategori) return false;
+      if (f.status && p.status !== f.status) return false;
+      if (f.q) { const hay = [nbSantriName(p.santriId), p.jenis, p.catatan, p.pelapor].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    }).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(p => `<tr><td>${formatDate(p.tanggal)}</td><td><b>${esc(nbSantriName(p.santriId))}</b></td><td><b>${esc(p.jenis)}</b><span class="sub">${esc(p.kategori)} · ${esc(p.tindakan || '')}</span></td><td class="num">${nbNum(p.poin)}</td><td>${esc(p.pelapor || '—')}</td><td>${nbBadge(p.status)}</td><td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ksOpenPelanggaran('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ksPelanggaran','${esc(p.id)}','pelanggaran','kesiswaan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Tanggal', 'Santri', 'Jenis', 'Kategori', 'Poin', 'Tindakan', 'Pelapor', 'Status'];
+    const expRows = list.map((p, i) => [i + 1, formatDate(p.tanggal), nbSantriName(p.santriId), p.jenis, p.kategori, nbNum(p.poin), p.tindakan || '—', p.pelapor || '—', p.status]);
+    nbSetExport('data_pelanggaran_santri', 'Data Pelanggaran Santri', `Kesiswaan-Pelanggaran-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Pelanggaran Santri', 'Catatan pelanggaran santri: tanggal, jenis, kategori, poin, tindakan, pelapor, dan status.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('data_pelanggaran_santri')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ksOpenPelanggaran()">${icon('plus', 15)} Tambah</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari santri/jenis..." value="${esc(f.q || '')}" onchange="ui.ksPelFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.ksPelFilter.kategori=this.value;renderApp()"><option value="">Semua Kategori</option>${['Ringan', 'Sedang', 'Berat'].map(k => `<option value="${k}"${f.kategori === k ? ' selected' : ''}>${k}</option>`).join('')}</select>
+          <select class="select" onchange="ui.ksPelFilter.status=this.value;renderApp()"><option value="">Semua Status</option>${['Terbuka', 'Proses', 'Selesai'].map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} catatan</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis / Tindakan</th><th>Poin</th><th>Pelapor</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('alert', 'Belum ada pelanggaran', 'Tambahkan catatan pelanggaran santri.', canManage ? `<button type="button" class="btn primary sm" onclick="ksOpenPelanggaran()">${icon('plus', 14)} Tambah</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.ks_konseling = {
+  render() {
+    const canManage = nbCanManage('kesiswaan');
+    const f = ui.ksKonFilter || (ui.ksKonFilter = { q: '', jenis: '', status: '' });
+    const list = nbList('ksKonseling').filter(k => {
+      if (f.jenis && k.jenis !== f.jenis) return false;
+      if (f.status && k.status !== f.status) return false;
+      if (f.q) { const hay = [nbSantriName(k.santriId), k.masalah, k.tindakan, k.petugas].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    }).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(k => `<tr><td>${formatDate(k.tanggal)}</td><td><b>${esc(nbSantriName(k.santriId))}</b>${k.rahasia ? ' <span class="badge purple">Rahasia</span>' : ''}</td><td>${esc(k.jenis)}</td><td><span class="sub">${esc(k.masalah || '—')}</span><span class="sub">Tindakan: ${esc(k.tindakan || '—')}</span></td><td>${esc(k.petugas || '—')}</td><td>${nbBadge(k.status)}</td><td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ksOpenKonseling('${esc(k.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ksKonseling','${esc(k.id)}','catatan BK','kesiswaan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Tanggal', 'Santri', 'Jenis', 'Masalah', 'Tindakan', 'Hasil', 'Petugas', 'Status', 'Rahasia'];
+    const expRows = list.map((k, i) => [i + 1, formatDate(k.tanggal), nbSantriName(k.santriId), k.jenis, k.masalah || '—', k.tindakan || '—', k.hasil || '—', k.petugas || '—', k.status, k.rahasia ? 'Ya' : 'Tidak']);
+    nbSetExport('catatan_bk', 'Catatan BK', `Kesiswaan-BK-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Bimbingan Konseling (BK)', 'Catatan konseling, bimbingan, dan home visit santri: masalah, tindakan, hasil, tindak lanjut, petugas, status, dan sifat rahasia.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('catatan_bk')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ksOpenKonseling()">${icon('plus', 15)} Tambah</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari santri/masalah..." value="${esc(f.q || '')}" onchange="ui.ksKonFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.ksKonFilter.jenis=this.value;renderApp()"><option value="">Semua Jenis</option>${['Konseling', 'Bimbingan', 'Home Visit'].map(j => `<option value="${j}"${f.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select>
+          <select class="select" onchange="ui.ksKonFilter.status=this.value;renderApp()"><option value="">Semua Status</option>${['Proses', 'Selesai', 'Tindak Lanjut'].map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} catatan</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Masalah / Tindakan</th><th>Petugas</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('heart', 'Belum ada catatan BK', 'Tambahkan catatan konseling/bimbingan santri.', canManage ? `<button type="button" class="btn primary sm" onclick="ksOpenKonseling()">${icon('plus', 14)} Tambah</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.ks_izin = {
+  render() {
+    const canManage = nbCanManage('kesiswaan');
+    const list = nbList('ksIzin').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(i => `<tr><td>${formatDate(i.tanggal)}</td><td><b>${esc(nbSantriName(i.santriId))}</b></td><td>${esc(i.jenis)}</td><td><span class="sub">${esc(i.alasan || '—')}</span></td><td>${esc(i.penjemput || '—')}</td><td>${esc(i.jamKeluar || '—')} – ${esc(i.jamKembali || '—')}</td><td>${nbBadge(i.status)}</td><td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ksOpenIzin('${esc(i.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ksIzin','${esc(i.id)}','izin santri','kesiswaan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Tanggal', 'Santri', 'Jenis', 'Alasan', 'Penjemput', 'Jam Keluar', 'Jam Kembali', 'Status'];
+    const expRows = list.map((i, n) => [n + 1, formatDate(i.tanggal), nbSantriName(i.santriId), i.jenis, i.alasan || '—', i.penjemput || '—', i.jamKeluar || '—', i.jamKembali || '—', i.status]);
+    nbSetExport('izin_santri', 'Izin Santri', `Kesiswaan-Izin-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Izin Santri (Pulang / Sakit / Keluar)', 'Catatan izin pulang, sakit, dan keluar santri: tanggal, alasan, penjemput, jam keluar/kembali, dan status.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('izin_santri')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ksOpenIzin()">${icon('plus', 15)} Tambah</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Alasan</th><th>Penjemput</th><th>Jam</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada izin santri', 'Tambahkan catatan izin pulang/sakit/keluar.', canManage ? `<button type="button" class="btn primary sm" onclick="ksOpenIzin()">${icon('plus', 14)} Tambah</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.ks_mutasi = {
+  render() {
+    const canManage = nbCanManage('kesiswaan');
+    const list = nbList('ksMutasi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(m => `<tr><td>${formatDate(m.tanggal)}</td><td><b>${esc(nbSantriName(m.santriId))}</b></td><td>${nbBadge(m.jenis)}</td><td>${esc(m.asalTujuan || '—')}</td><td><span class="sub">${esc(m.alasan || '—')}</span></td><td>${esc(m.dokumen || '—')}</td><td>${nbBadge(m.status)}</td><td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="ksOpenMutasi('${esc(m.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ksMutasi','${esc(m.id)}','mutasi santri','kesiswaan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Tanggal', 'Santri', 'Jenis', 'Asal/Tujuan', 'Alasan', 'Dokumen', 'Status'];
+    const expRows = list.map((m, i) => [i + 1, formatDate(m.tanggal), nbSantriName(m.santriId), m.jenis, m.asalTujuan || '—', m.alasan || '—', m.dokumen || '—', m.status]);
+    nbSetExport('mutasi_santri', 'Mutasi Santri', `Kesiswaan-Mutasi-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Mutasi Santri', 'Catatan mutasi santri masuk, keluar, dan pindah: tanggal, asal/tujuan, alasan, dokumen, dan status.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('mutasi_santri')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ksOpenMutasi()">${icon('plus', 15)} Tambah</button>` : ''}`)}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Asal / Tujuan</th><th>Alasan</th><th>Dokumen</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('refresh', 'Belum ada mutasi santri', 'Tambahkan catatan mutasi santri.', canManage ? `<button type="button" class="btn primary sm" onclick="ksOpenMutasi()">${icon('plus', 14)} Tambah</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ============================ PERINGATAN DINI ============================ */
+function monPeringatanList() {
+  const out = [];
+  const t = todayISO();
+  const santriAktif = (state.santri || []).filter(s => (s.keterangan || 'Aktif') === 'Aktif');
+  const lastSetoran = {};
+  (state.setoran || []).forEach(r => { if (r.santriId && (!lastSetoran[r.santriId] || String(r.tanggal || '') > lastSetoran[r.santriId])) lastSetoran[r.santriId] = String(r.tanggal || ''); });
+  santriAktif.forEach(s => {
+    const last = lastSetoran[s.id] || '';
+    if (last) {
+      const d = Math.floor((parseDateAny(t) - parseDateAny(last)) / 86400000);
+      if (d > 14) out.push({ kategori: 'Setoran', tingkat: 'Tinggi', pesan: `${s.nama} belum setoran ${d} hari (terakhir ${formatDate(last)})`, page: 'setoran' });
+    } else {
+      out.push({ kategori: 'Setoran', tingkat: 'Sedang', pesan: `${s.nama} belum memiliki catatan setoran`, page: 'setoran' });
+    }
+  });
+  const keu = state.keuangan || {};
+  (keu.sahriyahTagihan || []).filter(x => x.status === 'belum' || x.status === 'sebagian').forEach(x => {
+    out.push({ kategori: 'Keuangan', tingkat: 'Tinggi', pesan: `Tunggakan sahriyah ${nbSantriName(x.santriId)} ${x.bulan || ''} (${formatRupiah(x.jumlah)})`, page: 'keuangan' });
+  });
+  (state.invBarang || []).forEach(b => {
+    if (invStokRendah(b)) out.push({ kategori: 'Inventaris', tingkat: 'Sedang', pesan: `Stok menipis: ${b.nama} (${b.jumlah}/${b.stokMinimum})`, page: 'inv_barang' });
+    if (b.tanggalGaransi && String(b.tanggalGaransi) < t) out.push({ kategori: 'Inventaris', tingkat: 'Rendah', pesan: `Garansi habis: ${b.nama} (${formatDate(b.tanggalGaransi)})`, page: 'inv_barang' });
+  });
+  (state.mqRtl || []).forEach(r => { if (typeof mqRtlStatus === 'function' && mqRtlStatus(r) === 'Terlambat') out.push({ kategori: 'Mutu', tingkat: 'Tinggi', pesan: `RTL terlambat: ${r.masalah} (PIC ${r.pic || '—'}, tenggat ${formatDate(r.tenggat)})`, page: 'mq_rtl' }); });
+  (state.ppPembinaan || []).forEach(p => { if (typeof ppPembinaanStatus === 'function' && ppPembinaanStatus(p) === 'Terlambat') out.push({ kategori: 'Pembinaan', tingkat: 'Sedang', pesan: `Pembinaan terlambat: ${nbSantriName(p.santriId)} — ${p.masalah || p.jenis}`, page: 'pp_pembinaan' }); });
+  (state.kpKegiatan || []).forEach(k => { if (k.status !== 'Selesai' && k.status !== 'Batal') { const d = typeof ppDaysUntil === 'function' ? ppDaysUntil(k.tanggalMulai) : null; if (d !== null && d >= 0 && d <= 7) out.push({ kategori: 'Kegiatan', tingkat: 'Info', pesan: `Kegiatan ${d === 0 ? 'hari ini' : d + ' hari lagi'}: ${k.nama} (${formatDate(k.tanggalMulai)})`, page: 'kp_kegiatan' }); } });
+  const lastJurnal = {};
+  (state.guruJurnal || []).forEach(j => { if (j.pengajarId && (!lastJurnal[j.pengajarId] || String(j.tanggal || '') > lastJurnal[j.pengajarId])) lastJurnal[j.pengajarId] = String(j.tanggal || ''); });
+  (state.pengajar || []).filter(g => g.status !== 'Nonaktif').forEach(g => {
+    const last = lastJurnal[g.id] || '';
+    if (!last) out.push({ kategori: 'Guru', tingkat: 'Sedang', pesan: `${g.nama} belum pernah mengisi jurnal mengajar`, page: 'mg_jurnal' });
+    else { const d = Math.floor((parseDateAny(t) - parseDateAny(last)) / 86400000); if (d > 7) out.push({ kategori: 'Guru', tingkat: 'Sedang', pesan: `${g.nama} belum mengisi jurnal ${d} hari`, page: 'mg_jurnal' }); }
+  });
+  return out;
+}
+PAGES.mon_peringatan = {
+  render() {
+    const list = monPeringatanList();
+    const f = ui.monFilter || (ui.monFilter = { kategori: '', tingkat: '' });
+    const filtered = list.filter(x => (!f.kategori || x.kategori === f.kategori) && (!f.tingkat || x.tingkat === f.tingkat));
+    const kat = {}; list.forEach(x => { kat[x.kategori] = (kat[x.kategori] || 0) + 1; });
+    const maxK = Math.max(1, ...Object.values(kat));
+    const rows = filtered.map(x => `<tr><td>${nbBadge(x.kategori)}</td><td>${nbBadge(x.tingkat)}</td><td>${esc(x.pesan)}</td><td><button type="button" class="btn soft sm" onclick="navigate('${esc(x.page)}')">Buka Halaman ${icon('arrowRight', 13)}</button></td></tr>`).join('');
+    return `${pageHead('Peringatan Dini', 'Dashboard peringatan otomatis dari data yang ada: santri tanpa setoran, tunggakan sahriyah, stok inventaris menipis, garansi habis, RTL mutu terlambat, pembinaan terlambat, kegiatan 7 hari ke depan, dan guru belum mengisi jurnal.', `<span class="portal-readonly">${icon('alert', 12)} ${list.length} Peringatan</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Peringatan</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${list.length} <small>peringatan</small></div><div class="stat-foot">${list.filter(x => x.tingkat === 'Tinggi').length} prioritas tinggi</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Setoran & Keuangan</span><span class="stat-icon">${icon('bookOpen', 18)}</span></div><div class="stat-value">${(kat.Setoran || 0) + (kat.Keuangan || 0)} <small>peringatan</small></div><div class="stat-foot">${kat.Setoran || 0} setoran · ${kat.Keuangan || 0} keuangan</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Inventaris & Mutu</span><span class="stat-icon">${icon('layers', 18)}</span></div><div class="stat-value">${(kat.Inventaris || 0) + (kat.Mutu || 0)} <small>peringatan</small></div><div class="stat-foot">${kat.Inventaris || 0} inventaris · ${kat.Mutu || 0} mutu</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Guru, Pembinaan & Kegiatan</span><span class="stat-icon">${icon('calendar', 18)}</span></div><div class="stat-value">${(kat.Guru || 0) + (kat.Pembinaan || 0) + (kat.Kegiatan || 0)} <small>peringatan</small></div><div class="stat-foot">${kat.Guru || 0} guru · ${kat.Pembinaan || 0} pembinaan · ${kat.Kegiatan || 0} kegiatan</div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Distribusi Kategori Peringatan</h3><p class="card-sub">Jumlah peringatan per kategori.</p></div></div>
+        <div class="card-body">${Object.keys(kat).length ? Object.keys(kat).map(k => nbBarCss(k, kat[k], maxK, '#b45309')).join('') : emptyState('check', 'Tidak ada peringatan', 'Semua indikator dalam batas aman.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <select class="select" onchange="ui.monFilter.kategori=this.value;renderApp()"><option value="">Semua Kategori</option>${Object.keys(kat).map(k => `<option value="${esc(k)}"${f.kategori === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+          <select class="select" onchange="ui.monFilter.tingkat=this.value;renderApp()"><option value="">Semua Tingkat</option>${['Tinggi', 'Sedang', 'Rendah', 'Info'].map(t => `<option value="${t}"${f.tingkat === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${filtered.length} peringatan</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:900px"><thead><tr><th>Kategori</th><th>Tingkat</th><th>Peringatan</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('check', 'Tidak ada peringatan pada filter ini', 'Ubah filter kategori/tingkat.', '', true)}
+      </div></div>`;
+  }
+};
+
+/* ============================ PERPUSTAKAAN ============================ */
+function libBukuById(id) { return nbList('libBuku').find(x => x.id === id) || null; }
+function libOpenBuku(id) {
+  if (!nbCanManage('perpustakaan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? libBukuById(id) : null;
+  const b = existing || { kode: '', judul: '', penulis: '', penerbit: '', kategori: 'Buku', jenis: 'Umum', isbn: '', jumlahTotal: 1, jumlahTersedia: 1, rak: '', kondisi: 'Baik', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Buku / Mushaf' : 'Tambah Buku / Mushaf', size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Kode <span class="req">*</span></label><input class="input mono" name="kode" type="text" required maxlength="40" value="${esc(b.kode)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${['Buku', 'Mushaf', 'Kitab', 'Modul', 'Lainnya'].map(j => `<option value="${j}"${b.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Judul <span class="req">*</span></label><input class="input" name="judul" type="text" required maxlength="180" value="${esc(b.judul)}"></div>
+      <div><label class="label">Penulis</label><input class="input" name="penulis" type="text" maxlength="120" value="${esc(b.penulis)}"></div>
+      <div><label class="label">Penerbit</label><input class="input" name="penerbit" type="text" maxlength="120" value="${esc(b.penerbit)}"></div>
+      <div><label class="label">Kategori</label><input class="input" name="kategori" type="text" maxlength="80" value="${esc(b.kategori)}"></div>
+      <div><label class="label">ISBN</label><input class="input" name="isbn" type="text" maxlength="40" value="${esc(b.isbn)}"></div>
+      <div><label class="label">Jumlah Total</label><input class="input" name="jumlahTotal" type="number" min="0" value="${nbNum(b.jumlahTotal)}"></div>
+      <div><label class="label">Jumlah Tersedia</label><input class="input" name="jumlahTersedia" type="number" min="0" value="${nbNum(b.jumlahTersedia)}"></div>
+      <div><label class="label">Rak / Lokasi</label><input class="input" name="rak" type="text" maxlength="60" value="${esc(b.rak)}"></div>
+      <div><label class="label">Kondisi</label><select class="select" name="kondisi">${['Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang'].map(k => `<option value="${k}"${b.kondisi === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(b.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kode = String(fd.get('kode') || '').trim(), judul = String(fd.get('judul') || '').trim();
+      if (!kode || !judul) throw new Error('Kode dan judul wajib diisi.');
+      if (nbList('libBuku').some(x => x.id !== (existing && existing.id) && String(x.kode || '').toLowerCase() === kode.toLowerCase())) throw new Error('Kode buku sudah digunakan.');
+      const total = Math.max(0, nbNum(fd.get('jumlahTotal')));
+      const tersedia = clamp(nbNum(fd.get('jumlahTersedia')), 0, total);
+      const data = { kode, judul, penulis: String(fd.get('penulis') || '').trim(), penerbit: String(fd.get('penerbit') || '').trim(), kategori: String(fd.get('kategori') || 'Buku').trim(), jenis: String(fd.get('jenis') || 'Buku'), isbn: String(fd.get('isbn') || '').trim(), jumlahTotal: total, jumlahTersedia: tersedia, rak: String(fd.get('rak') || '').trim(), kondisi: String(fd.get('kondisi') || 'Baik'), keterangan: String(fd.get('keterangan') || '').trim() };
+      if (existing) Object.assign(existing, data); else nbList('libBuku').push({ id: uid('libb'), ...data });
+      saveState(); renderApp(); toast('Data buku disimpan.'); return true;
+    }
+  });
+}
+function libPeminjamanStatus(m) { if (m.status === 'Dikembalikan') return 'Dikembalikan'; if (m.tanggalKembali && String(m.tanggalKembali) < todayISO()) return 'Terlambat'; return m.status || 'Dipinjam'; }
+function libOpenPeminjaman(id) {
+  if (!nbCanManage('perpustakaan')) { toast('Akses ditolak.', 'error'); return; }
+  if (!nbList('libBuku').length) { toast('Tambahkan buku/mushaf terlebih dahulu.', 'warn'); return; }
+  const existing = id ? nbList('libPeminjaman').find(x => x.id === id) : null;
+  const m = existing || { bukuId: (nbList('libBuku')[0] || {}).id || '', anggota: '', jenisAnggota: 'Santri', santriId: '', tanggalPinjam: todayISO(), tanggalKembali: dateOffset(7), tanggalDikembalikan: '', status: 'Dipinjam', denda: 0, catatan: '' };
+  const bukuOpts = nbList('libBuku').map(b => `<option value="${esc(b.id)}"${b.id === m.bukuId ? ' selected' : ''}>${esc(b.kode)} · ${esc(b.judul)} (tersedia ${nbNum(b.jumlahTersedia)})</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Peminjaman' : 'Tambah Peminjaman', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Buku / Mushaf <span class="req">*</span></label><select class="select" name="bukuId" required>${bukuOpts}</select></div>
+      <div><label class="label">Jenis Anggota</label><select class="select" name="jenisAnggota">${['Santri', 'Guru', 'Umum'].map(j => `<option value="${j}"${m.jenisAnggota === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Nama Anggota <span class="req">*</span></label><input class="input" name="anggota" type="text" required maxlength="120" value="${esc(m.anggota)}"></div>
+      <div><label class="label">Tanggal Pinjam</label><input class="input" name="tanggalPinjam" type="date" value="${esc(m.tanggalPinjam)}"></div>
+      <div><label class="label">Tanggal Kembali (jatuh tempo)</label><input class="input" name="tanggalKembali" type="date" value="${esc(m.tanggalKembali)}"></div>
+      <div><label class="label">Tanggal Dikembalikan</label><input class="input" name="tanggalDikembalikan" type="date" value="${esc(m.tanggalDikembalikan)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Dipinjam', 'Dikembalikan', 'Terlambat'].map(s => `<option value="${s}"${m.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Denda (Rp)</label><input class="input" name="denda" type="number" min="0" step="1000" value="${nbNum(m.denda)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(m.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const bukuId = String(fd.get('bukuId') || '').trim(); const anggota = String(fd.get('anggota') || '').trim();
+      if (!bukuId) throw new Error('Pilih buku.'); if (!anggota) throw new Error('Nama anggota wajib diisi.');
+      const status = String(fd.get('status') || 'Dipinjam');
+      const data = { bukuId, anggota, jenisAnggota: String(fd.get('jenisAnggota') || 'Santri'), santriId: '', tanggalPinjam: String(fd.get('tanggalPinjam') || todayISO()), tanggalKembali: String(fd.get('tanggalKembali') || dateOffset(7)), tanggalDikembalikan: String(fd.get('tanggalDikembalikan') || (status === 'Dikembalikan' ? todayISO() : '')), status, denda: Math.max(0, nbNum(fd.get('denda'))), catatan: String(fd.get('catatan') || '').trim() };
+      const prevBukuId = existing ? existing.bukuId : '';
+      const prevStatus = existing ? existing.status : '';
+      const buku = libBukuById(bukuId);
+      if (buku) {
+        if (status === 'Dikembalikan') {
+          if (!existing || prevStatus !== 'Dikembalikan' || prevBukuId !== bukuId) { /* akan dihitung di bawah */ }
+        }
+      }
+      if (existing) Object.assign(existing, data); else nbList('libPeminjaman').push({ id: uid('libp'), ...data });
+      /* sesuaikan stok tersedia */
+      const applyStock = (b, delta) => { if (!b) return; b.jumlahTersedia = clamp(nbNum(b.jumlahTersedia) + delta, 0, nbNum(b.jumlahTotal)); };
+      if (existing) {
+        const oldBuku = libBukuById(prevBukuId);
+        const wasOut = prevStatus !== 'Dikembalikan';
+        const isOut = status !== 'Dikembalikan';
+        if (oldBuku && prevBukuId === bukuId) {
+          if (wasOut && !isOut) applyStock(oldBuku, 1);
+          else if (!wasOut && isOut) applyStock(oldBuku, -1);
+        } else {
+          if (oldBuku && wasOut) applyStock(oldBuku, 1);
+          if (buku && isOut) applyStock(buku, -1);
+        }
+      } else if (status !== 'Dikembalikan' && buku) applyStock(buku, -1);
+      saveState(); renderApp(); toast('Peminjaman disimpan.'); return true;
+    }
+  });
+}
+function libKembalikan(id) {
+  if (!nbCanManage('perpustakaan')) { toast('Akses ditolak.', 'error'); return; }
+  const m = nbList('libPeminjaman').find(x => x.id === id); if (!m) return;
+  if (m.status === 'Dikembalikan') { toast('Buku sudah dikembalikan.', 'warn'); return; }
+  m.status = 'Dikembalikan'; m.tanggalDikembalikan = todayISO();
+  const b = libBukuById(m.bukuId); if (b) b.jumlahTersedia = clamp(nbNum(b.jumlahTersedia) + 1, 0, nbNum(b.jumlahTotal));
+  saveState(); renderApp(); toast('Buku ditandai dikembalikan.');
+}
+PAGES.lib_katalog = {
+  render() {
+    const canManage = nbCanManage('perpustakaan');
+    const f = ui.libFilter || (ui.libFilter = { q: '', jenis: '', kategori: '' });
+    const list = nbList('libBuku').filter(b => {
+      if (f.jenis && b.jenis !== f.jenis) return false;
+      if (f.kategori && b.kategori !== f.kategori) return false;
+      if (f.q) { const hay = [b.kode, b.judul, b.penulis, b.penerbit, b.isbn, b.rak].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    });
+    const totalJudul = nbList('libBuku').length, totalEks = nbList('libBuku').reduce((a, b) => a + nbNum(b.jumlahTotal), 0), tersedia = nbList('libBuku').reduce((a, b) => a + nbNum(b.jumlahTersedia), 0);
+    const rows = list.map(b => `<tr><td><b class="mono">${esc(b.kode)}</b></td><td><b>${esc(b.judul)}</b><span class="sub">${esc(b.penulis || '—')}${b.penerbit ? ' · ' + esc(b.penerbit) : ''}</span></td><td>${esc(b.jenis)}<span class="sub">${esc(b.kategori || '')}</span></td><td>${nbNum(b.jumlahTersedia)} / ${nbNum(b.jumlahTotal)}</td><td>${esc(b.rak || '—')}</td><td>${nbBadge(b.kondisi)}</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="libOpenBuku('${esc(b.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('libBuku','${esc(b.id)}','buku','perpustakaan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Kode', 'Judul', 'Penulis', 'Penerbit', 'Jenis', 'Kategori', 'ISBN', 'Total', 'Tersedia', 'Rak', 'Kondisi'];
+    const expRows = list.map((b, i) => [i + 1, b.kode, b.judul, b.penulis || '—', b.penerbit || '—', b.jenis, b.kategori || '—', b.isbn || '—', nbNum(b.jumlahTotal), nbNum(b.jumlahTersedia), b.rak || '—', b.kondisi]);
+    nbSetExport('katalog_perpustakaan', 'Katalog Perpustakaan', `Perpustakaan-Katalog-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Katalog Buku & Mushaf', 'Katalog perpustakaan: buku, mushaf, kitab, dan modul dengan kode, penulis, penerbit, kategori, ISBN, jumlah total/tersedia, rak, dan kondisi.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('katalog_perpustakaan')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="libOpenBuku()">${icon('plus', 15)} Tambah Buku</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('book', 17)}</div><div><div class="k">Judul</div><div class="v">${totalJudul}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('layers', 17)}</div><div><div class="k">Total Eksemplar</div><div class="v">${totalEks}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Tersedia</div><div class="v">${tersedia}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('calendar', 17)}</div><div><div class="k">Dipinjam</div><div class="v">${nbList('libPeminjaman').filter(m => libPeminjamanStatus(m) !== 'Dikembalikan').length}</div></div></div>
+      </section>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari kode/judul/penulis..." value="${esc(f.q || '')}" onchange="ui.libFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.libFilter.jenis=this.value;renderApp()"><option value="">Semua Jenis</option>${['Buku', 'Mushaf', 'Kitab', 'Modul', 'Lainnya'].map(j => `<option value="${j}"${f.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select>
+          <input class="input" style="max-width:160px" type="text" placeholder="Filter kategori..." value="${esc(f.kategori || '')}" onchange="ui.libFilter.kategori=this.value;renderApp()">
+          <span class="spacer"></span><span class="badge outline">${list.length} judul</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Kode</th><th>Judul</th><th>Jenis</th><th>Tersedia / Total</th><th>Rak</th><th>Kondisi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('book', 'Belum ada buku', 'Tambahkan buku/mushaf ke katalog.', canManage ? `<button type="button" class="btn primary sm" onclick="libOpenBuku()">${icon('plus', 14)} Tambah Buku</button>` : '', true)}</div></div>`;
+  }
+};
+PAGES.lib_peminjaman = {
+  render() {
+    const canManage = nbCanManage('perpustakaan');
+    const list = nbList('libPeminjaman').slice().sort((a, b) => String(b.tanggalPinjam || '').localeCompare(String(a.tanggalPinjam || '')));
+    const terlambat = list.filter(m => libPeminjamanStatus(m) === 'Terlambat').length;
+    const rows = list.map(m => { const b = libBukuById(m.bukuId); const st = libPeminjamanStatus(m); return `<tr><td>${formatDate(m.tanggalPinjam)}</td><td><b>${esc(m.anggota)}</b><span class="sub">${esc(m.jenisAnggota)}</span></td><td><b>${esc(b ? b.judul : '—')}</b><span class="sub">${esc(b ? b.kode : '')}</span></td><td>${formatDate(m.tanggalKembali)}<span class="sub">${m.tanggalDikembalikan ? 'kembali ' + formatDate(m.tanggalDikembalikan) : ''}</span></td><td>${nbBadge(st)}</td><td class="num">${formatRupiah(m.denda)}</td>
+      <td><div class="row-actions">${canManage && st !== 'Dikembalikan' ? `<button type="button" class="btn soft sm" onclick="libKembalikan('${esc(m.id)}')">${icon('check', 13)} Kembalikan</button>` : ''}${canManage ? `<button type="button" class="btn icon soft" onclick="libOpenPeminjaman('${esc(m.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('libPeminjaman','${esc(m.id)}','peminjaman','perpustakaan')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`; }).join('');
+    const cols = ['No', 'Tanggal Pinjam', 'Anggota', 'Jenis Anggota', 'Buku', 'Jatuh Tempo', 'Tanggal Kembali', 'Status', 'Denda', 'Catatan'];
+    const expRows = list.map((m, i) => { const b = libBukuById(m.bukuId); return [i + 1, formatDate(m.tanggalPinjam), m.anggota, m.jenisAnggota, b ? b.judul : '—', formatDate(m.tanggalKembali), m.tanggalDikembalikan ? formatDate(m.tanggalDikembalikan) : '—', libPeminjamanStatus(m), formatRupiah(m.denda), m.catatan || '—']; });
+    nbSetExport('peminjaman_perpustakaan', 'Peminjaman Perpustakaan', `Perpustakaan-Peminjaman-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Peminjaman & Pengembalian', 'Peminjaman dan pengembalian buku/mushaf: anggota (santri/guru/umum), tanggal pinjam, jatuh tempo, tanggal dikembalikan, status, denda, dan catatan. Stok tersedia otomatis berkurang/bertambah.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('peminjaman_perpustakaan')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="libOpenPeminjaman()">${icon('plus', 15)} Tambah Peminjaman</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('calendar', 17)}</div><div><div class="k">Total Peminjaman</div><div class="v">${list.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('clock', 17)}</div><div><div class="k">Dipinjam</div><div class="v">${list.filter(m => libPeminjamanStatus(m) === 'Dipinjam').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('alert', 17)}</div><div><div class="k">Terlambat</div><div class="v">${terlambat}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Dikembalikan</div><div class="v">${list.filter(m => libPeminjamanStatus(m) === 'Dikembalikan').length}</div></div></div>
+      </section>
+      ${terlambat ? `<div class="form-note warn section-gap">${icon('alert', 15)}<div><b>${terlambat} peminjaman terlambat.</b> Segera tindak lanjuti pengembalian.</div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal Pinjam</th><th>Anggota</th><th>Buku</th><th>Jatuh Tempo</th><th>Status</th><th>Denda</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada peminjaman', 'Tambahkan peminjaman buku/mushaf.', canManage ? `<button type="button" class="btn primary sm" onclick="libOpenPeminjaman()">${icon('plus', 14)} Tambah Peminjaman</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ============================ PERSURATAN & ARSIP ============================ */
+function arsOpenSurat(id) {
+  if (!nbCanManage('persuratan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('arsSurat').find(x => x.id === id) : null;
+  const s = existing || { nomor: '', jenis: 'Masuk', tanggal: todayISO(), pengirimTujuan: '', perihal: '', isiRingkas: '', sifat: 'Biasa', status: 'Diterima', lampiranNama: '', lampiranMime: '', lampiranData: '' };
+  _nbFileDraft = s.lampiranData ? { dataUrl: s.lampiranData, namaFile: s.lampiranNama, mime: s.lampiranMime } : null;
+  openModal({
+    title: existing ? 'Edit Surat' : 'Tambah Surat Masuk / Keluar', size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Nomor Surat <span class="req">*</span></label><input class="input mono" name="nomor" type="text" required maxlength="80" value="${esc(s.nomor)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${['Masuk', 'Keluar'].map(j => `<option value="${j}"${s.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(s.tanggal)}"></div>
+      <div><label class="label">Sifat</label><select class="select" name="sifat">${['Biasa', 'Penting', 'Segera', 'Rahasia'].map(x => `<option value="${x}"${s.sifat === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Pengirim / Tujuan <span class="req">*</span></label><input class="input" name="pengirimTujuan" type="text" required maxlength="160" value="${esc(s.pengirimTujuan)}"></div>
+      <div class="full"><label class="label">Perihal <span class="req">*</span></label><input class="input" name="perihal" type="text" required maxlength="200" value="${esc(s.perihal)}"></div>
+      <div class="full"><label class="label">Isi Ringkas</label><textarea class="textarea" name="isiRingkas" rows="2">${esc(s.isiRingkas)}</textarea></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Diterima', 'Diproses', 'Selesai', 'Terkirim', 'Arsip'].map(x => `<option value="${x}"${s.status === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Lampiran (PDF/JPG/PNG, maks 1,5 MB)</label><input class="input" type="file" accept="application/pdf,image/jpeg,image/png" onchange="nbReadFile(this, 1536)"><div class="field-hint" id="nbFileInfo">${s.lampiranNama ? 'Lampiran: ' + esc(s.lampiranNama) : 'Belum ada lampiran.'}</div></div>
+    </div>`,
+    onSubmit(fd) {
+      const nomor = String(fd.get('nomor') || '').trim(), pengirimTujuan = String(fd.get('pengirimTujuan') || '').trim(), perihal = String(fd.get('perihal') || '').trim();
+      if (!nomor || !pengirimTujuan || !perihal) throw new Error('Nomor, pengirim/tujuan, dan perihal wajib diisi.');
+      const data = { nomor, jenis: String(fd.get('jenis') || 'Masuk'), tanggal: String(fd.get('tanggal') || todayISO()), pengirimTujuan, perihal, isiRingkas: String(fd.get('isiRingkas') || '').trim(), sifat: String(fd.get('sifat') || 'Biasa'), status: String(fd.get('status') || 'Diterima'), lampiranNama: _nbFileDraft ? (_nbFileDraft.namaFile || '') : '', lampiranMime: _nbFileDraft ? (_nbFileDraft.mime || '') : '', lampiranData: _nbFileDraft ? (_nbFileDraft.dataUrl || '') : '' };
+      if (existing) Object.assign(existing, data); else nbList('arsSurat').push({ id: uid('arss'), ...data });
+      saveState(); renderApp(); toast('Surat disimpan.'); return true;
+    }
+  });
+}
+function arsOpenDokumen(id) {
+  if (!nbCanManage('persuratan')) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? nbList('arsDokumen').find(x => x.id === id) : null;
+  const d = existing || { nama: '', kategori: 'Dokumen', nomor: '', tanggal: todayISO(), pihak: '', keterangan: '', fileName: '', fileMime: '', fileData: '' };
+  _nbFileDraft = d.fileData ? { dataUrl: d.fileData, namaFile: d.fileName, mime: d.fileMime } : null;
+  openModal({
+    title: existing ? 'Edit Arsip Dokumen' : 'Tambah Arsip Dokumen', size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama Dokumen <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="180" value="${esc(d.nama)}"></div>
+      <div><label class="label">Kategori</label><select class="select" name="kategori">${['Dokumen', 'Ijazah', 'Akta', 'SK', 'Kontrak', 'Laporan', 'Lainnya'].map(k => `<option value="${k}"${d.kategori === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Nomor</label><input class="input mono" name="nomor" type="text" maxlength="80" value="${esc(d.nomor)}"></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(d.tanggal)}"></div>
+      <div><label class="label">Pihak Terkait</label><input class="input" name="pihak" type="text" maxlength="140" value="${esc(d.pihak)}"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(d.keterangan)}</textarea></div>
+      <div class="full"><label class="label">File Dokumen (PDF/JPG/PNG, maks 1,5 MB)</label><input class="input" type="file" accept="application/pdf,image/jpeg,image/png" onchange="nbReadFile(this, 1536)"><div class="field-hint" id="nbFileInfo">${d.fileName ? 'File: ' + esc(d.fileName) : 'Belum ada file.'}</div></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim(); if (!nama) throw new Error('Nama dokumen wajib diisi.');
+      const data = { nama, kategori: String(fd.get('kategori') || 'Dokumen'), nomor: String(fd.get('nomor') || '').trim(), tanggal: String(fd.get('tanggal') || todayISO()), pihak: String(fd.get('pihak') || '').trim(), keterangan: String(fd.get('keterangan') || '').trim(), fileName: _nbFileDraft ? (_nbFileDraft.namaFile || '') : '', fileMime: _nbFileDraft ? (_nbFileDraft.mime || '') : '', fileData: _nbFileDraft ? (_nbFileDraft.dataUrl || '') : '' };
+      if (existing) Object.assign(existing, data); else nbList('arsDokumen').push({ id: uid('arsd'), ...data });
+      saveState(); renderApp(); toast('Arsip dokumen disimpan.'); return true;
+    }
+  });
+}
+PAGES.ars_surat = {
+  render() {
+    const canManage = nbCanManage('persuratan');
+    const f = ui.arsSuratFilter || (ui.arsSuratFilter = { q: '', jenis: '', status: '' });
+    const list = nbList('arsSurat').filter(s => {
+      if (f.jenis && s.jenis !== f.jenis) return false;
+      if (f.status && s.status !== f.status) return false;
+      if (f.q) { const hay = [s.nomor, s.pengirimTujuan, s.perihal, s.isiRingkas].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    }).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(s => `<tr><td><b class="mono">${esc(s.nomor)}</b></td><td>${nbBadge(s.jenis)}</td><td>${formatDate(s.tanggal)}</td><td><b>${esc(s.pengirimTujuan)}</b></td><td><b>${esc(s.perihal)}</b><span class="sub">${esc(s.isiRingkas || '')}</span></td><td>${esc(s.sifat)}</td><td>${nbBadge(s.status)}</td><td>${s.lampiranData ? `<button type="button" class="btn icon soft" title="Unduh lampiran" onclick="arsUnduhLampiran('${esc(s.id)}')">${icon('download', 14)}</button>` : '—'}</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="arsOpenSurat('${esc(s.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('arsSurat','${esc(s.id)}','surat','persuratan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Nomor', 'Jenis', 'Tanggal', 'Pengirim/Tujuan', 'Perihal', 'Isi Ringkas', 'Sifat', 'Status', 'Lampiran'];
+    const expRows = list.map((s, i) => [i + 1, s.nomor, s.jenis, formatDate(s.tanggal), s.pengirimTujuan, s.perihal, s.isiRingkas || '—', s.sifat, s.status, s.lampiranNama || '—']);
+    nbSetExport('buku_agenda_surat', 'Buku Agenda Surat', `Persuratan-Surat-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Surat Masuk / Keluar', 'Pencatatan surat masuk dan keluar: nomor, jenis, tanggal, pengirim/tujuan, perihal, isi ringkas, sifat, status, dan lampiran file.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('buku_agenda_surat')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="arsOpenSurat()">${icon('plus', 15)} Tambah Surat</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('file', 17)}</div><div><div class="k">Total Surat</div><div class="v">${nbList('arsSurat').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('inbox', 17)}</div><div><div class="k">Surat Masuk</div><div class="v">${nbList('arsSurat').filter(s => s.jenis === 'Masuk').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('send', 17)}</div><div><div class="k">Surat Keluar</div><div class="v">${nbList('arsSurat').filter(s => s.jenis === 'Keluar').length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('clock', 17)}</div><div><div class="k">Diproses</div><div class="v">${nbList('arsSurat').filter(s => s.status === 'Diproses').length}</div></div></div>
+      </section>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari nomor/perihal..." value="${esc(f.q || '')}" onchange="ui.arsSuratFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.arsSuratFilter.jenis=this.value;renderApp()"><option value="">Semua Jenis</option>${['Masuk', 'Keluar'].map(j => `<option value="${j}"${f.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select>
+          <select class="select" onchange="ui.arsSuratFilter.status=this.value;renderApp()"><option value="">Semua Status</option>${['Diterima', 'Diproses', 'Selesai', 'Terkirim', 'Arsip'].map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} surat</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Nomor</th><th>Jenis</th><th>Tanggal</th><th>Pengirim / Tujuan</th><th>Perihal</th><th>Sifat</th><th>Status</th><th>Lampiran</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('inbox', 'Belum ada surat', 'Tambahkan surat masuk/keluar.', canManage ? `<button type="button" class="btn primary sm" onclick="arsOpenSurat()">${icon('plus', 14)} Tambah Surat</button>` : '', true)}</div></div>`;
+  }
+};
+function arsUnduhLampiran(id) { const s = nbList('arsSurat').find(x => x.id === id); if (s) nbUnduhDataUrl(s.lampiranData, s.lampiranNama); }
+function arsUnduhDokumen(id) { const d = nbList('arsDokumen').find(x => x.id === id); if (d) nbUnduhDataUrl(d.fileData, d.fileName); }
+PAGES.ars_dokumen = {
+  render() {
+    const canManage = nbCanManage('persuratan');
+    const f = ui.arsDokFilter || (ui.arsDokFilter = { q: '', kategori: '' });
+    const list = nbList('arsDokumen').filter(d => {
+      if (f.kategori && d.kategori !== f.kategori) return false;
+      if (f.q) { const hay = [d.nama, d.nomor, d.pihak, d.keterangan].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    }).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(d => `<tr><td><b>${esc(d.nama)}</b><span class="sub">${esc(d.keterangan || '')}</span></td><td>${esc(d.kategori)}</td><td class="mono">${esc(d.nomor || '—')}</td><td>${formatDate(d.tanggal)}</td><td>${esc(d.pihak || '—')}</td><td>${d.fileData ? `<button type="button" class="btn icon soft" title="Unduh file" onclick="arsUnduhDokumen('${esc(d.id)}')">${icon('download', 14)}</button><span class="sub">${esc(d.fileName || '')}</span>` : '—'}</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="arsOpenDokumen('${esc(d.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('arsDokumen','${esc(d.id)}','arsip dokumen','persuratan')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const cols = ['No', 'Nama Dokumen', 'Kategori', 'Nomor', 'Tanggal', 'Pihak', 'Keterangan', 'File'];
+    const expRows = list.map((d, i) => [i + 1, d.nama, d.kategori, d.nomor || '—', formatDate(d.tanggal), d.pihak || '—', d.keterangan || '—', d.fileName || '—']);
+    nbSetExport('arsip_dokumen', 'Arsip Dokumen', `Persuratan-Arsip-${String(todayISO()).slice(0, 4)}`, cols, expRows);
+    return `${pageHead('Arsip Dokumen', 'Arsip dokumen lembaga: nama, kategori, nomor, tanggal, pihak terkait, keterangan, dan file dokumen (PDF/JPG/PNG, maks 1,5 MB).', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('arsip_dokumen')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="arsOpenDokumen()">${icon('plus', 15)} Tambah Dokumen</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari nama/nomor..." value="${esc(f.q || '')}" onchange="ui.arsDokFilter.q=this.value;renderApp()">
+          <select class="select" onchange="ui.arsDokFilter.kategori=this.value;renderApp()"><option value="">Semua Kategori</option>${['Dokumen', 'Ijazah', 'Akta', 'SK', 'Kontrak', 'Laporan', 'Lainnya'].map(k => `<option value="${k}"${f.kategori === k ? ' selected' : ''}>${k}</option>`).join('')}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} dokumen</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Nama Dokumen</th><th>Kategori</th><th>Nomor</th><th>Tanggal</th><th>Pihak</th><th>File</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('file', 'Belum ada arsip dokumen', 'Tambahkan arsip dokumen lembaga.', canManage ? `<button type="button" class="btn primary sm" onclick="arsOpenDokumen()">${icon('plus', 14)} Tambah Dokumen</button>` : '', true)}</div></div>`;
+  }
+};
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -28186,7 +29041,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile', 'ppdbPendaftar', 'ppdbSeleksi', 'ppdbDaftarUlang', 'ksPelanggaran', 'ksKonseling', 'ksIzin', 'ksMutasi', 'libBuku', 'libPeminjaman', 'arsSurat', 'arsDokumen'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

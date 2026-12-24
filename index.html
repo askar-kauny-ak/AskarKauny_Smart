@@ -24775,7 +24775,7 @@ const KP_PERAN_PESERTA = ['Peserta', 'Penguji', 'Panitia', 'Pembicara'];
 const KP_KEHADIRAN = ['Hadir', 'Tidak Hadir', 'Izin'];
 const KP_SUMBER_DANA = ['Wakaf', 'Donasi', 'Beli', 'Hibah', 'Lainnya'];
 const KP_JENIS_DEFAULT = [
-  { id: 'kpj-tasmi-ramadan', nama: "Tasmi' Ramadan", keterangan: "Tasmi' dan murajaah Al-Qur'an selama Ramadan." },
+  { id: 'kpj-tasmi-ramadan', nama: "Tasmi'", keterangan: "Tasmi' dan murajaah Al-Qur'an selama Ramadan." },
   { id: 'kpj-ujian-terbuka', nama: 'Ujian Terbuka', keterangan: 'Ujian terbuka tahfidz / tasmi di hadapan penguji dan wali.' },
   { id: 'kpj-penerimaan-rapor', nama: 'Penerimaan Rapor', keterangan: 'Penyerahan rapor santri kepada wali santri.' },
   { id: 'kpj-wisuda', nama: 'Wisuda', keterangan: 'Wisuda / kelulusan santri tahfidz.' },
@@ -24916,7 +24916,7 @@ function kpOpenJenis(id) {
   openModal({
     title: existing ? 'Edit Jenis Kegiatan' : 'Tambah Jenis Kegiatan',
     body: `<div class="form-grid">
-      <div class="full"><label class="label">Nama Jenis <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(j.nama)}" placeholder="Contoh: Tasmi' Ramadan"></div>
+      <div class="full"><label class="label">Nama Jenis <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(j.nama)}" placeholder="Contoh: Tasmi'"></div>
       <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(j.keterangan || '')}</textarea></div>
     </div>`,
     onSubmit(fd) {
@@ -24963,7 +24963,7 @@ function kpOpenKegiatan(id) {
     size: 'lg',
     body: `<div class="form-grid">
       <div><label class="label">Kode Kegiatan <span class="req">*</span></label><input class="input mono" name="kode" type="text" required maxlength="50" value="${esc(k.kode)}"></div>
-      <div><label class="label">Nama Kegiatan <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(k.nama)}" placeholder="Contoh: Tasmi' Ramadan 1447 H"></div>
+      <div><label class="label">Nama Kegiatan <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(k.nama)}" placeholder="Contoh: Tasmi' 1447 H"></div>
       <div><label class="label">Jenis Kegiatan</label><select class="select" name="jenisId">${kpJenisOptions(k.jenisId, true)}</select></div>
       <div><label class="label">Kategori</label><select class="select" name="kategori">${KP_KATEGORI.map(x => `<option value="${x}"${k.kategori === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
       <div><label class="label">Tanggal Mulai <span class="req">*</span></label><input class="input" name="tanggalMulai" type="date" required value="${esc(k.tanggalMulai)}"></div>
@@ -25422,7 +25422,7 @@ PAGES.kp_kegiatan = {
         <div class="page-actions"><input class="input" type="month" value="${esc(ym)}" onchange="kpSetMonth(this.value)"></div></div>
         <div class="card-body"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">${cells}</div></div></div>`;
     }
-    return `${pageHead('Kegiatan & Program', "Kelola kegiatan: Tasmi' Ramadan, ujian terbuka, penerimaan rapor, wisuda, khatmil Qur'an, dan kegiatan santri.", `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenJenisList()">${icon('layers', 15)} Kelola Jenis</button><button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+    return `${pageHead('Kegiatan & Program', "Kelola kegiatan: Tasmi', ujian terbuka, penerimaan rapor, wisuda, khatmil Qur'an, dan kegiatan santri.", `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenJenisList()">${icon('layers', 15)} Kelola Jenis</button><button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
       <div class="card section-gap">
         <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Unduh Data Kegiatan</h3><p class="card-sub">Ekspor daftar kegiatan sesuai filter atau detail satu kegiatan (PDF / Word / Excel).</p></div></div>
         <div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">

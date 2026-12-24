@@ -11909,8 +11909,15 @@ function raporCetakMassal() {
   const root = document.getElementById('printRoot');
   root.innerHTML = pages.join('');
   const prevTitle = document.title;
-  document.title = `Raport Massal ${per.label} (${pages.length})`;
-  try { window.print(); } finally { document.title = prevTitle; }
+  document.title = '';
+  let st = document.getElementById('raporMassalNoHeader');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'raporMassalNoHeader';
+    st.textContent = '@media print{@page{size:A4 portrait;margin:0 !important}#printRoot .bulk-rapor-page{padding:12mm 13mm !important;box-sizing:border-box}}';
+    document.head.appendChild(st);
+  }
+  try { window.print(); } finally { document.title = prevTitle; if (st && st.parentNode) st.parentNode.removeChild(st); }
 }
 function raporTerbitkanMassal() {
   if (!requireOps()) return;

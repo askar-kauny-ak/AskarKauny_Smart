@@ -15675,11 +15675,13 @@ function customPenggunaCardHTML() {
     const role = customRoleById(u.role_id);
     const branch = u.branch_id ? getBranchById(u.branch_id) : null;
     return `<tr>
-      <td><b>${esc(u.nama || '—')}</b><span class="sub">@${esc(u.username || '—')}</span></td>
+      <td><b>${esc(u.nama || '—')}</b><span class="sub">@${esc(u.username || '—')}${u.username ? ` <button type="button" class="btn icon soft sm" title="Salin username" onclick="salinTeks('${esc(u.username)}', 'Username ${esc(u.username)} disalin.')">${icon('copy', 12)}</button>` : ''}</span></td>
+      <td><span class="kode-chip">${esc(u.pin_teks || '—')}</span>${u.pin_teks ? ` <button type="button" class="btn icon soft sm" title="Salin PIN" onclick="salinTeks('${esc(u.pin_teks)}', 'PIN ${esc(u.nama || '')} disalin.')">${icon('copy', 12)}</button>` : ''}</td>
       <td>${esc(role ? role.nama : 'Peran tidak ditemukan')}${role && role.aktif === false ? ' <span class="badge gray">nonaktif</span>' : ''}</td>
       <td>${u.branch_id ? esc(branch ? branch.nama : u.branch_id) : '<span class="badge blue">Semua Cabang</span>'}</td>
       <td>${u.aktif === false ? '<span class="badge gray">Nonaktif</span>' : '<span class="badge green">Aktif</span>'}</td>
       <td><div class="row-actions">
+        <button type="button" class="btn icon soft" title="Salin username & PIN" onclick="customCopyKredensial('${esc(u.id)}')">${icon('copy', 14)}</button>
         <button type="button" class="btn icon soft" title="Edit pengguna" onclick="customOpenPenggunaModal('${esc(u.id)}')">${icon('edit', 14)}</button>
         <button type="button" class="btn icon soft" title="${u.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}" onclick="customTogglePengguna('${esc(u.id)}')">${icon(u.aktif === false ? 'check' : 'lock', 14)}</button>
         <button type="button" class="btn icon danger" title="Hapus pengguna" onclick="customDeletePengguna('${esc(u.id)}')">${icon('trash', 14)}</button>
@@ -15688,11 +15690,11 @@ function customPenggunaCardHTML() {
   }).join('');
   return `<div class="card section-gap">
     <div class="card-head">
-      <div><h3 class="card-title">${icon('userCheck', 17)} Pengguna Custom</h3><p class="card-sub">Buat akun pengguna dengan peran custom, username unik, dan PIN 6 digit. PIN disimpan sebagai hash SHA-256 (tidak pernah ditampilkan). Jumlah pengguna tidak dibatasi.</p></div>
+      <div><h3 class="card-title">${icon('userCheck', 17)} Pengguna Custom</h3><p class="card-sub">Buat akun pengguna dengan peran custom, username unik, dan PIN 6 digit. PIN ditampilkan di tabel agar mudah disalin dan diberikan ke pengguna. Jumlah pengguna tidak dibatasi.</p></div>
       <button type="button" class="btn primary sm" onclick="customOpenPenggunaModal()">${icon('plus', 14)} Tambah Pengguna</button>
     </div>
     <div class="card-body">
-      ${rows ? `<div class="table-wrap"><table class="table compact" style="min-width:850px"><thead><tr><th>Nama / Username</th><th>Peran Custom</th><th>Cakupan Cabang</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada pengguna custom', 'Tambahkan pengguna lalu berikan peran custom yang sudah dibuat. Pengguna masuk lewat tab "Pengguna Custom" di layar login.', `<button type="button" class="btn primary sm" onclick="customOpenPenggunaModal()">${icon('plus', 14)} Tambah Pengguna</button>`, true)}
+      ${rows ? `<div class="table-wrap"><table class="table compact" style="min-width:980px"><thead><tr><th>Nama / Username</th><th>PIN</th><th>Peran Custom</th><th>Cakupan Cabang</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada pengguna custom', 'Tambahkan pengguna lalu berikan peran custom yang sudah dibuat. Pengguna masuk lewat tab "Pengguna Custom" di layar login.', `<button type="button" class="btn primary sm" onclick="customOpenPenggunaModal()">${icon('plus', 14)} Tambah Pengguna</button>`, true)}
     </div>
   </div>`;
 }
@@ -23048,7 +23050,7 @@ function customOpenPenggunaModal(id) {
     body: `<div class="form-grid">
       <div class="full"><label class="label" for="cpuNama">Nama Lengkap <span class="req">*</span></label><input class="input" id="cpuNama" name="nama" type="text" required maxlength="80" value="${esc(u.nama)}" placeholder="Nama pengguna"></div>
       <div><label class="label" for="cpuUser">Username <span class="req">*</span></label><input class="input mono" id="cpuUser" name="username" type="text" required maxlength="40" pattern="[A-Za-z0-9.]+" value="${esc(u.username)}" placeholder="contoh: manajemen1" autocomplete="off"></div>
-      <div><label class="label" for="cpuPin">PIN ${existing ? '(kosongkan bila tetap)' : '<span class="req">*</span>'}</label><input class="input mono" id="cpuPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" ${existing ? '' : 'required'} placeholder="6 digit angka" autocomplete="new-password"></div>
+      <div><label class="label" for="cpuPin">PIN ${existing ? '(kosongkan bila tetap)' : '<span class="req">*</span>'}</label><div style="display:flex;gap:6px;align-items:center"><input class="input mono" id="cpuPin" name="pin" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" ${existing ? '' : 'required'} value="${esc(existing ? (existing.pin_teks || '') : '')}" placeholder="6 digit angka" autocomplete="off"><button type="button" class="btn soft sm" style="white-space:nowrap" onclick="customGeneratePin()">${icon('refresh', 13)} Acak</button></div><div class="field-hint">PIN ditampilkan di tabel agar bisa disalin.</div></div>
       <div><label class="label" for="cpuRole">Peran Custom <span class="req">*</span></label><select class="select" id="cpuRole" name="role_id" required>${roleOpts}</select></div>
       <div><label class="label" for="cpuBranch">Cakupan Cabang</label><select class="select" id="cpuBranch" name="branch_id">${branchOpts}</select><div class="field-hint">Semua Cabang = dapat melihat seluruh cabang (tulis tetap mengikuti matriks &amp; cabang aktif).</div></div>
       <div><label class="label" for="cpuAktif">Status</label><select class="select" id="cpuAktif" name="aktif"><option value="1"${u.aktif !== false ? ' selected' : ''}>Aktif</option><option value="0"${u.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
@@ -23071,21 +23073,38 @@ function customOpenPenggunaModal(id) {
         let pinHash = existing ? existing.pin_hash : '';
         if (pin) pinHash = await customHashPin(pin);
         const now = new Date().toISOString();
+        const pinTeks = pin || (existing ? (existing.pin_teks || '') : '');
         const row = {
-          id: existing ? existing.id : uid('cpu'), nama, username, pin_hash: pinHash,
+          id: existing ? existing.id : uid('cpu'), nama, username, pin_hash: pinHash, pin_teks: pinTeks,
           role_id: roleId, branch_id: branchId || null, aktif: fd.get('aktif') !== '0', updated_at: now
         };
         if (!existing) row.created_at = now;
-        const { error } = await sbClient.from('pengguna_custom').upsert(row, { onConflict: 'id' });
+        let { error } = await sbClient.from('pengguna_custom').upsert(row, { onConflict: 'id' });
+        if (error && /pin_teks/i.test(String(error.message || ''))) {
+          const { pin_teks, ...rowLama } = row;
+          ({ error } = await sbClient.from('pengguna_custom').upsert(rowLama, { onConflict: 'id' }));
+          if (!error) { delete row.pin_teks; toast('Kolom pin_teks belum ada di database. Jalankan 10-pin-pengguna-custom.sql agar PIN tampil di tabel.', 'warn'); }
+        }
         if (error) throw new Error('Gagal menyimpan pengguna custom: ' + error.message);
         if (existing) Object.assign(existing, row); else _customPenggunaList.push(row);
         closeModal(); renderApp();
-        toast(existing ? 'Pengguna custom diperbarui.' : 'Pengguna custom ditambahkan.');
+        toast(existing ? `Pengguna ${nama} diperbarui. Username: ${username}${pin ? ' · PIN: ' + pin : ''}` : `Pengguna ${nama} ditambahkan. Username: ${username} · PIN: ${pin}`);
       };
       proceed().catch(err => showModalError(err && err.message ? err.message : 'Gagal menyimpan pengguna custom.'));
       return false;
     }
   });
+}
+function customGeneratePin() {
+  const el = document.getElementById('cpuPin');
+  if (!el) return;
+  el.value = String(Math.floor(100000 + Math.random() * 900000));
+}
+function customCopyKredensial(id) {
+  const u = (_customPenggunaList || []).find(x => x.id === id);
+  if (!u) return;
+  const teks = `Username: ${u.username || '-'}\nPIN: ${u.pin_teks || '-'}`;
+  salinTeks(teks, `Username & PIN ${u.nama || ''} disalin.`);
 }
 function customTogglePengguna(id) {
   if (!isPusatSession()) return;

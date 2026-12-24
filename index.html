@@ -9053,6 +9053,7 @@ const importState = {
   pengajar: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   harian: { jenis: 'gabungan', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   keu: { jenis: 'transaksi', fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
+  ppdb: { fileName: '', rows: [], header: [], mode: 'skip', preview: null, result: null },
   restore: null
 };
 
@@ -10502,6 +10503,294 @@ function applyHarianParsed(name, parsed) {
   renderApp();
   toast(`${res.rows.length} baris ${HARIAN_META[st.jenis].label} terbaca dari ${name}. Periksa pratinjau sebelum mengimpor.`, 'info');
 }
+/* ---------- Import / Ekspor Data PPDB (Calon Santri) ---------- */
+const PPDB_IMPORT_BASE_HEADERS = ['Nomor Pendaftaran', 'NIS', 'Nama Lengkap', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Asal Sekolah', 'Alamat', 'Nama Orang Tua', 'No HP', 'Email', 'Level', 'Target Juz', 'Program', 'Gelombang', 'Tahun Ajaran', 'Status Keluarga', 'Status Ekonomi', 'Status', 'Biaya Pendaftaran', 'Status Bayar', 'Catatan'];
+const PPDB_IMPORT_HEADERS = PPDB_IMPORT_BASE_HEADERS.concat(BIO_HEADERS);
+function ppdbImportExportRow(p) {
+  const bio = BIO_FIELDS.map(f => p[f[0]] === undefined || p[f[0]] === null ? '' : p[f[0]]);
+  return [p.nomor || '', p.nis || '', p.nama || '', p.jk === 'P' ? 'P' : 'L', p.tempatLahir || '', p.tanggalLahir || '', p.asalSekolah || '', p.alamat || '', p.namaOrtu || '', p.noHp || '', p.email || '', p.level || 'Level 1', Number(p.targetJuz) || 1, p.program || '', p.gelombang || '', p.tahunAjaran || '', p.statusKeluarga || 'Lengkap', p.statusEkonomi || 'Mampu', p.status || 'Baru', Number(p.biayaPendaftaran) || 0, p.statusBayar || 'Belum Bayar', p.catatan || ''].concat(bio);
+}
+function ppdbTemplateRows() {
+  const mk = (no, nama, jk, tgl, asal, ortu, hp, lvl, prog, gel, status) => [no, '', nama, jk, 'Garut', tgl, asal, 'Kp. Cikundul RT 01/RW 02, Garut', ortu, hp, '', lvl, '2', prog, gel, ACADEMIC_YEAR, 'Lengkap', 'Mampu', status, '100000', 'Lunas', ''].concat(['3201010101010001', '0091234567', 'Mukim', 'MAK 1', 'Kelas 7A', '1', '3', '2024', 'SD/MI', 'O', ortu, hp, '1980-05-12', 'Wiraswasta', 'Rp 2.500.000', 'SMA', '3201010101010002', 'Siti Aminah', hp, '1983-08-20', 'Ibu Rumah Tangga', 'Rp 0', 'SMA', '3201010101010000', 'Kp. Cikundul RT 01/RW 02, Garut', ortu, hp, 'Kp. Cikundul RT 01/RW 02, Garut', 'Wiraswasta', 'Rp 2.500.000', 'SMA']);
+  return [
+    mk('PPDB-2026-0001', 'Aisyah Nurhaliza', 'P', '2013-05-14', 'SDN 1 Garut', 'Rina Marlina', '0812-9000-1001', 'Level 1', 'Tahfidz', 'Gelombang 1', 'Baru'),
+    mk('PPDB-2026-0002', 'Muhammad Hafiz Alfarizi', 'L', '2012-09-03', 'SMPN 2 Garut', 'Agus Salim', '0813-9000-1002', 'Level 2', 'Tahfidz', 'Gelombang 1', 'Seleksi')
+  ];
+}
+function ppdbGuardOps() {
+  if (typeof requireOps === 'function' && !requireOps()) return false;
+  return true;
+}
+function unduhTemplatePpdbXLSX() {
+  if (!ppdbGuardOps()) return;
+  downloadXLSX('template-ppdb-pendaftar.xlsx', 'Template PPDB', PPDB_IMPORT_HEADERS, ppdbTemplateRows(), XLSX_WIDTHS.santri, [5]);
+  toast('Template PPDB (.xlsx) berhasil diunduh — bisa langsung dibuka di Excel.');
+}
+function unduhTemplatePpdbCSV() {
+  if (!ppdbGuardOps()) return;
+  downloadCSV('template-ppdb-pendaftar.csv', PPDB_IMPORT_HEADERS, ppdbTemplateRows().map(r => r.map((v, i) => i === 5 ? xlsxFormatDateDisplay(v) : v)));
+  toast('Template PPDB (CSV) berhasil diunduh.');
+}
+function unduhDataPpdbXLSX() {
+  if (!ppdbGuardOps()) return;
+  const rows = nbList('ppdbPendaftar').map(ppdbImportExportRow);
+  if (!rows.length) { toast('Belum ada data pendaftar PPDB untuk diekspor.', 'warn'); return; }
+  downloadXLSX(`data-pendaftar-ppdb-${todayISO()}.xlsx`, 'Pendaftar PPDB', PPDB_IMPORT_HEADERS, rows, XLSX_WIDTHS.santri, [5]);
+  toast(`${rows.length} pendaftar PPDB diekspor ke Excel (.xlsx).`);
+}
+function unduhDataPpdbCSV() {
+  if (!ppdbGuardOps()) return;
+  const rows = nbList('ppdbPendaftar').map(ppdbImportExportRow);
+  if (!rows.length) { toast('Belum ada data pendaftar PPDB untuk diekspor.', 'warn'); return; }
+  downloadCSV(`data-pendaftar-ppdb-${todayISO()}.csv`, PPDB_IMPORT_HEADERS, rows.map(r => r.map((v, i) => i === 5 ? xlsxFormatDateDisplay(v) : v)));
+  toast(`${rows.length} pendaftar PPDB diekspor ke CSV.`);
+}
+function rowsFromPpdbCSV(parsed) {
+  if (!parsed.length) return { header: [], rows: [] };
+  const header = parsed[0];
+  const map = mapHeaderRow(header);
+  const idx = {
+    nomor: colIndex(map, ['Nomor Pendaftaran', 'No Pendaftaran', 'Nomor', 'No Daftar']),
+    nis: colIndex(map, ['NIS']),
+    nama: colIndex(map, ['Nama Lengkap', 'Nama', 'Nama Calon Santri']),
+    jenisKelamin: colIndex(map, ['Jenis Kelamin', 'JK', 'L/P']),
+    tempatLahir: colIndex(map, ['Tempat Lahir']),
+    tanggalLahir: colIndex(map, ['Tanggal Lahir', 'Tgl Lahir']),
+    asalSekolah: colIndex(map, ['Asal Sekolah', 'Sekolah Asal']),
+    alamat: colIndex(map, ['Alamat']),
+    namaOrtu: colIndex(map, ['Nama Orang Tua', 'Nama Orang Tua / Wali', 'Nama Wali']),
+    noHp: colIndex(map, ['No HP', 'No HP / WhatsApp', 'HP', 'Telepon']),
+    email: colIndex(map, ['Email']),
+    level: colIndex(map, ['Level', 'Jenjang', 'Level / Jenjang Dituju']),
+    targetJuz: colIndex(map, ['Target Juz', 'Target Hafalan', 'Target']),
+    program: colIndex(map, ['Program', 'Program / Level Dituju']),
+    gelombang: colIndex(map, ['Gelombang']),
+    tahunAjaran: colIndex(map, ['Tahun Ajaran']),
+    statusKeluarga: colIndex(map, ['Status Keluarga']),
+    statusEkonomi: colIndex(map, ['Status Ekonomi']),
+    status: colIndex(map, ['Status', 'Status Seleksi']),
+    biayaPendaftaran: colIndex(map, ['Biaya Pendaftaran', 'Biaya Pendaftaran (Rp)', 'Biaya']),
+    statusBayar: colIndex(map, ['Status Bayar', 'Status Pembayaran']),
+    catatan: colIndex(map, ['Catatan'])
+  };
+  const bioIdx = {};
+  const bioAlias = { nik: ['NIK Santri', 'NIK'], nisn: ['NISN'], statusKesantrian: ['Status Kesantrian'], mak: ['MAK'], rincian: ['Rincian'], anakKe: ['Anak Ke'], jumlahSaudara: ['Jumlah Saudara'], tahunMasuk: ['Tahun Masuk Askar Kauny', 'Tahun Masuk'], ijazahTerakhir: ['Ijazah Sekolah Formal Yang Dimiliki', 'Ijazah Terakhir', 'Ijazah'], golonganDarah: ['Golongan Darah'], namaAyah: ['Nama Ayah'], teleponAyah: ['Telepon Ayah', 'No HP Ayah'], tanggalLahirAyah: ['Tanggal Lahir Ayah'], pekerjaanAyah: ['Pekerjaan Ayah'], penghasilanAyah: ['Penghasilan Ayah'], pendidikanAyah: ['Pendidikan Terakhir Ayah', 'Pendidikan Ayah'], nikIbu: ['Nomor KTP Ibu', 'NIK Ibu'], namaIbu: ['Nama Ibu'], teleponIbu: ['Telepon Ibu', 'No HP Ibu'], tanggalLahirIbu: ['Tanggal Lahir Ibu'], pekerjaanIbu: ['Pekerjaan Ibu'], penghasilanIbu: ['Penghasilan Ibu'], pendidikanIbu: ['Pendidikan Terakhir Ibu', 'Pendidikan Ibu'], noKk: ['Nomor Kartu Keluarga', 'No KK', 'Nomor KK'], alamatKtp: ['Alamat Sesuai KTP', 'Alamat KTP'], namaWaliKandung: ['Nama Wali Kandung', 'Nama Wali'], teleponWali: ['Telepon Wali', 'No HP Wali'], alamatWali: ['Alamat Wali'], pekerjaanWali: ['Pekerjaan Wali'], penghasilanWali: ['Penghasilan Wali'], pendidikanWali: ['Pendidikan Terakhir Wali', 'Pendidikan Wali'] };
+  BIO_FIELDS.forEach(f => { bioIdx[f[0]] = colIndex(map, bioAlias[f[0]] || [f[0]]); });
+  if (idx.nama < 0) return { header, rows: [], missingRequired: true };
+  const rows = parsed.slice(1).map(r => ({
+    nomor: cell(r, idx.nomor), nis: cell(r, idx.nis), nama: cell(r, idx.nama), jenisKelamin: cell(r, idx.jenisKelamin),
+    tempatLahir: cell(r, idx.tempatLahir), tanggalLahir: cell(r, idx.tanggalLahir), asalSekolah: cell(r, idx.asalSekolah),
+    alamat: cell(r, idx.alamat), namaOrtu: cell(r, idx.namaOrtu), noHp: cell(r, idx.noHp), email: cell(r, idx.email),
+    level: cell(r, idx.level), targetJuz: cell(r, idx.targetJuz), program: cell(r, idx.program), gelombang: cell(r, idx.gelombang),
+    tahunAjaran: cell(r, idx.tahunAjaran), statusKeluarga: cell(r, idx.statusKeluarga), statusEkonomi: cell(r, idx.statusEkonomi),
+    status: cell(r, idx.status), biayaPendaftaran: cell(r, idx.biayaPendaftaran), statusBayar: cell(r, idx.statusBayar), catatan: cell(r, idx.catatan),
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[0]] = cell(r, bioIdx[f[0]]); }); return o; })()
+  }));
+  return { header, rows };
+}
+function ppdbDateNorm(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  return '';
+}
+function buildPpdbPreview(rows, mode) {
+  const out = [];
+  const seen = new Set();
+  rows.forEach((r, i) => {
+    const rowNo = i + 2;
+    const errors = [], warnings = [];
+    const nomor = String(r.nomor || '').trim();
+    const nama = String(r.nama || '').trim();
+    if (!nama) errors.push('Nama wajib diisi.');
+    let finalNomor = nomor;
+    if (!finalNomor) finalNomor = 'PPDB-' + String(todayISO()).slice(0, 4) + '-' + String(nbList('ppdbPendaftar').length + i + 1).padStart(4, '0');
+    const jkRaw = String(r.jenisKelamin || '').trim().toUpperCase();
+    const jk = (jkRaw === 'P' || jkRaw === 'PEREMPUAN' || jkRaw === 'WANITA') ? 'P' : 'L';
+    const statusList = ['Baru', 'Seleksi', 'Diterima', 'Ditolak', 'Cadangan', 'Daftar Ulang'];
+    let status = statusList.find(x => x.toLowerCase() === String(r.status || '').toLowerCase()) || 'Baru';
+    const tgl = ppdbDateNorm(r.tanggalLahir);
+    const biaya = Number(String(r.biayaPendaftaran || '').replace(/[^0-9.-]/g, '')) || 0;
+    const targetJuz = Math.min(30, Math.max(1, Math.round(Number(String(r.targetJuz || '').replace(/[^0-9.]/g, '')) || 1)));
+    const data = {
+      nomor: finalNomor, nis: String(r.nis || '').trim(), nama, jk, tempatLahir: String(r.tempatLahir || '').trim(), tanggalLahir: tgl,
+      asalSekolah: String(r.asalSekolah || '').trim(), alamat: String(r.alamat || '').trim(), namaOrtu: String(r.namaOrtu || '').trim(),
+      noHp: String(r.noHp || '').trim(), email: String(r.email || '').trim(), level: normalizeLevel(r.level || 'Level 1'), targetJuz,
+      program: String(r.program || '').trim(), gelombang: String(r.gelombang || '').trim(), tahunAjaran: String(r.tahunAjaran || '').trim() || ACADEMIC_YEAR,
+      statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(String(r.statusKeluarga || '')) ? String(r.statusKeluarga) : 'Lengkap',
+      statusEkonomi: ['Dhuafa','Mampu'].includes(String(r.statusEkonomi || '')) ? String(r.statusEkonomi) : 'Mampu',
+      status, biayaPendaftaran: Math.max(0, biaya), statusBayar: ['Belum Bayar', 'Sebagian', 'Lunas'].find(x => x.toLowerCase() === String(r.statusBayar || '').toLowerCase()) || 'Belum Bayar',
+      catatan: String(r.catatan || '').trim()
+    };
+    BIO_FIELDS.forEach(f => { const v = String(r[f[0]] === undefined || r[f[0]] === null ? '' : r[f[0]]).trim(); data[f[0]] = (f[0] === 'statusKesantrian' && !v) ? 'Mukim' : (f[2] === 'd' ? ppdbDateNorm(v) : v); });
+    const key = finalNomor.toLowerCase();
+    const existing = nbList('ppdbPendaftar').find(x => String(x.nomor || '').toLowerCase() === key);
+    let rowStatus = 'Baru', willSkip = false;
+    if (errors.length) rowStatus = 'Error';
+    else if (seen.has(key)) { rowStatus = 'Dilewati'; willSkip = true; warnings.push('Nomor pendaftaran ganda di dalam file.'); }
+    else if (existing) {
+      if (mode === 'update') rowStatus = 'Diperbarui';
+      else { rowStatus = 'Dilewati'; willSkip = true; }
+    }
+    if (!errors.length) seen.add(key);
+    out.push({ rowNo, status: rowStatus, willSkip, errors, warnings, data, existingId: existing ? existing.id : '' });
+  });
+  return {
+    total: out.length,
+    siap: out.filter(x => !x.willSkip && x.status !== 'Error').length,
+    lewati: out.filter(x => x.willSkip).length,
+    error: out.filter(x => x.status === 'Error').length,
+    peringatan: out.filter(x => x.warnings.length).length,
+    rows: out
+  };
+}
+function applyPpdbParsed(name, parsed) {
+  const res = rowsFromPpdbCSV(parsed);
+  const st = importState.ppdb;
+  if (res.missingRequired) {
+    importState.ppdb = { fileName: name, rows: [], header: res.header, mode: st.mode, preview: null, result: null };
+    renderApp();
+    toast('Kolom wajib "Nama Lengkap" tidak ditemukan pada baris header file.', 'error');
+    return;
+  }
+  if (!res.rows.length) {
+    importState.ppdb = { fileName: name, rows: [], header: res.header, mode: st.mode, preview: null, result: null };
+    renderApp();
+    toast('File tidak memiliki baris data.', 'warn');
+    return;
+  }
+  importState.ppdb.fileName = name;
+  importState.ppdb.rows = res.rows;
+  importState.ppdb.header = res.header;
+  importState.ppdb.preview = buildPpdbPreview(res.rows, st.mode);
+  importState.ppdb.result = null;
+  renderApp();
+  toast(`${res.rows.length} baris calon santri PPDB terbaca dari ${name}. Periksa pratinjau sebelum mengimpor.`, 'info');
+}
+function handleImportPpdbFile(input) {
+  if (!ppdbGuardOps()) { if (input) input.value = ''; return; }
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const name = file.name || '';
+  input.value = '';
+  if (/\.xlsx$/i.test(name)) {
+    readFileAsArrayBuffer(file, (err, buf) => {
+      if (err) { toast(err.message, 'error'); return; }
+      parseXlsxBytes(buf).then(rows => applyPpdbParsed(name, rows)).catch(() => {
+        toast('File Excel .xlsx tidak dapat dibaca (kemungkinan terkompresi/terproteksi). Simpan sebagai CSV UTF-8 untuk impor, atau gunakan template .xlsx dari aplikasi ini.', 'error');
+      });
+    });
+    return;
+  }
+  if (/\.xls$/i.test(name)) {
+    toast('Format Excel lama (.xls) tidak didukung. Simpan sebagai .xlsx atau CSV UTF-8 terlebih dahulu.', 'warn');
+    return;
+  }
+  if (!/\.(csv|txt)$/i.test(name)) {
+    toast('Format file tidak didukung. Gunakan file .xlsx, .csv, atau .txt.', 'error');
+    return;
+  }
+  readFileAsText(file, (err, text) => {
+    if (err) { toast(err.message, 'error'); return; }
+    applyPpdbParsed(name, parseCSV(text));
+  });
+}
+function onImportPpdbModeChange(value) {
+  const st = importState.ppdb;
+  st.mode = value === 'update' ? 'update' : 'skip';
+  if (st.rows && st.rows.length) st.preview = buildPpdbPreview(st.rows, st.mode);
+  st.result = null;
+  renderApp();
+}
+function ppdbImportPreviewHTML() {
+  const st = importState.ppdb || { fileName: '', rows: [], preview: null, result: null };
+  if (st.result) {
+    const r = st.result;
+    return `<div class="import-result">
+      <div class="import-result-head">${icon('check', 18)}<div><b>Import calon santri PPDB selesai</b><span>${r.added} ditambahkan · ${r.updated} diperbarui · ${r.skipped} dilewati · ${r.errors} error</span></div></div>
+      <div class="form-actions" style="margin-top:11px">
+        <button type="button" class="btn soft sm" onclick="navigate('ppdb_pendaftar')">${icon('users', 14)} Lihat Pendaftar PPDB</button>
+      </div>
+    </div>`;
+  }
+  if (!st.preview) return '';
+  const p = st.preview;
+  const rowsHtml = p.rows.map(row => {
+    const d = row.data;
+    const badgeCls = row.status === 'Error' ? 'red' : row.status === 'Dilewati' ? 'amber' : row.status === 'Diperbarui' ? 'teal' : 'green';
+    const notes = row.errors.concat(row.warnings);
+    return `<tr>
+      <td class="col-no">${row.rowNo}</td>
+      <td><span class="badge ${badgeCls}">${esc(row.status)}</span></td>
+      <td><span class="mono">${esc(d.nomor || '—')}</span></td>
+      <td>${esc(d.nama || '—')}</td>
+      <td>${d.jk === 'P' ? 'P' : 'L'}</td>
+      <td>${esc(d.asalSekolah || '—')}</td>
+      <td>${esc(d.level || '—')}</td>
+      <td>${esc(d.program || '—')}</td>
+      <td>${esc(d.status || '—')}</td>
+      <td class="import-note">${notes.length ? notes.map(n => `<span class="import-note-item ${row.errors.length && row.errors.includes(n) ? 'err' : ''}">${esc(n)}</span>`).join('') : '<span class="text-muted">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="import-preview-head">
+      <div class="import-file-chip">${icon('file', 14)}<span>${esc(st.fileName)}</span></div>
+      <div class="import-preview-stats">
+        <span class="badge green">${p.siap} siap</span>
+        ${p.lewati ? `<span class="badge amber">${p.lewati} dilewati</span>` : ''}
+        ${p.error ? `<span class="badge red">${p.error} error</span>` : ''}
+        ${p.peringatan ? `<span class="badge teal">${p.peringatan} peringatan</span>` : ''}
+        <span class="result-count">${p.total} baris</span>
+      </div>
+    </div>
+    <div class="table-wrap table-scroll" style="max-height:340px;margin-top:10px"><table class="table compact import-table">
+      <thead><tr><th class="col-no">#</th><th>Status</th><th>Nomor</th><th>Nama</th><th>JK</th><th>Asal Sekolah</th><th>Level</th><th>Program</th><th>Status</th><th>Catatan Validasi</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table></div>
+    <div class="form-actions" style="margin-top:12px">
+      <button type="button" class="btn primary" onclick="confirmImportPpdb()" ${(p.siap + p.lewati) ? '' : 'disabled'}>${icon('check', 15)} Import Sekarang (${p.siap} baris)</button>
+      <button type="button" class="btn outline" onclick="batalImport('ppdb')">${icon('x', 15)} Batalkan</button>
+    </div>`;
+}
+function confirmImportPpdb() {
+  if (!ppdbGuardOps()) return;
+  const st = importState.ppdb;
+  if (!st.rows || !st.rows.length) { toast('Belum ada file yang siap diimpor.', 'warn'); return; }
+  const preview = buildPpdbPreview(st.rows, st.mode);
+  if (!preview.siap) { toast('Tidak ada baris valid untuk diimpor. Periksa kembali file Anda.', 'warn'); return; }
+  const branch = getActiveBranch();
+  confirmModal({
+    title: 'Impor Calon Santri PPDB?',
+    message: `Akan mengimpor <b>${preview.siap} baris calon santri PPDB</b> ke cabang <b>${esc(branch ? branch.nama : '—')}</b>.${preview.lewati ? ` ${preview.lewati} baris duplikat dilewati.` : ''}${preview.error ? ` ${preview.error} baris error diabaikan.` : ''} Data akan langsung tersinkron ke Supabase.`,
+    confirmLabel: `Ya, Impor ${preview.siap} Baris`,
+    danger: false,
+    onConfirm() { runConfirmPpdb(preview); }
+  });
+}
+function runConfirmPpdb(preview) {
+  const result = { added: 0, updated: 0, skipped: 0, errors: 0 };
+  const list = nbList('ppdbPendaftar');
+  preview.rows.forEach(row => {
+    if (row.status === 'Error') { result.errors++; return; }
+    if (row.willSkip) { result.skipped++; return; }
+    const d = row.data;
+    const existing = list.find(x => String(x.nomor || '').toLowerCase() === String(d.nomor).toLowerCase());
+    if (existing) {
+      if (importState.ppdb.mode === 'update') { Object.assign(existing, d); result.updated++; }
+      else result.skipped++;
+    } else {
+      list.push({ id: uid('ppdb'), ...d });
+      result.added++;
+    }
+  });
+  importState.ppdb.result = result;
+  nbAudit('ppdb.impor', `Impor PPDB: ${result.added} ditambah, ${result.updated} diperbarui, ${result.skipped} dilewati, ${result.errors} error.`);
+  saveState(); renderApp();
+  toast(`Import PPDB selesai: ${result.added} ditambahkan, ${result.updated} diperbarui, ${result.skipped} dilewati.`);
+}
 function handleImportHarianFile(input) {
   if (!harianGuardOps()) { if (input) input.value = ''; return; }
   const file = input && input.files && input.files[0];
@@ -11422,6 +11711,39 @@ PAGES.impor = {
           </div>
         </section>
       </div>
+
+      <section class="card import-card section-gap" style="margin-top:16px">
+        <div class="card-head">
+          <div><h3 class="card-title">${icon('users', 17)} Import / Ekspor Data Calon Santri PPDB</h3><p class="card-sub">Impor massal calon santri PPDB dari Excel (.xlsx) atau CSV dengan kolom lengkap standar Data Santri (identitas, biodata, ayah/ibu/wali, KK &amp; alamat). Bisa juga diisi manual di menu PPDB &rarr; Pendaftar.</p></div>
+          <span class="badge outline">${nbList('ppdbPendaftar').length} pendaftar</span>
+        </div>
+        <div class="card-body">
+          <div class="field-hint" style="margin-bottom:8px"><b>Kolom template PPDB:</b> ${esc(PPDB_IMPORT_HEADERS.join(', '))}.</div>
+          <div class="import-toolbar">
+            <button type="button" class="btn soft" onclick="unduhTemplatePpdbXLSX()">${icon('download', 15)} Unduh Template PPDB (.xlsx)</button>
+            <button type="button" class="btn ghost sm" onclick="unduhTemplatePpdbCSV()" title="CSV ramah Excel: pemisah titik koma, BOM UTF-8">${icon('download', 13)} CSV</button>
+            <button type="button" class="btn outline" onclick="unduhDataPpdbXLSX()">${icon('download', 15)} Ekspor Data PPDB (Excel)</button>
+            <button type="button" class="btn ghost sm" onclick="unduhDataPpdbCSV()" title="CSV ramah Excel: pemisah titik koma, BOM UTF-8">${icon('download', 13)} CSV</button>
+            <button type="button" class="btn outline" onclick="navigate('ppdb_pendaftar')">${icon('users', 15)} Buka Menu PPDB</button>
+          </div>
+          <div class="import-upload-row" style="margin-top:10px">
+            <label class="file-drop" for="importPpdbFile">
+              ${icon('inbox', 18)}
+              <span><b>Pilih file Excel / CSV calon santri PPDB</b><small>Format Excel (.xlsx) — bisa langsung dibuka di Excel · atau .csv / .txt</small></span>
+              <input id="importPpdbFile" type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" onchange="handleImportPpdbFile(this)">
+            </label>
+            <div class="import-mode">
+              <label class="label" for="importPpdbMode">Jika Nomor Pendaftaran sudah ada</label>
+              <select class="select" id="importPpdbMode" onchange="onImportPpdbModeChange(this.value)">
+                <option value="skip"${(importState.ppdb && importState.ppdb.mode === 'update') ? '' : ' selected'}>Lewati baris (skip)</option>
+                <option value="update"${(importState.ppdb && importState.ppdb.mode === 'update') ? ' selected' : ''}>Perbarui data lama (update)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-hint" style="margin-top:8px">Kunci pencocokan memakai <b>Nomor Pendaftaran</b>; jika kosong akan dibuat otomatis. Kolom wajib: <b>Nama Lengkap</b>. Data yang diimpor langsung muncul di menu PPDB &rarr; Pendaftar dan bisa dijadikan santri aktif lewat Daftar Ulang.</div>
+          <div id="importPpdbPreview" class="import-preview">${ppdbImportPreviewHTML()}</div>
+        </div>
+      </section>
 
       <section class="card import-card section-gap" style="margin-top:16px">
         <div class="card-head">
@@ -13130,20 +13452,13 @@ function renderLogin() {
         <form id="loginPusatForm" class="login-form ${mode === 'pusat' ? '' : 'hidden'}" novalidate autocomplete="off" onsubmit="return submitPusatLogin(event)">
           <div>
             <label class="label" for="loginPusatUser">Username Pusat <span class="req">*</span></label>
-            <input class="input" id="loginPusatUser" type="text" required maxlength="30" value="${esc(adminUser)}" placeholder="admin" autocomplete="username">
+            <input class="input" id="loginPusatUser" type="text" required maxlength="30" value="" placeholder="Username" autocomplete="username">
           </div>
           <div>
             <label class="label" for="loginPusatPin">PIN / Password Pusat <span class="req">*</span></label>
             <input class="input" id="loginPusatPin" type="password" required minlength="4" maxlength="30" placeholder="Masukkan PIN atau password" autocomplete="current-password">
           </div>
           <button type="submit" class="btn primary lg block">${icon('shield', 16)} Masuk sebagai Pusat</button>
-          <div class="login-hint">
-            ${icon('key', 15)}
-            <div>
-              <b>Akun demo:</b> username <code>${esc(adminUser)}</code> · PIN <code>${esc(adminPin)}</code>
-              <button type="button" class="link-btn login-fill" onclick="isiDemoPusat()">Isi kredensial demo</button>
-            </div>
-          </div>
           <p class="login-note">Pusat dapat mengelola seluruh cabang dan berpindah cabang aktif. Kredensial Pusat dikelola di server Supabase (tabel <code>pusat_users</code>).</p>
         </form>
 

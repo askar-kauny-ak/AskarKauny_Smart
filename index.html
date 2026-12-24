@@ -1307,6 +1307,24 @@ const KATEGORI_DEFAULT_KEUANGAN = [
 ];
 const KEU_METODE = ['tunai', 'transfer', 'lainnya'];
 
+/* ---------- Biodata Santri Lengkap (template Excel 40 kolom) ---------- */
+const BIO_FIELDS = [
+  ['nik', 'nik', 't'], ['nisn', 'nisn', 't'], ['statusKesantrian', 'status_kesantrian', 't'],
+  ['mak', 'mak', 't'], ['rincian', 'rincian', 't'], ['anakKe', 'anak_ke', 't'], ['jumlahSaudara', 'jumlah_saudara', 't'],
+  ['tahunMasuk', 'tahun_masuk', 't'], ['ijazahTerakhir', 'ijazah_terakhir', 't'], ['golonganDarah', 'golongan_darah', 't'],
+  ['namaAyah', 'nama_ayah', 't'], ['teleponAyah', 'telepon_ayah', 't'], ['tanggalLahirAyah', 'tanggal_lahir_ayah', 'd'],
+  ['pekerjaanAyah', 'pekerjaan_ayah', 't'], ['penghasilanAyah', 'penghasilan_ayah', 't'], ['pendidikanAyah', 'pendidikan_ayah', 't'],
+  ['nikIbu', 'nik_ibu', 't'], ['namaIbu', 'nama_ibu', 't'], ['teleponIbu', 'telepon_ibu', 't'], ['tanggalLahirIbu', 'tanggal_lahir_ibu', 'd'],
+  ['pekerjaanIbu', 'pekerjaan_ibu', 't'], ['penghasilanIbu', 'penghasilan_ibu', 't'], ['pendidikanIbu', 'pendidikan_ibu', 't'],
+  ['noKk', 'no_kk', 't'], ['alamatKtp', 'alamat_ktp', 't'],
+  ['namaWaliKandung', 'nama_wali_kandung', 't'], ['teleponWali', 'telepon_wali', 't'], ['alamatWali', 'alamat_wali', 't'],
+  ['pekerjaanWali', 'pekerjaan_wali', 't'], ['penghasilanWali', 'penghasilan_wali', 't'], ['pendidikanWali', 'pendidikan_wali', 't']
+];
+const BIO_HEADERS = ['NIK Santri', 'NISN', 'Status Kesantrian', 'MAK', 'Rincian', 'Anak Ke', 'Jumlah Saudara', 'Tahun Masuk Askar Kauny', 'Ijazah Terakhir', 'Golongan Darah',
+  'Nama Ayah', 'Telepon Ayah', 'Tanggal Lahir Ayah', 'Pekerjaan Ayah', 'Penghasilan Ayah', 'Pendidikan Terakhir Ayah',
+  'Nomor KTP Ibu', 'Nama Ibu', 'Telepon Ibu', 'Tanggal Lahir Ibu', 'Pekerjaan Ibu', 'Penghasilan Ibu', 'Pendidikan Terakhir Ibu',
+  'Nomor Kartu Keluarga', 'Alamat Sesuai KTP', 'Nama Wali', 'Telepon Wali', 'Alamat Wali', 'Pekerjaan Wali', 'Penghasilan Wali', 'Pendidikan Terakhir Wali'];
+
 /* ---------- Jenjang Level Santri (6 Level + Takhassus) ---------- */
 const LEVEL_LIST = ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 6','Takhassus'];
 function normalizeLevel(v) {
@@ -1794,6 +1812,16 @@ function normalizeState(s) {
     if (x.keteranganCatatan === undefined || x.keteranganCatatan === null) x.keteranganCatatan = '';
     x.statusKeluarga = ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(x.statusKeluarga) ? x.statusKeluarga : 'Lengkap';
     x.statusEkonomi = ['Dhuafa','Mampu'].includes(x.statusEkonomi) ? x.statusEkonomi : 'Mampu';
+    BIO_FIELDS.forEach(f => {
+      const key = f[0];
+      if (f[2] === 'd') {
+        if (x[key] === undefined || x[key] === null) x[key] = '';
+      } else if (x[key] === undefined || x[key] === null) {
+        x[key] = key === 'statusKesantrian' ? 'Mukim' : '';
+      } else {
+        x[key] = String(x[key]);
+      }
+    });
     x.aktif = (x.keterangan === 'Aktif');
   });
   /* Normalisasi hak akses per role (override atas default ROLE_PERMS). */
@@ -2216,8 +2244,8 @@ function seedState() {
   ];
 
   const santri = [
-    { id: 's1', nis: '24001', nama: 'Khalila Rizda', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2013-04-12', kelas: '7A', halaqahId: 'h1', waliId: 'w1', alamat: 'Kp. Cikundul, Karangtengah, Garut', targetJuz: 1 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' },
-    { id: 's2', nis: '24002', nama: 'Ahmad Fauzan Ramadhan', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2013-08-21', kelas: '7A', halaqahId: 'h1', waliId: 'w2', alamat: 'Perum Griya Asri Blok C2, Garut', targetJuz: 3 , statusKeluarga: 'Yatim', statusEkonomi: 'Dhuafa' },
+    { id: 's1', nis: '24001', nama: 'Khalila Rizda', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2013-04-12', kelas: '7A', halaqahId: 'h1', waliId: 'w1', alamat: 'Kp. Cikundul, Karangtengah, Garut', targetJuz: 1 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu', nik: '3205010101130001', nisn: '0091234501', statusKesantrian: 'Mukim', mak: 'MAK 1', rincian: 'Kelas 7A', anakKe: '1', jumlahSaudara: '3', tahunMasuk: '2024', ijazahTerakhir: 'SD/MI', golonganDarah: 'O', namaAyah: 'Dedi Ramadhan', teleponAyah: '0812-2222-2402', tanggalLahirAyah: '1982-03-11', pekerjaanAyah: 'Karyawan Swasta', penghasilanAyah: 'Rp 3.000.000', pendidikanAyah: 'SMA', nikIbu: '3205010101130002', namaIbu: 'Mia Karmila', teleponIbu: '0812-1111-2401', tanggalLahirIbu: '1985-07-02', pekerjaanIbu: 'Ibu Rumah Tangga', penghasilanIbu: 'Rp 0', pendidikanIbu: 'SMA', noKk: '3205010101130000', alamatKtp: 'Kp. Cikundul, Karangtengah, Garut', namaWaliKandung: 'Dedi Ramadhan', teleponWali: '0812-2222-2402', alamatWali: 'Kp. Cikundul, Karangtengah, Garut', pekerjaanWali: 'Karyawan Swasta', penghasilanWali: 'Rp 3.000.000', pendidikanWali: 'SMA' },
+    { id: 's2', nis: '24002', nama: 'Ahmad Fauzan Ramadhan', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2013-08-21', kelas: '7A', halaqahId: 'h1', waliId: 'w2', alamat: 'Perum Griya Asri Blok C2, Garut', targetJuz: 3 , statusKeluarga: 'Yatim', statusEkonomi: 'Dhuafa', nik: '3205010101130003', nisn: '0091234502', statusKesantrian: 'Non Mukim', mak: 'MAK 1', rincian: 'Kelas 7A', anakKe: '2', jumlahSaudara: '2', tahunMasuk: '2023', ijazahTerakhir: 'SD/MI', golonganDarah: 'A', namaAyah: 'Alm. Ahmad Fadhil', teleponAyah: '', tanggalLahirAyah: '', pekerjaanAyah: '', penghasilanAyah: '', pendidikanAyah: 'SMA', nikIbu: '3205010101130004', namaIbu: 'Ratna Sari', teleponIbu: '0813-4444-2404', tanggalLahirIbu: '1986-11-19', pekerjaanIbu: 'Guru', penghasilanIbu: 'Rp 2.000.000', pendidikanIbu: 'S1', noKk: '3205010101130005', alamatKtp: 'Perum Griya Asri Blok C2, Garut', namaWaliKandung: 'Ratna Sari', teleponWali: '0813-4444-2404', alamatWali: 'Perum Griya Asri Blok C2, Garut', pekerjaanWali: 'Guru', penghasilanWali: 'Rp 2.000.000', pendidikanWali: 'S1' },
     { id: 's3', nis: '24003', nama: 'Siti Aisyah Nur Fadhilah', jenisKelamin: 'P', tempatLahir: 'Bandung', tanggalLahir: '2013-02-05', kelas: '7A', halaqahId: 'h1', waliId: 'w3', alamat: 'Jl. Pasar Baru No. 12, Garut', targetJuz: 2 , statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu' },
     { id: 's4', nis: '24004', nama: 'Muhammad Raka Pratama', jenisKelamin: 'L', tempatLahir: 'Garut', tanggalLahir: '2012-11-17', kelas: '8A', halaqahId: 'h2', waliId: 'w4', alamat: 'Kp. Babakan RT 02/RW 05, Garut', targetJuz: 2 , statusKeluarga: 'Lengkap', statusEkonomi: 'Dhuafa' },
     { id: 's5', nis: '24005', nama: 'Nabila Putri Zahra', jenisKelamin: 'P', tempatLahir: 'Garut', tanggalLahir: '2012-06-30', kelas: '8A', halaqahId: 'h2', waliId: 'w5', alamat: 'Jl. Merdeka No. 45, Garut', targetJuz: 3 , statusKeluarga: 'Piatu', statusEkonomi: 'Mampu' },
@@ -4435,6 +4463,7 @@ function santriTableHTML() {
         <td>${w ? `<div>${esc(w.nama)}</div><span class="sub">${esc(w.hubungan)} · ${esc(w.telepon || '—')}</span>` : '<span class="text-muted">—</span>'}</td>
         <td><span class="badge outline">${Number(s.targetJuz)} Juz</span></td>
         <td><div class="row-actions">
+          <button type="button" class="btn icon soft" title="Lihat Biodata Lengkap" aria-label="Lihat biodata ${esc(s.nama)}" onclick="lihatBiodataSantri('${s.id}')">${icon('eye', 15)}</button>
           <button type="button" class="btn icon soft" title="Cetak Kartu Tanda Santri" aria-label="Cetak kartu ${esc(s.nama)}" onclick="cetakKartuSantri('${s.id}')">${icon('file', 15)}</button>
           ${rolePerm('manage_santri') ? `<button type="button" class="btn icon soft" title="Edit santri" aria-label="Edit ${esc(s.nama)}" onclick="openSantriModal('${s.id}')">${icon('edit', 15)}</button>
           <button type="button" class="btn icon danger" title="Hapus santri" aria-label="Hapus ${esc(s.nama)}" onclick="deleteSantri('${s.id}')">${icon('trash', 15)}</button>` : ''}
@@ -4548,7 +4577,8 @@ function kumpulanSantriExport(opts) {
       keterangan: ket, keteranganTanggal: s.keteranganTanggal ? formatDate(s.keteranganTanggal) : '',
       keteranganCatatan: s.keteranganCatatan || '',
       statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.statusKeluarga) ? s.statusKeluarga : 'Lengkap',
-      statusEkonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu'
+      statusEkonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu',
+      ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[0]] = s[f[0]] === undefined || s[f[0]] === null ? '' : String(s[f[0]]); }); return o; })()
     });
   };
   if (cakupan === 'view') {
@@ -4581,10 +4611,10 @@ function kumpulanSantriExport(opts) {
   return { rows: out, label };
 }
 function santriExportHeaders() {
-  return ['No', 'Cabang', 'NIS', 'Nama Santri', 'JK', 'Tempat, Tanggal Lahir', 'Kelas', 'Level', 'Halaqah', 'Pembimbing', 'Wali Santri', 'Hubungan', 'No HP Wali', 'Alamat', 'Target Juz', 'Status Keluarga', 'Status Ekonomi', 'Keterangan', 'Tanggal Keterangan', 'Catatan Keterangan'];
+  return ['No', 'Cabang', 'NIS', 'Nama Santri', 'JK', 'Tempat, Tanggal Lahir', 'Kelas', 'Level', 'Halaqah', 'Pembimbing', 'Wali Santri', 'Hubungan', 'No HP Wali', 'Alamat', 'Target Juz', 'Status Keluarga', 'Status Ekonomi', 'Keterangan', 'Tanggal Keterangan', 'Catatan Keterangan'].concat(BIO_HEADERS);
 }
 function santriExportMatrix(rows) {
-  return rows.map((r, i) => [i + 1, r.branchNama, r.nis, r.nama, r.jk, r.ttl, r.kelas, r.level, r.halaqah, r.pembimbing, r.wali, r.waliHubungan, r.waliHp, r.alamat, r.targetJuz, r.statusKeluarga || 'Lengkap', r.statusEkonomi || 'Mampu', r.keterangan, r.keteranganTanggal, r.keteranganCatatan]);
+  return rows.map((r, i) => [i + 1, r.branchNama, r.nis, r.nama, r.jk, r.ttl, r.kelas, r.level, r.halaqah, r.pembimbing, r.wali, r.waliHubungan, r.waliHp, r.alamat, r.targetJuz, r.statusKeluarga || 'Lengkap', r.statusEkonomi || 'Mampu', r.keterangan, r.keteranganTanggal, r.keteranganCatatan].concat(BIO_FIELDS.map(f => r[f[0]] === undefined || r[f[0]] === null ? '' : r[f[0]])));
 }
 function santriExportSlug(txt) {
   return String(txt || 'data').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'data';
@@ -4594,7 +4624,7 @@ function unduhSantriExcel(opts) {
   const { rows, label } = kumpulanSantriExport(o);
   if (!rows.length) { toast('Tidak ada data santri pada pilihan tersebut.', 'warn'); return; }
   const headers = santriExportHeaders();
-  const widths = [5, 24, 10, 26, 5, 24, 8, 10, 22, 22, 22, 10, 15, 34, 8, 14, 14, 12, 14, 26];
+  const widths = [5, 24, 10, 26, 5, 24, 8, 10, 22, 22, 22, 10, 15, 34, 8, 14, 14, 12, 14, 26].concat(BIO_HEADERS.map(h => 18));
   downloadXLSX(`data-santri-${santriExportSlug(label)}-${todayISO()}.xlsx`, 'Data Santri', headers, santriExportMatrix(rows), widths, []);
   toast(`Data ${rows.length} santri (${label}) berhasil diunduh ke Excel (.xlsx).`);
 }
@@ -4824,6 +4854,62 @@ function openSantriModal(id) {
       <div class="full"><label class="label" for="sanKeteranganCatatan">Catatan Keterangan</label><input class="input" id="sanKeteranganCatatan" name="keteranganCatatan" type="text" maxlength="160" value="${esc(s.keteranganCatatan || '')}" placeholder="Opsional, mis. alasan pindah/keluar atau tahun lulus"></div>
       <div><label class="label" for="sanStatusKeluarga">Status Keluarga <span class="req">*</span></label><select class="select" id="sanStatusKeluarga" name="statusKeluarga" required>${['Yatim','Piatu','Yatim Piatu','Lengkap'].map(k => `<option value="${k}"${(s.statusKeluarga || 'Lengkap') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div><label class="label" for="sanStatusEkonomi">Status Ekonomi <span class="req">*</span></label><select class="select" id="sanStatusEkonomi" name="statusEkonomi" required>${['Dhuafa','Mampu'].map(k => `<option value="${k}"${(s.statusEkonomi || 'Mampu') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('users', 14)} Biodata Santri (opsional)</div>
+        <div class="form-grid">
+          <div><label class="label" for="sanNik">NIK Santri</label><input class="input" id="sanNik" name="nik" type="text" maxlength="20" value="${esc(s.nik || '')}" placeholder="16 digit NIK"></div>
+          <div><label class="label" for="sanNisn">NISN</label><input class="input" id="sanNisn" name="nisn" type="text" maxlength="20" value="${esc(s.nisn || '')}"></div>
+          <div><label class="label" for="sanStatusKesantrian">Status Kesantrian</label><select class="select" id="sanStatusKesantrian" name="statusKesantrian">${['Mukim','Non Mukim'].map(k => `<option value="${k}"${(s.statusKesantrian || 'Mukim') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+          <div><label class="label" for="sanMak">MAK</label><input class="input" id="sanMak" name="mak" type="text" maxlength="40" value="${esc(s.mak || '')}" placeholder="Mis. MAK 1 / Aliyah"></div>
+          <div><label class="label" for="sanRincian">Rincian</label><input class="input" id="sanRincian" name="rincian" type="text" maxlength="60" value="${esc(s.rincian || '')}" placeholder="Rincian kelas/rombel"></div>
+          <div><label class="label" for="sanAnakKe">Anak Ke</label><input class="input" id="sanAnakKe" name="anakKe" type="text" maxlength="5" value="${esc(s.anakKe || '')}"></div>
+          <div><label class="label" for="sanJumlahSaudara">Jumlah Saudara</label><input class="input" id="sanJumlahSaudara" name="jumlahSaudara" type="text" maxlength="5" value="${esc(s.jumlahSaudara || '')}"></div>
+          <div><label class="label" for="sanTahunMasuk">Tahun Masuk Askar Kauny</label><input class="input" id="sanTahunMasuk" name="tahunMasuk" type="text" maxlength="10" value="${esc(s.tahunMasuk || '')}" placeholder="Mis. 2024"></div>
+          <div><label class="label" for="sanIjazah">Ijazah Terakhir</label><input class="input" id="sanIjazah" name="ijazahTerakhir" type="text" maxlength="60" value="${esc(s.ijazahTerakhir || '')}" placeholder="Mis. SD/MI"></div>
+          <div><label class="label" for="sanGolDarah">Golongan Darah</label><select class="select" id="sanGolDarah" name="golonganDarah">${['','A','B','AB','O','-'].map(k => `<option value="${k}"${(s.golonganDarah || '') === k ? ' selected' : ''}>${k || '—'}</option>`).join('')}</select></div>
+        </div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('teacher', 14)} Biodata Ayah (opsional)</div>
+        <div class="form-grid">
+          <div class="full"><label class="label" for="sanNamaAyah">Nama Ayah</label><input class="input" id="sanNamaAyah" name="namaAyah" type="text" maxlength="80" value="${esc(s.namaAyah || '')}"></div>
+          <div><label class="label" for="sanTeleponAyah">Telepon Ayah</label><input class="input" id="sanTeleponAyah" name="teleponAyah" type="tel" maxlength="25" value="${esc(s.teleponAyah || '')}"></div>
+          <div><label class="label" for="sanTglLahirAyah">Tanggal Lahir Ayah</label><input class="input" id="sanTglLahirAyah" name="tanggalLahirAyah" type="date" value="${esc(s.tanggalLahirAyah || '')}"></div>
+          <div><label class="label" for="sanPekerjaanAyah">Pekerjaan Ayah</label><input class="input" id="sanPekerjaanAyah" name="pekerjaanAyah" type="text" maxlength="60" value="${esc(s.pekerjaanAyah || '')}"></div>
+          <div><label class="label" for="sanPenghasilanAyah">Penghasilan Ayah</label><input class="input" id="sanPenghasilanAyah" name="penghasilanAyah" type="text" maxlength="40" value="${esc(s.penghasilanAyah || '')}" placeholder="Mis. Rp 2.000.000"></div>
+          <div><label class="label" for="sanPendidikanAyah">Pendidikan Terakhir Ayah</label><input class="input" id="sanPendidikanAyah" name="pendidikanAyah" type="text" maxlength="40" value="${esc(s.pendidikanAyah || '')}"></div>
+        </div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('heart', 14)} Biodata Ibu (opsional)</div>
+        <div class="form-grid">
+          <div><label class="label" for="sanNikIbu">Nomor KTP Ibu</label><input class="input" id="sanNikIbu" name="nikIbu" type="text" maxlength="20" value="${esc(s.nikIbu || '')}"></div>
+          <div class="full"><label class="label" for="sanNamaIbu">Nama Ibu</label><input class="input" id="sanNamaIbu" name="namaIbu" type="text" maxlength="80" value="${esc(s.namaIbu || '')}"></div>
+          <div><label class="label" for="sanTeleponIbu">Telepon Ibu</label><input class="input" id="sanTeleponIbu" name="teleponIbu" type="tel" maxlength="25" value="${esc(s.teleponIbu || '')}"></div>
+          <div><label class="label" for="sanTglLahirIbu">Tanggal Lahir Ibu</label><input class="input" id="sanTglLahirIbu" name="tanggalLahirIbu" type="date" value="${esc(s.tanggalLahirIbu || '')}"></div>
+          <div><label class="label" for="sanPekerjaanIbu">Pekerjaan Ibu</label><input class="input" id="sanPekerjaanIbu" name="pekerjaanIbu" type="text" maxlength="60" value="${esc(s.pekerjaanIbu || '')}"></div>
+          <div><label class="label" for="sanPenghasilanIbu">Penghasilan Ibu</label><input class="input" id="sanPenghasilanIbu" name="penghasilanIbu" type="text" maxlength="40" value="${esc(s.penghasilanIbu || '')}"></div>
+          <div><label class="label" for="sanPendidikanIbu">Pendidikan Terakhir Ibu</label><input class="input" id="sanPendidikanIbu" name="pendidikanIbu" type="text" maxlength="40" value="${esc(s.pendidikanIbu || '')}"></div>
+        </div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('building', 14)} Kartu Keluarga &amp; Alamat</div>
+        <div class="form-grid">
+          <div><label class="label" for="sanNoKk">Nomor Kartu Keluarga</label><input class="input" id="sanNoKk" name="noKk" type="text" maxlength="20" value="${esc(s.noKk || '')}"></div>
+          <div class="full"><label class="label" for="sanAlamatKtp">Alamat Sesuai KTP</label><input class="input" id="sanAlamatKtp" name="alamatKtp" type="text" maxlength="200" value="${esc(s.alamatKtp || '')}"></div>
+        </div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('userCheck', 14)} Biodata Wali (opsional)</div>
+        <div class="form-grid">
+          <div><label class="label" for="sanNamaWaliKandung">Nama Wali</label><input class="input" id="sanNamaWaliKandung" name="namaWaliKandung" type="text" maxlength="80" value="${esc(s.namaWaliKandung || '')}"></div>
+          <div><label class="label" for="sanTeleponWali">Telepon Wali</label><input class="input" id="sanTeleponWali" name="teleponWali" type="tel" maxlength="25" value="${esc(s.teleponWali || '')}"></div>
+          <div class="full"><label class="label" for="sanAlamatWali">Alamat Wali</label><input class="input" id="sanAlamatWali" name="alamatWali" type="text" maxlength="200" value="${esc(s.alamatWali || '')}"></div>
+          <div><label class="label" for="sanPekerjaanWali">Pekerjaan Wali</label><input class="input" id="sanPekerjaanWali" name="pekerjaanWali" type="text" maxlength="60" value="${esc(s.pekerjaanWali || '')}"></div>
+          <div><label class="label" for="sanPenghasilanWali">Penghasilan Wali</label><input class="input" id="sanPenghasilanWali" name="penghasilanWali" type="text" maxlength="40" value="${esc(s.penghasilanWali || '')}"></div>
+          <div><label class="label" for="sanPendidikanWali">Pendidikan Terakhir Wali</label><input class="input" id="sanPendidikanWali" name="pendidikanWali" type="text" maxlength="40" value="${esc(s.pendidikanWali || '')}"></div>
+        </div>
+      </div>
       <div class="full"><label class="label" for="sanWali">Wali Santri <span class="req">*</span></label><select class="select" id="sanWali" name="waliId" required onchange="toggleNewWali(this.value)">${waliOpts}</select></div>
       <div class="full" id="newWaliFields" ${isNewWali ? '' : 'hidden'} style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f5faf7">
         <div class="form-section-title" style="margin-bottom:9px">Data Wali Baru</div>
@@ -4866,6 +4952,11 @@ function openSantriModal(id) {
         statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(String(fd.get('statusKeluarga') || '')) ? String(fd.get('statusKeluarga')) : 'Lengkap',
         statusEkonomi: ['Dhuafa','Mampu'].includes(String(fd.get('statusEkonomi') || '')) ? String(fd.get('statusEkonomi')) : 'Mampu'
       };
+      BIO_FIELDS.forEach(f => {
+        const raw = String(fd.get(f[0]) || '').trim();
+        data[f[0]] = f[2] === 'd' ? (raw || '') : raw;
+      });
+      if (!data.statusKesantrian) data.statusKesantrian = 'Mukim';
       const prevKet = existing ? (existing.keterangan || 'Aktif') : null;
       const prevLevel = existing ? normalizeLevel(existing.level) : null;
       if (existing) Object.assign(existing, data); else state.santri.push({ id: uid('san'), ...data });
@@ -4883,6 +4974,30 @@ function openSantriModal(id) {
       renderApp();
       return true;
     }
+  });
+}
+function lihatBiodataSantri(id) {
+  if (!isStaffSession()) { toast('Akses ditolak.', 'error'); return; }
+  const s = getSantri(id) || state.santri.find(x => x.id === id);
+  if (!s) { toast('Data santri tidak ditemukan.', 'warn'); return; }
+  const h = getHalaqah(s.halaqahId);
+  const w = getWali(s.waliId);
+  const p = h ? getPengajar(h.pengajarId) : null;
+  const rowsHtml = (pairs) => pairs.map(p => `<tr><td style="width:42%;color:#657a71">${esc(p[0])}</td><td><b>${esc(p[1] === '' || p[1] === null || p[1] === undefined ? '—' : p[1])}</b></td></tr>`).join('');
+  const groups = [
+    ['Identitas Santri', [['NIS', s.nis], ['NIK Santri', s.nik], ['NISN', s.nisn], ['Nama Lengkap', s.nama], ['Jenis Kelamin', s.jenisKelamin === 'P' ? 'Akhwat (Perempuan)' : 'Ikhwan (Laki-laki)'], ['Status Kesantrian', s.statusKesantrian || 'Mukim'], ['MAK', s.mak], ['Rincian', s.rincian], ['Tempat Lahir', s.tempatLahir], ['Tanggal Lahir', s.tanggalLahir ? formatDate(s.tanggalLahir) : ''], ['Kelas', s.kelas], ['Level', s.level], ['Halaqah', h ? h.nama : ''], ['Pembimbing', p ? p.nama : ''], ['Anak Ke', s.anakKe], ['Jumlah Saudara', s.jumlahSaudara], ['Tahun Masuk Askar Kauny', s.tahunMasuk], ['Ijazah Terakhir', s.ijazahTerakhir], ['Golongan Darah', s.golonganDarah], ['Status Keluarga', s.statusKeluarga], ['Status Ekonomi', s.statusEkonomi], ['Keterangan', s.keterangan || 'Aktif']]],
+    ['Biodata Ayah', [['Nama Ayah', s.namaAyah], ['Telepon Ayah', s.teleponAyah], ['Tanggal Lahir Ayah', s.tanggalLahirAyah ? formatDate(s.tanggalLahirAyah) : ''], ['Pekerjaan Ayah', s.pekerjaanAyah], ['Penghasilan Ayah', s.penghasilanAyah], ['Pendidikan Terakhir Ayah', s.pendidikanAyah]]],
+    ['Biodata Ibu', [['Nomor KTP Ibu', s.nikIbu], ['Nama Ibu', s.namaIbu], ['Telepon Ibu', s.teleponIbu], ['Tanggal Lahir Ibu', s.tanggalLahirIbu ? formatDate(s.tanggalLahirIbu) : ''], ['Pekerjaan Ibu', s.pekerjaanIbu], ['Penghasilan Ibu', s.penghasilanIbu], ['Pendidikan Terakhir Ibu', s.pendidikanIbu]]],
+    ['Kartu Keluarga & Alamat', [['Nomor Kartu Keluarga', s.noKk], ['Alamat Sesuai KTP', s.alamatKtp], ['Alamat', s.alamat], ['Wali Terdaftar', w ? `${w.nama} (${w.hubungan || 'Wali'}) · ${w.telepon || '—'}` : '']]],
+    ['Biodata Wali', [['Nama Wali', s.namaWaliKandung], ['Telepon Wali', s.teleponWali], ['Alamat Wali', s.alamatWali], ['Pekerjaan Wali', s.pekerjaanWali], ['Penghasilan Wali', s.penghasilanWali], ['Pendidikan Terakhir Wali', s.pendidikanWali]]]
+  ];
+  openModal({
+    title: `Biodata Lengkap — ${s.nama}`,
+    subtitle: `NIS ${s.nis || '—'} · ${h ? h.nama : 'Tanpa halaqah'}`,
+    size: 'lg',
+    hideSubmit: true,
+    cancelLabel: 'Tutup',
+    body: `<div class="table-wrap table-scroll" style="max-height:520px">${groups.map(g => `<div class="form-section-title" style="margin:10px 0 6px">${esc(g[0])}</div><table class="table compact"><tbody>${rowsHtml(g[1])}</tbody></table>`).join('')}</div>`
   });
 }
 function deleteSantri(id) {
@@ -7589,10 +7704,10 @@ PAGES.penilaian = {
 const IMPORT_TEMPLATES = {
   santri: {
     file: 'template-data-santri.xlsx',
-    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Level', 'Status Keluarga', 'Status Ekonomi'],
+    headers: ['NIS', 'Nama', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Kelas/Halaqah', 'Nama Wali', 'No HP Wali', 'Alamat', 'Target Juz', 'Keterangan', 'Level', 'Status Keluarga', 'Status Ekonomi'].concat(BIO_HEADERS),
     rows: [
-      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif', 'Level 1', 'Lengkap', 'Mampu'],
-      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif', 'Level 2', 'Yatim', 'Dhuafa']
+      ['25001', 'Aisyah Nurhaliza', 'P', 'Garut', '2013-05-14', 'Halaqah Abu Bakar', 'Rina Marlina', '0812-9000-1001', 'Kp. Cikundul, Karangtengah, Garut', '2', 'Aktif', 'Level 1', 'Lengkap', 'Mampu'].concat(['3201010101010001', '0091234567', 'Mukim', 'MAK 1', 'Kelas 7A', '1', '3', '2024', 'SD/MI', 'O', 'Ahmad Fauzi', '0812-1111-2222', '1980-05-12', 'Wiraswasta', 'Rp 2.500.000', 'SMA', '3201010101010002', 'Siti Aminah', '0813-3333-4444', '1983-08-20', 'Ibu Rumah Tangga', 'Rp 0', 'SMA', '3201010101010000', 'Kp. Cikundul RT 01/RW 02, Garut', 'Ahmad Fauzi', '0812-1111-2222', 'Kp. Cikundul RT 01/RW 02, Garut', 'Wiraswasta', 'Rp 2.500.000', 'SMA']),
+      ['25002', 'Muhammad Hafiz Alfarizi', 'L', 'Bandung', '2012-09-03', 'Halaqah Umar bin Khattab', 'Agus Salim', '0813-9000-1002', 'Jl. Merdeka No. 20, Garut', '3', 'Aktif', 'Level 2', 'Yatim', 'Dhuafa'].concat(['3201010101010003', '0091234568', 'Non Mukim', 'MAK 2', 'Kelas 8A', '2', '2', '2023', 'SMP', 'A', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''])
     ]
   },
   pengajar: {
@@ -8061,7 +8176,7 @@ const importState = {
 
 /* ---------- Template & ekspor ---------- */
 const XLSX_WIDTHS = {
-  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12, 12, 14, 14],
+  santri: [10, 26, 12, 16, 14, 26, 20, 16, 32, 10, 12, 12, 14, 14, 18, 12, 14, 10, 10, 10, 16, 14, 20, 14, 20, 14, 14, 16, 24, 12, 16, 16, 16, 16, 18, 18, 18, 18, 18, 16, 18, 18, 18, 18, 18],
   pengajar: [20, 28, 12, 16, 24, 16, 28],
   wali: [22, 16, 28, 12, 28, 12, 36]
 };
@@ -8069,7 +8184,8 @@ function barisDataSantriExcel() {
   return state.santri.map(s => {
     const h = getHalaqah(s.halaqahId);
     const w = getWali(s.waliId);
-    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif', s.level || 'Level 1', s.statusKeluarga || 'Lengkap', s.statusEkonomi || 'Mampu'];
+    const bio = BIO_FIELDS.map(f => s[f[0]] === undefined || s[f[0]] === null ? '' : s[f[0]]);
+    return [s.nis, s.nama, s.jenisKelamin, s.tempatLahir || '', s.tanggalLahir || '', h ? h.nama : s.kelas, w ? w.nama : '', w ? w.telepon : '', s.alamat || (w ? w.alamat : ''), Number(s.targetJuz) || 0, s.keterangan || 'Aktif', s.level || 'Level 1', s.statusKeluarga || 'Lengkap', s.statusEkonomi || 'Mampu'].concat(bio);
   });
 }
 function barisDataPengajarExcel() {
@@ -8232,7 +8348,8 @@ function buildSantriPreview(rows, mode) {
         keterangan: (() => { const v = String(r.keterangan || '').trim().toLowerCase(); if (v === 'lulus') return 'Lulus'; if (v === 'keluar' || v === 'nonaktif') return 'Keluar'; if (v === 'pindah') return 'Pindah'; if (v === 'dikeluarkan') return 'Dikeluarkan'; return 'Aktif'; })(),
         level: r.level ? normalizeLevel(r.level) : '',
         statusKeluarga: (() => { const v = String(r.statusKeluarga || '').trim().toLowerCase().replace(/[^a-z]/g, ''); if (v === 'yatimpiatu' || v === 'yatimpiyatu') return 'Yatim Piatu'; if (v === 'yatim') return 'Yatim'; if (v === 'piatu') return 'Piatu'; return 'Lengkap'; })(),
-        statusEkonomi: (() => { const v = String(r.statusEkonomi || '').trim().toLowerCase(); if (v === 'dhuafa' || v === 'tidak mampu') return 'Dhuafa'; return 'Mampu'; })()
+        statusEkonomi: (() => { const v = String(r.statusEkonomi || '').trim().toLowerCase(); if (v === 'dhuafa' || v === 'tidak mampu') return 'Dhuafa'; return 'Mampu'; })(),
+        ...(() => { const o = {}; BIO_FIELDS.forEach(f => { let v = String(r[f[0]] || '').trim(); if (f[2] === 'd') { v = v ? normalizeTanggal(v) : ''; } o[f[0]] = v; }); return o; })()
       }
     });
   });
@@ -8298,7 +8415,38 @@ function rowsFromSantriCSV(parsed) {
     keterangan: colIndex(map, ['Keterangan', 'Status Santri', 'Status']),
     level: colIndex(map, ['Level', 'Jenjang', 'Level Santri']),
     statusKeluarga: colIndex(map, ['Status Keluarga', 'Keluarga']),
-    statusEkonomi: colIndex(map, ['Status Ekonomi', 'Ekonomi'])
+    statusEkonomi: colIndex(map, ['Status Ekonomi', 'Ekonomi']),
+    nik: colIndex(map, ['NIK Santri', 'NIK', 'No KTP Santri']),
+    nisn: colIndex(map, ['NISN']),
+    statusKesantrian: colIndex(map, ['Status Kesantrian', 'Kesantrian']),
+    mak: colIndex(map, ['MAK']),
+    rincian: colIndex(map, ['Rincian']),
+    anakKe: colIndex(map, ['Anak Ke', 'Anak ke-']),
+    jumlahSaudara: colIndex(map, ['Jumlah Saudara']),
+    tahunMasuk: colIndex(map, ['Tahun Masuk Askar Kauny', 'Tahun Masuk']),
+    ijazahTerakhir: colIndex(map, ['Ijazah Sekolah Formal Yang Dimiliki', 'Ijazah Terakhir', 'Ijazah']),
+    golonganDarah: colIndex(map, ['Golongan Darah', 'Gol Darah']),
+    namaAyah: colIndex(map, ['Nama Ayah']),
+    teleponAyah: colIndex(map, ['Telepon Ayah', 'No HP Ayah', 'Telp Ayah']),
+    tanggalLahirAyah: colIndex(map, ['Tanggal Lahir Ayah', 'Tgl Lahir Ayah']),
+    pekerjaanAyah: colIndex(map, ['Pekerjaan Ayah']),
+    penghasilanAyah: colIndex(map, ['Penghasilan Ayah']),
+    pendidikanAyah: colIndex(map, ['Pendidikan Terakhir Ayah', 'Pendidikan Ayah']),
+    nikIbu: colIndex(map, ['Nomor KTP Ibu', 'NIK Ibu', 'No KTP Ibu']),
+    namaIbu: colIndex(map, ['Nama Ibu']),
+    teleponIbu: colIndex(map, ['Telepon Ibu', 'No HP Ibu', 'Telp Ibu']),
+    tanggalLahirIbu: colIndex(map, ['Tanggal Lahir Ibu', 'Tgl Lahir Ibu']),
+    pekerjaanIbu: colIndex(map, ['Pekerjaan Ibu']),
+    penghasilanIbu: colIndex(map, ['Penghasilan Ibu']),
+    pendidikanIbu: colIndex(map, ['Pendidikan Terakhir Ibu', 'Pendidikan Ibu']),
+    noKk: colIndex(map, ['Nomor Kartu Keluarga', 'No KK', 'Nomor KK', 'Kartu Keluarga']),
+    alamatKtp: colIndex(map, ['Alamat Sesuai KTP', 'Alamat KTP']),
+    namaWaliKandung: colIndex(map, ['Nama Wali', 'Nama Wali Kandung']),
+    teleponWali: colIndex(map, ['Telepon Wali', 'No HP Wali', 'Telp Wali']),
+    alamatWali: colIndex(map, ['Alamat Wali']),
+    pekerjaanWali: colIndex(map, ['Pekerjaan Wali']),
+    penghasilanWali: colIndex(map, ['Penghasilan Wali']),
+    pendidikanWali: colIndex(map, ['Pendidikan Terakhir Wali', 'Pendidikan Wali'])
   };
   if (idx.nis < 0 || idx.nama < 0) return { header, rows: [], missingRequired: true };
   const rows = parsed.slice(1).map(r => ({
@@ -8307,7 +8455,8 @@ function rowsFromSantriCSV(parsed) {
     kelas: cell(r, idx.kelas), halaqah: cell(r, idx.halaqah), waliNama: cell(r, idx.waliNama),
     waliHp: cell(r, idx.waliHp), alamat: cell(r, idx.alamat), targetJuz: cell(r, idx.targetJuz),
     keterangan: cell(r, idx.keterangan), level: cell(r, idx.level),
-    statusKeluarga: cell(r, idx.statusKeluarga), statusEkonomi: cell(r, idx.statusEkonomi)
+    statusKeluarga: cell(r, idx.statusKeluarga), statusEkonomi: cell(r, idx.statusEkonomi),
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[0]] = cell(r, idx[f[0]]); }); return o; })()
   }));
   return { header, rows };
 }
@@ -8522,7 +8671,8 @@ function confirmImportSantri() {
       keterangan: ketImport, aktif: ketImport === 'Aktif',
       level: d.level ? normalizeLevel(d.level) : normalizeLevel(h.level || h.tingkat),
       statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(d.statusKeluarga) ? d.statusKeluarga : 'Lengkap',
-      statusEkonomi: ['Dhuafa','Mampu'].includes(d.statusEkonomi) ? d.statusEkonomi : 'Mampu'
+      statusEkonomi: ['Dhuafa','Mampu'].includes(d.statusEkonomi) ? d.statusEkonomi : 'Mampu',
+      ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[0]] = d[f[0]] === undefined || d[f[0]] === null ? '' : String(d[f[0]]); }); if (!o.statusKesantrian) o.statusKesantrian = 'Mukim'; return o; })()
     };
     if (existing) {
       if (st.mode === 'update') { Object.assign(existing, payload); result.updated++; }
@@ -17279,7 +17429,8 @@ function mapRowsToState(branchRow, rows, adminRow) {
     keteranganCatatan: s.keterangan_catatan || '',
     level: normalizeLevel(s.level),
     statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.status_keluarga) ? s.status_keluarga : 'Lengkap',
-    statusEkonomi: ['Dhuafa','Mampu'].includes(s.status_ekonomi) ? s.status_ekonomi : 'Mampu'
+    statusEkonomi: ['Dhuafa','Mampu'].includes(s.status_ekonomi) ? s.status_ekonomi : 'Mampu',
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { const v = s[f[1]]; o[f[0]] = (v === null || v === undefined) ? (f[0] === 'statusKesantrian' ? 'Mukim' : '') : String(v); }); return o; })()
   }));
   const setoran = (rows.setoran || []).map(r => {
     const parsed = parseAyatRange(r.ayat);
@@ -17464,7 +17615,8 @@ function buildRowsForBranch(branch) {
     keterangan_catatan: s.keteranganCatatan || '',
     level: normalizeLevel(s.level),
     status_keluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(s.statusKeluarga) ? s.statusKeluarga : 'Lengkap',
-    status_ekonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu'
+    status_ekonomi: ['Dhuafa','Mampu'].includes(s.statusEkonomi) ? s.statusEkonomi : 'Mampu',
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[1]] = f[2] === 'd' ? cloudDateOrNull(s[f[0]]) : String(s[f[0]] === undefined || s[f[0]] === null ? (f[0] === 'statusKesantrian' ? 'Mukim' : '') : s[f[0]]); }); return o; })()
   }));
   rows.hak_akses = (data.hakAkses || []).map(r => ({
     id: r.id || `${r.role}:${r.modul}`,

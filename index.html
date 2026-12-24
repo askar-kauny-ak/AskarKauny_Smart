@@ -1922,7 +1922,7 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
@@ -2202,7 +2202,7 @@ function buildAllBranchView() {
   if (!src.length) return null;
   const first = src[0];
   const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
-  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots'];
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan'];
   arrays.forEach(k => { base[k] = []; });
   const kategori = [];
   const transaksi = [];
@@ -3619,6 +3619,7 @@ const NAV_GROUPS = [
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3627,6 +3628,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' & Ujian', 'award'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
   { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
+  { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3636,6 +3638,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
+  { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3676,14 +3679,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3718,7 +3721,11 @@ const PAGE_TITLES = {
   w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
   wakif_dashboard: 'Dashboard Wakif', wakif_laporan: 'Laporan Capaian Program', wakif_rapor: 'Rapor Santri', wakif_cetak: 'Laporan Program (Cetak)',
-  wakif_keuangan: 'Keuangan Cabang', wakif_keuangan_laporan: 'Laporan Keuangan'
+  wakif_keuangan: 'Keuangan Cabang', wakif_keuangan_laporan: 'Laporan Keuangan',
+  mg_dashboard: 'Dashboard Kinerja Guru', mg_profil: 'Profil & Data Guru', mg_kompetensi: 'Kompetensi Guru',
+  mg_jadwal: 'Jadwal & Beban Mengajar', mg_jurnal: 'Jurnal Mengajar', mg_supervisi: 'Supervisi & Evaluasi',
+  mg_kpi: 'KPI & Kinerja Guru', mg_pelatihan: 'Pelatihan & Pengembangan', mg_sertifikasi: 'Sertifikasi & Kualifikasi',
+  mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor'
 };
 const PAGES = {};
 
@@ -3748,7 +3755,8 @@ const MODUL_HAK_AKSES = [
   { key: 'impor', label: 'Import / Ekspor Data', grup: 'Sistem', halaman: ['impor'], perm: ['import_export'] },
   { key: 'cabang', label: 'Manajemen Cabang', grup: 'Sistem', halaman: ['cabang'], perm: ['manage_branches'] },
   { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] },
-  { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] }
+  { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] },
+  { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -20818,13 +20826,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21155,6 +21163,63 @@ function mapRowsToState(branchRow, rows, adminRow) {
     jenis: ['pemeliharaan','perbaikan','penyusutan'].includes(t.jenis) ? t.jenis : 'pemeliharaan',
     biaya: Number(t.biaya) || 0, keterangan: t.keterangan || '', petugas: t.petugas || ''
   }));
+  const guruProfil = (rows.guru_profil || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', nip: r.nip || '', nama: r.nama || '',
+    jenisKelamin: r.jk === 'P' ? 'P' : 'L', tempatLahir: r.tempat_lahir || '', tanggalLahir: r.tanggal_lahir || '',
+    pendidikanTerakhir: r.pendidikan_terakhir || '', jurusan: r.jurusan || '', institusi: r.institusi || '',
+    tahunLulus: r.tahun_lulus || '', pengalamanMengajar: Number(r.pengalaman_mengajar) || 0,
+    riwayatPendidikan: r.riwayat_pendidikan || '', pengalamanDetail: r.pengalaman_mengajar_detail || '',
+    penempatanCabang: r.penempatan_cabang || '', statusKepegawaian: r.status_kepegawaian || 'Tetap',
+    tanggalBergabung: r.tanggal_bergabung || '', dokumenAdministrasi: r.dokumen_administrasi || '', catatan: r.catatan || ''
+  }));
+  const guruKompetensi = (rows.guru_kompetensi || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', periode: r.periode || '', tanggal: r.tanggal || '',
+    tahsin: Number(r.tahsin) || 0, tahfizh: Number(r.tahfizh) || 0, tajwid: Number(r.tajwid) || 0,
+    pedagogik: Number(r.pedagogik) || 0, metodeKauny: Number(r.metode_kauny) || 0, lainnya: Number(r.lainnya) || 0,
+    catatan: r.catatan || '', dinilaiOleh: r.dinilai_oleh || ''
+  }));
+  const guruJadwal = (rows.guru_jadwal || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', hari: r.hari || 'Senin', jamMulai: r.jam_mulai || '', jamSelesai: r.jam_selesai || '',
+    halaqahId: r.halaqah_id || '', kelas: r.kelas || '', jenis: r.jenis || 'Reguler', jumlahJam: Number(r.jumlah_jam) || 0,
+    guruPenggantiId: r.guru_pengganti_id || '', penugasan: r.penugasan || '', catatan: r.catatan || '', aktif: r.aktif !== false
+  }));
+  const guruJurnal = (rows.guru_jurnal || []).map(r => ({
+    id: r.id, tanggal: r.tanggal || '', pengajarId: r.pengajar_id || '', halaqahId: r.halaqah_id || '',
+    pertemuanKe: r.pertemuan_ke || '', materi: r.materi || '', aktivitas: r.aktivitas || '',
+    targetRealisasi: r.target_realisasi || '', kehadiran: r.kehadiran || '', kendala: r.kendala || '',
+    evaluasi: r.evaluasi || '', status: r.status || 'Draft', diverifikasiOleh: r.diverifikasi_oleh || '',
+    tanggalVerifikasi: r.tanggal_verifikasi || '', catatanVerifikasi: r.catatan_verifikasi || '', createdAt: r.created_at || ''
+  }));
+  const guruSupervisi = (rows.guru_supervisi || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', tanggal: r.tanggal || '', supervisor: r.supervisor || '',
+    jenis: r.jenis || 'Observasi Pembelajaran', skor: Number(r.skor) || 0, predikat: r.predikat || '',
+    catatanObservasi: r.catatan_observasi || '', kekuatan: r.kekuatan || '',
+    rekomendasiPerbaikan: r.rekomendasi_perbaikan || '', catatanPembinaan: r.catatan_pembinaan || '',
+    tindakLanjut: r.tindak_lanjut || '', status: r.status || 'Selesai'
+  }));
+  const guruKpi = (rows.guru_kpi || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', periode: r.periode || '', tanggal: r.tanggal || '',
+    disiplin: Number(r.disiplin) || 0, kehadiran: Number(r.kehadiran) || 0, pelaksanaan: Number(r.pelaksanaan) || 0,
+    kualitas: Number(r.kualitas) || 0, target: Number(r.target) || 0, perkembangan: Number(r.perkembangan) || 0,
+    skorAkhir: Number(r.skor_akhir) || 0, predikat: r.predikat || '', catatan: r.catatan || '', evaluator: r.evaluator || ''
+  }));
+  const guruPelatihan = (rows.guru_pelatihan || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', namaProgram: r.nama_program || '', jenis: r.jenis || 'Pelatihan',
+    penyelenggara: r.penyelenggara || '', tanggalMulai: r.tanggal_mulai || '', tanggalSelesai: r.tanggal_selesai || '',
+    durasiJam: Number(r.durasi_jam) || 0, status: r.status || 'Direncanakan', evaluasiHasil: r.evaluasi_hasil || '',
+    nilai: Number(r.nilai) || 0, catatan: r.catatan || '', rencanaTindakLanjut: r.rencana_tindak_lanjut || ''
+  }));
+  const guruSertifikasi = (rows.guru_sertifikasi || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', namaSertifikat: r.nama_sertifikat || '', jenis: r.jenis || 'Sertifikat',
+    lembaga: r.lembaga || '', nomor: r.nomor || '', tanggalTerbit: r.tanggal_terbit || '',
+    tanggalKadaluarsa: r.tanggal_kadaluarsa || '', tingkat: r.tingkat || '', status: r.status || 'Aktif', catatan: r.catatan || ''
+  }));
+  const guruKesejahteraan = (rows.guru_kesejahteraan || []).map(r => ({
+    id: r.id, pengajarId: r.pengajar_id || '', periode: r.periode || '',
+    tunjanganTetap: Number(r.tunjangan_tetap) || 0, tunjanganKeluarga: Number(r.tunjangan_keluarga) || 0,
+    insentifPrestasi: Number(r.insentif_prestasi) || 0, hakCuti: r.hak_cuti || '', hakKesehatan: r.hak_kesehatan || '',
+    catatan: r.catatan || '', status: r.status || 'Aktif'
+  }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21172,7 +21237,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -21436,6 +21501,70 @@ function buildRowsForBranch(branch) {
     id: t.id, branch_id: bid, aset_id: t.asetId || '', tanggal: cloudDateOrNull(t.tanggal) || todayISO(),
     jenis: t.jenis || 'pemeliharaan', biaya: Number(t.biaya) || 0, keterangan: t.keterangan || '', petugas: t.petugas || ''
   }));
+  rows.guru_profil = (data.guruProfil || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, nip: r.nip || '', nama: r.nama || '',
+    jk: r.jenisKelamin === 'P' ? 'P' : 'L', tempat_lahir: r.tempatLahir || '', tanggal_lahir: cloudDateOrNull(r.tanggalLahir),
+    pendidikan_terakhir: r.pendidikanTerakhir || '', jurusan: r.jurusan || '', institusi: r.institusi || '',
+    tahun_lulus: r.tahunLulus || '', pengalaman_mengajar: Number(r.pengalamanMengajar) || 0,
+    riwayat_pendidikan: r.riwayatPendidikan || '', pengalaman_mengajar_detail: r.pengalamanDetail || '',
+    penempatan_cabang: r.penempatanCabang || '', status_kepegawaian: r.statusKepegawaian || 'Tetap',
+    tanggal_bergabung: cloudDateOrNull(r.tanggalBergabung), dokumen_administrasi: r.dokumenAdministrasi || '', catatan: r.catatan || ''
+  }));
+  rows.guru_kompetensi = (data.guruKompetensi || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, periode: r.periode || '',
+    tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
+    tahsin: Number(r.tahsin) || 0, tahfizh: Number(r.tahfizh) || 0, tajwid: Number(r.tajwid) || 0,
+    pedagogik: Number(r.pedagogik) || 0, metode_kauny: Number(r.metodeKauny) || 0, lainnya: Number(r.lainnya) || 0,
+    catatan: r.catatan || '', dinilai_oleh: r.dinilaiOleh || ''
+  }));
+  rows.guru_jadwal = (data.guruJadwal || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, hari: r.hari || 'Senin',
+    jam_mulai: r.jamMulai || '', jam_selesai: r.jamSelesai || '', halaqah_id: r.halaqahId || null,
+    kelas: r.kelas || '', jenis: r.jenis || 'Reguler', jumlah_jam: Number(r.jumlahJam) || 0,
+    guru_pengganti_id: r.guruPenggantiId || null, penugasan: r.penugasan || '', catatan: r.catatan || '', aktif: r.aktif !== false
+  }));
+  rows.guru_jurnal = (data.guruJurnal || []).map(r => ({
+    id: r.id, branch_id: bid, tanggal: cloudDateOrNull(r.tanggal) || todayISO(), pengajar_id: r.pengajarId || null,
+    halaqah_id: r.halaqahId || null, pertemuan_ke: r.pertemuanKe || '', materi: r.materi || '',
+    aktivitas: r.aktivitas || '', target_realisasi: r.targetRealisasi || '', kehadiran: r.kehadiran || '',
+    kendala: r.kendala || '', evaluasi: r.evaluasi || '', status: r.status || 'Draft',
+    diverifikasi_oleh: r.diverifikasiOleh || '', tanggal_verifikasi: cloudDateOrNull(r.tanggalVerifikasi),
+    catatan_verifikasi: r.catatanVerifikasi || ''
+  }));
+  rows.guru_supervisi = (data.guruSupervisi || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
+    supervisor: r.supervisor || '', jenis: r.jenis || 'Observasi Pembelajaran',
+    skor: Number(r.skor) || 0, predikat: r.predikat || '',
+    catatan_observasi: r.catatanObservasi || '', kekuatan: r.kekuatan || '',
+    rekomendasi_perbaikan: r.rekomendasiPerbaikan || '', catatan_pembinaan: r.catatanPembinaan || '',
+    tindak_lanjut: r.tindakLanjut || '', status: r.status || 'Selesai'
+  }));
+  rows.guru_kpi = (data.guruKpi || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, periode: r.periode || '',
+    tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
+    disiplin: Number(r.disiplin) || 0, kehadiran: Number(r.kehadiran) || 0, pelaksanaan: Number(r.pelaksanaan) || 0,
+    kualitas: Number(r.kualitas) || 0, target: Number(r.target) || 0, perkembangan: Number(r.perkembangan) || 0,
+    skor_akhir: Number(r.skorAkhir) || 0, predikat: r.predikat || '', catatan: r.catatan || '', evaluator: r.evaluator || ''
+  }));
+  rows.guru_pelatihan = (data.guruPelatihan || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, nama_program: r.namaProgram || '',
+    jenis: r.jenis || 'Pelatihan', penyelenggara: r.penyelenggara || '',
+    tanggal_mulai: cloudDateOrNull(r.tanggalMulai), tanggal_selesai: cloudDateOrNull(r.tanggalSelesai),
+    durasi_jam: Number(r.durasiJam) || 0, status: r.status || 'Direncanakan', evaluasi_hasil: r.evaluasiHasil || '',
+    nilai: Number(r.nilai) || 0, catatan: r.catatan || '', rencana_tindak_lanjut: r.rencanaTindakLanjut || ''
+  }));
+  rows.guru_sertifikasi = (data.guruSertifikasi || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, nama_sertifikat: r.namaSertifikat || '',
+    jenis: r.jenis || 'Sertifikat', lembaga: r.lembaga || '', nomor: r.nomor || '',
+    tanggal_terbit: cloudDateOrNull(r.tanggalTerbit), tanggal_kadaluarsa: cloudDateOrNull(r.tanggalKadaluarsa),
+    tingkat: r.tingkat || '', status: r.status || 'Aktif', catatan: r.catatan || ''
+  }));
+  rows.guru_kesejahteraan = (data.guruKesejahteraan || []).map(r => ({
+    id: r.id, branch_id: bid, pengajar_id: r.pengajarId || null, periode: r.periode || '',
+    tunjangan_tetap: Number(r.tunjanganTetap) || 0, tunjangan_keluarga: Number(r.tunjanganKeluarga) || 0,
+    insentif_prestasi: Number(r.insentifPrestasi) || 0, hak_cuti: r.hakCuti || '', hak_kesehatan: r.hakKesehatan || '',
+    catatan: r.catatan || '', status: r.status || 'Aktif'
+  }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -21486,7 +21615,7 @@ async function syncBranch(branchId) {
   const branch = getBranchById(branchId);
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   const rowsMap = buildRowsForBranch(branch);
@@ -21683,7 +21812,8 @@ async function loadBranchData(branchId) {
     'tabungan_santri', 'tabungan_transaksi',
     'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi',
     'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
-    'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan'
+    'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
+    'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -21729,6 +21859,10 @@ function scopeStateForGuru(fullData, pengajarId) {
   base.absensi = scopeData(base.absensi);
   base.penilaian = scopeData(base.penilaian);
   base.raporSnapshots = scopeData(base.raporSnapshots);
+  const ownGuruRow = (r) => r && (normId(r.pengajarId) === pid || normId(r.guruPenggantiId) === pid);
+  ['guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan'].forEach(k => {
+    base[k] = (Array.isArray(base[k]) ? base[k] : []).filter(ownGuruRow);
+  });
   /* hakAkses bersifat global: jangan dibuang oleh scope guru. */
   return base;
 }
@@ -21766,6 +21900,12 @@ function mergeGuruScopeIntoFull(branch) {
   full.halaqah = (full.halaqah || []).filter(h => normId(h.pengajarId) !== pid).concat(newHalaqah);
   full.santri = (full.santri || []).filter(s => !oldScopeSantri.has(s.id)).concat(newSantri);
   ['setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots'].forEach(replaceScoped);
+  ['guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan'].forEach(key => {
+    const isOwn = (r) => r && (normId(r.pengajarId) === pid || (key === 'guruJadwal' && normId(r.guruPenggantiId) === pid));
+    const rest = (Array.isArray(full[key]) ? full[key] : []).filter(r => !isOwn(r));
+    const scopedOwn = (Array.isArray(scoped[key]) ? scoped[key] : []).filter(isOwn);
+    full[key] = rest.concat(scopedOwn);
+  });
 }
 /* Pastikan state guru selalu versi terfilter dari branch.fullData (idempoten). */
 function enforceGuruScope() {
@@ -22431,6 +22571,967 @@ async function bootCloudApp() {
 
 bootCloudApp();
 
+/* ==========================================================================
+   MANAJEMEN GURU — TEACHER QUALITY MANAGEMENT SYSTEM
+   Modul 10 area: Profil, Kompetensi, Jadwal, Jurnal, Supervisi, KPI,
+   Pelatihan, Sertifikasi, Kesejahteraan/Honor, Dashboard Kinerja Guru.
+   Role: pusat (manajemen pusat), admincabang (kepala cabang), guru.
+   ========================================================================== */
+const MG_KOMPETENSI_FIELDS = [
+  ['tahsin', 'Tahsin'], ['tahfizh', 'Tahfizh'], ['tajwid', 'Tajwid'],
+  ['pedagogik', 'Pedagogik'], ['metodeKauny', 'Metode Kauny'], ['lainnya', 'Lainnya']
+];
+const MG_KPI_BOBOT = { disiplin: 15, kehadiran: 15, pelaksanaan: 20, kualitas: 25, target: 15, perkembangan: 10 };
+const MG_KPI_FIELDS = [
+  ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
+  ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
+];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan'];
+const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
+const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];
+const MG_JENIS_SERTIFIKAT = ['Sertifikat', 'Tingkat Kompetensi', 'Kualifikasi'];
+const MG_STATUS_KEPEGAWAIAN = ['Tetap', 'Kontrak', 'Honor', 'Magang', 'Nonaktif'];
+
+function mgIsGuruRole() { return !!(session && session.role === 'guru'); }
+function mgIsKepalaRole() { return !!(session && session.role === 'admincabang'); }
+function mgIsPusatRole() { return isPusatSession(); }
+function mgCanManage() { return mgIsPusatRole() || mgIsKepalaRole(); }
+function mgMyPengajarId() { return resolveGuruPengajarId(state, session && session.pengajarId); }
+function mgList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
+function mgPengajarName(id) {
+  const p = (state.pengajar || []).find(x => x.id === id || x.kodeGuru === id);
+  return p ? p.nama : '—';
+}
+function mgHalaqahName(id) {
+  const h = (state.halaqah || []).find(x => x.id === id);
+  return h ? h.nama : '—';
+}
+function mgPengajarOptions(selected, allowEmpty) {
+  const list = (state.pengajar || []).filter(p => p.status !== 'Nonaktif' || p.id === selected);
+  return `${allowEmpty ? `<option value="">— Pilih Guru —</option>` : ''}` + list.map(p =>
+    `<option value="${esc(p.id)}"${p.id === selected ? ' selected' : ''}>${esc(p.nama)}${p.nip ? ` (${esc(p.nip)})` : ''}</option>`
+  ).join('');
+}
+function mgHalaqahOptions(selected) {
+  return `<option value="">— Tidak spesifik / Umum —</option>` + (state.halaqah || []).map(h =>
+    `<option value="${esc(h.id)}"${h.id === selected ? ' selected' : ''}>${esc(h.nama)}${h.level ? ` · ${esc(h.level)}` : ''}</option>`
+  ).join('');
+}
+function mgFilterOwn(list, key) {
+  if (!mgIsGuruRole()) return list;
+  const pid = normId(mgMyPengajarId());
+  return list.filter(r => r && (normId(r.pengajarId) === pid || (key === 'guruJadwal' && normId(r.guruPenggantiId) === pid)));
+}
+function mgPredikat(n) {
+  const v = Number(n) || 0;
+  if (v >= 90) return 'Mumtaz';
+  if (v >= 80) return 'Jayyid Jayyid';
+  if (v >= 70) return 'Jayyid';
+  if (v >= 60) return 'Maqbul';
+  return 'Perlu Bimbingan';
+}
+function mgBadgeSkor(n) {
+  const v = Number(n) || 0;
+  const cls = v >= 85 ? 'green' : v >= 70 ? 'teal' : v >= 60 ? 'amber' : 'red';
+  return `<span class="badge ${cls}">${fmtAngka(v)}</span>`;
+}
+function mgAvgKompetensi(r) {
+  if (!r) return 0;
+  const vals = MG_KOMPETENSI_FIELDS.map(f => Number(r[f[0]]) || 0);
+  return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+}
+function mgKpiHitung(r) {
+  let total = 0;
+  MG_KPI_FIELDS.forEach(f => {
+    const v = clamp(Number(r[f[0]]) || 0, 0, 100);
+    total += v * (MG_KPI_BOBOT[f[0]] / 100);
+  });
+  return Math.round(total * 10) / 10;
+}
+function mgSertStatus(r) {
+  if (!r || !r.tanggalKadaluarsa) return 'Aktif';
+  const d = parseDateAny(r.tanggalKadaluarsa);
+  if (!d) return 'Aktif';
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const days = Math.ceil((d.getTime() - now.getTime()) / 86400000);
+  if (days < 0) return 'Kadaluarsa';
+  if (days <= 60) return 'Akan Kadaluarsa';
+  return 'Aktif';
+}
+function mgSertBadge(st) {
+  const cls = st === 'Kadaluarsa' ? 'red' : st === 'Akan Kadaluarsa' ? 'amber' : 'green';
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+function mgStatusBadge(st) {
+  const s = String(st || 'Draft');
+  const cls = s === 'Diverifikasi' || s === 'Disetujui' || s === 'Selesai' || s === 'Aktif' ? 'green'
+    : s === 'Perlu Perbaikan' || s === 'Ditolak' || s === 'Kadaluarsa' ? 'red'
+    : s === 'Menunggu Verifikasi' || s === 'Akan Kadaluarsa' || s === 'Direncanakan' ? 'amber'
+    : s === 'Berlangsung' ? 'blue' : 'gray';
+  return `<span class="badge ${cls}">${esc(s)}</span>`;
+}
+function mgLatest(list, pengajarId, dateField) {
+  return (list || []).filter(r => r && r.pengajarId === pengajarId)
+    .slice().sort((a, b) => String(b[dateField || 'tanggal'] || '').localeCompare(String(a[dateField || 'tanggal'] || '')))[0] || null;
+}
+function mgHitungJam(mulai, selesai) {
+  if (!mulai || !selesai) return 0;
+  const a = String(mulai).split(':').map(Number);
+  const b = String(selesai).split(':').map(Number);
+  if (a.length < 2 || b.length < 2) return 0;
+  let mins = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]);
+  if (mins < 0) mins += 24 * 60;
+  return Math.round((mins / 60) * 100) / 100;
+}
+function mgNamaPelaku() {
+  if (mgIsPusatRole()) return 'Manajemen Pusat';
+  if (mgIsKepalaRole()) {
+    const b = getActiveBranch();
+    const ac = b && b.data && b.data.adminCabang;
+    return (ac && ac.nama) || 'Kepala Cabang';
+  }
+  return mgPengajarName(mgMyPengajarId()) || 'Guru';
+}
+function mgDelete(key, id, label) {
+  const allow = mgCanManage() || (mgIsGuruRole() && key === 'guruJurnal');
+  if (!allow) { toast('Akses ditolak. Anda tidak dapat menghapus data ini.', 'error'); return; }
+  const item = mgList(key).find(x => x.id === id);
+  if (!item) return;
+  if (mgIsGuruRole() && key === 'guruJurnal' && normId(item.pengajarId) !== normId(mgMyPengajarId())) {
+    toast('Anda hanya dapat menghapus jurnal milik sendiri.', 'error'); return;
+  }
+  confirmModal({
+    title: 'Hapus Data',
+    message: `Hapus ${label || 'data'} ini secara permanen?`,
+    onConfirm() {
+      const arr = mgList(key);
+      const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      saveState();
+      renderApp();
+      toast('Data berhasil dihapus.');
+    }
+  });
+}
+
+/* ---------- Form: Profil Guru ---------- */
+function mgOpenProfil(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat mengubah profil guru.', 'error'); return; }
+  const existing = id ? mgList('guruProfil').find(x => x.id === id) : null;
+  const b = getActiveBranch();
+  const p = existing || {
+    pengajarId: '', nip: '', nama: '', jenisKelamin: 'L', tempatLahir: '', tanggalLahir: '',
+    pendidikanTerakhir: '', jurusan: '', institusi: '', tahunLulus: '', pengalamanMengajar: 0,
+    riwayatPendidikan: '', pengalamanDetail: '', penempatanCabang: b ? b.nama : '',
+    statusKepegawaian: 'Tetap', tanggalBergabung: todayISO(), dokumenAdministrasi: '', catatan: ''
+  };
+  openModal({
+    title: existing ? 'Edit Profil Guru' : 'Tambah Profil Guru',
+    subtitle: 'Identitas, pendidikan, pengalaman, penempatan, status kepegawaian, dan dokumen administrasi.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Data Pengajar <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(p.pengajarId, true)}</select></div>
+      <div><label class="label">NIP / NUPTK</label><input class="input" name="nip" type="text" value="${esc(p.nip)}"></div>
+      <div class="full"><label class="label">Nama Lengkap & Gelar <span class="req">*</span></label><input class="input" name="nama" type="text" required value="${esc(p.nama)}"></div>
+      <div><label class="label">Jenis Kelamin</label><select class="select" name="jenisKelamin"><option value="L"${p.jenisKelamin !== 'P' ? ' selected' : ''}>Laki-laki</option><option value="P"${p.jenisKelamin === 'P' ? ' selected' : ''}>Perempuan</option></select></div>
+      <div><label class="label">Tempat Lahir</label><input class="input" name="tempatLahir" type="text" value="${esc(p.tempatLahir)}"></div>
+      <div><label class="label">Tanggal Lahir</label><input class="input" name="tanggalLahir" type="date" value="${esc(p.tanggalLahir)}"></div>
+      <div><label class="label">Pendidikan Terakhir</label><input class="input" name="pendidikanTerakhir" type="text" placeholder="S1 / S2 / D3" value="${esc(p.pendidikanTerakhir)}"></div>
+      <div><label class="label">Jurusan</label><input class="input" name="jurusan" type="text" value="${esc(p.jurusan)}"></div>
+      <div><label class="label">Institusi / Perguruan Tinggi</label><input class="input" name="institusi" type="text" value="${esc(p.institusi)}"></div>
+      <div><label class="label">Tahun Lulus</label><input class="input" name="tahunLulus" type="text" value="${esc(p.tahunLulus)}"></div>
+      <div><label class="label">Pengalaman Mengajar (tahun)</label><input class="input" name="pengalamanMengajar" type="number" min="0" step="0.5" value="${esc(p.pengalamanMengajar)}"></div>
+      <div><label class="label">Status Kepegawaian</label><select class="select" name="statusKepegawaian">${MG_STATUS_KEPEGAWAIAN.map(s => `<option value="${s}"${p.statusKepegawaian === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal Bergabung</label><input class="input" name="tanggalBergabung" type="date" value="${esc(p.tanggalBergabung)}"></div>
+      <div><label class="label">Penempatan Cabang</label><input class="input" name="penempatanCabang" type="text" value="${esc(p.penempatanCabang)}"></div>
+      <div class="full"><label class="label">Riwayat Pendidikan</label><textarea class="textarea" name="riwayatPendidikan" rows="2" placeholder="Contoh: S1 PAI UIN Bandung (2018); Tahfizh 30 Juz (2020)">${esc(p.riwayatPendidikan)}</textarea></div>
+      <div class="full"><label class="label">Pengalaman Mengajar</label><textarea class="textarea" name="pengalamanDetail" rows="2" placeholder="Riwayat mengajar / halaqah / lembaga sebelumnya">${esc(p.pengalamanDetail)}</textarea></div>
+      <div class="full"><label class="label">Dokumen Administrasi</label><textarea class="textarea" name="dokumenAdministrasi" rows="2" placeholder="KTP, KK, ijazah, transkrip, SK pengangkatan, dll.">${esc(p.dokumenAdministrasi)}</textarea></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(p.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      const nama = String(fd.get('nama') || '').trim() || mgPengajarName(pengajarId);
+      if (!pengajarId) throw new Error('Pilih data pengajar terlebih dahulu.');
+      if (!nama || nama === '—') throw new Error('Nama guru wajib diisi.');
+      const data = {
+        pengajarId, nip: String(fd.get('nip') || '').trim(), nama,
+        jenisKelamin: fd.get('jenisKelamin') === 'P' ? 'P' : 'L',
+        tempatLahir: String(fd.get('tempatLahir') || '').trim(),
+        tanggalLahir: String(fd.get('tanggalLahir') || '').trim(),
+        pendidikanTerakhir: String(fd.get('pendidikanTerakhir') || '').trim(),
+        jurusan: String(fd.get('jurusan') || '').trim(), institusi: String(fd.get('institusi') || '').trim(),
+        tahunLulus: String(fd.get('tahunLulus') || '').trim(),
+        pengalamanMengajar: Number(fd.get('pengalamanMengajar')) || 0,
+        riwayatPendidikan: String(fd.get('riwayatPendidikan') || '').trim(),
+        pengalamanDetail: String(fd.get('pengalamanDetail') || '').trim(),
+        penempatanCabang: String(fd.get('penempatanCabang') || '').trim(),
+        statusKepegawaian: String(fd.get('statusKepegawaian') || 'Tetap'),
+        tanggalBergabung: String(fd.get('tanggalBergabung') || '').trim(),
+        dokumenAdministrasi: String(fd.get('dokumenAdministrasi') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mgList('guruProfil').push({ id: uid('gpr'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Profil guru diperbarui.' : 'Profil guru ditambahkan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Kompetensi ---------- */
+function mgOpenKompetensi(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat menilai kompetensi.', 'error'); return; }
+  const existing = id ? mgList('guruKompetensi').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', periode: PERIODE, tanggal: todayISO(), tahsin: 75, tahfizh: 75, tajwid: 75, pedagogik: 75, metodeKauny: 75, lainnya: 75, catatan: '', dinilaiOleh: mgNamaPelaku() };
+  openModal({
+    title: existing ? 'Edit Kompetensi Guru' : 'Tambah Pemetaan Kompetensi',
+    subtitle: 'Skor 0–100 untuk setiap kompetensi. Level otomatis: Sangat Baik (≥85), Baik (≥70), Cukup (≥60), Perlu Pembinaan (<60).',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div><label class="label">Periode</label><input class="input" name="periode" type="text" value="${esc(r.periode)}"></div>
+      <div><label class="label">Tanggal Penilaian</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      ${MG_KOMPETENSI_FIELDS.map(f => `<div><label class="label">${f[1]} (0–100)</label><input class="input" name="${f[0]}" type="number" min="0" max="100" value="${Number(r[f[0]]) || 0}"></div>`).join('')}
+      <div><label class="label">Dinilai Oleh</label><input class="input" name="dinilaiOleh" type="text" value="${esc(r.dinilaiOleh)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const data = {
+        pengajarId, periode: String(fd.get('periode') || PERIODE).trim(),
+        tanggal: String(fd.get('tanggal') || todayISO()),
+        catatan: String(fd.get('catatan') || '').trim(),
+        dinilaiOleh: String(fd.get('dinilaiOleh') || '').trim()
+      };
+      MG_KOMPETENSI_FIELDS.forEach(f => { data[f[0]] = clamp(Number(fd.get(f[0])) || 0, 0, 100); });
+      if (existing) Object.assign(existing, data);
+      else mgList('guruKompetensi').push({ id: uid('gkm'), ...data });
+      saveState(); renderApp(); toast('Data kompetensi guru disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Jadwal & Beban Mengajar ---------- */
+function mgOpenJadwal(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat mengatur jadwal dan penugasan.', 'error'); return; }
+  const existing = id ? mgList('guruJadwal').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', hari: 'Senin', jamMulai: '08:00', jamSelesai: '10:00', halaqahId: '', kelas: '', jenis: 'Reguler', jumlahJam: 2, guruPenggantiId: '', penugasan: '', catatan: '', aktif: true };
+  openModal({
+    title: existing ? 'Edit Jadwal Mengajar' : 'Tambah Jadwal Mengajar',
+    subtitle: 'Atur jadwal, kelas/halaqah, beban jam, penugasan, dan guru pengganti.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div><label class="label">Hari</label><select class="select" name="hari">${MG_HARI.map(h => `<option value="${h}"${r.hari === h ? ' selected' : ''}>${h}</option>`).join('')}</select></div>
+      <div><label class="label">Jenis Penugasan</label><select class="select" name="jenis">${['Reguler', 'Pengganti', 'Tambahan', 'Ekstrakurikuler'].map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Jam Mulai</label><input class="input" name="jamMulai" type="time" value="${esc(r.jamMulai)}"></div>
+      <div><label class="label">Jam Selesai</label><input class="input" name="jamSelesai" type="time" value="${esc(r.jamSelesai)}"></div>
+      <div><label class="label">Halaqah</label><select class="select" name="halaqahId">${mgHalaqahOptions(r.halaqahId)}</select></div>
+      <div><label class="label">Kelas</label><input class="input" name="kelas" type="text" value="${esc(r.kelas)}" placeholder="Contoh: 7A"></div>
+      <div><label class="label">Jumlah Jam</label><input class="input" name="jumlahJam" type="number" min="0" step="0.25" value="${Number(r.jumlahJam) || 0}"></div>
+      <div><label class="label">Guru Pengganti</label><select class="select" name="guruPenggantiId">${mgPengajarOptions(r.guruPenggantiId, true)}</select></div>
+      <div class="full"><label class="label">Penugasan / Tugas Tambahan</label><input class="input" name="penugasan" type="text" value="${esc(r.penugasan)}" placeholder="Contoh: Wali kelas, koordinator tahfizh"></div>
+      <div><label class="label">Status</label><select class="select" name="aktif"><option value="1"${r.aktif !== false ? ' selected' : ''}>Aktif</option><option value="0"${r.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const jamMulai = String(fd.get('jamMulai') || ''), jamSelesai = String(fd.get('jamSelesai') || '');
+      let jumlahJam = Number(fd.get('jumlahJam')) || 0;
+      if (!jumlahJam) jumlahJam = mgHitungJam(jamMulai, jamSelesai);
+      const data = {
+        pengajarId, hari: String(fd.get('hari') || 'Senin'), jamMulai, jamSelesai,
+        halaqahId: String(fd.get('halaqahId') || ''), kelas: String(fd.get('kelas') || '').trim(),
+        jenis: String(fd.get('jenis') || 'Reguler'), jumlahJam,
+        guruPenggantiId: String(fd.get('guruPenggantiId') || ''),
+        penugasan: String(fd.get('penugasan') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim(), aktif: fd.get('aktif') !== '0'
+      };
+      if (existing) Object.assign(existing, data);
+      else mgList('guruJadwal').push({ id: uid('gjd'), ...data });
+      saveState(); renderApp(); toast('Jadwal mengajar disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Jurnal Mengajar ---------- */
+function mgOpenJurnal(id) {
+  const existing = id ? mgList('guruJurnal').find(x => x.id === id) : null;
+  if (mgIsGuruRole()) {
+    if (existing && normId(existing.pengajarId) !== normId(mgMyPengajarId())) {
+      toast('Anda hanya dapat mengubah jurnal milik sendiri.', 'error'); return;
+    }
+    if (!mgMyPengajarId()) { toast('Akun guru belum terhubung ke data pengajar.', 'error'); return; }
+  } else if (!mgCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const r = existing || {
+    tanggal: todayISO(), pengajarId: mgIsGuruRole() ? mgMyPengajarId() : '',
+    halaqahId: '', pertemuanKe: '', materi: '', aktivitas: '', targetRealisasi: '',
+    kehadiran: '', kendala: '', evaluasi: '',
+    status: mgIsGuruRole() ? 'Menunggu Verifikasi' : 'Draft',
+    diverifikasiOleh: '', tanggalVerifikasi: '', catatanVerifikasi: ''
+  };
+  const fixedGuru = mgIsGuruRole();
+  openModal({
+    title: existing ? 'Edit Jurnal Mengajar' : 'Tulis Jurnal Mengajar',
+    subtitle: 'Catat materi, aktivitas, realisasi target, kehadiran, kendala, dan evaluasi per pertemuan.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Tanggal <span class="req">*</span></label><input class="input" name="tanggal" type="date" required value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required ${fixedGuru ? 'disabled' : ''}>${mgPengajarOptions(r.pengajarId, !fixedGuru)}</select>${fixedGuru ? `<input type="hidden" name="pengajarId" value="${esc(r.pengajarId)}">` : ''}</div>
+      <div><label class="label">Halaqah</label><select class="select" name="halaqahId">${mgHalaqahOptions(r.halaqahId)}</select></div>
+      <div><label class="label">Pertemuan Ke-</label><input class="input" name="pertemuanKe" type="text" value="${esc(r.pertemuanKe)}"></div>
+      <div class="full"><label class="label">Materi <span class="req">*</span></label><input class="input" name="materi" type="text" required value="${esc(r.materi)}" placeholder="Contoh: Juz 1 — Al-Baqarah 1-20 (Kauny: arti kata)"></div>
+      <div class="full"><label class="label">Aktivitas Pembelajaran</label><textarea class="textarea" name="aktivitas" rows="2">${esc(r.aktivitas)}</textarea></div>
+      <div><label class="label">Realisasi Target</label><input class="input" name="targetRealisasi" type="text" value="${esc(r.targetRealisasi)}" placeholder="Contoh: 20 ayat / 1 halaman"></div>
+      <div><label class="label">Kehadiran</label><input class="input" name="kehadiran" type="text" value="${esc(r.kehadiran)}" placeholder="Contoh: 18/20 santri hadir"></div>
+      <div class="full"><label class="label">Kendala</label><textarea class="textarea" name="kendala" rows="2">${esc(r.kendala)}</textarea></div>
+      <div class="full"><label class="label">Evaluasi</label><textarea class="textarea" name="evaluasi" rows="2">${esc(r.evaluasi)}</textarea></div>
+      <div><label class="label">Status</label><select class="select" name="status" ${fixedGuru ? 'disabled' : ''}>${MG_STATUS_JURNAL.map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>${fixedGuru ? `<input type="hidden" name="status" value="${esc(r.status === 'Diverifikasi' ? 'Menunggu Verifikasi' : r.status)}">` : ''}</div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = fixedGuru ? mgMyPengajarId() : String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const materi = String(fd.get('materi') || '').trim();
+      if (!materi) throw new Error('Materi wajib diisi.');
+      const data = {
+        tanggal: String(fd.get('tanggal') || todayISO()), pengajarId,
+        halaqahId: String(fd.get('halaqahId') || ''), pertemuanKe: String(fd.get('pertemuanKe') || '').trim(),
+        materi, aktivitas: String(fd.get('aktivitas') || '').trim(),
+        targetRealisasi: String(fd.get('targetRealisasi') || '').trim(),
+        kehadiran: String(fd.get('kehadiran') || '').trim(),
+        kendala: String(fd.get('kendala') || '').trim(), evaluasi: String(fd.get('evaluasi') || '').trim(),
+        status: fixedGuru ? 'Menunggu Verifikasi' : String(fd.get('status') || 'Draft')
+      };
+      if (existing) {
+        Object.assign(existing, data);
+        if (fixedGuru) { existing.catatanVerifikasi = ''; existing.diverifikasiOleh = ''; existing.tanggalVerifikasi = ''; }
+      } else {
+        mgList('guruJurnal').push({ id: uid('gjr'), ...data, diverifikasiOleh: '', tanggalVerifikasi: '', catatanVerifikasi: '', createdAt: new Date().toISOString() });
+      }
+      saveState(); renderApp(); toast(fixedGuru ? 'Jurnal terkirim untuk verifikasi.' : 'Jurnal mengajar disimpan.'); return true;
+    }
+  });
+}
+function mgVerifikasiJurnal(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat memverifikasi jurnal.', 'error'); return; }
+  const j = mgList('guruJurnal').find(x => x.id === id);
+  if (!j) return;
+  openModal({
+    title: 'Verifikasi Jurnal Mengajar',
+    subtitle: `${mgPengajarName(j.pengajarId)} · ${formatDate(j.tanggal)} · ${j.materi || ''}`,
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Status Verifikasi</label><select class="select" name="status">${['Diverifikasi', 'Perlu Perbaikan', 'Menunggu Verifikasi'].map(s => `<option value="${s}"${j.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan Verifikasi / Pembinaan</label><textarea class="textarea" name="catatanVerifikasi" rows="3">${esc(j.catatanVerifikasi || '')}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      j.status = String(fd.get('status') || 'Diverifikasi');
+      j.catatanVerifikasi = String(fd.get('catatanVerifikasi') || '').trim();
+      j.diverifikasiOleh = mgNamaPelaku();
+      j.tanggalVerifikasi = todayISO();
+      saveState(); renderApp(); toast('Verifikasi jurnal disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Supervisi & Evaluasi ---------- */
+function mgOpenSupervisi(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat melakukan supervisi.', 'error'); return; }
+  const existing = id ? mgList('guruSupervisi').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', tanggal: todayISO(), supervisor: mgNamaPelaku(), jenis: 'Observasi Pembelajaran', skor: 75, catatanObservasi: '', kekuatan: '', rekomendasiPerbaikan: '', catatanPembinaan: '', tindakLanjut: '', status: 'Selesai' };
+  openModal({
+    title: existing ? 'Edit Supervisi & Evaluasi' : 'Tambah Supervisi & Evaluasi',
+    subtitle: 'Observasi pembelajaran, penilaian kepala cabang, catatan pembinaan, dan rekomendasi perbaikan.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      <div><label class="label">Supervisor</label><input class="input" name="supervisor" type="text" value="${esc(r.supervisor)}"></div>
+      <div><label class="label">Jenis Kegiatan</label><select class="select" name="jenis">${['Observasi Pembelajaran', 'Supervisi Administrasi', 'Evaluasi Kinerja', 'Pembinaan'].map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Skor (0–100)</label><input class="input" name="skor" type="number" min="0" max="100" value="${Number(r.skor) || 0}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Draft', 'Selesai', 'Tindak Lanjut'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan Observasi</label><textarea class="textarea" name="catatanObservasi" rows="2">${esc(r.catatanObservasi)}</textarea></div>
+      <div class="full"><label class="label">Kekuatan / Kelebihan</label><textarea class="textarea" name="kekuatan" rows="2">${esc(r.kekuatan)}</textarea></div>
+      <div class="full"><label class="label">Rekomendasi Perbaikan</label><textarea class="textarea" name="rekomendasiPerbaikan" rows="2">${esc(r.rekomendasiPerbaikan)}</textarea></div>
+      <div class="full"><label class="label">Catatan Pembinaan</label><textarea class="textarea" name="catatanPembinaan" rows="2">${esc(r.catatanPembinaan)}</textarea></div>
+      <div class="full"><label class="label">Tindak Lanjut</label><input class="input" name="tindakLanjut" type="text" value="${esc(r.tindakLanjut)}"></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const skor = clamp(Number(fd.get('skor')) || 0, 0, 100);
+      const data = {
+        pengajarId, tanggal: String(fd.get('tanggal') || todayISO()),
+        supervisor: String(fd.get('supervisor') || '').trim(), jenis: String(fd.get('jenis') || 'Observasi Pembelajaran'),
+        skor, predikat: mgPredikat(skor),
+        catatanObservasi: String(fd.get('catatanObservasi') || '').trim(),
+        kekuatan: String(fd.get('kekuatan') || '').trim(),
+        rekomendasiPerbaikan: String(fd.get('rekomendasiPerbaikan') || '').trim(),
+        catatanPembinaan: String(fd.get('catatanPembinaan') || '').trim(),
+        tindakLanjut: String(fd.get('tindakLanjut') || '').trim(),
+        status: String(fd.get('status') || 'Selesai')
+      };
+      if (existing) Object.assign(existing, data);
+      else mgList('guruSupervisi').push({ id: uid('gsv'), ...data });
+      saveState(); renderApp(); toast('Supervisi guru disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: KPI ---------- */
+function mgOpenKpi(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat mengisi KPI guru.', 'error'); return; }
+  const existing = id ? mgList('guruKpi').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', periode: PERIODE, tanggal: todayISO(), disiplin: 80, kehadiran: 80, pelaksanaan: 80, kualitas: 80, target: 80, perkembangan: 80, catatan: '', evaluator: mgNamaPelaku() };
+  openModal({
+    title: existing ? 'Edit KPI & Kinerja Guru' : 'Tambah KPI & Kinerja Guru',
+    subtitle: 'Skor otomatis dihitung: Disiplin 15% + Kehadiran 15% + Pelaksanaan 20% + Kualitas 25% + Target 15% + Perkembangan 10%.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div><label class="label">Periode</label><input class="input" name="periode" type="text" value="${esc(r.periode)}"></div>
+      <div><label class="label">Tanggal Evaluasi</label><input class="input" name="tanggal" type="date" value="${esc(r.tanggal)}"></div>
+      ${MG_KPI_FIELDS.map(f => `<div><label class="label">${f[1]} (${MG_KPI_BOBOT[f[0]]}%)</label><input class="input" name="${f[0]}" type="number" min="0" max="100" value="${Number(r[f[0]]) || 0}"></div>`).join('')}
+      <div><label class="label">Evaluator</label><input class="input" name="evaluator" type="text" value="${esc(r.evaluator)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const data = {
+        pengajarId, periode: String(fd.get('periode') || PERIODE).trim(),
+        tanggal: String(fd.get('tanggal') || todayISO()),
+        catatan: String(fd.get('catatan') || '').trim(),
+        evaluator: String(fd.get('evaluator') || '').trim()
+      };
+      MG_KPI_FIELDS.forEach(f => { data[f[0]] = clamp(Number(fd.get(f[0])) || 0, 0, 100); });
+      data.skorAkhir = mgKpiHitung(data);
+      data.predikat = mgPredikat(data.skorAkhir);
+      if (existing) Object.assign(existing, data);
+      else mgList('guruKpi').push({ id: uid('gkp'), ...data });
+      saveState(); renderApp(); toast(`KPI disimpan. Skor akhir: ${data.skorAkhir} (${data.predikat}).`); return true;
+    }
+  });
+}
+
+/* ---------- Form: Pelatihan ---------- */
+function mgOpenPelatihan(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat merencanakan pelatihan.', 'error'); return; }
+  const existing = id ? mgList('guruPelatihan').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', namaProgram: '', jenis: 'Pelatihan', penyelenggara: '', tanggalMulai: todayISO(), tanggalSelesai: todayISO(), durasiJam: 0, status: 'Direncanakan', evaluasiHasil: '', nilai: 0, catatan: '', rencanaTindakLanjut: '' };
+  openModal({
+    title: existing ? 'Edit Pelatihan & Pengembangan' : 'Tambah Pelatihan & Pengembangan',
+    subtitle: 'Program pelatihan, workshop, coaching, microteaching, evaluasi hasil, dan riwayat pengembangan profesional.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div class="full"><label class="label">Nama Program <span class="req">*</span></label><input class="input" name="namaProgram" type="text" required value="${esc(r.namaProgram)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${MG_JENIS_PELATIHAN.map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Penyelenggara</label><input class="input" name="penyelenggara" type="text" value="${esc(r.penyelenggara)}"></div>
+      <div><label class="label">Tanggal Mulai</label><input class="input" name="tanggalMulai" type="date" value="${esc(r.tanggalMulai)}"></div>
+      <div><label class="label">Tanggal Selesai</label><input class="input" name="tanggalSelesai" type="date" value="${esc(r.tanggalSelesai)}"></div>
+      <div><label class="label">Durasi (Jam)</label><input class="input" name="durasiJam" type="number" min="0" step="0.5" value="${Number(r.durasiJam) || 0}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Direncanakan', 'Berlangsung', 'Selesai', 'Dibatalkan'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Nilai / Skor Evaluasi (0–100)</label><input class="input" name="nilai" type="number" min="0" max="100" value="${Number(r.nilai) || 0}"></div>
+      <div class="full"><label class="label">Evaluasi Hasil</label><textarea class="textarea" name="evaluasiHasil" rows="2">${esc(r.evaluasiHasil)}</textarea></div>
+      <div class="full"><label class="label">Rencana Tindak Lanjut</label><textarea class="textarea" name="rencanaTindakLanjut" rows="2">${esc(r.rencanaTindakLanjut)}</textarea></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      const namaProgram = String(fd.get('namaProgram') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      if (!namaProgram) throw new Error('Nama program wajib diisi.');
+      const data = {
+        pengajarId, namaProgram, jenis: String(fd.get('jenis') || 'Pelatihan'),
+        penyelenggara: String(fd.get('penyelenggara') || '').trim(),
+        tanggalMulai: String(fd.get('tanggalMulai') || ''), tanggalSelesai: String(fd.get('tanggalSelesai') || ''),
+        durasiJam: Number(fd.get('durasiJam')) || 0, status: String(fd.get('status') || 'Direncanakan'),
+        nilai: clamp(Number(fd.get('nilai')) || 0, 0, 100),
+        evaluasiHasil: String(fd.get('evaluasiHasil') || '').trim(),
+        rencanaTindakLanjut: String(fd.get('rencanaTindakLanjut') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mgList('guruPelatihan').push({ id: uid('gpl'), ...data });
+      saveState(); renderApp(); toast('Data pelatihan guru disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Sertifikasi ---------- */
+function mgOpenSertifikasi(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat mengelola sertifikasi.', 'error'); return; }
+  const existing = id ? mgList('guruSertifikasi').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', namaSertifikat: '', jenis: 'Sertifikat', lembaga: '', nomor: '', tanggalTerbit: todayISO(), tanggalKadaluarsa: '', tingkat: '', status: 'Aktif', catatan: '' };
+  openModal({
+    title: existing ? 'Edit Sertifikasi & Kualifikasi' : 'Tambah Sertifikasi & Kualifikasi',
+    subtitle: 'Pantau masa berlaku dan pemenuhan standar kualifikasi guru.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div class="full"><label class="label">Nama Sertifikat / Kualifikasi <span class="req">*</span></label><input class="input" name="namaSertifikat" type="text" required value="${esc(r.namaSertifikat)}"></div>
+      <div><label class="label">Jenis</label><select class="select" name="jenis">${MG_JENIS_SERTIFIKAT.map(j => `<option value="${j}"${r.jenis === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+      <div><label class="label">Lembaga Penerbit</label><input class="input" name="lembaga" type="text" value="${esc(r.lembaga)}"></div>
+      <div><label class="label">Nomor Sertifikat</label><input class="input" name="nomor" type="text" value="${esc(r.nomor)}"></div>
+      <div><label class="label">Tingkat Kompetensi</label><input class="input" name="tingkat" type="text" placeholder="Contoh: Level 1 / Madya" value="${esc(r.tingkat)}"></div>
+      <div><label class="label">Tanggal Terbit</label><input class="input" name="tanggalTerbit" type="date" value="${esc(r.tanggalTerbit)}"></div>
+      <div><label class="label">Tanggal Kadaluarsa</label><input class="input" name="tanggalKadaluarsa" type="date" value="${esc(r.tanggalKadaluarsa)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Aktif', 'Akan Kadaluarsa', 'Kadaluarsa'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      const namaSertifikat = String(fd.get('namaSertifikat') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      if (!namaSertifikat) throw new Error('Nama sertifikat wajib diisi.');
+      const data = {
+        pengajarId, namaSertifikat, jenis: String(fd.get('jenis') || 'Sertifikat'),
+        lembaga: String(fd.get('lembaga') || '').trim(), nomor: String(fd.get('nomor') || '').trim(),
+        tanggalTerbit: String(fd.get('tanggalTerbit') || ''), tanggalKadaluarsa: String(fd.get('tanggalKadaluarsa') || ''),
+        tingkat: String(fd.get('tingkat') || '').trim(), status: String(fd.get('status') || 'Aktif'),
+        catatan: String(fd.get('catatan') || '').trim()
+      };
+      data.status = mgSertStatus(data);
+      if (existing) Object.assign(existing, data);
+      else mgList('guruSertifikasi').push({ id: uid('gst'), ...data });
+      saveState(); renderApp(); toast('Data sertifikasi disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Kesejahteraan ---------- */
+function mgOpenKesejahteraan(id) {
+  if (!mgCanManage()) { toast('Hanya Kepala Cabang atau Pusat yang dapat mengelola kesejahteraan guru.', 'error'); return; }
+  const existing = id ? mgList('guruKesejahteraan').find(x => x.id === id) : null;
+  const r = existing || { pengajarId: '', periode: todayISO().slice(0, 7), tunjanganTetap: 0, tunjanganKeluarga: 0, insentifPrestasi: 0, hakCuti: '', hakKesehatan: '', catatan: '', status: 'Aktif' };
+  openModal({
+    title: existing ? 'Edit Kesejahteraan Guru' : 'Tambah Kesejahteraan Guru',
+    subtitle: 'Tunjangan, insentif, dan hak guru. Honorarium & riwayat pembayaran terintegrasi dari modul Keuangan.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Guru <span class="req">*</span></label><select class="select" name="pengajarId" required>${mgPengajarOptions(r.pengajarId, true)}</select></div>
+      <div><label class="label">Periode (YYYY-MM)</label><input class="input" name="periode" type="text" value="${esc(r.periode)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Aktif', 'Ditangguhkan', 'Selesai'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Tunjangan Tetap (Rp)</label><input class="input" name="tunjanganTetap" type="number" min="0" value="${Number(r.tunjanganTetap) || 0}"></div>
+      <div><label class="label">Tunjangan Keluarga (Rp)</label><input class="input" name="tunjanganKeluarga" type="number" min="0" value="${Number(r.tunjanganKeluarga) || 0}"></div>
+      <div><label class="label">Insentif Prestasi (Rp)</label><input class="input" name="insentifPrestasi" type="number" min="0" value="${Number(r.insentifPrestasi) || 0}"></div>
+      <div><label class="label">Hak Cuti</label><input class="input" name="hakCuti" type="text" value="${esc(r.hakCuti)}" placeholder="Contoh: 12 hari/tahun"></div>
+      <div class="full"><label class="label">Hak Kesehatan / Lainnya</label><input class="input" name="hakKesehatan" type="text" value="${esc(r.hakKesehatan)}" placeholder="Contoh: BPJS, klinik mitra"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajarId') || '').trim();
+      if (!pengajarId) throw new Error('Pilih guru terlebih dahulu.');
+      const data = {
+        pengajarId, periode: String(fd.get('periode') || todayISO().slice(0, 7)).trim(),
+        tunjanganTetap: Math.max(0, Number(fd.get('tunjanganTetap')) || 0),
+        tunjanganKeluarga: Math.max(0, Number(fd.get('tunjanganKeluarga')) || 0),
+        insentifPrestasi: Math.max(0, Number(fd.get('insentifPrestasi')) || 0),
+        hakCuti: String(fd.get('hakCuti') || '').trim(),
+        hakKesehatan: String(fd.get('hakKesehatan') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim(),
+        status: String(fd.get('status') || 'Aktif')
+      };
+      if (existing) Object.assign(existing, data);
+      else mgList('guruKesejahteraan').push({ id: uid('gks'), ...data });
+      saveState(); renderApp(); toast('Data kesejahteraan guru disimpan.'); return true;
+    }
+  });
+}
+
+/* ---------- Rekomendasi Pengembangan ---------- */
+function mgRekomendasiGuru(pengajarId) {
+  const komp = mgLatest(mgList('guruKompetensi'), pengajarId, 'tanggal');
+  const kpi = mgLatest(mgList('guruKpi'), pengajarId, 'tanggal');
+  const sup = mgLatest(mgList('guruSupervisi'), pengajarId, 'tanggal');
+  const out = [];
+  if (komp) {
+    MG_KOMPETENSI_FIELDS.forEach(f => {
+      const v = Number(komp[f[0]]) || 0;
+      if (v < 70) out.push(`Penguatan kompetensi ${f[1]} (skor ${v})`);
+    });
+  } else out.push('Belum ada pemetaan kompetensi — lakukan asesmen awal');
+  if (kpi && Number(kpi.skorAkhir) < 75) out.push(`Pendampingan peningkatan KPI (skor ${kpi.skorAkhir})`);
+  if (sup && sup.rekomendasiPerbaikan) out.push(`Tindak lanjut supervisi: ${sup.rekomendasiPerbaikan}`);
+  const pel = mgList('guruPelatihan').filter(p => p.pengajarId === pengajarId && p.status === 'Selesai');
+  if (!pel.length) out.push('Ikut minimal satu program pengembangan profesional');
+  const sert = mgList('guruSertifikasi').filter(s => s.pengajarId === pengajarId);
+  if (sert.some(s => mgSertStatus(s) !== 'Aktif')) out.push('Perbarui sertifikasi yang kedaluwarsa / mendekati kedaluwarsa');
+  if (!out.length) out.push('Pertahankan kinerja dan berikan peran mentoring / microteaching');
+  return out;
+}
+
+/* ---------- Rapor Kinerja Guru (Cetak) ---------- */
+function mgPrintRapor(pengajarId) {
+  const p = (state.pengajar || []).find(x => x.id === pengajarId);
+  if (!p) { toast('Data guru tidak ditemukan.', 'error'); return; }
+  const profil = mgList('guruProfil').find(x => x.pengajarId === pengajarId);
+  const komp = mgLatest(mgList('guruKompetensi'), pengajarId, 'tanggal');
+  const kpi = mgLatest(mgList('guruKpi'), pengajarId, 'tanggal');
+  const sup = mgLatest(mgList('guruSupervisi'), pengajarId, 'tanggal');
+  const jadwal = mgList('guruJadwal').filter(x => x.pengajarId === pengajarId && x.aktif !== false);
+  const jurnal = mgList('guruJurnal').filter(x => x.pengajarId === pengajarId);
+  const pel = mgList('guruPelatihan').filter(x => x.pengajarId === pengajarId);
+  const sert = mgList('guruSertifikasi').filter(x => x.pengajarId === pengajarId);
+  const honor = ((state.keuangan && state.keuangan.honor) || []).filter(x => x.pengajarId === pengajarId);
+  const b = getActiveBranch();
+  const rekom = mgRekomendasiGuru(pengajarId);
+  const w = window.open('', '_blank');
+  if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak rapor.', 'warn'); return; }
+  const totalJam = jadwal.reduce((a, x) => a + (Number(x.jumlahJam) || 0), 0);
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Rapor Kinerja Guru — ${esc(p.nama)}</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:28px;font-size:12px}
+    h1{font-size:18px;margin:0 0 2px;color:#0b3d2e} h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #cbd5e1;color:#0b3d2e}
+    .muted{color:#64748b} table{width:100%;border-collapse:collapse;margin-top:4px} th,td{border:1px solid #d1d5db;padding:5px 7px;text-align:left;vertical-align:top} th{background:#ecfdf5;font-size:11px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px} .box{border:1px solid #d1d5db;border-radius:6px;padding:8px 10px}
+    .big{font-size:22px;font-weight:800;color:#15803d} @media print{body{margin:14mm}}
+  </style></head><body>
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0b3d2e;padding-bottom:8px">
+    <div><h1>RAPOR KINERJA GURU</h1><div class="muted">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(b ? b.nama : '')}</div></div>
+    <div style="text-align:right" class="muted">Dicetak: ${formatDateFull(todayISO())}<br>Oleh: ${esc(mgNamaPelaku())}</div>
+  </div>
+  <h2>Identitas Guru</h2>
+  <table><tr><th>Nama</th><td>${esc(p.nama)}</td><th>NIP / NUPTK</th><td>${esc((profil && profil.nip) || p.nip || '—')}</td></tr>
+  <tr><th>Pendidikan</th><td>${esc((profil && [profil.pendidikanTerakhir, profil.jurusan, profil.institusi].filter(Boolean).join(' · ')) || '—')}</td><th>Status Kepegawaian</th><td>${esc((profil && profil.statusKepegawaian) || '—')}</td></tr>
+  <tr><th>Penempatan</th><td>${esc((profil && profil.penempatanCabang) || (b ? b.nama : '—'))}</td><th>Pengalaman</th><td>${esc((profil && profil.pengalamanMengajar) || 0)} tahun</td></tr></table>
+  <h2>Kompetensi Guru</h2>
+  ${komp ? `<table><tr>${MG_KOMPETENSI_FIELDS.map(f => `<th>${f[1]}</th>`).join('')}<th>Rata-rata</th></tr><tr>${MG_KOMPETENSI_FIELDS.map(f => `<td>${Number(komp[f[0]]) || 0}</td>`).join('')}<td><b>${mgAvgKompetensi(komp)}</b></td></tr></table>` : '<div class="muted">Belum ada data kompetensi.</div>'}
+  <h2>KPI & Kinerja Guru</h2>
+  ${kpi ? `<table><tr>${MG_KPI_FIELDS.map(f => `<th>${f[1]} (${MG_KPI_BOBOT[f[0]]}%)</th>`).join('')}<th>Skor Akhir</th><th>Predikat</th></tr><tr>${MG_KPI_FIELDS.map(f => `<td>${Number(kpi[f[0]]) || 0}</td>`).join('')}<td><b>${kpi.skorAkhir}</b></td><td>${esc(kpi.predikat)}</td></tr></table><div class="muted" style="margin-top:4px">Periode: ${esc(kpi.periode || '—')} · Evaluator: ${esc(kpi.evaluator || '—')}</div>` : '<div class="muted">Belum ada data KPI.</div>'}
+  <h2>Beban Kerja & Jadwal</h2>
+  <div class="box">Total ${jadwal.length} jadwal aktif · <b>${totalJam} jam/minggu</b> · ${jurnal.length} jurnal mengajar</div>
+  <h2>Hasil Supervisi Terakhir</h2>
+  ${sup ? `<table><tr><th>Tanggal</th><td>${formatDate(sup.tanggal)}</td><th>Supervisor</th><td>${esc(sup.supervisor)}</td><th>Skor</th><td><b>${sup.skor}</b> (${esc(sup.predikat || mgPredikat(sup.skor))})</td></tr>
+  <tr><th>Kekuatan</th><td colspan="5">${esc(sup.kekuatan || '—')}</td></tr>
+  <tr><th>Rekomendasi</th><td colspan="5">${esc(sup.rekomendasiPerbaikan || '—')}</td></tr>
+  <tr><th>Pembinaan</th><td colspan="5">${esc(sup.catatanPembinaan || '—')}</td></tr></table>` : '<div class="muted">Belum ada supervisi.</div>'}
+  <h2>Pelatihan & Sertifikasi</h2>
+  <table><tr><th>Program Pelatihan</th><th>Jenis</th><th>Tanggal</th><th>Status</th><th>Nilai</th></tr>
+  ${pel.length ? pel.map(x => `<tr><td>${esc(x.namaProgram)}</td><td>${esc(x.jenis)}</td><td>${formatDate(x.tanggalMulai)}</td><td>${esc(x.status)}</td><td>${x.nilai || '—'}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Belum ada pelatihan.</td></tr>'}</table>
+  <table style="margin-top:8px"><tr><th>Sertifikat / Kualifikasi</th><th>Jenis</th><th>Berlaku s.d.</th><th>Status</th></tr>
+  ${sert.length ? sert.map(x => `<tr><td>${esc(x.namaSertifikat)}</td><td>${esc(x.jenis)}</td><td>${x.tanggalKadaluarsa ? formatDate(x.tanggalKadaluarsa) : '—'}</td><td>${esc(mgSertStatus(x))}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">Belum ada sertifikat.</td></tr>'}</table>
+  <h2>Honorarium & Kesejahteraan</h2>
+  <table><tr><th>Periode</th><th>Honor Pokok</th><th>Tunjangan</th><th>Insentif</th><th>Total</th><th>Status</th></tr>
+  ${honor.length ? honor.map(x => `<tr><td>${esc(x.periode)}</td><td>${formatRupiah(x.honorPokok)}</td><td>${formatRupiah(x.tunjangan)}</td><td>${formatRupiah(x.insentif)}</td><td>${formatRupiah(x.total)}</td><td>${esc(x.status)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Belum ada data honor.</td></tr>'}</table>
+  <h2>Rekomendasi Pengembangan</h2>
+  <ul>${rekom.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+  <div style="margin-top:36px;display:flex;justify-content:space-between">
+    <div style="text-align:center">Guru Bersangkutan<br><br><br>____________________<br>${esc(p.nama)}</div>
+    <div style="text-align:center">Kepala Cabang / Manajemen<br><br><br>____________________<br>${esc(mgNamaPelaku())}</div>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script>
+  </body></html>`;
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+/* ---------- Halaman: Dashboard Kinerja Guru ---------- */
+function mgBranchStats(d) {
+  const teachers = d.pengajar || [];
+  const kpis = d.guruKpi || [];
+  const komps = d.guruKompetensi || [];
+  const sup = d.guruSupervisi || [];
+  const sert = d.guruSertifikasi || [];
+  const avg = (arr, f) => arr.length ? Math.round((arr.reduce((a, x) => a + (Number(f ? x[f] : x) || 0), 0) / arr.length) * 10) / 10 : 0;
+  const avgKpi = avg(kpis.map(k => mgKpiHitung(k)));
+  const avgKomp = komps.length ? Math.round((komps.reduce((a, k) => a + mgAvgKompetensi(k), 0) / komps.length) * 10) / 10 : 0;
+  return {
+    guru: teachers.length, aktif: teachers.filter(p => p.status !== 'Nonaktif').length,
+    avgKpi, avgKomp, supervisi: sup.length,
+    jurnal: (d.guruJurnal || []).length,
+    pelatihan: (d.guruPelatihan || []).length,
+    sertAlert: sert.filter(s => mgSertStatus(s) !== 'Aktif').length
+  };
+}
+PAGES.mg_dashboard = {
+  render() {
+    const guruMode = mgIsGuruRole();
+    const pengajarList = guruMode
+      ? (state.pengajar || []).filter(p => p.id === mgMyPengajarId())
+      : (state.pengajar || []);
+    const stats = mgBranchStats(state);
+    if (guruMode) {
+      const pid = mgMyPengajarId();
+      const profil = mgList('guruProfil').find(x => x.pengajarId === pid);
+      const komp = mgLatest(mgList('guruKompetensi'), pid, 'tanggal');
+      const kpi = mgLatest(mgList('guruKpi'), pid, 'tanggal');
+      const sup = mgLatest(mgList('guruSupervisi'), pid, 'tanggal');
+      const jadwal = mgList('guruJadwal').filter(x => x.pengajarId === pid && x.aktif !== false);
+      const totalJam = jadwal.reduce((a, x) => a + (Number(x.jumlahJam) || 0), 0);
+      const jurnal = mgList('guruJurnal').filter(x => x.pengajarId === pid);
+      const pel = mgList('guruPelatihan').filter(x => x.pengajarId === pid);
+      const sert = mgList('guruSertifikasi').filter(x => x.pengajarId === pid);
+      const rekom = mgRekomendasiGuru(pid);
+      const p = (state.pengajar || []).find(x => x.id === pid);
+      return `${pageHead('Dashboard Kinerja Guru', `Ringkasan profil, kompetensi, beban kerja, KPI, supervisi, pelatihan, dan rekomendasi pengembangan pribadi.`, `<button type="button" class="btn primary" onclick="mgPrintRapor('${esc(pid)}')">${icon('print', 15)} Cetak Rapor Kinerja</button>`)}
+        <section class="stats-grid">
+          <div class="stat-card green"><div class="stat-top"><span class="stat-label">Kompetensi Rata-rata</span><span class="stat-icon">${icon('award', 18)}</span></div><div class="stat-value">${komp ? mgAvgKompetensi(komp) : '—'}</div><div class="stat-foot">${komp ? esc(komp.periode || '') : 'Belum ada asesmen kompetensi'}</div></div>
+          <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Skor KPI Terakhir</span><span class="stat-icon">${icon('target', 18)}</span></div><div class="stat-value">${kpi ? kpi.skorAkhir : '—'}</div><div class="stat-foot">${kpi ? esc(kpi.predikat) + ' · ' + esc(kpi.periode || '') : 'Belum ada penilaian KPI'}</div></div>
+          <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Beban Mengajar</span><span class="stat-icon">${icon('calendar', 18)}</span></div><div class="stat-value">${totalJam} <small>jam/minggu</small></div><div class="stat-foot">${jadwal.length} jadwal aktif</div></div>
+          <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Jurnal Mengajar</span><span class="stat-icon">${icon('bookOpen', 18)}</span></div><div class="stat-value">${jurnal.length} <small>jurnal</small></div><div class="stat-foot">${pel.length} pelatihan · ${sert.length} sertifikat</div></div>
+        </section>
+        <div class="dash-grid">
+          <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('teacher', 17)} Profil Guru</h3><p class="card-sub">${esc(p ? p.nama : 'Guru')}</p></div></div>
+            <div class="card-body">${profil ? `<table class="table compact"><tbody>
+              <tr><th>NIP / NUPTK</th><td>${esc(profil.nip || '—')}</td></tr>
+              <tr><th>Pendidikan</th><td>${esc([profil.pendidikanTerakhir, profil.jurusan, profil.institusi].filter(Boolean).join(' · ') || '—')}</td></tr>
+              <tr><th>Pengalaman</th><td>${esc(profil.pengalamanMengajar || 0)} tahun</td></tr>
+              <tr><th>Penempatan</th><td>${esc(profil.penempatanCabang || '—')}</td></tr>
+              <tr><th>Status Kepegawaian</th><td>${esc(profil.statusKepegawaian || '—')}</td></tr>
+            </tbody></table>` : emptyState('teacher', 'Profil belum dilengkapi', 'Kepala cabang atau manajemen pusat dapat melengkapi profil Anda.', '', true)}</div></div>
+          <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('award', 17)} Profil Kompetensi</h3><p class="card-sub">Pemetaan kompetensi terakhir.</p></div></div>
+            <div class="card-body">${komp ? `<table class="table compact"><tbody>${MG_KOMPETENSI_FIELDS.map(f => `<tr><th>${f[1]}</th><td>${mgBadgeSkor(komp[f[0]])}</td></tr>`).join('')}</tbody></table>` : emptyState('award', 'Belum ada data kompetensi', 'Asesmen kompetensi belum dilakukan.', '', true)}</div></div>
+        </div>
+        <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('clipboard', 17)} Supervisi Terakhir</h3><p class="card-sub">Hasil observasi dan pembinaan kepala cabang.</p></div></div>
+          <div class="card-body">${sup ? `<div class="form-note">${icon('info', 15)}<div><b>${formatDate(sup.tanggal)} · ${esc(sup.jenis)} · ${esc(sup.supervisor)}</b><br>Skor: <b>${sup.skor}</b> (${esc(sup.predikat || mgPredikat(sup.skor))})<br>Kekuatan: ${esc(sup.kekuatan || '—')}<br>Rekomendasi: ${esc(sup.rekomendasiPerbaikan || '—')}<br>Pembinaan: ${esc(sup.catatanPembinaan || '—')}</div></div>` : emptyState('clipboard', 'Belum ada supervisi', 'Belum ada catatan supervisi untuk Anda.', '', true)}</div></div>
+        <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('star', 17)} Rekomendasi Pengembangan</h3><p class="card-sub">Saran peningkatan kualitas mengajar.</p></div></div>
+          <div class="card-body"><ul>${rekom.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div></div>`;
+    }
+    const rows = pengajarList.map(p => {
+      const komp = mgLatest(mgList('guruKompetensi'), p.id, 'tanggal');
+      const kpi = mgLatest(mgList('guruKpi'), p.id, 'tanggal');
+      const sup = mgLatest(mgList('guruSupervisi'), p.id, 'tanggal');
+      const pel = mgList('guruPelatihan').filter(x => x.pengajarId === p.id);
+      const sertAlert = mgList('guruSertifikasi').filter(x => x.pengajarId === p.id && mgSertStatus(x) !== 'Aktif').length;
+      const jadwal = mgList('guruJadwal').filter(x => x.pengajarId === p.id && x.aktif !== false);
+      const jam = jadwal.reduce((a, x) => a + (Number(x.jumlahJam) || 0), 0);
+      const rekom = mgRekomendasiGuru(p.id);
+      return `<tr>
+        <td><div class="person">${avatarHTML(p.nama)}<div class="person-text"><div class="person-name">${esc(p.nama)}</div><div class="person-sub">${esc(p.jabatan || p.bidang || 'Guru')}</div></div></div></td>
+        <td>${komp ? `${mgBadgeSkor(mgAvgKompetensi(komp))}<span class="sub"> ${esc(komp.periode || '')}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td>${kpi ? `${mgBadgeSkor(kpi.skorAkhir)}<span class="sub"> ${esc(kpi.predikat)}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td>${sup ? `${mgBadgeSkor(sup.skor)}<span class="sub"> ${formatDate(sup.tanggal)}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td>${jam} jam</td>
+        <td>${pel.length} program${sertAlert ? ` · <span class="badge amber">${sertAlert} sertifikat</span>` : ''}</td>
+        <td><span class="sub">${esc(rekom[0] || '—')}</span></td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="mgPrintRapor('${esc(p.id)}')">${icon('print', 13)} Rapor</button></div></td>
+      </tr>`;
+    }).join('');
+    let branchTable = '';
+    if (mgIsPusatRole() && db && Array.isArray(db.branches) && db.branches.length) {
+      const bRows = db.branches.map(b => {
+        const s = mgBranchStats(b.data || {});
+        return `<tr><td><b>${esc(b.nama)}</b><span class="sub">${esc(b.kode || '')}</span></td><td>${s.guru} guru (${s.aktif} aktif)</td><td>${s.avgKomp || '—'}</td><td>${s.avgKpi || '—'}</td><td>${s.supervisi}</td><td>${s.jurnal}</td><td>${s.pelatihan}</td><td>${s.sertAlert ? `<span class="badge amber">${s.sertAlert} perlu perhatian</span>` : `<span class="badge green">Aman</span>`}</td></tr>`;
+      }).join('');
+      branchTable = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Ringkasan Lintas Cabang</h3><p class="card-sub">Perbandingan kompetensi, KPI, supervisi, dan pelatihan seluruh cabang untuk manajemen pusat.</p></div></div>
+        <div class="card-body"><div class="table-wrap"><table class="table" style="min-width:850px"><thead><tr><th>Cabang</th><th>Jumlah Guru</th><th>Rata Kompetensi</th><th>Rata KPI</th><th>Supervisi</th><th>Jurnal</th><th>Pelatihan</th><th>Sertifikasi</th></tr></thead><tbody>${bRows}</tbody></table></div></div></div>`;
+    }
+    return `${pageHead('Dashboard Kinerja Guru', 'Ringkasan kompetensi, beban kerja, capaian KPI, hasil supervisi, riwayat pelatihan, dan rekomendasi pengembangan per guru.', mgCanManage() ? `<button type="button" class="btn outline" onclick="navigate('mg_kpi')">${icon('target', 15)} KPI Guru</button>` : '')}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Guru</span><span class="stat-icon">${icon('teacher', 18)}</span></div><div class="stat-value">${stats.guru} <small>guru</small></div><div class="stat-foot">${stats.aktif} aktif</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Rata-rata KPI</span><span class="stat-icon">${icon('target', 18)}</span></div><div class="stat-value">${stats.avgKpi || '—'}</div><div class="stat-foot">${mgPredikat(stats.avgKpi)}</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Rata-rata Kompetensi</span><span class="stat-icon">${icon('award', 18)}</span></div><div class="stat-value">${stats.avgKomp || '—'}</div><div class="stat-foot">${mgList('guruKompetensi').length} asesmen</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Supervisi & Sertifikasi</span><span class="stat-icon">${icon('clipboard', 18)}</span></div><div class="stat-value">${stats.supervisi} <small>supervisi</small></div><div class="stat-foot">${stats.sertAlert} sertifikat perlu perhatian</div></div>
+      </section>
+      ${branchTable}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('teacher', 17)} Kinerja per Guru</h3><p class="card-sub">Klik Rapor untuk mencetak rapor kinerja guru.</p></div></div>
+        <div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Guru</th><th>Kompetensi</th><th>KPI</th><th>Supervisi</th><th>Beban</th><th>Pengembangan</th><th>Rekomendasi Utama</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('teacher', 'Belum ada guru', 'Tambahkan data pengajar terlebih dahulu di menu Data Pengajar.', '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Profil & Data Guru ---------- */
+PAGES.mg_profil = {
+  render() {
+    const guruMode = mgIsGuruRole();
+    let list = mgList('guruProfil');
+    if (guruMode) list = list.filter(x => normId(x.pengajarId) === normId(mgMyPengajarId()));
+    const rows = list.map(x => `<tr>
+      <td><div class="person">${avatarHTML(x.nama)}<div class="person-text"><div class="person-name">${esc(x.nama)}</div><div class="person-sub">${esc(x.nip || '—')}</div></div></div></td>
+      <td>${esc([x.pendidikanTerakhir, x.jurusan].filter(Boolean).join(' · ') || '—')}<span class="sub">${esc(x.institusi || '')}</span></td>
+      <td>${esc(x.pengalamanMengajar || 0)} tahun</td>
+      <td>${esc(x.penempatanCabang || '—')}</td>
+      <td>${mgStatusBadge(x.statusKepegawaian || 'Tetap')}</td>
+      <td><span class="sub">${esc(x.dokumenAdministrasi || '—')}</span></td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenProfil('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruProfil','${esc(x.id)}','profil guru')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Profil & Data Guru', 'Identitas, riwayat pendidikan, pengalaman mengajar, penempatan cabang, status kepegawaian, dan dokumen administrasi.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenProfil()">${icon('plus', 15)} Tambah Profil Guru</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="card"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Nama Guru</th><th>Pendidikan</th><th>Pengalaman</th><th>Penempatan</th><th>Kepegawaian</th><th>Dokumen</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('teacher', 'Belum ada profil guru', mgCanManage() ? 'Tambahkan profil guru untuk melengkapi data kepegawaian dan kualifikasi.' : 'Profil Anda belum dilengkapi oleh manajemen.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenProfil()">${icon('plus', 14)} Tambah Profil Guru</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Kompetensi Guru ---------- */
+PAGES.mg_kompetensi = {
+  render() {
+    const list = mgList('guruKompetensi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(x => `<tr>
+      <td><b>${esc(mgPengajarName(x.pengajarId))}</b><span class="sub">${esc(x.periode || '')}</span></td>
+      ${MG_KOMPETENSI_FIELDS.map(f => `<td class="num">${mgBadgeSkor(x[f[0]])}</td>`).join('')}
+      <td>${mgBadgeSkor(mgAvgKompetensi(x))}<span class="sub"> ${mgPredikat(mgAvgKompetensi(x))}</span></td>
+      <td>${formatDate(x.tanggal)}</td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenKompetensi('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruKompetensi','${esc(x.id)}','data kompetensi')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Kompetensi Guru', 'Pemetaan kompetensi tahsin, tahfizh, tajwid, pedagogik, metode Kauny, dan lainnya dengan skor 0–100.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenKompetensi()">${icon('plus', 15)} Tambah Kompetensi</button>` : '')}
+      <div class="card"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Guru / Periode</th>${MG_KOMPETENSI_FIELDS.map(f => `<th style="text-align:center">${f[1]}</th>`).join('')}<th>Rata-rata</th><th>Tanggal</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('award', 'Belum ada pemetaan kompetensi', 'Tambahkan skor kompetensi guru untuk memantau kualitas mengajar.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenKompetensi()">${icon('plus', 14)} Tambah Kompetensi</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Jadwal & Beban Mengajar ---------- */
+PAGES.mg_jadwal = {
+  render() {
+    const list = mgFilterOwn(mgList('guruJadwal'), 'guruJadwal');
+    const bebanMap = {};
+    list.forEach(j => { const k = j.pengajarId; bebanMap[k] = (bebanMap[k] || 0) + (Number(j.jumlahJam) || 0); });
+    const bebanRows = Object.keys(bebanMap).map(pid => `<tr><td>${esc(mgPengajarName(pid))}</td><td><b>${bebanMap[pid]}</b> jam/minggu</td><td>${list.filter(j => j.pengajarId === pid && j.aktif !== false).length} jadwal aktif</td></tr>`).join('');
+    const rows = list.slice().sort((a, b) => MG_HARI.indexOf(a.hari) - MG_HARI.indexOf(b.hari) || String(a.jamMulai).localeCompare(String(b.jamMulai))).map(x => `<tr>
+      <td><b>${esc(x.hari)}</b><span class="sub">${esc(x.jamMulai || '')}–${esc(x.jamSelesai || '')}</span></td>
+      <td>${esc(mgPengajarName(x.pengajarId))}</td>
+      <td>${esc(mgHalaqahName(x.halaqahId))}${x.kelas ? `<span class="sub">Kelas ${esc(x.kelas)}</span>` : ''}</td>
+      <td>${esc(x.jenis || 'Reguler')}${x.penugasan ? `<span class="sub">${esc(x.penugasan)}</span>` : ''}</td>
+      <td>${Number(x.jumlahJam) || 0} jam</td>
+      <td>${x.guruPenggantiId ? esc(mgPengajarName(x.guruPenggantiId)) : '—'}</td>
+      <td>${x.aktif !== false ? `<span class="badge green">Aktif</span>` : `<span class="badge gray">Nonaktif</span>`}</td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenJadwal('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruJadwal','${esc(x.id)}','jadwal mengajar')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Jadwal & Beban Mengajar', 'Jadwal, kelas, halaqah, jumlah jam mengajar, penugasan, dan guru pengganti.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenJadwal()">${icon('plus', 15)} Tambah Jadwal</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      ${bebanRows ? `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap Beban Mengajar</h3><p class="card-sub">Total jam mengajar per guru.</p></div></div><div class="card-body"><div class="table-wrap"><table class="table compact"><thead><tr><th>Guru</th><th>Total Beban</th><th>Jadwal Aktif</th></tr></thead><tbody>${bebanRows}</tbody></table></div></div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:950px"><thead><tr><th>Hari / Jam</th><th>Guru</th><th>Halaqah / Kelas</th><th>Jenis / Penugasan</th><th>Jam</th><th>Guru Pengganti</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada jadwal mengajar', mgCanManage() ? 'Tambahkan jadwal dan beban mengajar guru.' : 'Belum ada jadwal yang ditugaskan untuk Anda.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenJadwal()">${icon('plus', 14)} Tambah Jadwal</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Jurnal Mengajar ---------- */
+PAGES.mg_jurnal = {
+  render() {
+    const list = mgFilterOwn(mgList('guruJurnal'), 'guruJurnal').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(x => `<tr>
+      <td>${formatDate(x.tanggal)}</td>
+      <td>${esc(mgPengajarName(x.pengajarId))}</td>
+      <td>${esc(mgHalaqahName(x.halaqahId))}${x.pertemuanKe ? `<span class="sub">Pertemuan ${esc(x.pertemuanKe)}</span>` : ''}</td>
+      <td><b>${esc(x.materi || '—')}</b><span class="sub">${esc(x.aktivitas || '')}</span></td>
+      <td>${esc(x.targetRealisasi || '—')}<span class="sub">${esc(x.kehadiran || '')}</span></td>
+      <td>${esc(x.kendala || '—')}<span class="sub">${esc(x.evaluasi || '')}</span></td>
+      <td>${mgStatusBadge(x.status)}${x.diverifikasiOleh ? `<span class="sub">${esc(x.diverifikasiOleh)} · ${formatDate(x.tanggalVerifikasi)}</span>` : ''}${x.catatanVerifikasi ? `<span class="sub">${esc(x.catatanVerifikasi)}</span>` : ''}</td>
+      <td><div class="row-actions">
+        ${(mgCanManage() || (mgIsGuruRole() && normId(x.pengajarId) === normId(mgMyPengajarId()))) ? `<button type="button" class="btn icon soft" title="Edit" onclick="mgOpenJurnal('${esc(x.id)}')">${icon('edit', 14)}</button>` : ''}
+        ${mgCanManage() ? `<button type="button" class="btn soft sm" onclick="mgVerifikasiJurnal('${esc(x.id)}')">${icon('check', 13)} Verifikasi</button>` : ''}
+        ${(mgCanManage() || (mgIsGuruRole() && normId(x.pengajarId) === normId(mgMyPengajarId()))) ? `<button type="button" class="btn icon danger" title="Hapus" onclick="mgDelete('guruJurnal','${esc(x.id)}','jurnal mengajar')">${icon('trash', 14)}</button>` : ''}
+      </div></td>
+    </tr>`).join('');
+    const canAdd = mgCanManage() || mgIsGuruRole();
+    return `${pageHead('Jurnal Mengajar', 'Materi, aktivitas, realisasi target, kehadiran, kendala, dan evaluasi per pertemuan. Jurnal guru dapat diverifikasi kepala cabang.', canAdd ? `<button type="button" class="btn primary" onclick="mgOpenJurnal()">${icon('plus', 15)} Tulis Jurnal</button>` : '')}
+      <div class="card"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Guru</th><th>Halaqah</th><th>Materi & Aktivitas</th><th>Target & Kehadiran</th><th>Kendala & Evaluasi</th><th>Status Verifikasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('bookOpen', 'Belum ada jurnal mengajar', mgIsGuruRole() ? 'Klik Tulis Jurnal untuk mengisi jurnal pertemuan hari ini.' : 'Belum ada jurnal yang ditulis guru.', canAdd ? `<button type="button" class="btn primary sm" onclick="mgOpenJurnal()">${icon('plus', 14)} Tulis Jurnal</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Supervisi & Evaluasi ---------- */
+PAGES.mg_supervisi = {
+  render() {
+    const list = mgList('guruSupervisi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(x => `<tr>
+      <td>${formatDate(x.tanggal)}</td>
+      <td>${esc(mgPengajarName(x.pengajarId))}</td>
+      <td>${esc(x.jenis)}<span class="sub">${esc(x.supervisor || '—')}</span></td>
+      <td>${mgBadgeSkor(x.skor)}<span class="sub"> ${esc(x.predikat || mgPredikat(x.skor))}</span></td>
+      <td><span class="sub">${esc(x.catatanObservasi || '—')}</span></td>
+      <td><span class="sub">${esc(x.rekomendasiPerbaikan || '—')}</span></td>
+      <td>${mgStatusBadge(x.status || 'Selesai')}</td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenSupervisi('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruSupervisi','${esc(x.id)}','supervisi')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Supervisi & Evaluasi', 'Observasi pembelajaran, penilaian kepala cabang, evaluasi kualitas mengajar, catatan pembinaan, dan rekomendasi perbaikan.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenSupervisi()">${icon('plus', 15)} Tambah Supervisi</button>` : '')}
+      <div class="card"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Guru</th><th>Jenis / Supervisor</th><th>Skor</th><th>Observasi</th><th>Rekomendasi</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada supervisi', 'Tambahkan hasil observasi dan evaluasi kualitas mengajar guru.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenSupervisi()">${icon('plus', 14)} Tambah Supervisi</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: KPI & Kinerja Guru ---------- */
+PAGES.mg_kpi = {
+  render() {
+    const list = mgFilterOwn(mgList('guruKpi'), 'guruKpi').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const rows = list.map(x => `<tr>
+      <td><b>${esc(mgPengajarName(x.pengajarId))}</b><span class="sub">${esc(x.periode || '')}</span></td>
+      ${MG_KPI_FIELDS.map(f => `<td class="num">${Number(x[f[0]]) || 0}</td>`).join('')}
+      <td>${mgBadgeSkor(x.skorAkhir)}<span class="sub"> ${esc(x.predikat || mgPredikat(x.skorAkhir))}</span></td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenKpi('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruKpi','${esc(x.id)}','KPI guru')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('KPI & Kinerja Guru', 'Penilaian kedisiplinan, kehadiran, pelaksanaan tugas, kualitas pembelajaran, pencapaian target, dan perkembangan santri binaan dengan bobot otomatis.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenKpi()">${icon('plus', 15)} Tambah KPI</button>` : `<span class="portal-readonly">${icon('lock', 12)} KPI Pribadi</span>`)}
+      <div class="form-note section-gap">${icon('info', 15)}<div><b>Bobot KPI otomatis:</b> ${MG_KPI_FIELDS.map(f => `${f[1]} ${MG_KPI_BOBOT[f[0]]}%`).join(' · ')}. Skor akhir = jumlah (skor × bobot).</div></div>
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Guru / Periode</th>${MG_KPI_FIELDS.map(f => `<th style="text-align:center">${f[1]}</th>`).join('')}<th>Skor Akhir</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('target', 'Belum ada data KPI', mgCanManage() ? 'Tambahkan penilaian KPI untuk guru.' : 'Belum ada penilaian KPI untuk Anda.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenKpi()">${icon('plus', 14)} Tambah KPI</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Pelatihan & Pengembangan ---------- */
+PAGES.mg_pelatihan = {
+  render() {
+    const list = mgFilterOwn(mgList('guruPelatihan'), 'guruPelatihan').slice().sort((a, b) => String(b.tanggalMulai || '').localeCompare(String(a.tanggalMulai || '')));
+    const rows = list.map(x => `<tr>
+      <td><b>${esc(x.namaProgram)}</b><span class="sub">${esc(x.penyelenggara || '—')}</span></td>
+      <td>${esc(mgPengajarName(x.pengajarId))}</td>
+      <td>${esc(x.jenis)}</td>
+      <td>${formatDate(x.tanggalMulai)}${x.tanggalSelesai && x.tanggalSelesai !== x.tanggalMulai ? ` – ${formatDate(x.tanggalSelesai)}` : ''}<span class="sub">${Number(x.durasiJam) || 0} jam</span></td>
+      <td>${mgStatusBadge(x.status)}</td>
+      <td>${x.nilai ? mgBadgeSkor(x.nilai) : '—'}<span class="sub">${esc(x.evaluasiHasil || '')}</span></td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenPelatihan('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruPelatihan','${esc(x.id)}','pelatihan')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Pelatihan & Pengembangan', 'Program pelatihan, workshop, coaching, microteaching, evaluasi hasil, dan riwayat pengembangan profesional guru.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenPelatihan()">${icon('plus', 15)} Tambah Pelatihan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Riwayat Pribadi</span>`)}
+      <div class="card"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Program</th><th>Guru</th><th>Jenis</th><th>Waktu</th><th>Status</th><th>Evaluasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('star', 'Belum ada pelatihan', mgCanManage() ? 'Rencanakan pelatihan dan pengembangan profesional guru.' : 'Belum ada riwayat pelatihan untuk Anda.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenPelatihan()">${icon('plus', 14)} Tambah Pelatihan</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Sertifikasi & Kualifikasi ---------- */
+PAGES.mg_sertifikasi = {
+  render() {
+    const list = mgList('guruSertifikasi').slice().sort((a, b) => String(a.tanggalKadaluarsa || '9999').localeCompare(String(b.tanggalKadaluarsa || '9999')));
+    const alertCount = list.filter(x => mgSertStatus(x) !== 'Aktif').length;
+    const rows = list.map(x => {
+      const st = mgSertStatus(x);
+      return `<tr>
+        <td><b>${esc(x.namaSertifikat)}</b><span class="sub">${esc(x.nomor || '—')}</span></td>
+        <td>${esc(mgPengajarName(x.pengajarId))}</td>
+        <td>${esc(x.jenis)}<span class="sub">${esc(x.tingkat || '')}</span></td>
+        <td>${esc(x.lembaga || '—')}</td>
+        <td>${formatDate(x.tanggalTerbit)}</td>
+        <td>${x.tanggalKadaluarsa ? formatDate(x.tanggalKadaluarsa) : 'Seumur hidup'}</td>
+        <td>${mgSertBadge(st)}</td>
+        <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenSertifikasi('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruSertifikasi','${esc(x.id)}','sertifikasi')">${icon('trash', 14)}</button></div>` : ''}</td>
+      </tr>`;
+    }).join('');
+    return `${pageHead('Sertifikasi & Kualifikasi', 'Sertifikat, tingkat kompetensi, masa berlaku, dan pemantauan pemenuhan standar kualifikasi guru.', mgCanManage() ? `<button type="button" class="btn primary" onclick="mgOpenSertifikasi()">${icon('plus', 15)} Tambah Sertifikasi</button>` : '')}
+      ${alertCount ? `<div class="form-note warn section-gap">${icon('alert', 15)}<div><b>${alertCount} sertifikasi mendekati atau melewati masa berlaku.</b> Segera jadwalkan pembaruan sertifikasi.</div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Sertifikat</th><th>Guru</th><th>Jenis / Tingkat</th><th>Lembaga</th><th>Terbit</th><th>Berlaku s.d.</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('shield', 'Belum ada sertifikasi', 'Tambahkan sertifikat dan kualifikasi guru untuk memantau pemenuhan standar.', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenSertifikasi()">${icon('plus', 14)} Tambah Sertifikasi</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Kesejahteraan & Administrasi Honor ---------- */
+PAGES.mg_kesejahteraan = {
+  render() {
+    const keu = state.keuangan || {};
+    const honor = Array.isArray(keu.honor) ? keu.honor.slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || ''))) : [];
+    const bayar = Array.isArray(keu.honorPembayaran) ? keu.honorPembayaran.slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || ''))) : [];
+    const kesej = mgList('guruKesejahteraan').slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')));
+    const totalHonor = honor.reduce((a, h) => a + (Number(h.total) || 0), 0);
+    const totalDibayar = bayar.reduce((a, h) => a + (Number(h.jumlah) || 0), 0);
+    const honorRows = honor.map(h => `<tr>
+      <td><b>${esc(h.namaPengajar || mgPengajarName(h.pengajarId))}</b></td><td>${esc(h.periode || '—')}</td>
+      <td class="num">${formatRupiah(h.honorPokok)}</td><td class="num">${formatRupiah(h.tunjangan)}</td><td class="num">${formatRupiah(h.insentif)}</td><td class="num">${formatRupiah(h.potongan)}</td>
+      <td class="num"><b>${formatRupiah(h.total)}</b></td><td>${mgStatusBadge(h.status === 'dibayar' ? 'Selesai' : h.status === 'disetujui' ? 'Disetujui' : 'Draft')}</td>
+      <td>${h.tanggalBayar ? formatDate(h.tanggalBayar) : '—'}</td>
+    </tr>`).join('');
+    const bayarRows = bayar.map(b => {
+      const h = honor.find(x => x.id === b.honorId);
+      return `<tr><td>${formatDate(b.tanggal)}</td><td>${esc(h ? (h.namaPengajar || mgPengajarName(h.pengajarId)) : '—')}</td><td class="num">${formatRupiah(b.jumlah)}</td><td>${esc(b.metode || '—')}</td><td>${esc(b.referensi || '—')}</td><td>${esc(b.petugas || '—')}</td></tr>`;
+    }).join('');
+    const kesejRows = kesej.map(x => `<tr>
+      <td>${esc(mgPengajarName(x.pengajarId))}</td><td>${esc(x.periode || '—')}</td>
+      <td class="num">${formatRupiah(x.tunjanganTetap)}</td><td class="num">${formatRupiah(x.tunjanganKeluarga)}</td><td class="num">${formatRupiah(x.insentifPrestasi)}</td>
+      <td>${esc(x.hakCuti || '—')}</td><td>${esc(x.hakKesehatan || '—')}</td><td>${mgStatusBadge(x.status || 'Aktif')}</td>
+      <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenKesejahteraan('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruKesejahteraan','${esc(x.id)}','kesejahteraan guru')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Kesejahteraan & Administrasi Honor', 'Integrasi honorarium, insentif, tunjangan, hak guru, dan riwayat pembayaran dari modul Keuangan (honor_guru & honor_pembayaran).', mgCanManage() ? `<button type="button" class="btn outline" onclick="navigate('keuangan')">${icon('wallet', 15)} Modul Keuangan</button><button type="button" class="btn primary" onclick="mgOpenKesejahteraan()">${icon('plus', 15)} Tambah Tunjangan / Hak</button>` : '')}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Honorarium</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${formatRupiah(totalHonor)}</div><div class="stat-foot">${honor.length} record honor</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Total Pembayaran</span><span class="stat-icon">${icon('check', 18)}</span></div><div class="stat-value" style="font-size:20px">${formatRupiah(totalDibayar)}</div><div class="stat-foot">${bayar.length} transaksi pembayaran</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Data Tunjangan & Hak</span><span class="stat-icon">${icon('heart', 18)}</span></div><div class="stat-value">${kesej.length} <small>record</small></div><div class="stat-foot">Tunjangan tetap, keluarga, insentif, hak cuti</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Honor Belum Dibayar</span><span class="stat-icon">${icon('clock', 18)}</span></div><div class="stat-value">${honor.filter(h => h.status !== 'dibayar').length} <small>record</small></div><div class="stat-foot">Status draft / disetujui</div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('wallet', 17)} Honorarium Guru (honor_guru)</h3><p class="card-sub">Total honor = honor pokok + tunjangan + insentif − potongan. Dikelola dari modul Keuangan.</p></div></div>
+        <div class="card-body">${honorRows ? `<div class="table-wrap"><table class="table" style="min-width:950px"><thead><tr><th>Guru</th><th>Periode</th><th>Honor Pokok</th><th>Tunjangan</th><th>Insentif</th><th>Potongan</th><th>Total</th><th>Status</th><th>Tanggal Bayar</th></tr></thead><tbody>${honorRows}</tbody></table></div>` : emptyState('wallet', 'Belum ada data honor', 'Tambahkan honor guru melalui modul Keuangan.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('save', 17)} Riwayat Pembayaran Honor (honor_pembayaran)</h3><p class="card-sub">Riwayat pembayaran honorarium guru.</p></div></div>
+        <div class="card-body">${bayarRows ? `<div class="table-wrap"><table class="table" style="min-width:850px"><thead><tr><th>Tanggal</th><th>Guru</th><th>Jumlah</th><th>Metode</th><th>Referensi</th><th>Petugas</th></tr></thead><tbody>${bayarRows}</tbody></table></div>` : emptyState('save', 'Belum ada pembayaran honor', 'Riwayat pembayaran akan muncul setelah honor dibayar di modul Keuangan.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('heart', 17)} Tunjangan, Insentif & Hak Guru</h3><p class="card-sub">Data kesejahteraan tambahan per guru per periode.</p></div></div>
+        <div class="card-body">${kesejRows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Guru</th><th>Periode</th><th>Tunjangan Tetap</th><th>Tunjangan Keluarga</th><th>Insentif Prestasi</th><th>Hak Cuti</th><th>Hak Kesehatan</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${kesejRows}</tbody></table></div>` : emptyState('heart', 'Belum ada data tunjangan / hak guru', mgCanManage() ? 'Tambahkan tunjangan, insentif, dan hak guru.' : '', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenKesejahteraan()">${icon('plus', 14)} Tambah Tunjangan / Hak</button>` : '', true)}</div></div>`;
+  }
+};
 
 </script>
 </body>

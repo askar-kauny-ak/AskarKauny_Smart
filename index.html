@@ -1958,11 +1958,13 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
   if (!s.kpJenis.length) s.kpJenis = KP_JENIS_DEFAULT.map(j => ({ ...j }));
+  if (!s.mqStandarMutu.length) s.mqStandarMutu = MQ_STANDAR_DEFAULT.map(x => ({ ...x }));
+  if (!s.mqSop.length) s.mqSop = MQ_SOP_DEFAULT.map(x => ({ ...x }));
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
   const hasKomponen = Array.isArray(s.komponen) && s.komponen.length > 0;
@@ -2243,7 +2245,7 @@ function buildAllBranchView() {
   if (!src.length) return null;
   const first = src[0];
   const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
-  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya'];
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya','mqKpiIndikator','mqKpiCapaian','mqStandarMutu','mqEvaluasiMutu','mqSop','mqSopKepatuhan','mqEvaluasiKepala','mqAudit','mqAuditTemuan','mqRtl'];
   arrays.forEach(k => { base[k] = []; });
   const kategori = [];
   const transaksi = [];
@@ -3680,6 +3682,7 @@ const NAV_GROUPS = [
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
+  { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3691,6 +3694,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
+  { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3703,6 +3707,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
   { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
+  { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3739,18 +3744,18 @@ const ROLE_PERMS = {
     manage_branches: true, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3792,7 +3797,9 @@ const PAGE_TITLES = {
   mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor',
   inv_dashboard: 'Dashboard Inventaris', inv_barang: 'Data Barang / Aset Inventaris', inv_kategori: 'Kategori & Lokasi Inventaris',
   inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris',
-  kp_dashboard: 'Dashboard Kegiatan & Program', kp_kegiatan: 'Data Kegiatan & Program', kp_peserta: 'Peserta Kegiatan', kp_panitia: 'Panitia & Rundown Kegiatan', kp_biaya: 'Anggaran & Biaya Kegiatan', kp_laporan: 'Laporan Kegiatan & Program'
+  kp_dashboard: 'Dashboard Kegiatan & Program', kp_kegiatan: 'Data Kegiatan & Program', kp_peserta: 'Peserta Kegiatan', kp_panitia: 'Panitia & Rundown Kegiatan', kp_biaya: 'Anggaran & Biaya Kegiatan', kp_laporan: 'Laporan Kegiatan & Program',
+  mq_dashboard: 'Dashboard Mutu & Perkembangan Cabang', mq_kpi: 'KPI Cabang', mq_mutu: 'Evaluasi Mutu Pembelajaran', mq_sop: 'Monitoring Kepatuhan SOP',
+  mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang'
 };
 const PAGES = {};
 
@@ -3825,7 +3832,8 @@ const MODUL_HAK_AKSES = [
   { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] },
   { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] },
   { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] },
-  { key: 'kegiatan', label: 'Kegiatan & Program', grup: 'Data Master', halaman: ['kp_dashboard','kp_kegiatan','kp_peserta','kp_panitia','kp_biaya','kp_laporan'], perm: ['manage_kegiatan'] }
+  { key: 'kegiatan', label: 'Kegiatan & Program', grup: 'Data Master', halaman: ['kp_dashboard','kp_kegiatan','kp_peserta','kp_panitia','kp_biaya','kp_laporan'], perm: ['manage_kegiatan'] },
+  { key: 'mutu_cabang', label: 'Mutu & Perkembangan Cabang', grup: 'Data Master', halaman: ['mq_dashboard','mq_kpi','mq_mutu','mq_sop','mq_kepala','mq_audit','mq_rtl','mq_benchmark'], perm: ['manage_mutu_cabang'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -21156,13 +21164,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21618,6 +21626,50 @@ function mapRowsToState(branchRow, rows, adminRow) {
     satuan: r.satuan || 'Unit', hargaSatuan: Number(r.harga_satuan) || 0, total: Number(r.total) || 0,
     keterangan: r.keterangan || '', bukti: r.bukti || ''
   }));
+  const mqKpiIndikator = (rows.mq_kpi_indikator || []).map(r => ({
+    id: r.id, nama: r.nama || '', kategori: r.kategori || '', satuan: r.satuan || '',
+    targetNasional: Number(r.target_nasional) || 0, bobot: Number(r.bobot) || 0,
+    periode: r.periode || '', keterangan: r.keterangan || ''
+  }));
+  const mqKpiCapaian = (rows.mq_kpi_capaian || []).map(r => ({
+    id: r.id, indikatorId: r.indikator_id || '', periode: r.periode || '', capaian: Number(r.capaian) || 0,
+    skor: Number(r.skor) || 0, status: r.status || '', catatan: r.catatan || ''
+  }));
+  const mqStandarMutu = (rows.mq_standar_mutu || []).map(r => ({
+    id: r.id, komponen: r.komponen || 'Proses', nama: r.nama || '', deskripsi: r.deskripsi || '', urutan: Number(r.urutan) || 0
+  }));
+  const mqEvaluasiMutu = (rows.mq_evaluasi_mutu || []).map(r => ({
+    id: r.id, standarId: r.standar_id || '', periode: r.periode || '', tanggal: r.tanggal || '',
+    skor: Number(r.skor) || 0, catatan: r.catatan || '', rekomendasi: r.rekomendasi || '', evaluator: r.evaluator || ''
+  }));
+  const mqSop = (rows.mq_sop || []).map(r => ({
+    id: r.id, kode: r.kode || '', nama: r.nama || '', kategori: r.kategori || '', deskripsi: r.deskripsi || '', wajib: r.wajib !== false
+  }));
+  const mqSopKepatuhan = (rows.mq_sop_kepatuhan || []).map(r => ({
+    id: r.id, sopId: r.sop_id || '', periode: r.periode || '', tanggal: r.tanggal || '',
+    status: r.status || 'Belum Dinilai', bukti: r.bukti || '', catatan: r.catatan || ''
+  }));
+  const mqEvaluasiKepala = (rows.mq_evaluasi_kepala || []).map(r => ({
+    id: r.id, periode: r.periode || '', tanggal: r.tanggal || '', kepalaNama: r.kepala_nama || '',
+    kepemimpinan: Number(r.kepemimpinan) || 0, manajerial: Number(r.manajerial) || 0, akademik: Number(r.akademik) || 0,
+    komunikasi: Number(r.komunikasi) || 0, kedisiplinan: Number(r.kedisiplinan) || 0,
+    skorAkhir: Number(r.skor_akhir) || 0, catatanPembinaan: r.catatan_pembinaan || '',
+    rekomendasi: r.rekomendasi || '', evaluator: r.evaluator || ''
+  }));
+  const mqAudit = (rows.mq_audit || []).map(r => ({
+    id: r.id, tanggal: r.tanggal || '', auditor: r.auditor || '', cakupan: r.cakupan || '',
+    skorKesesuaian: Number(r.skor_kesesuaian) || 0, ringkasan: r.ringkasan || '', status: r.status || 'Selesai'
+  }));
+  const mqAuditTemuan = (rows.mq_audit_temuan || []).map(r => ({
+    id: r.id, auditId: r.audit_id || '', kategori: r.kategori || '', uraian: r.uraian || '',
+    tingkat: r.tingkat || 'Minor', bukti: r.bukti || '', status: r.status || 'Terbuka', tindakLanjut: r.tindak_lanjut || ''
+  }));
+  const mqRtl = (rows.mq_rtl || []).map(r => ({
+    id: r.id, sumber: r.sumber || 'Manual', sumberId: r.sumber_id || '', masalah: r.masalah || '',
+    uraian: r.uraian || '', pic: r.pic || '', tenggat: r.tenggat || '', prioritas: r.prioritas || 'Sedang',
+    status: r.status || 'Belum Mulai', progres: Number(r.progres) || 0, tanggalSelesai: r.tanggal_selesai || '',
+    catatan: r.catatan || ''
+  }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21635,7 +21687,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya, mqKpiIndikator, mqKpiCapaian, mqStandarMutu, mqEvaluasiMutu, mqSop, mqSopKepatuhan, mqEvaluasiKepala, mqAudit, mqAuditTemuan, mqRtl
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -22036,6 +22088,54 @@ function buildRowsForBranch(branch) {
     total: Number(r.total) || ((Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0)),
     keterangan: r.keterangan || '', bukti: r.bukti || ''
   }));
+  rows.mq_kpi_indikator = (data.mqKpiIndikator || []).map(r => ({
+    id: r.id, branch_id: bid, nama: r.nama || '', kategori: r.kategori || '', satuan: r.satuan || '',
+    target_nasional: Number(r.targetNasional) || 0, bobot: Number(r.bobot) || 0,
+    periode: r.periode || '', keterangan: r.keterangan || ''
+  }));
+  rows.mq_kpi_capaian = (data.mqKpiCapaian || []).map(r => ({
+    id: r.id, branch_id: bid, indikator_id: r.indikatorId || null, periode: r.periode || '',
+    capaian: Number(r.capaian) || 0, skor: Number(r.skor) || 0, status: r.status || '', catatan: r.catatan || ''
+  }));
+  rows.mq_standar_mutu = (data.mqStandarMutu || []).map(r => ({
+    id: r.id, branch_id: bid, komponen: r.komponen || 'Proses', nama: r.nama || '',
+    deskripsi: r.deskripsi || '', urutan: Number(r.urutan) || 0
+  }));
+  rows.mq_evaluasi_mutu = (data.mqEvaluasiMutu || []).map(r => ({
+    id: r.id, branch_id: bid, standar_id: r.standarId || null, periode: r.periode || '',
+    tanggal: cloudDateOrNull(r.tanggal), skor: Number(r.skor) || 0, catatan: r.catatan || '',
+    rekomendasi: r.rekomendasi || '', evaluator: r.evaluator || ''
+  }));
+  rows.mq_sop = (data.mqSop || []).map(r => ({
+    id: r.id, branch_id: bid, kode: r.kode || '', nama: r.nama || '', kategori: r.kategori || '',
+    deskripsi: r.deskripsi || '', wajib: r.wajib !== false
+  }));
+  rows.mq_sop_kepatuhan = (data.mqSopKepatuhan || []).map(r => ({
+    id: r.id, branch_id: bid, sop_id: r.sopId || null, periode: r.periode || '',
+    tanggal: cloudDateOrNull(r.tanggal), status: r.status || 'Belum Dinilai', bukti: r.bukti || '', catatan: r.catatan || ''
+  }));
+  rows.mq_evaluasi_kepala = (data.mqEvaluasiKepala || []).map(r => ({
+    id: r.id, branch_id: bid, periode: r.periode || '', tanggal: cloudDateOrNull(r.tanggal),
+    kepala_nama: r.kepalaNama || '', kepemimpinan: Number(r.kepemimpinan) || 0, manajerial: Number(r.manajerial) || 0,
+    akademik: Number(r.akademik) || 0, komunikasi: Number(r.komunikasi) || 0, kedisiplinan: Number(r.kedisiplinan) || 0,
+    skor_akhir: Number(r.skorAkhir) || 0, catatan_pembinaan: r.catatanPembinaan || '',
+    rekomendasi: r.rekomendasi || '', evaluator: r.evaluator || ''
+  }));
+  rows.mq_audit = (data.mqAudit || []).map(r => ({
+    id: r.id, branch_id: bid, tanggal: cloudDateOrNull(r.tanggal), auditor: r.auditor || '',
+    cakupan: r.cakupan || '', skor_kesesuaian: Number(r.skorKesesuaian) || 0,
+    ringkasan: r.ringkasan || '', status: r.status || 'Selesai'
+  }));
+  rows.mq_audit_temuan = (data.mqAuditTemuan || []).map(r => ({
+    id: r.id, branch_id: bid, audit_id: r.auditId || null, kategori: r.kategori || '', uraian: r.uraian || '',
+    tingkat: r.tingkat || 'Minor', bukti: r.bukti || '', status: r.status || 'Terbuka', tindak_lanjut: r.tindakLanjut || ''
+  }));
+  rows.mq_rtl = (data.mqRtl || []).map(r => ({
+    id: r.id, branch_id: bid, sumber: r.sumber || 'Manual', sumber_id: r.sumberId || '', masalah: r.masalah || '',
+    uraian: r.uraian || '', pic: r.pic || '', tenggat: cloudDateOrNull(r.tenggat),
+    prioritas: r.prioritas || 'Sedang', status: r.status || 'Belum Mulai', progres: Number(r.progres) || 0,
+    tanggal_selesai: cloudDateOrNull(r.tanggalSelesai), catatan: r.catatan || ''
+  }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -22102,7 +22202,8 @@ async function syncBranch(branchId) {
       guru_profil: 'manajemen_guru', guru_kompetensi: 'manajemen_guru', guru_jadwal: 'manajemen_guru', guru_jurnal: 'manajemen_guru',
       guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru',
       inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris',
-      kp_jenis: 'kegiatan', kp_kegiatan: 'kegiatan', kp_peserta: 'kegiatan', kp_panitia: 'kegiatan', kp_rundown: 'kegiatan', kp_biaya: 'kegiatan'
+      kp_jenis: 'kegiatan', kp_kegiatan: 'kegiatan', kp_peserta: 'kegiatan', kp_panitia: 'kegiatan', kp_rundown: 'kegiatan', kp_biaya: 'kegiatan',
+      mq_kpi_indikator: 'mutu_cabang', mq_kpi_capaian: 'mutu_cabang', mq_standar_mutu: 'mutu_cabang', mq_evaluasi_mutu: 'mutu_cabang', mq_sop: 'mutu_cabang', mq_sop_kepatuhan: 'mutu_cabang', mq_evaluasi_kepala: 'mutu_cabang', mq_audit: 'mutu_cabang', mq_audit_temuan: 'mutu_cabang', mq_rtl: 'mutu_cabang'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22333,7 +22434,8 @@ async function loadBranchData(branchId) {
     'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
     'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
     'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
-    'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya'
+    'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya',
+    'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -24765,7 +24867,7 @@ PAGES.inv_pengadaan = {
 };
 
 /* ==========================================================================
-   MODUL KEGIATAN & PROGRAM — Tasmi', Ujian Terbuka, Penerimaan Rapor,
+   MODUL KEGIATAN & PROGRAM — Tasmi' Ramadan, Ujian Terbuka, Penerimaan Rapor,
    Wisuda, Khatmil Qur'an, dan Kegiatan Santri
    Halaman: kp_dashboard, kp_kegiatan, kp_peserta, kp_panitia, kp_biaya, kp_laporan
    ========================================================================== */
@@ -24775,7 +24877,7 @@ const KP_PERAN_PESERTA = ['Peserta', 'Penguji', 'Panitia', 'Pembicara'];
 const KP_KEHADIRAN = ['Hadir', 'Tidak Hadir', 'Izin'];
 const KP_SUMBER_DANA = ['Wakaf', 'Donasi', 'Beli', 'Hibah', 'Lainnya'];
 const KP_JENIS_DEFAULT = [
-  { id: 'kpj-tasmi-ramadan', nama: "Tasmi'", keterangan: "Tasmi' dan murajaah Al-Qur'an selama Ramadan." },
+  { id: 'kpj-tasmi-ramadan', nama: "Tasmi' Ramadan", keterangan: "Tasmi' dan murajaah Al-Qur'an selama Ramadan." },
   { id: 'kpj-ujian-terbuka', nama: 'Ujian Terbuka', keterangan: 'Ujian terbuka tahfidz / tasmi di hadapan penguji dan wali.' },
   { id: 'kpj-penerimaan-rapor', nama: 'Penerimaan Rapor', keterangan: 'Penyerahan rapor santri kepada wali santri.' },
   { id: 'kpj-wisuda', nama: 'Wisuda', keterangan: 'Wisuda / kelulusan santri tahfidz.' },
@@ -24916,7 +25018,7 @@ function kpOpenJenis(id) {
   openModal({
     title: existing ? 'Edit Jenis Kegiatan' : 'Tambah Jenis Kegiatan',
     body: `<div class="form-grid">
-      <div class="full"><label class="label">Nama Jenis <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(j.nama)}" placeholder="Contoh: Tasmi'"></div>
+      <div class="full"><label class="label">Nama Jenis <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(j.nama)}" placeholder="Contoh: Tasmi' Ramadan"></div>
       <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(j.keterangan || '')}</textarea></div>
     </div>`,
     onSubmit(fd) {
@@ -24963,7 +25065,7 @@ function kpOpenKegiatan(id) {
     size: 'lg',
     body: `<div class="form-grid">
       <div><label class="label">Kode Kegiatan <span class="req">*</span></label><input class="input mono" name="kode" type="text" required maxlength="50" value="${esc(k.kode)}"></div>
-      <div><label class="label">Nama Kegiatan <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(k.nama)}" placeholder="Contoh: Tasmi' 1447 H"></div>
+      <div><label class="label">Nama Kegiatan <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(k.nama)}" placeholder="Contoh: Tasmi' Ramadan 1447 H"></div>
       <div><label class="label">Jenis Kegiatan</label><select class="select" name="jenisId">${kpJenisOptions(k.jenisId, true)}</select></div>
       <div><label class="label">Kategori</label><select class="select" name="kategori">${KP_KATEGORI.map(x => `<option value="${x}"${k.kategori === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
       <div><label class="label">Tanggal Mulai <span class="req">*</span></label><input class="input" name="tanggalMulai" type="date" required value="${esc(k.tanggalMulai)}"></div>
@@ -25422,7 +25524,7 @@ PAGES.kp_kegiatan = {
         <div class="page-actions"><input class="input" type="month" value="${esc(ym)}" onchange="kpSetMonth(this.value)"></div></div>
         <div class="card-body"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">${cells}</div></div></div>`;
     }
-    return `${pageHead('Kegiatan & Program', "Kelola kegiatan: Tasmi', ujian terbuka, penerimaan rapor, wisuda, khatmil Qur'an, dan kegiatan santri.", `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenJenisList()">${icon('layers', 15)} Kelola Jenis</button><button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+    return `${pageHead('Kegiatan & Program', "Kelola kegiatan: Tasmi' Ramadan, ujian terbuka, penerimaan rapor, wisuda, khatmil Qur'an, dan kegiatan santri.", `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenJenisList()">${icon('layers', 15)} Kelola Jenis</button><button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
       <div class="card section-gap">
         <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Unduh Data Kegiatan</h3><p class="card-sub">Ekspor daftar kegiatan sesuai filter atau detail satu kegiatan (PDF / Word / Excel).</p></div></div>
         <div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
@@ -25623,6 +25725,932 @@ PAGES.kp_laporan = {
   }
 };
 
+/* ==========================================================================
+   MODUL MUTU & PERKEMBANGAN CABANG — Kendali Mutu Lembaga
+   Halaman: mq_dashboard, mq_kpi, mq_mutu, mq_sop, mq_kepala,
+            mq_audit, mq_rtl, mq_benchmark
+   ========================================================================== */
+const MQ_KOMPETENSI_KEPALA = [
+  ['kepemimpinan', 'Kepemimpinan', 25],
+  ['manajerial', 'Manajerial', 20],
+  ['akademik', 'Akademik', 25],
+  ['komunikasi', 'Komunikasi', 15],
+  ['kedisiplinan', 'Kedisiplinan', 15]
+];
+const MQ_KOMPONEN_MUTU = ['Input', 'Proses', 'Output', 'Evaluasi'];
+const MQ_STATUS_SOP = ['Patuh', 'Sebagian', 'Tidak Patuh', 'Belum Dinilai'];
+const MQ_TINGKAT_TEMUAN = ['Mayor', 'Minor', 'Observasi'];
+const MQ_STATUS_RTL = ['Belum Mulai', 'Proses', 'Selesai', 'Terlambat'];
+const MQ_PRIORITAS = ['Tinggi', 'Sedang', 'Rendah'];
+const MQ_STANDAR_DEFAULT = [
+  { id: 'mqs-input-1', komponen: 'Input', nama: 'Kualifikasi & kompetensi guru tahfidz', deskripsi: 'Guru memenuhi kualifikasi dan kompetensi tahsin/tahfizh.', urutan: 1 },
+  { id: 'mqs-input-2', komponen: 'Input', nama: 'Kelengkapan sarana & kurikulum', deskripsi: 'Kurikulum, mushaf, dan sarana pembelajaran tersedia memadai.', urutan: 2 },
+  { id: 'mqs-proses-1', komponen: 'Proses', nama: 'Pelaksanaan halaqah & setoran rutin', deskripsi: 'Halaqah berjalan sesuai jadwal dan setoran tercatat rutin.', urutan: 3 },
+  { id: 'mqs-proses-2', komponen: 'Proses', nama: 'Supervisi & pembinaan guru', deskripsi: 'Supervisi pembelajaran dan pembinaan guru terlaksana.', urutan: 4 },
+  { id: 'mqs-output-1', komponen: 'Output', nama: 'Capaian target hafalan santri', deskripsi: 'Santri mencapai target hafalan sesuai level dan target juz.', urutan: 5 },
+  { id: 'mqs-output-2', komponen: 'Output', nama: 'Kelulusan tasmi\' & ujian', deskripsi: 'Santri lulus tasmi\'/ujian sesuai standar.', urutan: 6 },
+  { id: 'mqs-eval-1', komponen: 'Evaluasi', nama: 'Rapor & evaluasi berkala', deskripsi: 'Rapor digital dan evaluasi berkala tersusun tepat waktu.', urutan: 7 }
+];
+const MQ_SOP_DEFAULT = [
+  { id: 'mqso-1', kode: 'SOP-01', nama: 'Penerimaan Santri Baru', kategori: 'Akademik', deskripsi: 'Prosedur penerimaan dan seleksi santri baru.', wajib: true },
+  { id: 'mqso-2', kode: 'SOP-02', nama: 'Pelaksanaan Halaqah Tahfidz', kategori: 'Pembelajaran', deskripsi: 'Standar pelaksanaan halaqah dan setoran harian.', wajib: true },
+  { id: 'mqso-3', kode: 'SOP-03', nama: 'Tasmi\' & Ujian Terbuka', kategori: 'Akademik', deskripsi: 'Prosedur tasmi\' dan ujian terbuka santri.', wajib: true },
+  { id: 'mqso-4', kode: 'SOP-04', nama: 'Penilaian & Rapor Digital', kategori: 'Akademik', deskripsi: 'Standar penilaian dan penerbitan rapor.', wajib: true },
+  { id: 'mqso-5', kode: 'SOP-05', nama: 'Keuangan & Honor Guru', kategori: 'Keuangan', deskripsi: 'Prosedur pengelolaan keuangan dan honor guru.', wajib: true },
+  { id: 'mqso-6', kode: 'SOP-06', nama: 'Inventaris & Pengadaan Barang', kategori: 'Sarpras', deskripsi: 'Prosedur pencatatan inventaris dan pengadaan barang.', wajib: false }
+];
+
+function mqIsPusatRole() { return isPusatSession(); }
+function mqIsKepalaRole() { return !!(session && session.role === 'admincabang'); }
+function mqIsGuruRole() { return !!(session && session.role === 'guru'); }
+function mqCanManage() {
+  if (mqIsPusatRole() || mqIsKepalaRole()) return true;
+  if (session && session.role === 'custom' && session.roleKey) {
+    return hasAkses(session.roleKey, 'mutu_cabang', 'c') || hasAkses(session.roleKey, 'mutu_cabang', 'u') || hasAkses(session.roleKey, 'mutu_cabang', 'd');
+  }
+  return false;
+}
+function mqList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
+function mqRupiah(n) { return formatRupiah(n); }
+function mqNum(v, def) { const n = Number(v); return Number.isFinite(n) ? n : (def || 0); }
+function mqClampScore(v) { return clamp(mqNum(v), 0, 100); }
+function mqClampSkala(v) { return clamp(mqNum(v), 1, 5); }
+function mqToday() { return todayISO(); }
+function mqDaysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = parseDateAny(dateStr);
+  if (!d) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.ceil((d.getTime() - now.getTime()) / 86400000);
+}
+function mqAuditLog(aksi, ket) { try { catatAudit(aksi, ket); } catch (e) { /* abaikan */ } }
+function mqDelete(key, id, label, extraCheck) {
+  if (!mqCanManage()) { toast('Akses ditolak. Peran Anda hanya dapat melihat data mutu.', 'error'); return; }
+  if (typeof extraCheck === 'function' && !extraCheck()) return;
+  confirmModal({
+    title: 'Hapus Data Mutu',
+    message: `Hapus ${label || 'data'} ini secara permanen?`,
+    onConfirm() {
+      const arr = mqList(key);
+      const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      if (key === 'mqAudit') state.mqAuditTemuan = mqList('mqAuditTemuan').filter(x => x.auditId !== id);
+      if (key === 'mqKpiIndikator') state.mqKpiCapaian = mqList('mqKpiCapaian').filter(x => x.indikatorId !== id);
+      if (key === 'mqSop') state.mqSopKepatuhan = mqList('mqSopKepatuhan').filter(x => x.sopId !== id);
+      if (key === 'mqStandarMutu') state.mqEvaluasiMutu = mqList('mqEvaluasiMutu').filter(x => x.standarId !== id);
+      saveState(); renderApp(); toast('Data berhasil dihapus.');
+    }
+  });
+}
+function mqStatusBadge(s) {
+  const v = String(s || '—');
+  const cls = /Selesai|Patuh|Tercapai|Aktif|Ya/i.test(v) && !/Tidak|Belum/i.test(v) ? 'green'
+    : /Terlambat|Tidak Patuh|Mayor|Tidak Tercapai/i.test(v) ? 'red'
+    : /Proses|Sebagian|Minor|Belum Mulai|Belum Dinilai|Direncanakan/i.test(v) ? 'amber' : 'gray';
+  return `<span class="badge ${cls}">${esc(v)}</span>`;
+}
+function mqSkorBadge(n) {
+  const v = mqNum(n);
+  const cls = v >= 85 ? 'green' : v >= 70 ? 'teal' : v >= 60 ? 'amber' : 'red';
+  return `<span class="badge ${cls}">${fmtAngka(v)}</span>`;
+}
+function mqBarCss(label, val, max, color) {
+  const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+  return `<div style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span>${esc(label)}</span><b>${val}</b></div>
+    <div style="height:8px;background:#e8f1ec;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color || '#15803d'};border-radius:99px"></div></div>
+  </div>`;
+}
+
+/* ---------- Perhitungan Mutu ---------- */
+function mqKpiList() { return mqList('mqKpiIndikator'); }
+function mqKpiIndikatorById(id) { return mqKpiList().find(x => x.id === id) || null; }
+function mqKpiCapaianList(indikatorId) { return mqList('mqKpiCapaian').filter(c => c.indikatorId === indikatorId); }
+function mqKpiStatus(capaian, target) {
+  if (!(Number(target) > 0)) return 'Tidak Tercapai';
+  const pct = (Number(capaian) / Number(target)) * 100;
+  if (pct >= 100) return 'Tercapai';
+  if (pct >= 80) return 'Hampir Tercapai';
+  return 'Tidak Tercapai';
+}
+function mqKpiSkorCapaian(c) {
+  const ind = mqKpiIndikatorById(c.indikatorId);
+  const target = ind ? (Number(ind.targetNasional) || 0) : 0;
+  if (target > 0) return Math.round(Math.min(100, ((Number(c.capaian) || 0) / target) * 100) * 10) / 10;
+  return mqClampScore(c.capaian);
+}
+function mqKpiSkorCabang(d) {
+  const inds = (d && d.mqKpiIndikator) || [];
+  const caps = (d && d.mqKpiCapaian) || [];
+  let sumBobot = 0, sum = 0;
+  inds.forEach(ind => {
+    const cs = caps.filter(c => c.indikatorId === ind.id);
+    if (!cs.length) return;
+    const avgSkor = cs.reduce((a, c) => a + mqKpiSkorCapaian({ ...c, indikatorId: ind.id }), 0) / cs.length;
+    const bobot = Number(ind.bobot) || 1;
+    sum += avgSkor * bobot; sumBobot += bobot;
+  });
+  return sumBobot > 0 ? Math.round((sum / sumBobot) * 10) / 10 : 0;
+}
+function mqStandarList() { return mqList('mqStandarMutu'); }
+function mqStandarById(id) { return mqStandarList().find(x => x.id === id) || null; }
+function mqMutuSkorCabang(d) {
+  const evals = (d && d.mqEvaluasiMutu) || [];
+  if (!evals.length) return 0;
+  const avg = evals.reduce((a, e) => a + (Number(e.skor) || 0), 0) / evals.length;
+  return Math.round(((avg / 5) * 100) * 10) / 10;
+}
+function mqSopList() { return mqList('mqSop'); }
+function mqSopById(id) { return mqSopList().find(x => x.id === id) || null; }
+function mqSopPersenCabang(d) {
+  const sops = (d && d.mqSop) || [];
+  const pat = (d && d.mqSopKepatuhan) || [];
+  const wajib = sops.filter(s => s.wajib);
+  const base = wajib.length ? wajib : sops;
+  if (!base.length) return 0;
+  let skor = 0;
+  base.forEach(s => {
+    const row = pat.find(p => p.sopId === s.id);
+    if (!row || row.status === 'Belum Dinilai') return;
+    if (row.status === 'Patuh') skor += 1;
+    else if (row.status === 'Sebagian') skor += 0.5;
+  });
+  return Math.round((skor / base.length) * 1000) / 10;
+}
+function mqKepalaSkor(e) {
+  let sum = 0, bobot = 0;
+  MQ_KOMPETENSI_KEPALA.forEach(k => { const b = k[2] || 1; sum += mqClampSkala(e[k[0]]) * b; bobot += b; });
+  return Math.round(((sum / bobot) / 5) * 1000) / 10;
+}
+function mqKepalaSkorCabang(d) {
+  const list = (d && d.mqEvaluasiKepala) || [];
+  if (!list.length) return 0;
+  const latest = list.slice().sort((a, b) => String(b.tanggal || b.periode || '').localeCompare(String(a.tanggal || a.periode || '')))[0];
+  return mqKepalaSkor(latest);
+}
+function mqAuditSkorCabang(d) {
+  const list = (d && d.mqAudit) || [];
+  if (!list.length) return 0;
+  return Math.round((list.reduce((a, x) => a + (Number(x.skorKesesuaian) || 0), 0) / list.length) * 10) / 10;
+}
+function mqAuditTemuanCount(d) { return ((d && d.mqAuditTemuan) || []).length; }
+function mqRtlTerlambat(d) {
+  const list = (d && d.mqRtl) || [];
+  return list.filter(r => mqRtlStatus(r) === 'Terlambat');
+}
+function mqRtlStatus(r) {
+  if (r.status === 'Selesai') return 'Selesai';
+  if (r.tenggat) {
+    const d = mqDaysUntil(r.tenggat);
+    if (d !== null && d < 0) return 'Terlambat';
+  }
+  return r.status || 'Belum Mulai';
+}
+function mqComposite(d) {
+  const parts = [];
+  const kpi = mqKpiSkorCabang(d); if (kpi > 0) parts.push(kpi);
+  const mutu = mqMutuSkorCabang(d); if (mutu > 0) parts.push(mutu);
+  const sop = mqSopPersenCabang(d); if (sop > 0) parts.push(sop);
+  const kepala = mqKepalaSkorCabang(d); if (kepala > 0) parts.push(kepala);
+  const audit = mqAuditSkorCabang(d); if (audit > 0) parts.push(audit);
+  if (!parts.length) return 0;
+  return Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 10) / 10;
+}
+function mqGrade(score) {
+  const v = mqNum(score);
+  if (v >= 90) return 'A (Sangat Baik)';
+  if (v >= 80) return 'B (Baik)';
+  if (v >= 70) return 'C (Cukup)';
+  if (v >= 60) return 'D (Kurang)';
+  return 'E (Perlu Pembinaan)';
+}
+function mqCabangDataList() {
+  if (mqIsPusatRole() && db && Array.isArray(db.branches) && db.branches.length) {
+    return db.branches.map(b => ({ id: b.id, nama: b.nama, kode: b.kode, data: b.data || {} }));
+  }
+  const b = getActiveBranch();
+  if (!b) return [];
+  return [{ id: b.id, nama: b.nama, kode: b.kode, data: b.data || state || {} }];
+}
+function mqCabangName(id) {
+  const b = (db && db.branches || []).find(x => x.id === id);
+  return b ? b.nama : (id || '—');
+}
+
+/* ---------- Filter Periode ---------- */
+function mqFilter() {
+  if (!ui.mqFilter) ui.mqFilter = { periode: '', cabang: '', status: '', prioritas: '', q: '' };
+  return ui.mqFilter;
+}
+function mqSetFilter(patch) { Object.assign(mqFilter(), patch || {}); renderApp(); }
+function mqResetFilter() { ui.mqFilter = { periode: '', cabang: '', status: '', prioritas: '', q: '' }; renderApp(); }
+function mqPeriodeList() {
+  const set = new Set();
+  ['mqKpiCapaian', 'mqEvaluasiMutu', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqKpiIndikator'].forEach(k => mqList(k).forEach(x => { if (x.periode) set.add(x.periode); }));
+  set.add(PERIODE);
+  return Array.from(set);
+}
+function mqPeriodeDefault() { return PERIODE || '2025/2026 - Genap'; }
+function mqMatchPeriode(x, f) { return !f.periode || String(x.periode || '') === f.periode; }
+
+/* ---------- Form: KPI Indikator ---------- */
+function mqOpenKpiIndikator(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqKpiIndikatorById(id) : null;
+  const r = existing || { nama: '', kategori: 'Akademik', satuan: '%', targetNasional: 80, bobot: 10, periode: mqPeriodeDefault(), keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Indikator KPI' : 'Tambah Indikator KPI',
+    subtitle: 'Definisi indikator KPI cabang: target nasional, bobot, dan periode.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama Indikator <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="120" value="${esc(r.nama)}" placeholder="Contoh: Persentase santri mencapai target hafalan"></div>
+      <div><label class="label">Kategori</label><input class="input" name="kategori" type="text" maxlength="60" value="${esc(r.kategori)}"></div>
+      <div><label class="label">Satuan</label><input class="input" name="satuan" type="text" maxlength="20" value="${esc(r.satuan)}" placeholder="% / orang / juz"></div>
+      <div><label class="label">Target Nasional</label><input class="input" name="targetNasional" type="number" step="0.1" min="0" value="${mqNum(r.targetNasional)}"></div>
+      <div><label class="label">Bobot</label><input class="input" name="bobot" type="number" step="0.1" min="0" value="${mqNum(r.bobot)}"></div>
+      <div><label class="label">Periode</label><input class="input" name="periode" type="text" value="${esc(r.periode)}"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(r.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama indikator wajib diisi.');
+      const data = {
+        nama, kategori: String(fd.get('kategori') || 'Akademik').trim(), satuan: String(fd.get('satuan') || '%').trim(),
+        targetNasional: Math.max(0, Number(fd.get('targetNasional')) || 0),
+        bobot: Math.max(0, Number(fd.get('bobot')) || 0),
+        periode: String(fd.get('periode') || mqPeriodeDefault()).trim(),
+        keterangan: String(fd.get('keterangan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqKpiIndikator').push({ id: uid('mqki'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Indikator KPI diperbarui.' : 'Indikator KPI ditambahkan.'); return true;
+    }
+  });
+}
+/* ---------- Form: KPI Capaian ---------- */
+function mqOpenKpiCapaian(id, indikatorId) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!mqKpiList().length) { toast('Tambahkan indikator KPI terlebih dahulu.', 'warn'); return; }
+  const existing = id ? mqList('mqKpiCapaian').find(x => x.id === id) : null;
+  const c = existing || { indikatorId: indikatorId || (mqKpiList()[0] || {}).id || '', periode: mqPeriodeDefault(), capaian: 0, catatan: '' };
+  openModal({
+    title: existing ? 'Edit Capaian KPI' : 'Input Capaian KPI',
+    subtitle: 'Masukkan capaian cabang pada periode tertentu. Skor dan status dihitung otomatis.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Indikator <span class="req">*</span></label><select class="select" name="indikatorId" required>${mqKpiList().map(i => `<option value="${esc(i.id)}"${i.id === c.indikatorId ? ' selected' : ''}>${esc(i.nama)} (target ${mqNum(i.targetNasional)} ${esc(i.satuan || '')})</option>`).join('')}</select></div>
+      <div><label class="label">Periode <span class="req">*</span></label><input class="input" name="periode" type="text" required value="${esc(c.periode)}"></div>
+      <div><label class="label">Capaian <span class="req">*</span></label><input class="input" name="capaian" type="number" step="0.1" min="0" required value="${mqNum(c.capaian)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(c.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const indikatorId = String(fd.get('indikatorId') || '').trim();
+      if (!indikatorId) throw new Error('Pilih indikator.');
+      const capaian = Math.max(0, Number(fd.get('capaian')) || 0);
+      const ind = mqKpiIndikatorById(indikatorId);
+      const data = {
+        indikatorId, periode: String(fd.get('periode') || mqPeriodeDefault()).trim(), capaian,
+        catatan: String(fd.get('catatan') || '').trim()
+      };
+      data.skor = mqKpiSkorCapaian({ ...data, indikatorId });
+      data.status = mqKpiStatus(capaian, ind ? ind.targetNasional : 0);
+      if (existing) Object.assign(existing, data);
+      else mqList('mqKpiCapaian').push({ id: uid('mqkc'), ...data });
+      saveState(); renderApp(); toast(`Capaian disimpan. Skor ${data.skor} (${data.status}).`); return true;
+    }
+  });
+}
+/* ---------- Form: Standar Mutu ---------- */
+function mqOpenStandar(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqStandarById(id) : null;
+  const s = existing || { komponen: 'Proses', nama: '', deskripsi: '', urutan: mqStandarList().length + 1 };
+  openModal({
+    title: existing ? 'Edit Standar Mutu' : 'Tambah Standar Mutu',
+    body: `<div class="form-grid">
+      <div><label class="label">Komponen</label><select class="select" name="komponen">${MQ_KOMPONEN_MUTU.map(k => `<option value="${k}"${s.komponen === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Urutan</label><input class="input" name="urutan" type="number" min="1" value="${Number(s.urutan) || 1}"></div>
+      <div class="full"><label class="label">Nama Standar <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(s.nama)}"></div>
+      <div class="full"><label class="label">Deskripsi</label><textarea class="textarea" name="deskripsi" rows="2">${esc(s.deskripsi)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama standar wajib diisi.');
+      const data = { komponen: String(fd.get('komponen') || 'Proses'), nama, deskripsi: String(fd.get('deskripsi') || '').trim(), urutan: Number(fd.get('urutan')) || 1 };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqStandarMutu').push({ id: uid('mqsm'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Standar mutu diperbarui.' : 'Standar mutu ditambahkan.'); return true;
+    }
+  });
+}
+/* ---------- Form: Evaluasi Mutu ---------- */
+function mqOpenEvaluasiMutu(id, standarId) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!mqStandarList().length) { toast('Tambahkan standar mutu terlebih dahulu.', 'warn'); return; }
+  const existing = id ? mqList('mqEvaluasiMutu').find(x => x.id === id) : null;
+  const e = existing || { standarId: standarId || (mqStandarList()[0] || {}).id || '', periode: mqPeriodeDefault(), tanggal: todayISO(), skor: 3, catatan: '', rekomendasi: '', evaluator: '' };
+  openModal({
+    title: existing ? 'Edit Evaluasi Mutu' : 'Tambah Evaluasi Mutu',
+    subtitle: 'Skor 1–5: 1 Sangat Kurang, 2 Kurang, 3 Cukup, 4 Baik, 5 Sangat Baik.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Standar Mutu <span class="req">*</span></label><select class="select" name="standarId" required>${mqStandarList().slice().sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0)).map(s => `<option value="${esc(s.id)}"${s.id === e.standarId ? ' selected' : ''}>[${esc(s.komponen)}] ${esc(s.nama)}</option>`).join('')}</select></div>
+      <div><label class="label">Periode <span class="req">*</span></label><input class="input" name="periode" type="text" required value="${esc(e.periode)}"></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(e.tanggal)}"></div>
+      <div><label class="label">Skor (1–5)</label><input class="input" name="skor" type="number" min="1" max="5" step="0.5" value="${mqClampSkala(e.skor)}"></div>
+      <div><label class="label">Evaluator</label><input class="input" name="evaluator" type="text" maxlength="100" value="${esc(e.evaluator)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(e.catatan)}</textarea></div>
+      <div class="full"><label class="label">Rekomendasi</label><textarea class="textarea" name="rekomendasi" rows="2">${esc(e.rekomendasi)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const standarId = String(fd.get('standarId') || '').trim();
+      if (!standarId) throw new Error('Pilih standar mutu.');
+      const data = {
+        standarId, periode: String(fd.get('periode') || mqPeriodeDefault()).trim(),
+        tanggal: String(fd.get('tanggal') || todayISO()), skor: mqClampSkala(fd.get('skor')),
+        catatan: String(fd.get('catatan') || '').trim(), rekomendasi: String(fd.get('rekomendasi') || '').trim(),
+        evaluator: String(fd.get('evaluator') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqEvaluasiMutu').push({ id: uid('mqem'), ...data });
+      saveState(); renderApp(); toast('Evaluasi mutu disimpan.'); return true;
+    }
+  });
+}
+/* ---------- Form: SOP ---------- */
+function mqOpenSop(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqSopById(id) : null;
+  const s = existing || { kode: '', nama: '', kategori: 'Akademik', deskripsi: '', wajib: true };
+  openModal({
+    title: existing ? 'Edit SOP Nasional' : 'Tambah SOP Nasional',
+    body: `<div class="form-grid">
+      <div><label class="label">Kode SOP <span class="req">*</span></label><input class="input mono" name="kode" type="text" required maxlength="30" value="${esc(s.kode)}" placeholder="SOP-01"></div>
+      <div><label class="label">Kategori</label><input class="input" name="kategori" type="text" maxlength="60" value="${esc(s.kategori)}"></div>
+      <div class="full"><label class="label">Nama SOP <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(s.nama)}"></div>
+      <div><label class="label">Wajib</label><select class="select" name="wajib"><option value="1"${s.wajib !== false ? ' selected' : ''}>Wajib</option><option value="0"${s.wajib === false ? ' selected' : ''}>Tidak Wajib</option></select></div>
+      <div class="full"><label class="label">Deskripsi</label><textarea class="textarea" name="deskripsi" rows="2">${esc(s.deskripsi)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kode = String(fd.get('kode') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      if (!kode || !nama) throw new Error('Kode dan nama SOP wajib diisi.');
+      if (mqSopList().some(x => x.id !== (existing && existing.id) && String(x.kode || '').toLowerCase() === kode.toLowerCase())) throw new Error('Kode SOP sudah digunakan.');
+      const data = { kode, nama, kategori: String(fd.get('kategori') || 'Akademik').trim(), deskripsi: String(fd.get('deskripsi') || '').trim(), wajib: fd.get('wajib') !== '0' };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqSop').push({ id: uid('mqso'), ...data });
+      saveState(); renderApp(); toast(existing ? 'SOP diperbarui.' : 'SOP ditambahkan.'); return true;
+    }
+  });
+}
+/* ---------- Form: Kepatuhan SOP ---------- */
+function mqOpenSopKepatuhan(id, sopId) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!mqSopList().length) { toast('Tambahkan SOP terlebih dahulu.', 'warn'); return; }
+  const existing = id ? mqList('mqSopKepatuhan').find(x => x.id === id) : null;
+  const p = existing || { sopId: sopId || (mqSopList()[0] || {}).id || '', periode: mqPeriodeDefault(), tanggal: todayISO(), status: 'Belum Dinilai', bukti: '', catatan: '' };
+  openModal({
+    title: existing ? 'Edit Kepatuhan SOP' : 'Input Kepatuhan SOP',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">SOP <span class="req">*</span></label><select class="select" name="sopId" required>${mqSopList().map(s => `<option value="${esc(s.id)}"${s.id === p.sopId ? ' selected' : ''}>${esc(s.kode)} · ${esc(s.nama)}</option>`).join('')}</select></div>
+      <div><label class="label">Periode <span class="req">*</span></label><input class="input" name="periode" type="text" required value="${esc(p.periode)}"></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(p.tanggal)}"></div>
+      <div><label class="label">Status Kepatuhan</label><select class="select" name="status">${MQ_STATUS_SOP.map(s => `<option value="${s}"${p.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Bukti / Referensi</label><input class="input" name="bukti" type="text" maxlength="140" value="${esc(p.bukti)}" placeholder="Dokumen / tautan bukti"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(p.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const sopId = String(fd.get('sopId') || '').trim();
+      if (!sopId) throw new Error('Pilih SOP.');
+      const data = {
+        sopId, periode: String(fd.get('periode') || mqPeriodeDefault()).trim(),
+        tanggal: String(fd.get('tanggal') || todayISO()), status: String(fd.get('status') || 'Belum Dinilai'),
+        bukti: String(fd.get('bukti') || '').trim(), catatan: String(fd.get('catatan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqSopKepatuhan').push({ id: uid('mqsk'), ...data });
+      saveState(); renderApp(); toast('Kepatuhan SOP disimpan.'); return true;
+    }
+  });
+}
+/* ---------- Form: Evaluasi Kepala Cabang ---------- */
+function mqOpenEvaluasiKepala(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqList('mqEvaluasiKepala').find(x => x.id === id) : null;
+  const b = getActiveBranch();
+  const ac = b && b.data && b.data.adminCabang;
+  const e = existing || {
+    periode: mqPeriodeDefault(), tanggal: todayISO(), kepalaNama: (ac && ac.nama) || (b && b.kepala) || '',
+    kepemimpinan: 4, manajerial: 4, akademik: 4, komunikasi: 4, kedisiplinan: 4,
+    catatanPembinaan: '', rekomendasi: '', evaluator: ''
+  };
+  openModal({
+    title: existing ? 'Edit Evaluasi Kepala Cabang' : 'Tambah Evaluasi Kepala Cabang',
+    subtitle: 'Skor 1–5 dengan bobot: Kepemimpinan 25%, Manajerial 20%, Akademik 25%, Komunikasi 15%, Kedisiplinan 15%.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama Kepala Cabang <span class="req">*</span></label><input class="input" name="kepalaNama" type="text" required maxlength="120" value="${esc(e.kepalaNama)}"></div>
+      <div><label class="label">Periode <span class="req">*</span></label><input class="input" name="periode" type="text" required value="${esc(e.periode)}"></div>
+      <div><label class="label">Tanggal</label><input class="input" name="tanggal" type="date" value="${esc(e.tanggal)}"></div>
+      ${MQ_KOMPETENSI_KEPALA.map(k => `<div><label class="label">${k[1]} (${k[2]}%, skor 1–5)</label><input class="input" name="${k[0]}" type="number" min="1" max="5" step="0.5" value="${mqClampSkala(e[k[0]])}"></div>`).join('')}
+      <div><label class="label">Evaluator</label><input class="input" name="evaluator" type="text" maxlength="100" value="${esc(e.evaluator)}"></div>
+      <div class="full"><label class="label">Catatan Pembinaan</label><textarea class="textarea" name="catatanPembinaan" rows="2">${esc(e.catatanPembinaan)}</textarea></div>
+      <div class="full"><label class="label">Rekomendasi</label><textarea class="textarea" name="rekomendasi" rows="2">${esc(e.rekomendasi)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kepalaNama = String(fd.get('kepalaNama') || '').trim();
+      if (!kepalaNama) throw new Error('Nama kepala cabang wajib diisi.');
+      const data = {
+        periode: String(fd.get('periode') || mqPeriodeDefault()).trim(),
+        tanggal: String(fd.get('tanggal') || todayISO()), kepalaNama,
+        catatanPembinaan: String(fd.get('catatanPembinaan') || '').trim(),
+        rekomendasi: String(fd.get('rekomendasi') || '').trim(),
+        evaluator: String(fd.get('evaluator') || '').trim()
+      };
+      MQ_KOMPETENSI_KEPALA.forEach(k => { data[k[0]] = mqClampSkala(fd.get(k[0])); });
+      data.skorAkhir = mqKepalaSkor(data);
+      if (existing) Object.assign(existing, data);
+      else mqList('mqEvaluasiKepala').push({ id: uid('mqek'), ...data });
+      saveState(); renderApp(); toast(`Evaluasi kepala cabang disimpan. Skor ${data.skorAkhir}.`); return true;
+    }
+  });
+}
+/* ---------- Form: Audit Akademik ---------- */
+function mqOpenAudit(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqList('mqAudit').find(x => x.id === id) : null;
+  const a = existing || { tanggal: todayISO(), auditor: '', cakupan: 'Hafalan, Nilai, Absensi, Rapor', skorKesesuaian: 80, ringkasan: '', status: 'Selesai' };
+  openModal({
+    title: existing ? 'Edit Sesi Audit Akademik' : 'Tambah Sesi Audit Akademik',
+    subtitle: 'Catat sesi audit per cabang. Anda dapat menarik ringkasan otomatis dari data cabang.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Tanggal Audit <span class="req">*</span></label><input class="input" name="tanggal" type="date" required value="${esc(a.tanggal)}"></div>
+      <div><label class="label">Auditor</label><input class="input" name="auditor" type="text" maxlength="120" value="${esc(a.auditor)}"></div>
+      <div class="full"><label class="label">Cakupan Audit</label><input class="input" name="cakupan" type="text" maxlength="200" value="${esc(a.cakupan)}" placeholder="Hafalan, Nilai, Absensi, Rapor"></div>
+      <div><label class="label">Skor Kesesuaian (0–100)</label><input class="input" name="skorKesesuaian" type="number" min="0" max="100" step="0.1" value="${mqNum(a.skorKesesuaian)}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Direncanakan', 'Berlangsung', 'Selesai'].map(s => `<option value="${s}"${a.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Ringkasan / Kesimpulan</label><textarea class="textarea" name="ringkasan" rows="3">${esc(a.ringkasan)}</textarea></div>
+      <div class="full"><div class="form-note">${icon('info', 15)}<div><b>Ringkasan otomatis data cabang:</b> ${esc(mqAutoRingkasan())}</div></div></div>
+    </div>`,
+    onSubmit(fd) {
+      const data = {
+        tanggal: String(fd.get('tanggal') || todayISO()), auditor: String(fd.get('auditor') || '').trim(),
+        cakupan: String(fd.get('cakupan') || 'Hafalan, Nilai, Absensi, Rapor').trim(),
+        skorKesesuaian: clamp(Number(fd.get('skorKesesuaian')) || 0, 0, 100),
+        ringkasan: String(fd.get('ringkasan') || '').trim(), status: String(fd.get('status') || 'Selesai')
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqAudit').push({ id: uid('mqau'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Sesi audit diperbarui.' : 'Sesi audit ditambahkan.'); return true;
+    }
+  });
+}
+function mqAutoRingkasan() {
+  const santri = (state.santri || []).length;
+  const setoran = (state.setoran || []).length;
+  const absensi = (state.absensi || []).length;
+  const hadir = (state.absensi || []).filter(a => a.status === 'Hadir').length;
+  const rapor = (state.raporSnapshots || []).length;
+  const persenHadir = absensi ? Math.round((hadir / absensi) * 100) : 0;
+  return `${santri} santri · ${setoran} setoran · ${absensi} catatan absensi (${persenHadir}% hadir) · ${rapor} rapor`;
+}
+/* ---------- Form: Temuan Audit ---------- */
+function mqOpenTemuan(id, auditId) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!mqList('mqAudit').length) { toast('Tambahkan sesi audit terlebih dahulu.', 'warn'); return; }
+  const existing = id ? mqList('mqAuditTemuan').find(x => x.id === id) : null;
+  const t = existing || { auditId: auditId || (mqList('mqAudit')[0] || {}).id || '', kategori: 'Hafalan', uraian: '', tingkat: 'Minor', bukti: '', status: 'Terbuka', tindakLanjut: '' };
+  openModal({
+    title: existing ? 'Edit Temuan Audit' : 'Tambah Temuan Audit',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Sesi Audit <span class="req">*</span></label><select class="select" name="auditId" required>${mqList('mqAudit').map(a => `<option value="${esc(a.id)}"${a.id === t.auditId ? ' selected' : ''}>${formatDate(a.tanggal)} · ${esc(a.auditor || 'Auditor')} · ${esc(a.cakupan)}</option>`).join('')}</select></div>
+      <div><label class="label">Kategori</label><select class="select" name="kategori">${['Hafalan', 'Nilai', 'Absensi', 'Rapor', 'Administrasi', 'Lainnya'].map(k => `<option value="${k}"${t.kategori === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Tingkat</label><select class="select" name="tingkat">${MQ_TINGKAT_TEMUAN.map(k => `<option value="${k}"${t.tingkat === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Terbuka', 'Dalam Tindak Lanjut', 'Selesai'].map(s => `<option value="${s}"${t.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Uraian Temuan <span class="req">*</span></label><textarea class="textarea" name="uraian" rows="2" required>${esc(t.uraian)}</textarea></div>
+      <div class="full"><label class="label">Bukti / Referensi</label><input class="input" name="bukti" type="text" maxlength="160" value="${esc(t.bukti)}"></div>
+      <div class="full"><label class="label">Tindak Lanjut</label><textarea class="textarea" name="tindakLanjut" rows="2">${esc(t.tindakLanjut)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const auditId = String(fd.get('auditId') || '').trim();
+      const uraian = String(fd.get('uraian') || '').trim();
+      if (!auditId) throw new Error('Pilih sesi audit.');
+      if (!uraian) throw new Error('Uraian temuan wajib diisi.');
+      const data = {
+        auditId, kategori: String(fd.get('kategori') || 'Hafalan'), uraian,
+        tingkat: String(fd.get('tingkat') || 'Minor'), bukti: String(fd.get('bukti') || '').trim(),
+        status: String(fd.get('status') || 'Terbuka'), tindakLanjut: String(fd.get('tindakLanjut') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqAuditTemuan').push({ id: uid('mqat'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Temuan audit diperbarui.' : 'Temuan audit ditambahkan.'); return true;
+    }
+  });
+}
+/* ---------- Form: RTL ---------- */
+function mqOpenRtl(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? mqList('mqRtl').find(x => x.id === id) : null;
+  const r = existing || { sumber: 'Manual', sumberId: '', masalah: '', uraian: '', pic: '', tenggat: dateOffset(14), prioritas: 'Sedang', status: 'Belum Mulai', progres: 0, tanggalSelesai: '', catatan: '' };
+  const auditOpts = mqList('mqAuditTemuan').map(t => `<option value="${esc(t.id)}"${r.sumberId === t.id ? ' selected' : ''}>[Temuan] ${esc(t.kategori)}: ${esc(String(t.uraian || '').slice(0, 50))}</option>`).join('');
+  const sopOpts = mqList('mqSopKepatuhan').filter(p => p.status === 'Tidak Patuh' || p.status === 'Sebagian').map(p => { const s = mqSopById(p.sopId); return `<option value="${esc(p.id)}"${r.sumberId === p.id ? ' selected' : ''}>[SOP] ${esc(s ? s.kode + ' ' + s.nama : p.sopId)} (${esc(p.status)})</option>`; }).join('');
+  const kpiOpts = mqList('mqKpiCapaian').filter(c => c.status === 'Tidak Tercapai' || c.status === 'Hampir Tercapai').map(c => { const i = mqKpiIndikatorById(c.indikatorId); return `<option value="${esc(c.id)}"${r.sumberId === c.id ? ' selected' : ''}>[KPI] ${esc(i ? i.nama : c.indikatorId)} (${esc(c.status)})</option>`; }).join('');
+  openModal({
+    title: existing ? 'Edit Rencana Tindak Lanjut' : 'Tambah Rencana Tindak Lanjut',
+    subtitle: 'Catat masalah/temuan, PIC, tenggat, prioritas, status, dan progres penyelesaian.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Sumber Masalah</label><select class="select" name="sumber">${['Manual', 'Temuan Audit', 'Kepatuhan SOP', 'KPI Cabang', 'Evaluasi Mutu'].map(s => `<option value="${s}"${r.sumber === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Tautan Temuan (opsional)</label><select class="select" name="sumberId"><option value="">— Tidak ditautkan —</option>${auditOpts}${sopOpts}${kpiOpts}</select></div>
+      <div class="full"><label class="label">Masalah / Judul RTL <span class="req">*</span></label><input class="input" name="masalah" type="text" required maxlength="160" value="${esc(r.masalah)}"></div>
+      <div class="full"><label class="label">Uraian</label><textarea class="textarea" name="uraian" rows="2">${esc(r.uraian)}</textarea></div>
+      <div><label class="label">PIC / Penanggung Jawab</label><input class="input" name="pic" type="text" maxlength="120" value="${esc(r.pic)}"></div>
+      <div><label class="label">Tenggat <span class="req">*</span></label><input class="input" name="tenggat" type="date" required value="${esc(r.tenggat)}"></div>
+      <div><label class="label">Prioritas</label><select class="select" name="prioritas">${MQ_PRIORITAS.map(p => `<option value="${p}"${r.prioritas === p ? ' selected' : ''}>${p}</option>`).join('')}</select></div>
+      <div><label class="label">Status</label><select class="select" name="status">${['Belum Mulai', 'Proses', 'Selesai'].map(s => `<option value="${s}"${r.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Progres (%)</label><input class="input" name="progres" type="number" min="0" max="100" step="5" value="${mqNum(r.progres)}"></div>
+      <div><label class="label">Tanggal Selesai</label><input class="input" name="tanggalSelesai" type="date" value="${esc(r.tanggalSelesai)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(r.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const masalah = String(fd.get('masalah') || '').trim();
+      if (!masalah) throw new Error('Masalah / judul RTL wajib diisi.');
+      const tenggat = String(fd.get('tenggat') || todayISO());
+      let status = String(fd.get('status') || 'Belum Mulai');
+      const progres = clamp(Number(fd.get('progres')) || 0, 0, 100);
+      if (status === 'Selesai' && progres < 100) status = 'Selesai';
+      const data = {
+        sumber: String(fd.get('sumber') || 'Manual'), sumberId: String(fd.get('sumberId') || ''),
+        masalah, uraian: String(fd.get('uraian') || '').trim(), pic: String(fd.get('pic') || '').trim(),
+        tenggat, prioritas: String(fd.get('prioritas') || 'Sedang'), status, progres,
+        tanggalSelesai: String(fd.get('tanggalSelesai') || (status === 'Selesai' ? todayISO() : '')),
+        catatan: String(fd.get('catatan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else mqList('mqRtl').push({ id: uid('mqrl'), ...data });
+      saveState(); renderApp(); toast('Rencana Tindak Lanjut disimpan.'); return true;
+    }
+  });
+}
+function mqRtlSelesaikan(id) {
+  if (!mqCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const r = mqList('mqRtl').find(x => x.id === id);
+  if (!r) return;
+  r.status = 'Selesai'; r.progres = 100; r.tanggalSelesai = todayISO();
+  saveState(); renderApp(); toast('RTL ditandai selesai.');
+}
+
+/* ---------- Ekspor Benchmark / Mutu ---------- */
+function mqSlug(txt) { return String(txt || 'Mutu').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Mutu'; }
+function mqExportCss() {
+  return (typeof INV_EXPORT_CSS === 'string') ? INV_EXPORT_CSS : `body{font-family:Arial,sans-serif;margin:18px;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #b9c8c0;padding:4px 6px}`;
+}
+function mqExportMeta() {
+  const b = getActiveBranch();
+  return {
+    cabang: b ? b.nama + (b.kode ? ' (' + b.kode + ')' : '') : '—',
+    oleh: (typeof mgNamaPelaku === 'function') ? mgNamaPelaku() : (session && session.nama ? session.nama : (isPusatSession() ? 'Administrator Pusat' : 'Pengguna'))
+  };
+}
+function mqBenchmarkRows() {
+  const rows = mqCabangDataList().map(c => {
+    const d = c.data || {};
+    return {
+      id: c.id, nama: c.nama || '—', kode: c.kode || '', mutu: mqComposite(d),
+      kpi: mqKpiSkorCabang(d), mutuPembelajaran: mqMutuSkorCabang(d), sop: mqSopPersenCabang(d),
+      kepala: mqKepalaSkorCabang(d), audit: mqAuditSkorCabang(d), temuan: mqAuditTemuanCount(d),
+      rtl: ((d.mqRtl) || []).length, rtlTerlambat: mqRtlTerlambat(d).length
+    };
+  }).sort((a, b) => b.mutu - a.mutu);
+  rows.forEach((r, i) => { r.peringkat = i + 1; });
+  return rows;
+}
+function mqBenchmarkDocHtml(rows, meta, forPrint) {
+  const cols = ['Peringkat', 'Cabang', 'Kode', 'Skor Mutu Gabungan', 'Grade', 'Skor KPI', 'Mutu Pembelajaran', 'Kepatuhan SOP (%)', 'Skor Kepala Cabang', 'Skor Audit', 'Temuan Audit', 'Total RTL', 'RTL Terlambat'];
+  const body = rows.length ? rows.map(r => `<tr>${[r.peringkat, r.nama, r.kode, r.mutu, mqGrade(r.mutu), r.kpi, r.mutuPembelajaran, r.sop + '%', r.kepala, r.audit, r.temuan, r.rtl, r.rtlTerlambat].map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data cabang.</td></tr>`;
+  const htmlBody = `<div class="inv-export-head">
+    <h1>BENCHMARK MUTU CABANG</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${rows.length} cabang dibandingkan · rata-rata skor mutu gabungan ${rows.length ? Math.round((rows.reduce((a, r) => a + r.mutu, 0) / rows.length) * 10) / 10 : 0}</div>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Benchmark Mutu Cabang</title><style>${mqExportCss()}</style></head><body>${htmlBody}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Benchmark Mutu Cabang</title><style>${mqExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${htmlBody}</div></body></html>`;
+}
+function mqExportBenchmark(fmt) {
+  const rows = mqBenchmarkRows();
+  if (!rows.length) { toast('Tidak ada data cabang untuk diekspor.', 'warn'); return; }
+  const meta = mqExportMeta();
+  const base = `Benchmark-Mutu-Cabang-${String(todayISO()).slice(0, 4)}`;
+  if (fmt === 'pdf') {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+    w.document.open(); w.document.write(mqBenchmarkDocHtml(rows, meta, true)); w.document.close();
+    toast('Jendela cetak PDF benchmark dibuka. Pilih "Save as PDF".');
+  } else if (fmt === 'word') {
+    downloadBlob(base + '.doc', mqBenchmarkDocHtml(rows, meta, false), 'application/msword;charset=utf-8');
+    toast('Benchmark cabang diunduh (Word).');
+  } else {
+    downloadBlob(base + '.xls', mqBenchmarkDocHtml(rows, meta, false), 'application/vnd.ms-excel;charset=utf-8');
+    toast('Benchmark cabang diunduh (Excel).');
+  }
+}
+function mqOpenExportModal() {
+  openModal({
+    title: 'Unduh Benchmark Mutu Cabang',
+    subtitle: 'Perbandingan skor mutu seluruh cabang',
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="mqExportBenchmark('pdf');closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="mqExportBenchmark('word');closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="mqExportBenchmark('excel');closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
+/* ---------- Halaman: Dashboard Mutu ---------- */
+PAGES.mq_dashboard = {
+  render() {
+    const branches = mqCabangDataList();
+    const rows = mqBenchmarkRows();
+    const isPusat = mqIsPusatRole();
+    const cur = state || {};
+    const curComposite = mqComposite(cur);
+    const curKpi = mqKpiSkorCabang(cur);
+    const curMutu = mqMutuSkorCabang(cur);
+    const curSop = mqSopPersenCabang(cur);
+    const curKepala = mqKepalaSkorCabang(cur);
+    const curAudit = mqAuditSkorCabang(cur);
+    const curTemuan = mqAuditTemuanCount(cur);
+    const curRtl = (cur.mqRtl || []);
+    const curRtlTerlambat = mqRtlTerlambat(cur);
+    const topRows = rows.slice(0, 5).map(r => `<tr><td><b>#${r.peringkat}</b></td><td><b>${esc(r.nama)}</b><span class="sub">${esc(r.kode)}</span></td><td>${mqSkorBadge(r.mutu)}</td><td>${esc(mqGrade(r.mutu))}</td><td>${r.sop}%</td><td>${r.kpi || '—'}</td></tr>`).join('');
+    const barRows = rows.map(r => mqBarCss(`${r.nama} (${r.mutu})`, r.mutu, 100, r.mutu >= 80 ? '#15803d' : r.mutu >= 65 ? '#d97706' : '#dc2626')).join('');
+    const canManage = mqCanManage();
+    const branchLabel = isPusat ? `Semua Cabang (${branches.length})` : ((getActiveBranch() || {}).nama || '—');
+    const cardBranch = `<section class="stats-grid">
+      <div class="stat-card green"><div class="stat-top"><span class="stat-label">Skor Mutu Gabungan</span><span class="stat-icon">${icon('shield', 18)}</span></div><div class="stat-value">${curComposite || '—'}</div><div class="stat-foot">${esc(mqGrade(curComposite))}</div></div>
+      <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Skor KPI Cabang</span><span class="stat-icon">${icon('target', 18)}</span></div><div class="stat-value">${curKpi || '—'}</div><div class="stat-foot">Mutu pembelajaran ${curMutu || '—'} · SOP ${curSop || 0}%</div></div>
+      <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Kepala Cabang & Audit</span><span class="stat-icon">${icon('award', 18)}</span></div><div class="stat-value">${curKepala || '—'}</div><div class="stat-foot">Audit ${curAudit || '—'} · ${curTemuan} temuan</div></div>
+      <div class="stat-card amber"><div class="stat-top"><span class="stat-label">RTL Terlambat</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${curRtlTerlambat.length} <small>/ ${curRtl.length} RTL</small></div><div class="stat-foot">${curRtl.filter(r => mqRtlStatus(r) !== 'Selesai').length} RTL belum selesai</div></div>
+    </section>`;
+    return `${pageHead('Dashboard Mutu & Perkembangan Cabang', `Sistem kendali mutu lembaga: skor mutu gabungan, KPI, evaluasi mutu pembelajaran, kepatuhan SOP, evaluasi kepala cabang, audit akademik, RTL, dan peringkat cabang. <b>${esc(branchLabel)}</b>`, canManage ? `<button type="button" class="btn primary" onclick="mqOpenRtl()">${icon('plus', 15)} Tambah RTL</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      ${cardBranch}
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Skor Mutu per Cabang</h3><p class="card-sub">Skor gabungan KPI, mutu pembelajaran, SOP, kepala cabang, dan audit.</p></div>${isPusat ? `<div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('mq_benchmark')">Benchmark</button></div>` : ''}</div>
+          <div class="card-body">${barRows || emptyState('chart', 'Belum ada data mutu', 'Isi KPI, evaluasi mutu, SOP, dan audit terlebih dahulu.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('award', 17)} Peringkat Cabang</h3><p class="card-sub">${isPusat ? 'Top 5 cabang berdasarkan skor mutu gabungan.' : 'Posisi cabang Anda.'}</p></div></div>
+          <div class="card-body">${topRows ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>#</th><th>Cabang</th><th>Skor</th><th>Grade</th><th>SOP</th><th>KPI</th></tr></thead><tbody>${topRows}</tbody></table></div>` : emptyState('award', 'Belum ada peringkat', 'Data cabang belum tersedia.', '', true)}</div></div>
+      </div>
+      <div class="dash-grid section-gap">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('target', 17)} Ringkasan KPI Cabang</h3><p class="card-sub">${mqKpiList().length} indikator · ${mqList('mqKpiCapaian').length} capaian.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('mq_kpi')">Lihat KPI</button></div></div>
+          <div class="card-body">${mqKpiList().slice(0, 5).map(i => { const cs = mqKpiCapaianList(i.id); const latest = cs.slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')))[0]; return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:5px 0;border-bottom:1px dashed #d7e3dc"><span><b>${esc(i.nama)}</b><span class="sub">${esc(i.kategori || '')} · target ${mqNum(i.targetNasional)} ${esc(i.satuan || '')}</span></span>${latest ? mqStatusBadge(latest.status) : '<span class="badge gray">Belum ada capaian</span>'}</div>`; }).join('') || emptyState('target', 'Belum ada indikator KPI', 'Tambahkan indikator KPI cabang.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('alert', 17)} Temuan Audit & RTL Terlambat</h3><p class="card-sub">Temuan terbuka dan RTL yang melewati tenggat.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('mq_rtl')">Lihat RTL</button></div></div>
+          <div class="card-body">${curRtlTerlambat.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Masalah</th><th>PIC</th><th>Tenggat</th><th>Status</th></tr></thead><tbody>${curRtlTerlambat.slice(0, 6).map(r => `<tr><td>${esc(r.masalah)}</td><td>${esc(r.pic || '—')}</td><td>${formatDate(r.tenggat)}</td><td>${mqStatusBadge(mqRtlStatus(r))}</td></tr>`).join('')}</tbody></table></div>` : emptyState('check', 'Tidak ada RTL terlambat', 'Semua rencana tindak lanjut berjalan sesuai tenggat.', '', true)}</div></div>
+      </div>`;
+  }
+};
+
+/* ---------- Halaman: KPI Cabang ---------- */
+PAGES.mq_kpi = {
+  render() {
+    const canManage = mqCanManage();
+    const f = mqFilter();
+    const inds = mqKpiList();
+    const caps = mqList('mqKpiCapaian').filter(c => mqMatchPeriode(c, f));
+    const indRows = inds.map(i => {
+      const cs = caps.filter(c => c.indikatorId === i.id);
+      const avg = cs.length ? Math.round((cs.reduce((a, c) => a + mqKpiSkorCapaian(c), 0) / cs.length) * 10) / 10 : 0;
+      return `<tr><td><b>${esc(i.nama)}</b><span class="sub">${esc(i.kategori || '—')} · ${esc(i.periode || '')}</span></td><td>${esc(i.satuan || '—')}</td><td class="num">${mqNum(i.targetNasional)}</td><td class="num">${mqNum(i.bobot)}</td><td>${cs.length ? mqSkorBadge(avg) : '<span class="text-muted">—</span>'}</td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="mqOpenKpiCapaian(null,'${esc(i.id)}')">${canManage ? 'Input Capaian' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="mqOpenKpiIndikator('${esc(i.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqKpiIndikator','${esc(i.id)}','indikator KPI')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`;
+    }).join('');
+    const capRows = caps.map(c => {
+      const ind = mqKpiIndikatorById(c.indikatorId);
+      return `<tr><td><b>${esc(ind ? ind.nama : '—')}</b><span class="sub">${esc(c.periode || '')}</span></td><td class="num">${mqNum(c.capaian)} ${esc(ind ? ind.satuan : '')}</td><td class="num">${ind ? mqNum(ind.targetNasional) : '—'}</td><td>${mqSkorBadge(mqKpiSkorCapaian(c))}</td><td>${mqStatusBadge(mqKpiStatus(c.capaian, ind ? ind.targetNasional : 0))}</td><td><span class="sub">${esc(c.catatan || '—')}</span></td>
+        <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mqOpenKpiCapaian('${esc(c.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqKpiCapaian','${esc(c.id)}','capaian KPI')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`;
+    }).join('');
+    const skorCabang = mqKpiSkorCabang({ mqKpiIndikator: inds, mqKpiCapaian: caps });
+    const statusCount = { Tercapai: 0, 'Hampir Tercapai': 0, 'Tidak Tercapai': 0 };
+    caps.forEach(c => { const ind = mqKpiIndikatorById(c.indikatorId); const st = mqKpiStatus(c.capaian, ind ? ind.targetNasional : 0); if (statusCount[st] !== undefined) statusCount[st]++; });
+    return `${pageHead('KPI Cabang', 'Definisi indikator KPI cabang (target nasional, bobot, periode) dan input capaian per periode. Skor & status dihitung otomatis.', canManage ? `<button type="button" class="btn outline" onclick="mqOpenKpiIndikator()">${icon('plus', 15)} Indikator KPI</button><button type="button" class="btn primary" onclick="mqOpenKpiCapaian()">${icon('plus', 15)} Input Capaian</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('target', 17)}</div><div><div class="k">Indikator</div><div class="v">${inds.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Skor KPI Cabang</div><div class="v">${skorCabang || '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('check', 17)}</div><div><div class="k">Tercapai</div><div class="v">${statusCount.Tercapai}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Tidak Tercapai</div><div class="v">${statusCount['Tidak Tercapai']}</div></div></div>
+      </section>
+      <div class="toolbar section-gap"><label class="label" style="margin:0">Periode</label><select class="select" onchange="mqSetFilter({periode:this.value})"><option value="">Semua Periode</option>${mqPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button type="button" class="btn outline sm" onclick="mqResetFilter()">${icon('refresh', 14)} Reset</button></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('target', 17)} Indikator KPI</h3><p class="card-sub">Skor indikator = capaian ÷ target × 100 (maks 100), dibobot sesuai bobot indikator.</p></div></div>
+        <div class="card-body">${indRows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Indikator</th><th>Satuan</th><th>Target</th><th>Bobot</th><th>Skor</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${indRows}</tbody></table></div>` : emptyState('target', 'Belum ada indikator KPI', 'Tambahkan indikator KPI cabang terlebih dahulu.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenKpiIndikator()">${icon('plus', 14)} Indikator KPI</button>` : '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Capaian per Periode</h3><p class="card-sub">${caps.length} capaian pada filter periode.</p></div></div>
+        <div class="card-body">${capRows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Indikator / Periode</th><th>Capaian</th><th>Target</th><th>Skor</th><th>Status</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${capRows}</tbody></table></div>` : emptyState('chart', 'Belum ada capaian KPI', 'Input capaian KPI cabang per periode.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenKpiCapaian()">${icon('plus', 14)} Input Capaian</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Evaluasi Mutu Pembelajaran ---------- */
+PAGES.mq_mutu = {
+  render() {
+    const canManage = mqCanManage();
+    const f = mqFilter();
+    const std = mqStandarList().slice().sort((a, b) => (Number(a.urutan) || 0) - (Number(b.urutan) || 0));
+    const evals = mqList('mqEvaluasiMutu').filter(e => mqMatchPeriode(e, f));
+    const skorCabang = mqMutuSkorCabang({ mqEvaluasiMutu: evals });
+    const compScore = {};
+    MQ_KOMPONEN_MUTU.forEach(k => { compScore[k] = []; });
+    evals.forEach(e => { const s = mqStandarById(e.standarId); if (s && compScore[s.komponen]) compScore[s.komponen].push(Number(e.skor) || 0); });
+    const stdRows = std.map(s => {
+      const es = evals.filter(e => e.standarId === s.id);
+      const avg = es.length ? Math.round((es.reduce((a, e) => a + (Number(e.skor) || 0), 0) / es.length) * 10) / 10 : 0;
+      return `<tr><td><span class="badge outline">${esc(s.komponen)}</span></td><td><b>${esc(s.nama)}</b><span class="sub">${esc(s.deskripsi || '')}</span></td><td>${es.length ? mqSkorBadge((avg / 5) * 100) : '<span class="text-muted">—</span>'}<span class="sub"> skor ${avg}/5</span></td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="mqOpenEvaluasiMutu(null,'${esc(s.id)}')">${canManage ? 'Nilai' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="mqOpenStandar('${esc(s.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqStandarMutu','${esc(s.id)}','standar mutu')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`;
+    }).join('');
+    const evalRows = evals.map(e => { const s = mqStandarById(e.standarId); return `<tr><td><b>${esc(s ? s.nama : '—')}</b><span class="sub">${esc(s ? s.komponen : '')}</span></td><td>${esc(e.periode || '')}</td><td>${mqSkorBadge((Number(e.skor) || 0) * 20)}<span class="sub"> ${mqNum(e.skor)}/5</span></td><td><span class="sub">${esc(e.catatan || '—')}</span></td><td><span class="sub">${esc(e.rekomendasi || '—')}</span></td><td>${formatDate(e.tanggal)}</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mqOpenEvaluasiMutu('${esc(e.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqEvaluasiMutu','${esc(e.id)}','evaluasi mutu')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`; }).join('');
+    const compHtml = MQ_KOMPONEN_MUTU.map(k => { const arr = compScore[k]; const avg = arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length / 5) * 1000) / 10 : 0; return mqBarCss(`${k} (${avg}%)`, arr.length, arr.length || 1, '#15803d'); }).join('');
+    return `${pageHead('Evaluasi Mutu Pembelajaran', 'Menilai pelaksanaan standar pendidikan (Input, Proses, Output, Evaluasi) dengan skor 1–5 per periode, catatan, dan rekomendasi.', canManage ? `<button type="button" class="btn outline" onclick="mqOpenStandar()">${icon('plus', 15)} Standar Mutu</button><button type="button" class="btn primary" onclick="mqOpenEvaluasiMutu()">${icon('plus', 15)} Evaluasi Mutu</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clipboard', 17)}</div><div><div class="k">Standar</div><div class="v">${std.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Skor Mutu (0–100)</div><div class="v">${skorCabang || '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('check', 17)}</div><div><div class="k">Evaluasi</div><div class="v">${evals.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('target', 17)}</div><div><div class="k">Grade</div><div class="v" style="font-size:13px">${esc(mqGrade(skorCabang))}</div></div></div>
+      </section>
+      <div class="toolbar section-gap"><label class="label" style="margin:0">Periode</label><select class="select" onchange="mqSetFilter({periode:this.value})"><option value="">Semua Periode</option>${mqPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button type="button" class="btn outline sm" onclick="mqResetFilter()">${icon('refresh', 14)} Reset</button></div>
+      <div class="dash-grid section-gap">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Skor per Komponen</h3><p class="card-sub">Rata-rata skor komponen mutu.</p></div></div><div class="card-body">${compHtml}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('clipboard', 17)} Standar Mutu</h3><p class="card-sub">Daftar standar penilaian mutu pembelajaran.</p></div></div>
+          <div class="card-body">${stdRows ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Komponen</th><th>Standar</th><th>Skor</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${stdRows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada standar mutu', 'Tambahkan standar mutu pembelajaran.', '', true)}</div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('file', 17)} Daftar Evaluasi Mutu</h3><p class="card-sub">${evals.length} evaluasi pada filter periode.</p></div></div>
+        <div class="card-body">${evalRows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Standar</th><th>Periode</th><th>Skor</th><th>Catatan</th><th>Rekomendasi</th><th>Tanggal</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${evalRows}</tbody></table></div>` : emptyState('file', 'Belum ada evaluasi mutu', 'Tambahkan hasil evaluasi mutu pembelajaran.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenEvaluasiMutu()">${icon('plus', 14)} Evaluasi Mutu</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Monitoring Kepatuhan SOP ---------- */
+PAGES.mq_sop = {
+  render() {
+    const canManage = mqCanManage();
+    const f = mqFilter();
+    const sops = mqSopList();
+    const pats = mqList('mqSopKepatuhan').filter(p => mqMatchPeriode(p, f));
+    const persen = mqSopPersenCabang({ mqSop: sops, mqSopKepatuhan: pats });
+    const wajibCount = sops.filter(s => s.wajib).length;
+    const patuh = pats.filter(p => p.status === 'Patuh').length;
+    const rows = sops.map(s => {
+      const p = pats.find(x => x.sopId === s.id);
+      const st = p ? p.status : 'Belum Dinilai';
+      return `<tr><td><b class="mono">${esc(s.kode || '—')}</b></td><td><b>${esc(s.nama)}</b><span class="sub">${esc(s.kategori || '')} · ${esc(s.deskripsi || '')}</span></td><td>${s.wajib ? '<span class="badge red">Wajib</span>' : '<span class="badge gray">Opsional</span>'}</td><td>${mqStatusBadge(st)}</td><td><span class="sub">${esc(p && p.bukti || '—')}${p && p.catatan ? ' · ' + esc(p.catatan) : ''}</span></td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="mqOpenSopKepatuhan(${p ? `'${esc(p.id)}'` : `null,'${esc(s.id)}'`})">${canManage ? 'Nilai' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="mqOpenSop('${esc(s.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqSop','${esc(s.id)}','SOP')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`;
+    }).join('');
+    return `${pageHead('Monitoring Kepatuhan SOP', 'Daftar SOP nasional dan checklist kepatuhan per periode (Patuh/Sebagian/Tidak Patuh/Belum Dinilai) beserta bukti dan catatan.', canManage ? `<button type="button" class="btn outline" onclick="mqOpenSop()">${icon('plus', 15)} Tambah SOP</button><button type="button" class="btn primary" onclick="mqOpenSopKepatuhan()">${icon('plus', 15)} Input Kepatuhan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('shield', 17)}</div><div><div class="k">Total SOP</div><div class="v">${sops.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('check', 17)}</div><div><div class="k">SOP Wajib</div><div class="v">${wajibCount}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Kepatuhan</div><div class="v">${persen}%</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Patuh</div><div class="v">${patuh}</div></div></div>
+      </section>
+      <div class="toolbar section-gap"><label class="label" style="margin:0">Periode</label><select class="select" onchange="mqSetFilter({periode:this.value})"><option value="">Semua Periode</option>${mqPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button type="button" class="btn outline sm" onclick="mqResetFilter()">${icon('refresh', 14)} Reset</button><span class="spacer"></span>${mqBarCss(`Kepatuhan ${persen}%`, persen, 100, persen >= 80 ? '#15803d' : persen >= 60 ? '#d97706' : '#dc2626')}</div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('shield', 17)} Checklist Kepatuhan SOP</h3><p class="card-sub">Persentase dihitung dari SOP wajib: Patuh = 1, Sebagian = 0,5.</p></div></div>
+        <div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Kode</th><th>SOP</th><th>Sifat</th><th>Status</th><th>Bukti / Catatan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('shield', 'Belum ada SOP', 'Tambahkan SOP nasional untuk dipantau kepatuhannya.', '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Evaluasi Kepala Cabang ---------- */
+PAGES.mq_kepala = {
+  render() {
+    const canManage = mqCanManage();
+    const f = mqFilter();
+    const list = mqList('mqEvaluasiKepala').filter(e => mqMatchPeriode(e, f)).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const latest = list[0];
+    const latestScore = latest ? mqKepalaSkor(latest) : 0;
+    const rows = list.map(e => `<tr><td><b>${esc(e.kepalaNama || '—')}</b><span class="sub">${esc(e.periode || '')}</span></td>
+      ${MQ_KOMPETENSI_KEPALA.map(k => `<td class="num">${mqNum(e[k[0]])}</td>`).join('')}
+      <td>${mqSkorBadge(mqKepalaSkor(e))}<span class="sub"> ${esc(mqGrade(mqKepalaSkor(e)))}</span></td>
+      <td><span class="sub">${esc(e.catatanPembinaan || '—')}</span></td><td><span class="sub">${esc(e.rekomendasi || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mqOpenEvaluasiKepala('${esc(e.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqEvaluasiKepala','${esc(e.id)}','evaluasi kepala cabang')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`).join('');
+    const bars = latest ? MQ_KOMPETENSI_KEPALA.map(k => mqBarCss(`${k[1]} (${k[2]}%)`, mqNum(latest[k[0]]), 5, '#15803d')).join('') : '';
+    return `${pageHead('Evaluasi Kepala Cabang', 'Penilaian kompetensi kepala cabang (kepemimpinan, manajerial, akademik, komunikasi, kedisiplinan) skor 1–5 dengan bobot, catatan pembinaan, dan rekomendasi.', canManage ? `<button type="button" class="btn primary" onclick="mqOpenEvaluasiKepala()">${icon('plus', 15)} Tambah Evaluasi</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('userCheck', 17)}</div><div><div class="k">Evaluasi</div><div class="v">${list.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('award', 17)}</div><div><div class="k">Skor Terakhir</div><div class="v">${latestScore || '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('chart', 17)}</div><div><div class="k">Grade</div><div class="v" style="font-size:13px">${latest ? esc(mqGrade(latestScore)) : '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('calendar', 17)}</div><div><div class="k">Terakhir Dinilai</div><div class="v" style="font-size:13px">${latest ? formatDate(latest.tanggal) : '—'}</div></div></div>
+      </section>
+      <div class="toolbar section-gap"><label class="label" style="margin:0">Periode</label><select class="select" onchange="mqSetFilter({periode:this.value})"><option value="">Semua Periode</option>${mqPeriodeList().map(p => `<option value="${esc(p)}"${f.periode === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button type="button" class="btn outline sm" onclick="mqResetFilter()">${icon('refresh', 14)} Reset</button></div>
+      ${latest ? `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Profil Kompetensi: ${esc(latest.kepalaNama)}</h3><p class="card-sub">${esc(latest.periode || '')} · skor ${latestScore} (${esc(mqGrade(latestScore))})</p></div></div><div class="card-body">${bars}</div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Kepala Cabang</th>${MQ_KOMPETENSI_KEPALA.map(k => `<th style="text-align:center">${k[1]}</th>`).join('')}<th>Skor Akhir</th><th>Pembinaan</th><th>Rekomendasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada evaluasi kepala cabang', 'Tambahkan penilaian kompetensi kepala cabang.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenEvaluasiKepala()">${icon('plus', 14)} Tambah Evaluasi</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Audit Akademik ---------- */
+PAGES.mq_audit = {
+  render() {
+    const canManage = mqCanManage();
+    const audits = mqList('mqAudit').slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+    const temuan = mqList('mqAuditTemuan');
+    const skor = mqAuditSkorCabang({ mqAudit: audits });
+    const mayor = temuan.filter(t => t.tingkat === 'Mayor').length;
+    const minor = temuan.filter(t => t.tingkat === 'Minor').length;
+    const obs = temuan.filter(t => t.tingkat === 'Observasi').length;
+    const auditRows = audits.map(a => {
+      const ts = temuan.filter(t => t.auditId === a.id);
+      return `<tr><td>${formatDate(a.tanggal)}</td><td><b>${esc(a.auditor || '—')}</b></td><td>${esc(a.cakupan || '—')}</td><td>${mqSkorBadge(a.skorKesesuaian)}</td><td>${ts.length} temuan<span class="sub">${ts.filter(t => t.tingkat === 'Mayor').length} mayor · ${ts.filter(t => t.tingkat === 'Minor').length} minor</span></td><td>${mqStatusBadge(a.status)}</td><td><span class="sub">${esc(a.ringkasan || '—')}</span></td>
+        <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="mqOpenTemuan(null,'${esc(a.id)}')">${canManage ? 'Tambah Temuan' : 'Temuan'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="mqOpenAudit('${esc(a.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqAudit','${esc(a.id)}','sesi audit')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`;
+    }).join('');
+    const temuanRows = temuan.map(t => { const a = audits.find(x => x.id === t.auditId); return `<tr><td>${formatDate(a ? a.tanggal : '')}<span class="sub">${esc(a ? a.auditor : '')}</span></td><td>${esc(t.kategori)}</td><td>${esc(t.uraian)}<span class="sub">${esc(t.bukti || '')}${t.tindakLanjut ? ' · TL: ' + esc(t.tindakLanjut) : ''}</span></td><td>${mqStatusBadge(t.tingkat)}</td><td>${mqStatusBadge(t.status)}</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mqOpenTemuan('${esc(t.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqAuditTemuan','${esc(t.id)}','temuan audit')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`; }).join('');
+    return `${pageHead('Audit Akademik', 'Sesi audit per cabang (tanggal, auditor, cakupan hafalan/nilai/absensi/rapor), temuan (kategori, uraian, tingkat, bukti, status), dan skor kesesuaian.', canManage ? `<button type="button" class="btn outline" onclick="mqOpenTemuan()">${icon('plus', 15)} Temuan</button><button type="button" class="btn primary" onclick="mqOpenAudit()">${icon('plus', 15)} Sesi Audit</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clipboard', 17)}</div><div><div class="k">Sesi Audit</div><div class="v">${audits.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Skor Kesesuaian</div><div class="v">${skor || '—'}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Temuan Mayor / Minor</div><div class="v">${mayor} / ${minor}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('info', 17)}</div><div><div class="k">Observasi</div><div class="v">${obs}</div></div></div>
+      </section>
+      <div class="form-note section-gap">${icon('info', 15)}<div><b>Ringkasan otomatis data cabang saat ini:</b> ${esc(mqAutoRingkasan())}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('clipboard', 17)} Sesi Audit Akademik</h3><p class="card-sub">${audits.length} sesi audit tercatat.</p></div></div>
+        <div class="card-body">${auditRows ? `<div class="table-wrap"><table class="table" style="min-width:1100px"><thead><tr><th>Tanggal</th><th>Auditor</th><th>Cakupan</th><th>Skor</th><th>Temuan</th><th>Status</th><th>Ringkasan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${auditRows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada sesi audit', 'Tambahkan sesi audit akademik cabang.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenAudit()">${icon('plus', 14)} Sesi Audit</button>` : '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('alert', 17)} Daftar Temuan Audit</h3><p class="card-sub">${temuan.length} temuan tercatat.</p></div>${canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenTemuan()">${icon('plus', 14)} Tambah Temuan</button>` : ''}</div>
+        <div class="card-body">${temuanRows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Audit</th><th>Kategori</th><th>Uraian / Bukti</th><th>Tingkat</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${temuanRows}</tbody></table></div>` : emptyState('alert', 'Belum ada temuan', 'Tambahkan temuan hasil audit akademik.', '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Rencana Tindak Lanjut ---------- */
+PAGES.mq_rtl = {
+  render() {
+    const canManage = mqCanManage();
+    const f = mqFilter();
+    const all = mqList('mqRtl');
+    const q = String(f.q || '').trim().toLowerCase();
+    const list = all.filter(r => {
+      if (f.status && mqRtlStatus(r) !== f.status) return false;
+      if (f.prioritas && r.prioritas !== f.prioritas) return false;
+      if (f.periode && String(r.tenggat || '').slice(0, 7) !== f.periode) return false;
+      if (q) { const hay = [r.masalah, r.uraian, r.pic, r.catatan].join(' ').toLowerCase(); if (hay.indexOf(q) === -1) return false; }
+      return true;
+    }).slice().sort((a, b) => String(a.tenggat || '').localeCompare(String(b.tenggat || '')));
+    const terlambat = all.filter(r => mqRtlStatus(r) === 'Terlambat').length;
+    const selesai = all.filter(r => mqRtlStatus(r) === 'Selesai').length;
+    const proses = all.filter(r => mqRtlStatus(r) === 'Proses').length;
+    const rows = list.map(r => {
+      const st = mqRtlStatus(r);
+      const sisa = mqDaysUntil(r.tenggat);
+      return `<tr><td><b>${esc(r.masalah || '—')}</b><span class="sub">${esc(r.sumber || 'Manual')}${r.uraian ? ' · ' + esc(r.uraian) : ''}</span></td>
+        <td>${esc(r.pic || '—')}</td>
+        <td>${formatDate(r.tenggat)}${st === 'Terlambat' ? `<span class="sub" style="color:#b91c1c">lewat ${Math.abs(sisa)} hari</span>` : (sisa !== null && st !== 'Selesai' ? `<span class="sub">${sisa} hari lagi</span>` : '')}</td>
+        <td>${mqStatusBadge(r.prioritas || 'Sedang')}</td><td>${mqStatusBadge(st)}</td>
+        <td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:7px;background:#e8f1ec;border-radius:99px;overflow:hidden"><div style="height:100%;width:${clamp(Number(r.progres) || 0, 0, 100)}%;background:${st === 'Selesai' ? '#15803d' : '#0f766e'}"></div></div><b style="font-size:11px">${Number(r.progres) || 0}%</b></div></td>
+        <td><span class="sub">${r.tanggalSelesai ? formatDate(r.tanggalSelesai) : '—'}</span></td>
+        <td><div class="row-actions">${canManage && st !== 'Selesai' ? `<button type="button" class="btn soft sm" onclick="mqRtlSelesaikan('${esc(r.id)}')">${icon('check', 13)} Selesai</button>` : ''}${canManage ? `<button type="button" class="btn icon soft" onclick="mqOpenRtl('${esc(r.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mqDelete('mqRtl','${esc(r.id)}','RTL')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`;
+    }).join('');
+    return `${pageHead('Rencana Tindak Lanjut (RTL)', 'Catat masalah/temuan (dapat ditautkan ke temuan audit/SOP/KPI), uraian, PIC, tenggat, prioritas, status, progres, dan tanggal selesai. Penanda terlambat otomatis.', canManage ? `<button type="button" class="btn primary" onclick="mqOpenRtl()">${icon('plus', 15)} Tambah RTL</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clipboard', 17)}</div><div><div class="k">Total RTL</div><div class="v">${all.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('clock', 17)}</div><div><div class="k">Proses</div><div class="v">${proses}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('alert', 17)}</div><div><div class="k">Terlambat</div><div class="v">${terlambat}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Selesai</div><div class="v">${selesai}</div></div></div>
+      </section>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari masalah/PIC..." value="${esc(f.q || '')}" onchange="mqSetFilter({q:this.value})" onkeydown="if(event.key==='Enter')mqSetFilter({q:this.value})">
+          <select class="select" onchange="mqSetFilter({status:this.value})"><option value="">Semua Status</option>${MQ_STATUS_RTL.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <select class="select" onchange="mqSetFilter({prioritas:this.value})"><option value="">Semua Prioritas</option>${MQ_PRIORITAS.map(p => `<option value="${p}"${f.prioritas === p ? ' selected' : ''}>${p}</option>`).join('')}</select>
+          <button type="button" class="btn outline sm" onclick="mqResetFilter()">${icon('refresh', 14)} Reset</button>
+          <span class="spacer"></span><span class="badge outline">${list.length} RTL</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>Masalah / Sumber</th><th>PIC</th><th>Tenggat</th><th>Prioritas</th><th>Status</th><th>Progres</th><th>Selesai</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('clipboard', 'Belum ada RTL', 'Tambahkan rencana tindak lanjut untuk temuan/masalah.', canManage ? `<button type="button" class="btn primary sm" onclick="mqOpenRtl()">${icon('plus', 14)} Tambah RTL</button>` : '', true)}
+      </div></div>`;
+  }
+};
+
+/* ---------- Halaman: Benchmark Cabang ---------- */
+PAGES.mq_benchmark = {
+  render() {
+    const rows = mqBenchmarkRows();
+    const canExport = rows.length > 0;
+    const best = rows[0];
+    const avgMutu = rows.length ? Math.round((rows.reduce((a, r) => a + r.mutu, 0) / rows.length) * 10) / 10 : 0;
+    const tableRows = rows.map(r => `<tr><td><b>#${r.peringkat}</b></td><td><b>${esc(r.nama)}</b><span class="sub">${esc(r.kode || '')}</span></td>
+      <td>${mqSkorBadge(r.mutu)}<span class="sub"> ${esc(mqGrade(r.mutu))}</span></td>
+      <td>${r.kpi || '—'}</td><td>${r.mutuPembelajaran || '—'}</td><td>${r.sop}%</td><td>${r.kepala || '—'}</td><td>${r.audit || '—'}</td>
+      <td>${r.temuan}</td><td>${r.rtl}${r.rtlTerlambat ? ` <span class="badge red">${r.rtlTerlambat} terlambat</span>` : ''}</td></tr>`).join('');
+    const bars = rows.map(r => mqBarCss(`${r.nama} — ${r.mutu} (${mqGrade(r.mutu)})`, r.mutu, 100, r.mutu >= 80 ? '#15803d' : r.mutu >= 65 ? '#d97706' : '#dc2626')).join('');
+    return `${pageHead('Benchmark Cabang', 'Perbandingan antarcabang: skor mutu gabungan, KPI, kepatuhan SOP, skor kepala cabang, temuan audit, dan RTL. Peringkat, grafik bar, dan ekspor PDF/Word/Excel.', canExport ? `<button type="button" class="btn outline" onclick="mqOpenExportModal()">${icon('download', 15)} Unduh Benchmark</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Cabang Dibandingkan</span><span class="stat-icon">${icon('building', 18)}</span></div><div class="stat-value">${rows.length} <small>cabang</small></div><div class="stat-foot">${mqIsPusatRole() ? 'Seluruh cabang' : 'Cabang aktif'}</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Rata-rata Skor Mutu</span><span class="stat-icon">${icon('chart', 18)}</span></div><div class="stat-value">${avgMutu || '—'}</div><div class="stat-foot">${esc(mqGrade(avgMutu))}</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Cabang Terbaik</span><span class="stat-icon">${icon('award', 18)}</span></div><div class="stat-value" style="font-size:15px">${best ? esc(best.nama) : '—'}</div><div class="stat-foot">${best ? `Skor ${best.mutu} · ${esc(mqGrade(best.mutu))}` : 'Belum ada data'}</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Total RTL Terlambat</span><span class="stat-icon">${icon('alert', 18)}</span></div><div class="stat-value">${rows.reduce((a, r) => a + r.rtlTerlambat, 0)} <small>RTL</small></div><div class="stat-foot">${rows.reduce((a, r) => a + r.temuan, 0)} temuan audit</div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Grafik Skor Mutu Gabungan</h3><p class="card-sub">Skor 0–100, semakin tinggi semakin baik.</p></div></div>
+        <div class="card-body">${bars || emptyState('chart', 'Belum ada data', 'Isi data mutu cabang terlebih dahulu.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('award', 17)} Tabel Peringkat & Perbandingan Cabang</h3><p class="card-sub">${mqIsPusatRole() ? 'Seluruh cabang diurutkan berdasarkan skor mutu gabungan.' : 'Data cabang Anda.'}</p></div></div>
+        <div class="card-body">${tableRows ? `<div class="table-wrap"><table class="table" style="min-width:1200px"><thead><tr><th>#</th><th>Cabang</th><th>Skor Mutu</th><th>KPI</th><th>Mutu Pembelajaran</th><th>Kepatuhan SOP</th><th>Kepala Cabang</th><th>Audit</th><th>Temuan</th><th>RTL</th></tr></thead><tbody>${tableRows}</tbody></table></div>` : emptyState('building', 'Belum ada data cabang', 'Data cabang belum tersedia.', '', true)}</div></div>`;
+  }
+};
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -25640,7 +26668,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

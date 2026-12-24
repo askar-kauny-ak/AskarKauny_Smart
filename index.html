@@ -22067,10 +22067,28 @@ async function loadPublicBranches() {
   state = getActiveBranch() ? getActiveBranch().data : null;
 }
 async function fetchBranchesForSession(sess) {
+  const isCustom = !!(sess && sess.role === 'custom');
   const { data, error } = await sbClient.from('branches')
     .select('id,kode,nama,alamat,kepala,aktif').order('created_at');
-  if (error) throw new Error(`Gagal membaca data cabang: ${error.message}`);
+  if (error && !isCustom) throw new Error(`Gagal membaca data cabang: ${error.message}`);
+  if (error) console.warn('branches tidak terbaca untuk peran custom:', error.message);
   let rows = data || [];
+  if ((error || !rows.length) && isCustom) {
+    /* Peran custom dapat dibatasi RLS pada tabel branches; pakai tampilan publik cabang. */
+    try {
+      const pubRes = await sbClient.from('branches_publik')
+        .select('id,kode,nama,alamat,kepala,aktif').order('kode');
+      if (!pubRes.error && Array.isArray(pubRes.data) && pubRes.data.length) rows = pubRes.data;
+      else if (pubRes.error) console.warn('branches_publik tidak terbaca:', pubRes.error.message);
+    } catch (e) { /* abaikan */ }
+    if (!rows.length && _publicBranchRows && _publicBranchRows.length) rows = _publicBranchRows.slice();
+    if (!rows.length) {
+      try {
+        const allRes = await sbClient.from('branches').select('*');
+        if (!allRes.error && Array.isArray(allRes.data)) rows = allRes.data;
+      } catch (e) { /* abaikan */ }
+    }
+  }
   if (!rows.length && sess && sess.branchId) {
     const pub = _publicBranchRows.find(r => r.id === sess.branchId);
     if (pub) rows = [pub];

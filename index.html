@@ -15994,6 +15994,60 @@ function auditBersihkanLama() {
     }
   });
 }
+function auditHapusRentang() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat menghapus log.', 'error'); return; }
+  const dEl = document.getElementById('auditHapusDari');
+  const sEl = document.getElementById('auditHapusSampai');
+  const dari = String(dEl ? dEl.value : '').trim();
+  const sampai = String(sEl ? sEl.value : '').trim();
+  if (!dari && !sampai) { toast('Isi minimal satu tanggal (Dari atau Sampai).', 'warn'); return; }
+  if (dari && sampai && dari > sampai) { toast('Tanggal "Dari" tidak boleh lebih besar dari "Sampai".', 'error'); return; }
+  const ket = `${dari ? 'mulai ' + dari : 'sejak awal'} ${sampai ? 'sampai ' + sampai : 'sampai hari ini'}`;
+  confirmModal({
+    title: 'Hapus Log pada Rentang Tanggal?',
+    message: `Log audit <b>${esc(ket)}</b> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: 'Ya, Hapus',
+    danger: true,
+    onConfirm() {
+      if (!sbClient) { toast('Supabase tidak tersedia.', 'error'); return; }
+      let q = sbClient.from('audit_log').delete();
+      if (dari && sampai) q = q.gte('created_at', dari + 'T00:00:00').lte('created_at', sampai + 'T23:59:59.999');
+      else if (dari) q = q.gte('created_at', dari + 'T00:00:00');
+      else q = q.lte('created_at', sampai + 'T23:59:59.999');
+      q.then(({ error }) => {
+        if (error) { toast('Gagal menghapus log: ' + error.message, 'error'); return; }
+        toast('Log audit pada rentang tersebut berhasil dihapus.');
+        auditMuatData(true);
+      });
+    }
+  });
+}
+function auditHapusSemua() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat menghapus log.', 'error'); return; }
+  confirmModal({
+    title: 'Hapus Semua Log Audit?',
+    message: 'Seluruh baris log audit akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
+    confirmLabel: 'Ya, Hapus Semua',
+    danger: true,
+    onConfirm() {
+      if (!sbClient) { toast('Supabase tidak tersedia.', 'error'); return; }
+      sbClient.from('audit_log').delete().gte('created_at', '1900-01-01').then(({ error }) => {
+        if (error) { toast('Gagal menghapus log: ' + error.message, 'error'); return; }
+        toast('Semua log audit berhasil dihapus.');
+        auditMuatData(true);
+      });
+    }
+  });
+}
+function auditIsiRentangHari(hari) {
+  const sampai = new Date();
+  const dari = new Date(Date.now() - Number(hari) * 24 * 60 * 60 * 1000);
+  const f = (d) => d.toISOString().slice(0, 10);
+  const dEl = document.getElementById('auditHapusDari');
+  const sEl = document.getElementById('auditHapusSampai');
+  if (dEl) dEl.value = f(dari);
+  if (sEl) sEl.value = f(sampai);
+}
 function auditFilterAksiOptions() {
   const c = auditFilterCfg();
   const all = new Set(['login.*', 'santri.*', 'rapor.*', 'kenaikan_level.*', 'hak_akses.*', 'impor.*', 'keuangan.*', 'wa.*', 'data.*']);
@@ -16028,6 +16082,22 @@ PAGES.audit_trail = {
           </div>
         </div>
       </div>
+      ${isPusatSession() ? `<div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('trash', 17)} Hapus Log berdasarkan Rentang Tanggal</h3><p class="card-sub">Hapus log audit pada rentang tanggal tertentu (termasuk log di bawah 90 hari). Kosongkan salah satu tanggal untuk menghapus terbuka.</p></div></div>
+        <div class="card-body">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:0;align-items:flex-end">
+            <div><label class="label" for="auditHapusDari" style="margin:0 0 2px">Dari Tanggal</label><input class="input" id="auditHapusDari" type="date"></div>
+            <div><label class="label" for="auditHapusSampai" style="margin:0 0 2px">Sampai Tanggal</label><input class="input" id="auditHapusSampai" type="date"></div>
+            <button type="button" class="btn danger sm" onclick="auditHapusRentang()">${icon('trash', 14)} Hapus dalam Rentang</button>
+            <span class="spacer"></span>
+            <span class="sub" style="font-size:11px;font-weight:700;color:#52665d">Cepat:</span>
+            <button type="button" class="btn outline sm" onclick="auditIsiRentangHari(7)">7 Hari</button>
+            <button type="button" class="btn outline sm" onclick="auditIsiRentangHari(30)">30 Hari</button>
+            <button type="button" class="btn outline sm" onclick="auditIsiRentangHari(90)">90 Hari</button>
+            <button type="button" class="btn outline sm" onclick="auditHapusSemua()">${icon('trash', 13)} Hapus Semua Log</button>
+          </div>
+        </div>
+      </div>` : ''}
       <div class="card section-gap">
         <div class="card-head"><div><h3 class="card-title">${icon('shield', 17)} Log Aktivitas</h3><p class="card-sub">Menampilkan ${rows.length} dari ${totalAll} baris terbaru (maks. 200 baris sesuai filter). Log bersifat append-only.</p></div></div>
         <div class="card-body">

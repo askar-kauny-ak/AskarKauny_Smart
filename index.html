@@ -1141,6 +1141,17 @@ svg{flex-shrink:0}
   #printRoot .kts-sheet{display:grid !important;grid-template-columns:repeat(2,85.6mm) !important;gap:6mm 8mm !important;padding:8mm 0 0 !important;justify-content:center !important}
   #printRoot .kts-card{box-shadow:none !important;break-inside:avoid !important;page-break-inside:avoid !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
 }
+/* ---------- Demografi Santri (Dashboard) ---------- */
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;align-items:stretch}
+.demo-box{background:#fff;border:1px solid #dbe7e0;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(15,42,34,.05);display:flex;flex-direction:column}
+.demo-box-head{font-weight:800;font-size:12.5px;letter-spacing:.02em;padding:10px 12px;background:#f5faf7;border-bottom:1px solid #e6efe9;text-transform:uppercase}
+.demo-box-body{padding:6px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.demo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 2px;border-bottom:1px dashed #eef3f0;color:#334155}
+.demo-row:last-child{border-bottom:0}
+.demo-row b{font-size:13px;color:#0b3d2e;font-variant-numeric:tabular-nums}
+.demo-row-total{background:#fff8d6;margin:6px -12px -8px;padding:8px 12px;border-bottom:0;font-weight:800;color:#0b3d2e;border-top:1px solid #f1e3a8}
+.demo-row-total b{font-weight:800}
+
 </style>
 </head>
 <body>
@@ -14240,13 +14251,14 @@ function demoHitungSantri(santriList) {
   return out;
 }
 function demoBarisHTML(label, val, isTotal) {
-  if (isTotal) return `<tr style="background:#fff8d6;font-weight:800"><td>${esc(label)}</td><td style="text-align:right;font-weight:800">${val}</td></tr>`;
-  return `<tr><td>${esc(label)}</td><td style="text-align:right"><b>${val}</b></td></tr>`;
+  if (isTotal) return `<div class="demo-row demo-row-total"><span>${esc(label)}</span><b>${val}</b></div>`;
+  return `<div class="demo-row"><span>${esc(label)}</span><b>${val}</b></div>`;
 }
-function demoGrupTableHTML(title, rows) {
-  return `<div style="min-width:200px;flex:1">
-    <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;color:#0b3d2e">${esc(title)}</div>
-    <table class="table compact" style="margin:0;font-size:12px"><tbody>${rows}</tbody></table>
+function demoGrupTableHTML(title, rows, accent) {
+  const col = accent || '#15803d';
+  return `<div class="demo-box" style="border-top:3px solid ${col}">
+    <div class="demo-box-head" style="color:${col}">${esc(title)}</div>
+    <div class="demo-box-body">${rows}</div>
   </div>`;
 }
 function dashboardDemografiHTML() {
@@ -14259,13 +14271,13 @@ function dashboardDemografiHTML() {
   const scopeLabel = isGuru ? 'halaqah yang Anda bimbing' : (isAllBranchMode() ? 'semua cabang (konsolidasi)' : (isPusat ? 'seluruh cabang' : 'cabang aktif'));
   const table = demoGrupTableHTML('Status Keluarga', [
     demoBarisHTML('Yatim', d.yatim), demoBarisHTML('Piatu', d.piatu), demoBarisHTML('Yatim Piatu', d.yatimPiatu), demoBarisHTML('Lengkap', d.lengkap), demoBarisHTML('Jumlah', d.totalAktif, true)
-  ].join('')) + demoGrupTableHTML('Status Ekonomi', [
+  ].join(''), '#15803d') + demoGrupTableHTML('Status Ekonomi', [
     demoBarisHTML('Dhuafa', d.dhuafa), demoBarisHTML('Mampu', d.mampu), demoBarisHTML('Jumlah', d.totalAktif, true)
-  ].join('')) + demoGrupTableHTML('Jumlah Santri', [
+  ].join(''), '#0f766e') + demoGrupTableHTML('Jumlah Santri', [
     demoBarisHTML('Ikhwan (Laki-laki)', d.ikhwan), demoBarisHTML('Akhwat (Perempuan)', d.akhwat), demoBarisHTML('Jumlah', d.totalAktif, true)
-  ].join('')) + demoGrupTableHTML('Keterangan Lainnya', [
-    demoBarisHTML('Aktif', d.aktif), demoBarisHTML('Lulus', d.lulus), demoBarisHTML('Pindah', d.pindah), demoBarisHTML('Keluar', d.keluar), demoBarisHTML('Dikeluarkan', d.dikeluarkan)
-  ].join(''));
+  ].join(''), '#1d4ed8') + demoGrupTableHTML('Keterangan Lainnya', [
+    demoBarisHTML('Aktif', d.aktif), demoBarisHTML('Lulus', d.lulus), demoBarisHTML('Pindah', d.pindah), demoBarisHTML('Keluar', d.keluar), demoBarisHTML('Dikeluarkan', d.dikeluarkan), demoBarisHTML('Jumlah', d.aktif + d.lulus + d.pindah + d.keluar + d.dikeluarkan, true)
+  ].join(''), '#b45309');
 
   let pusatTable = '';
   if (isPusat) {
@@ -14289,7 +14301,7 @@ function dashboardDemografiHTML() {
   return `<section class="card" style="margin-top:16px">
     <div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Demografi Santri</h3><p class="card-sub">Ringkasan Status Keluarga, Status Ekonomi, Jumlah Santri (Ikhwan/Akhwat), dan Keterangan Lainnya — ${esc(scopeLabel)}. Status keluarga/ekonomi dan Ikhwan/Akhwat dihitung dari santri <b>aktif</b>; Keterangan Lainnya dihitung dari seluruh santri (termasuk nonaktif).</p></div></div>
     <div class="card-body">
-      <div style="display:flex;flex-wrap:wrap;gap:18px">${table}</div>
+      <div class="demo-grid">${table}</div>
       ${pusatTable}
     </div>
   </section>`;

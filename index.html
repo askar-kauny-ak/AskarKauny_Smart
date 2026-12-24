@@ -22282,9 +22282,13 @@ async function aturPinAdminCabang(branchId, payload) {
   const b = getBranchById(branchId);
   if (!b) return;
   try {
-    const { data: sess } = await sbClient.auth.getSession();
-    const token = sess && sess.session ? sess.session.access_token : '';
+    let { data: sess } = await sbClient.auth.getSession();
+    let token = sess && sess.session ? sess.session.access_token : '';
     if (!token) throw new Error('Sesi Pusat tidak ditemukan. Silakan login ulang.');
+    try {
+      const { data: rf } = await sbClient.auth.refreshSession();
+      if (rf && rf.session && rf.session.access_token) token = rf.session.access_token;
+    } catch (e) { /* pakai token yang ada */ }
     let res;
     try {
       res = await fetch(ATUR_PIN_FUNCTION_URL, {

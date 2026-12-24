@@ -1433,6 +1433,8 @@ function defaultKeuangan() {
     transaksi: [],
     aset: [],
     kewajiban: [],
+    tabungan: [],
+    tabunganTrx: [],
     catatan: ''
   };
 }
@@ -1487,6 +1489,37 @@ function normalizeKeuangan(k) {
       nilai: Number.isFinite(nilai) ? Math.max(0, nilai) : 0,
       tanggalPerolehan: /^\d{4}-\d{2}-\d{2}$/.test(String(a.tanggalPerolehan || '')) ? String(a.tanggalPerolehan) : '',
       catatan: String(a.catatan || '')
+    });
+  });
+  const rawTab = Array.isArray(src.tabungan) ? src.tabungan : [];
+  const usedTab = new Set();
+  out.tabungan = [];
+  rawTab.forEach((t, i) => {
+    if (!t || typeof t !== 'object') return;
+    let id = String(t.id || '').trim() || ('tab-' + (i + 1));
+    if (usedTab.has(id)) { let n = 2; const base = id; while (usedTab.has(id)) { id = base + '_' + n; n++; } }
+    usedTab.add(id);
+    out.tabungan.push({
+      id, santriId: String(t.santriId || ''), saldo: Number(t.saldo) || 0,
+      catatan: String(t.catatan || ''), updatedAt: t.updatedAt || ''
+    });
+  });
+  const rawTabTrx = Array.isArray(src.tabunganTrx) ? src.tabunganTrx : [];
+  const usedTabTrx = new Set();
+  out.tabunganTrx = [];
+  rawTabTrx.forEach((t, i) => {
+    if (!t || typeof t !== 'object') return;
+    let id = String(t.id || '').trim() || ('ttrx-' + (i + 1));
+    if (usedTabTrx.has(id)) { let n = 2; const base = id; while (usedTabTrx.has(id)) { id = base + '_' + n; n++; } }
+    usedTabTrx.add(id);
+    const jumlah = Math.abs(Number(t.jumlah));
+    out.tabunganTrx.push({
+      id, santriId: String(t.santriId || ''),
+      tanggal: /^\d{4}-\d{2}-\d{2}$/.test(String(t.tanggal || '')) ? String(t.tanggal) : todayISO(),
+      jenis: t.jenis === 'tarik' ? 'tarik' : 'setor',
+      jumlah: Number.isFinite(jumlah) ? jumlah : 0,
+      metode: KEU_METODE.includes(t.metode) ? t.metode : 'tunai',
+      keterangan: String(t.keterangan || ''), petugas: String(t.petugas || '')
     });
   });
   const rawKew = Array.isArray(src.kewajiban) ? src.kewajiban : [];
@@ -2193,12 +2226,33 @@ function buildKeuanganSeed(seedNum) {
     { id: `keu-${n}-kew-2`, nama: 'Utang Renovasi Ruang Tahfidz', jumlah: Math.round((8 + n * 2) * 1000000), jatuhTempo: keuMonthDate(3, 15), catatan: 'Sisa pembayaran renovasi' }
   ];
   if (n === 3) kewajiban.pop();
+  const tabungan = [];
+  const tabunganTrx = [];
+  const seedSantri = ['s1', 's2', 's3', 's4', 's5'];
+  seedSantri.forEach((sid, i) => {
+    const tId = `tab-${n}-${sid}`;
+    let saldo = 0;
+    const nominalSetor = [250000, 300000, 200000, 350000, 150000][i % 5];
+    for (let k = 0; k < 3; k++) {
+      const tgl = keuMonthDate(-2 + k, 5 + i);
+      saldo += nominalSetor;
+      tabunganTrx.push({ id: `ttrx-${n}-${sid}-${k + 1}`, santriId: sid, tanggal: tgl, jenis: 'setor', jumlah: nominalSetor, metode: 'tunai', keterangan: k === 0 ? 'Setoran awal tabungan' : 'Setoran tabungan bulanan', petugas: '' });
+    }
+    if (i % 2 === 0) {
+      const tarik = 100000;
+      saldo -= tarik;
+      tabunganTrx.push({ id: `ttrx-${n}-${sid}-tarik`, santriId: sid, tanggal: keuMonthDate(-1, 20), jenis: 'tarik', jumlah: tarik, metode: 'tunai', keterangan: 'Penarikan kebutuhan sekolah', petugas: '' });
+    }
+    tabungan.push({ id: tId, santriId: sid, saldo, catatan: '', updatedAt: '' });
+  });
   return {
     saldoAwal,
     kategori: KATEGORI_DEFAULT_KEUANGAN.map(k => ({ ...k })),
     transaksi,
     aset,
     kewajiban,
+    tabungan,
+    tabunganTrx,
     catatan: 'Laporan keuangan disusun berdasarkan catatan kas masuk dan keluar cabang.'
   };
 }
@@ -3181,7 +3235,11 @@ const ui = {
   keuPeriode: 'all',
   keuTab: 'arus',
   keuFilterJenis: '',
-  keuFilterKategori: ''
+  keuFilterKategori: '',
+  keuMode: 'umum',
+  keuTabSearch: '',
+  keuTabHalaqah: '',
+  keuTabLevel: ''
 };
 
 function ensureUiSelections() {
@@ -3228,6 +3286,7 @@ function resetUiAfterSeed() {
   ui.wakifRaporSantriId = null;
   ui.keuPeriode = 'all';
   ui.keuTab = 'arus';
+  ui.keuMode = 'umum';
   ui.keuFilterJenis = '';
   ui.keuFilterKategori = '';
   ensureUiSelections();
@@ -12701,6 +12760,7 @@ function switchBranch(branchId) {
   ui.wakifRaporSantriId = null;
   ui.keuPeriode = 'all';
   ui.keuTab = 'arus';
+  ui.keuMode = 'umum';
   ui.keuFilterJenis = '';
   ui.keuFilterKategori = '';
   ensureUiSelections();
@@ -16886,6 +16946,477 @@ function keuPageBodyHTML(canManage) {
     ${keuTabsHTML(tab, canManage)}
     <div style="margin-top:14px">${content}</div>`;
 }
+/* ==========================================================================
+   TABUNGAN SANTRI (sub-menu Keuangan)
+   ========================================================================== */
+function keuSetMode(mode) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuMode = mode === 'tabungan' ? 'tabungan' : 'umum';
+  renderApp();
+}
+function keuTabSettings() {
+  if (ui.keuTabHalaqah === undefined) ui.keuTabHalaqah = '';
+  if (ui.keuTabLevel === undefined) ui.keuTabLevel = '';
+  if (ui.keuTabSearch === undefined) ui.keuTabSearch = '';
+  return { q: ui.keuTabSearch, halaqah: ui.keuTabHalaqah, level: ui.keuTabLevel };
+}
+function keuTabSetFilter(patch) { Object.assign(ui, patch || {}); renderApp(); }
+function keuTabData() {
+  const k = getKeuangan();
+  const tabMap = new Map();
+  (k.tabungan || []).forEach(t => tabMap.set(t.santriId, t));
+  const agg = new Map();
+  const ensure = (sid) => {
+    if (!agg.has(sid)) agg.set(sid, { setor: 0, tarik: 0, last: '', trx: [] });
+    return agg.get(sid);
+  };
+  (k.tabunganTrx || []).forEach(t => {
+    const a = ensure(t.santriId);
+    if (t.jenis === 'tarik') a.tarik += Number(t.jumlah) || 0; else a.setor += Number(t.jumlah) || 0;
+    if (!a.last || String(t.tanggal || '') > a.last) a.last = String(t.tanggal || '');
+    a.trx.push(t);
+  });
+  const santriList = (state.santri || []);
+  const rows = [];
+  santriList.forEach(s => {
+    const t = tabMap.get(s.id);
+    const a = agg.get(s.id);
+    if (!t && !a) return;
+    const h = (state.halaqah || []).find(x => x.id === s.halaqahId) || null;
+    rows.push({
+      santri: s, tabungan: t || null, saldo: t ? Number(t.saldo) || 0 : 0,
+      setor: a ? a.setor : 0, tarik: a ? a.tarik : 0, last: a ? a.last : '',
+      trxCount: a ? a.trx.length : 0, halaqahNama: h ? h.nama : '—',
+      level: normalizeLevel(s.level)
+    });
+  });
+  return { rows, k };
+}
+function keuTabFilteredRows() {
+  const f = keuTabSettings();
+  const q = String(f.q || '').trim().toLowerCase();
+  return keuTabData().rows.filter(r => {
+    if (f.halaqah && (r.santri.halaqahId || '') !== f.halaqah) return false;
+    if (f.level && r.level !== f.level) return false;
+    if (!q) return true;
+    return [r.santri.nama, r.santri.nis, r.santri.kelas, r.halaqahNama].join(' ').toLowerCase().includes(q);
+  }).sort((a, b) => b.saldo - a.saldo || String(a.santri.nama).localeCompare(String(b.santri.nama)));
+}
+function keuTabSummary() {
+  const { rows, k } = keuTabData();
+  const totalSaldo = rows.reduce((a, r) => a + r.saldo, 0);
+  const menabung = rows.filter(r => r.saldo > 0 || r.trxCount > 0).length;
+  const bulanIni = todayISO().slice(0, 7);
+  let setorAll = 0, tarikAll = 0, setorBulan = 0, tarikBulan = 0;
+  (k.tabunganTrx || []).forEach(t => {
+    const j = Number(t.jumlah) || 0;
+    if (t.jenis === 'tarik') { tarikAll += j; if (String(t.tanggal || '').slice(0, 7) === bulanIni) tarikBulan += j; }
+    else { setorAll += j; if (String(t.tanggal || '').slice(0, 7) === bulanIni) setorBulan += j; }
+  });
+  return { totalSaldo, menabung, setorAll, tarikAll, setorBulan, tarikBulan };
+}
+function keuTabRekapSantri(santriId) {
+  const k = getKeuangan();
+  const t = (k.tabungan || []).find(x => x.santriId === santriId) || null;
+  const trx = (k.tabunganTrx || []).filter(x => x.santriId === santriId)
+    .slice().sort((a, b) => String(a.tanggal || '').localeCompare(String(b.tanggal || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+  let run = 0;
+  const mutasi = trx.map(x => {
+    const j = Number(x.jumlah) || 0;
+    run += x.jenis === 'tarik' ? -j : j;
+    return { ...x, saldoBerjalan: run };
+  });
+  return { tabungan: t, saldo: t ? Number(t.saldo) || 0 : run, mutasi };
+}
+function keuHitungUlangSaldo(santriId) {
+  const k = getKeuangan();
+  if (!Array.isArray(k.tabungan)) k.tabungan = [];
+  const trx = (k.tabunganTrx || []).filter(x => x.santriId === santriId);
+  let saldo = 0;
+  trx.forEach(x => { const j = Number(x.jumlah) || 0; saldo += x.jenis === 'tarik' ? -j : j; });
+  let tab = k.tabungan.find(x => x.santriId === santriId);
+  if (!tab) {
+    tab = { id: uid('tab'), santriId, saldo, catatan: '', updatedAt: new Date().toISOString() };
+    k.tabungan.push(tab);
+  } else {
+    tab.saldo = saldo;
+    tab.updatedAt = new Date().toISOString();
+  }
+  return saldo;
+}
+function keuTabBadgeJenis(jenis) {
+  return jenis === 'tarik' ? '<span class="badge red">Tarik</span>' : '<span class="badge green">Setor</span>';
+}
+function keuTabHalaqahOptions(selected) {
+  const list = (state.halaqah || []);
+  return `<option value="">Semua Halaqah</option>` + list.map(h => `<option value="${esc(h.id)}"${selected === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+}
+function keuTabLevelOptions(selected) {
+  return `<option value="">Semua Level</option>` + LEVEL_LIST.map(lv => `<option value="${lv}"${selected === lv ? ' selected' : ''}>${lv}</option>`).join('');
+}
+function keuTabunganTabHTML(canManage) {
+  const sum = keuTabSummary();
+  const rows = keuTabFilteredRows();
+  const f = keuTabSettings();
+  const body = rows.length ? rows.map((r, i) => `<tr>
+      <td class="col-no">${i + 1}</td>
+      <td><span class="mono">${esc(r.santri.nis)}</span></td>
+      <td><b>${esc(r.santri.nama)}</b>${r.santri.aktif === false ? ' <span class="badge gray">Nonaktif</span>' : ''}</td>
+      <td>${esc(r.santri.kelas || '—')}</td>
+      <td>${levelBadge(r.level)}</td>
+      <td>${esc(r.halaqahNama)}</td>
+      <td class="num"><b>${formatRupiah(r.saldo)}</b></td>
+      <td class="num">${formatRupiah(r.setor)}</td>
+      <td class="num">${formatRupiah(r.tarik)}</td>
+      <td class="nowrap">${r.last ? esc(formatDate(r.last)) : '—'}</td>
+      <td><div class="row-actions" style="flex-wrap:wrap">
+        <button type="button" class="btn soft sm" onclick="keuTabDetail('${esc(r.santri.id)}')">${icon('eye', 13)} Detail</button>
+        ${canManage ? `<button type="button" class="btn soft sm" onclick="openSetorTabunganModal('${esc(r.santri.id)}')">${icon('plus', 13)} Setor</button>
+        <button type="button" class="btn outline sm" onclick="openTarikTabunganModal('${esc(r.santri.id)}')">${icon('download', 13)} Tarik</button>` : ''}
+      </div></td>
+    </tr>`).join('') : '';
+  return `<div class="mini-stats">
+      <div class="mini-stat"><div class="mini-stat-icon green">${icon('wallet', 17)}</div><div><div class="k">Total Saldo Tabungan</div><div class="v">${formatRupiah(sum.totalSaldo)}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 17)}</div><div><div class="k">Santri Menabung</div><div class="v">${sum.menabung} <small>santri</small></div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon teal">${icon('download', 17)}</div><div><div class="k">Total Setoran</div><div class="v">${formatRupiah(sum.setorAll)}</div><div class="sub" style="font-size:10.5px;color:#657a71">Bulan ini: ${formatRupiah(sum.setorBulan)}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon amber">${icon('arrowRight', 17)}</div><div><div class="k">Total Penarikan</div><div class="v">${formatRupiah(sum.tarikAll)}</div><div class="sub" style="font-size:10.5px;color:#657a71">Bulan ini: ${formatRupiah(sum.tarikBulan)}</div></div></div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-head"><div><h3 class="card-title">${icon('wallet', 17)} Tabungan Santri</h3><p class="card-sub">Saldo, setoran, penarikan, dan mutasi tabungan per santri.</p></div><span class="badge outline">${rows.length} santri</span></div>
+      <div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div class="search-box" style="min-width:190px">${icon('search', 15)}<input class="input" type="search" placeholder="Cari nama / NIS..." value="${esc(f.q || '')}" onchange="keuTabSetFilter({keuTabSearch:this.value})" onkeydown="if(event.key==='Enter'){event.preventDefault();keuTabSetFilter({keuTabSearch:this.value});}"></div>
+          <select class="select" style="max-width:170px" onchange="keuTabSetFilter({keuTabHalaqah:this.value})">${keuTabHalaqahOptions(f.halaqah)}</select>
+          <select class="select" style="max-width:150px" onchange="keuTabSetFilter({keuTabLevel:this.value})">${keuTabLevelOptions(f.level)}</select>
+          ${canManage ? `<button type="button" class="btn primary sm" onclick="openSetorTabunganModal()">${icon('plus', 14)} Setor Tabungan</button>
+          <button type="button" class="btn outline sm" onclick="openTarikTabunganModal()">${icon('download', 14)} Tarik Tabungan</button>` : '<span class="portal-readonly">Baca-Saja</span>'}
+          <span class="spacer"></span>
+          <button type="button" class="btn soft sm" onclick="eksporTabunganXLSX()">${icon('download', 14)} Ekspor Excel (.xlsx)</button>
+          <button type="button" class="btn ghost sm" onclick="eksporTabunganCSV()">${icon('download', 13)} CSV</button>
+          <button type="button" class="btn outline sm" onclick="cetakRekapTabungan()">${icon('print', 14)} Cetak Rekap Tabungan</button>
+        </div>
+        ${rows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1080px">
+          <thead><tr><th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Level</th><th>Halaqah</th><th class="num">Saldo (Rp)</th><th class="num">Total Setor</th><th class="num">Total Tarik</th><th>Terakhir Transaksi</th><th style="text-align:right">Aksi</th></tr></thead>
+          <tbody>${body}</tbody>
+        </table></div>` : emptyState('wallet', 'Belum ada data tabungan', 'Klik "Setor Tabungan" untuk mencatat setoran pertama santri.', canManage ? `<button type="button" class="btn primary sm" onclick="openSetorTabunganModal()">${icon('plus', 14)} Setor Tabungan</button>` : '', true)}
+      </div>
+    </div>`;
+}
+function keuTabSantriOptions(selectedId) {
+  const list = santriAktifList();
+  return `<option value="">— Pilih santri —</option>` + list.map(s => {
+    const h = getHalaqah(s.halaqahId);
+    return `<option value="${esc(s.id)}"${selectedId === s.id ? ' selected' : ''}>${esc(s.nama)} [${esc(s.nis)}] — ${esc(s.kelas || '—')} (${esc(h ? h.nama : 'Tanpa halaqah')})</option>`;
+  }).join('');
+}
+function keuTabPetugasOptions(selectedId) {
+  return `<option value="">— Tidak dicatat —</option>` + (state.pengajar || []).map(p => `<option value="${esc(p.id)}"${selectedId === p.id ? ' selected' : ''}>${esc(p.nama)}</option>`).join('');
+}
+function openSetorTabunganModal(santriId) {
+  if (!requireKeuAdmin()) return;
+  const pre = santriId || '';
+  const preData = pre ? keuTabRekapSantri(pre) : null;
+  openModal({
+    title: 'Setor Tabungan Santri',
+    subtitle: 'Catat setoran tabungan santri. Saldo bertambah otomatis.',
+    submitLabel: 'Simpan Setoran',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="tabSetorSantri">Santri <span class="req">*</span></label><select class="select" id="tabSetorSantri" name="santriId" required>${keuTabSantriOptions(pre)}</select>${preData ? `<div class="field-hint">Saldo saat ini: <b>${formatRupiah(preData.saldo)}</b></div>` : ''}</div>
+      <div><label class="label" for="tabSetorTanggal">Tanggal <span class="req">*</span></label><input class="input" id="tabSetorTanggal" name="tanggal" type="date" required value="${todayISO()}"></div>
+      <div><label class="label" for="tabSetorJumlah">Jumlah (Rp) <span class="req">*</span></label><input class="input" id="tabSetorJumlah" name="jumlah" type="number" required min="1" step="1" placeholder="Contoh: 250000"></div>
+      <div><label class="label" for="tabSetorMetode">Metode</label><select class="select" id="tabSetorMetode" name="metode">${KEU_METODE.map(m => `<option value="${m}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('')}</select></div>
+      <div><label class="label" for="tabSetorPetugas">Petugas</label><select class="select" id="tabSetorPetugas" name="petugas">${keuTabPetugasOptions('')}</select></div>
+      <div class="full"><label class="label" for="tabSetorKet">Keterangan</label><input class="input" id="tabSetorKet" name="keterangan" type="text" maxlength="160" placeholder="Opsional"></div>
+    </div>`,
+    onSubmit(fd) { return simpanTabunganTrx('setor', fd); }
+  });
+}
+function openTarikTabunganModal(santriId) {
+  if (!requireKeuAdmin()) return;
+  const pre = santriId || '';
+  const preData = pre ? keuTabRekapSantri(pre) : null;
+  openModal({
+    title: 'Tarik Tabungan Santri',
+    subtitle: 'Catat penarikan tabungan. Jumlah tidak boleh melebihi saldo.',
+    submitLabel: 'Simpan Penarikan',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="tabTarikSantri">Santri <span class="req">*</span></label><select class="select" id="tabTarikSantri" name="santriId" required onchange="updateTarikSaldoHint(this.value)">${keuTabSantriOptions(pre)}</select><div class="field-hint" id="tabTarikSaldoHint">${preData ? `Saldo saat ini: <b>${formatRupiah(preData.saldo)}</b>` : 'Pilih santri untuk melihat saldo.'}</div></div>
+      <div><label class="label" for="tabTarikTanggal">Tanggal <span class="req">*</span></label><input class="input" id="tabTarikTanggal" name="tanggal" type="date" required value="${todayISO()}"></div>
+      <div><label class="label" for="tabTarikJumlah">Jumlah (Rp) <span class="req">*</span></label><input class="input" id="tabTarikJumlah" name="jumlah" type="number" required min="1" step="1" placeholder="Contoh: 100000"></div>
+      <div><label class="label" for="tabTarikMetode">Metode</label><select class="select" id="tabTarikMetode" name="metode">${KEU_METODE.map(m => `<option value="${m}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('')}</select></div>
+      <div><label class="label" for="tabTarikPetugas">Petugas</label><select class="select" id="tabTarikPetugas" name="petugas">${keuTabPetugasOptions('')}</select></div>
+      <div class="full"><label class="label" for="tabTarikKet">Keterangan</label><input class="input" id="tabTarikKet" name="keterangan" type="text" maxlength="160" placeholder="Opsional"></div>
+    </div>`,
+    onSubmit(fd) { return simpanTabunganTrx('tarik', fd); }
+  });
+}
+function updateTarikSaldoHint(santriId) {
+  const el = document.getElementById('tabTarikSaldoHint');
+  if (!el) return;
+  if (!santriId) { el.textContent = 'Pilih santri untuk melihat saldo.'; return; }
+  const d = keuTabRekapSantri(santriId);
+  el.innerHTML = `Saldo saat ini: <b>${formatRupiah(d.saldo)}</b>`;
+}
+function simpanTabunganTrx(jenis, fd) {
+  const santriId = String(fd.get('santriId') || '');
+  const tanggal = String(fd.get('tanggal') || '').trim();
+  const jumlah = Number(fd.get('jumlah'));
+  const metode = KEU_METODE.includes(fd.get('metode')) ? fd.get('metode') : 'tunai';
+  const petugasId = String(fd.get('petugas') || '');
+  const petugas = petugasId ? ((state.pengajar || []).find(p => p.id === petugasId) || {}).nama || '' : '';
+  const keterangan = String(fd.get('keterangan') || '').trim();
+  const s = state.santri.find(x => x.id === santriId);
+  if (!s) throw new Error('Pilih santri yang tersedia.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) throw new Error('Tanggal tidak valid.');
+  if (!Number.isFinite(jumlah) || jumlah <= 0) throw new Error('Jumlah harus berupa angka lebih dari 0.');
+  const k = getKeuangan();
+  if (!Array.isArray(k.tabunganTrx)) k.tabunganTrx = [];
+  if (jenis === 'tarik') {
+    const cur = keuTabRekapSantri(santriId).saldo;
+    if (jumlah > cur) throw new Error(`Saldo tidak cukup. Saldo saat ini ${formatRupiah(cur)}, penarikan ${formatRupiah(jumlah)}.`);
+  }
+  k.tabunganTrx.push({ id: uid('ttrx'), santriId, tanggal, jenis, jumlah: Math.round(jumlah), metode, keterangan, petugas });
+  const saldoBaru = keuHitungUlangSaldo(santriId);
+  saveState();
+  catatAudit(jenis === 'tarik' ? 'tabungan.tarik' : 'tabungan.setor', `${jenis === 'tarik' ? 'Penarikan' : 'Setoran'} tabungan ${s.nama} (${s.nis}) ${formatRupiah(Math.round(jumlah))} tanggal ${tanggal}. Saldo kini ${formatRupiah(saldoBaru)}.`);
+  renderApp();
+  toast(`${jenis === 'tarik' ? 'Penarikan' : 'Setoran'} tabungan ${s.nama} ${formatRupiah(Math.round(jumlah))} berhasil. Saldo: ${formatRupiah(saldoBaru)}.`);
+  return true;
+}
+function keuTabDetail(santriId) {
+  if (!rolePerm('view_keuangan')) return;
+  const s = state.santri.find(x => x.id === santriId);
+  if (!s) { toast('Data santri tidak ditemukan.', 'warn'); return; }
+  const d = keuTabRekapSantri(santriId);
+  const canManage = rolePerm('manage_keuangan');
+  const h = getHalaqah(s.halaqahId);
+  const mutasiHtml = d.mutasi.length ? d.mutasi.slice().reverse().map(m => `<tr>
+      <td class="nowrap">${esc(formatDate(m.tanggal))}</td>
+      <td>${keuTabBadgeJenis(m.jenis)}</td>
+      <td class="num"><b>${formatRupiah(m.jumlah)}</b></td>
+      <td>${esc(m.metode || 'tunai')}</td>
+      <td>${esc(m.keterangan || '—')}</td>
+      <td>${esc(m.petugas || '—')}</td>
+      <td class="num"><b>${formatRupiah(m.saldoBerjalan)}</b></td>
+      ${canManage ? `<td><div class="row-actions"><button type="button" class="btn icon soft" title="Edit transaksi" onclick="openEditTabunganTrx('${m.id}')">${icon('edit', 13)}</button><button type="button" class="btn icon danger" title="Hapus transaksi" onclick="hapusTabunganTrx('${m.id}')">${icon('trash', 13)}</button></div></td>` : ''}
+    </tr>`).join('') : `<tr><td colspan="${canManage ? 8 : 7}" class="text-muted" style="text-align:center;padding:14px">Belum ada mutasi tabungan.</td></tr>`;
+  openModal({
+    title: `Tabungan — ${s.nama}`,
+    subtitle: `NIS ${s.nis || '—'} · ${s.kelas || '—'} · ${h ? h.nama : 'Tanpa halaqah'}`,
+    size: 'lg',
+    hideSubmit: true,
+    cancelLabel: 'Tutup',
+    body: `<div class="mini-stats" style="margin-bottom:10px">
+        <div class="mini-stat"><div class="mini-stat-icon green">${icon('wallet', 16)}</div><div><div class="k">Saldo Saat Ini</div><div class="v">${formatRupiah(d.saldo)}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('download', 16)}</div><div><div class="k">Total Setor</div><div class="v">${formatRupiah(d.mutasi.filter(x => x.jenis !== 'tarik').reduce((a, x) => a + x.jumlah, 0))}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('arrowRight', 16)}</div><div><div class="k">Total Tarik</div><div class="v">${formatRupiah(d.mutasi.filter(x => x.jenis === 'tarik').reduce((a, x) => a + x.jumlah, 0))}</div></div></div>
+      </div>
+      <div class="table-wrap table-scroll" style="max-height:340px"><table class="table compact" style="min-width:720px">
+        <thead><tr><th>Tanggal</th><th>Jenis</th><th class="num">Jumlah</th><th>Metode</th><th>Keterangan</th><th>Petugas</th><th class="num">Saldo Berjalan</th>${canManage ? '<th style="text-align:right">Aksi</th>' : ''}</tr></thead>
+        <tbody>${mutasiHtml}</tbody>
+      </table></div>
+      <div class="form-actions" style="margin-top:12px">
+        ${canManage ? `<button type="button" class="btn primary sm" onclick="closeModal();openSetorTabunganModal('${s.id}')">${icon('plus', 14)} Setor</button><button type="button" class="btn outline sm" onclick="closeModal();openTarikTabunganModal('${s.id}')">${icon('download', 14)} Tarik</button>` : ''}
+        <button type="button" class="btn soft sm" onclick="cetakBukuTabungan('${s.id}')">${icon('print', 14)} Cetak Buku Tabungan</button>
+        <button type="button" class="btn outline sm" data-modal-close>Tutup</button>
+      </div>`
+  });
+}
+function openEditTabunganTrx(trxId) {
+  if (!requireKeuAdmin()) return;
+  const k = getKeuangan();
+  const trx = (k.tabunganTrx || []).find(x => x.id === trxId);
+  if (!trx) return;
+  const s = state.santri.find(x => x.id === trx.santriId);
+  const d = keuTabRekapSantri(trx.santriId);
+  openModal({
+    title: 'Edit Transaksi Tabungan',
+    subtitle: `${s ? s.nama : 'Santri'} · saldo saat ini ${formatRupiah(d.saldo)}`,
+    submitLabel: 'Simpan Perubahan',
+    body: `<div class="form-grid">
+      <div><label class="label" for="editTabJenis">Jenis <span class="req">*</span></label><select class="select" id="editTabJenis" name="jenis" required><option value="setor"${trx.jenis !== 'tarik' ? ' selected' : ''}>Setor</option><option value="tarik"${trx.jenis === 'tarik' ? ' selected' : ''}>Tarik</option></select></div>
+      <div><label class="label" for="editTabTanggal">Tanggal <span class="req">*</span></label><input class="input" id="editTabTanggal" name="tanggal" type="date" required value="${esc(trx.tanggal)}"></div>
+      <div><label class="label" for="editTabJumlah">Jumlah (Rp) <span class="req">*</span></label><input class="input" id="editTabJumlah" name="jumlah" type="number" required min="1" step="1" value="${Math.round(Number(trx.jumlah) || 0)}"></div>
+      <div><label class="label" for="editTabMetode">Metode</label><select class="select" id="editTabMetode" name="metode">${KEU_METODE.map(m => `<option value="${m}"${(trx.metode || 'tunai') === m ? ' selected' : ''}>${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('')}</select></div>
+      <div class="full"><label class="label" for="editTabKet">Keterangan</label><input class="input" id="editTabKet" name="keterangan" type="text" maxlength="160" value="${esc(trx.keterangan || '')}"></div>
+    </div>`,
+    onSubmit(fd) {
+      const jenis = String(fd.get('jenis') || 'setor') === 'tarik' ? 'tarik' : 'setor';
+      const tanggal = String(fd.get('tanggal') || '').trim();
+      const jumlah = Number(fd.get('jumlah'));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) throw new Error('Tanggal tidak valid.');
+      if (!Number.isFinite(jumlah) || jumlah <= 0) throw new Error('Jumlah harus berupa angka lebih dari 0.');
+      const oldJenis = trx.jenis, oldJumlah = Number(trx.jumlah) || 0;
+      /* Hitung saldo jika transaksi diubah */
+      let saldoLain = 0;
+      (k.tabunganTrx || []).forEach(x => { if (x.santriId === trx.santriId && x.id !== trx.id) { const j = Number(x.jumlah) || 0; saldoLain += x.jenis === 'tarik' ? -j : j; } });
+      const newSaldo = saldoLain + (jenis === 'tarik' ? -Math.round(jumlah) : Math.round(jumlah));
+      if (newSaldo < 0) throw new Error(`Perubahan ditolak: saldo akan menjadi ${formatRupiah(newSaldo)} (tidak boleh negatif).`);
+      trx.jenis = jenis; trx.tanggal = tanggal; trx.jumlah = Math.round(jumlah);
+      trx.metode = KEU_METODE.includes(fd.get('metode')) ? fd.get('metode') : 'tunai';
+      trx.keterangan = String(fd.get('keterangan') || '').trim();
+      keuHitungUlangSaldo(trx.santriId);
+      saveState();
+      catatAudit('tabungan.transaksi_diubah', `Mengubah transaksi tabungan ${s ? s.nama : ''} dari ${oldJenis} ${formatRupiah(oldJumlah)} menjadi ${jenis} ${formatRupiah(trx.jumlah)}.`);
+      renderApp();
+      toast('Transaksi tabungan berhasil diperbarui dan saldo dihitung ulang.');
+      return true;
+    }
+  });
+}
+function hapusTabunganTrx(trxId) {
+  if (!requireKeuAdmin()) return;
+  const k = getKeuangan();
+  const trx = (k.tabunganTrx || []).find(x => x.id === trxId);
+  if (!trx) return;
+  const s = state.santri.find(x => x.id === trx.santriId);
+  confirmModal({
+    title: 'Hapus Transaksi Tabungan?',
+    message: `Transaksi ${trx.jenis === 'tarik' ? 'penarikan' : 'setoran'} <b>${formatRupiah(trx.jumlah)}</b> untuk <b>${esc(s ? s.nama : 'santri')}</b> tanggal ${esc(formatDate(trx.tanggal))} akan dihapus. Saldo akan dihitung ulang dari seluruh mutasi tersisa.`,
+    confirmLabel: 'Hapus Transaksi',
+    onConfirm() {
+      k.tabunganTrx = (k.tabunganTrx || []).filter(x => x.id !== trxId);
+      const saldoBaru = keuHitungUlangSaldo(trx.santriId);
+      saveState();
+      catatAudit('tabungan.transaksi_dihapus', `Menghapus transaksi tabungan ${s ? s.nama : ''} (${trx.jenis} ${formatRupiah(trx.jumlah)}). Saldo kini ${formatRupiah(saldoBaru)}.`);
+      renderApp();
+      toast(`Transaksi tabungan dihapus. Saldo baru: ${formatRupiah(saldoBaru)}.`);
+    }
+  });
+}
+function tabunganKopHTML(judul, sub) {
+  const branch = getActiveBranch();
+  const lem = getActiveLembaga();
+  const kontak = [lem.telepon, lem.email].filter(Boolean).join(' · ');
+  return `<div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">${esc(branch ? branch.nama : (lem.nama || '—'))}</div>
+        <div class="rp-addr">${esc(branch ? (branch.alamat || '—') : (lem.alamat || '—'))}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">${esc(judul)}</div>
+        <div class="rp-year">${esc(sub || ACADEMIC_YEAR)} · <b>Tahfidz Metode Kauny</b></div>
+      </div>
+    </div>`;
+}
+function tabunganTtdHTML() {
+  const branch = getActiveBranch();
+  const lem = getActiveLembaga();
+  const kepala = (branch && branch.kepala) || lem.kepala || '—';
+  return `<div class="rp-sign">
+      <div><div class="role">Mengetahui,<br>Kepala Madrasah</div><div class="rp-sign-space"></div><div class="name">${esc(kepala)}</div></div>
+      <div><div class="role">Bendahara / Petugas Tabungan</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+      <div><div class="role">Dicetak pada ${esc(formatDateLong(todayISO()))}</div><div class="rp-sign-space"></div><div class="name">( ........................................ )</div></div>
+    </div>`;
+}
+function cetakBukuTabungan(santriId) {
+  if (!rolePerm('view_keuangan')) return;
+  const s = state.santri.find(x => x.id === santriId);
+  if (!s) { toast('Data santri tidak ditemukan.', 'warn'); return; }
+  const d = keuTabRekapSantri(santriId);
+  const h = getHalaqah(s.halaqahId);
+  const w = getWali(s.waliId);
+  const body = d.mutasi.length ? d.mutasi.map((m, i) => `<tr>
+      <td class="c">${i + 1}</td><td>${esc(formatDate(m.tanggal))}</td><td class="c">${m.jenis === 'tarik' ? 'Tarik' : 'Setor'}</td>
+      <td class="r">${formatRupiah(m.jumlah)}</td><td>${esc(m.metode || 'tunai')}</td><td>${esc(m.keterangan || '—')}</td><td>${esc(m.petugas || '—')}</td><td class="r">${formatRupiah(m.saldoBerjalan)}</td>
+    </tr>`).join('') : '<tr><td colspan="8" class="c">Belum ada mutasi tabungan.</td></tr>';
+  const html = `<article class="rapor-doc rekap-report" aria-label="Buku Tabungan Santri">
+    ${tabunganKopHTML('Buku Tabungan Santri', ACADEMIC_YEAR)}
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Nama Santri</span><span>:</span><span class="v">${esc(s.nama)}</span></div>
+        <div class="rp-id-row"><span class="k">NIS</span><span>:</span><span class="v">${esc(s.nis || '—')}</span></div>
+        <div class="rp-id-row"><span class="k">Kelas / Halaqah</span><span>:</span><span class="v">${esc(s.kelas || '—')} / ${esc(h ? h.nama : '—')}</span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Wali Santri</span><span>:</span><span class="v">${esc(w ? w.nama : '—')}</span></div>
+        <div class="rp-id-row"><span class="k">Saldo Akhir</span><span>:</span><span class="v"><b>${formatRupiah(d.saldo)}</b></span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Cetak</span><span>:</span><span class="v">${esc(formatDateLong(todayISO()))}</span></div>
+      </div>
+    </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">Mutasi Tabungan</h4>
+      <table class="rp-table">
+        <thead><tr><th class="c" style="width:24px">No</th><th>Tanggal</th><th class="c">Jenis</th><th class="r">Jumlah</th><th>Metode</th><th>Keterangan</th><th>Petugas</th><th class="r">Saldo</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr style="background:#dcece2;font-weight:800"><td colspan="7" class="r">SALDO AKHIR</td><td class="r">${formatRupiah(d.saldo)}</td></tr></tfoot>
+      </table>
+    </div>
+    ${tabunganTtdHTML()}
+    <div class="rp-foot"><span>${APP_NAME} · ${esc(getActiveLembaga().nama || '')}</span><span>Buku Tabungan Santri</span></div>
+  </article>`;
+  const root = document.getElementById('printRoot');
+  root.innerHTML = html;
+  const prevTitle = document.title;
+  document.title = `Buku Tabungan ${s.nama} - ${s.nis || ''}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function cetakRekapTabungan() {
+  if (!rolePerm('view_keuangan')) return;
+  const rows = keuTabFilteredRows();
+  if (!rows.length) { toast('Belum ada data tabungan untuk dicetak.', 'warn'); return; }
+  const sum = keuTabSummary();
+  const body = rows.map((r, i) => `<tr>
+      <td class="c">${i + 1}</td><td>${esc(r.santri.nis)}</td><td>${esc(r.santri.nama)}</td><td>${esc(r.santri.kelas || '—')}</td>
+      <td>${esc(r.level)}</td><td>${esc(r.halaqahNama)}</td>
+      <td class="r">${formatRupiah(r.setor)}</td><td class="r">${formatRupiah(r.tarik)}</td><td class="r"><b>${formatRupiah(r.saldo)}</b></td><td>${r.last ? esc(formatDate(r.last)) : '—'}</td>
+    </tr>`).join('');
+  const html = `<article class="rapor-doc rekap-report" aria-label="Rekap Tabungan Santri">
+    ${tabunganKopHTML('Rekap Tabungan Santri', ACADEMIC_YEAR)}
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Jumlah Santri</span><span>:</span><span class="v">${rows.length} santri</span></div>
+        <div class="rp-id-row"><span class="k">Total Saldo</span><span>:</span><span class="v"><b>${formatRupiah(sum.totalSaldo)}</b></span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Total Setoran</span><span>:</span><span class="v">${formatRupiah(sum.setorAll)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Cetak</span><span>:</span><span class="v">${esc(formatDateLong(todayISO()))}</span></div>
+      </div>
+    </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">Daftar Saldo Tabungan Santri</h4>
+      <table class="rp-table">
+        <thead><tr><th class="c" style="width:22px">No</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Level</th><th>Halaqah</th><th class="r">Total Setor</th><th class="r">Total Tarik</th><th class="r">Saldo</th><th>Terakhir</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr style="background:#dcece2;font-weight:800"><td colspan="8" class="r">TOTAL SALDO</td><td class="r">${formatRupiah(sum.totalSaldo)}</td><td></td></tr></tfoot>
+      </table>
+    </div>
+    ${tabunganTtdHTML()}
+    <div class="rp-foot"><span>${APP_NAME} · ${esc(getActiveLembaga().nama || '')}</span><span>Rekap Tabungan Santri</span></div>
+  </article>`;
+  const root = document.getElementById('printRoot');
+  root.innerHTML = html;
+  const prevTitle = document.title;
+  document.title = `Rekap Tabungan Santri ${todayISO()}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function tabunganExportData() {
+  const rows = keuTabFilteredRows();
+  const headers = ['No', 'NIS', 'Nama', 'Kelas', 'Level', 'Halaqah', 'Saldo', 'Total Setor', 'Total Tarik', 'Terakhir Transaksi'];
+  const data = rows.map((r, i) => [i + 1, r.santri.nis, r.santri.nama, r.santri.kelas || '', r.level, r.halaqahNama, Math.round(r.saldo), Math.round(r.setor), Math.round(r.tarik), r.last || '']);
+  return { headers, data };
+}
+function eksporTabunganXLSX() {
+  if (!rolePerm('view_keuangan')) return;
+  const { headers, data } = tabunganExportData();
+  if (!data.length) { toast('Belum ada data tabungan untuk diekspor.', 'warn'); return; }
+  downloadXLSX(`tabungan-santri-${todayISO()}.xlsx`, 'Tabungan Santri', headers, data, [5, 10, 26, 8, 12, 22, 14, 14, 14, 14], []);
+  toast(`Data tabungan ${data.length} santri berhasil diekspor ke Excel (.xlsx).`);
+}
+function eksporTabunganCSV() {
+  if (!rolePerm('view_keuangan')) return;
+  const { headers, data } = tabunganExportData();
+  if (!data.length) { toast('Belum ada data tabungan untuk diekspor.', 'warn'); return; }
+  downloadCSV(`tabungan-santri-${todayISO()}.csv`, headers, data);
+  toast(`Data tabungan ${data.length} santri berhasil diekspor ke CSV.`);
+}
+function keuModeSwitcherHTML() {
+  const mode = ui.keuMode === 'tabungan' ? 'tabungan' : 'umum';
+  return `<div class="keu-tabs" role="tablist" aria-label="Mode keuangan" style="margin-bottom:12px">
+    <button type="button" class="keu-tab ${mode === 'umum' ? 'active' : ''}" role="tab" aria-selected="${mode === 'umum'}" onclick="keuSetMode('umum')">${icon('wallet', 15)} Keuangan Umum</button>
+    <button type="button" class="keu-tab ${mode === 'tabungan' ? 'active' : ''}" role="tab" aria-selected="${mode === 'tabungan'}" onclick="keuSetMode('tabungan')">${icon('save', 15)} Tabungan Santri</button>
+  </div>`;
+}
+
 PAGES.keuangan = {
   render() {
     if (!rolePerm('view_keuangan')) {
@@ -16893,8 +17424,13 @@ PAGES.keuangan = {
     }
     const branch = getActiveBranch();
     const canManage = rolePerm('manage_keuangan');
-    return `${pageHead('Keuangan', `Kelola arus kas masuk/keluar, kategori, aset tetap, kewajiban, dan neraca cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}). Nilai dalam Rupiah.`, `<button type="button" class="btn soft" onclick="navigate('keuangan_laporan')">${icon('print', 15)} Laporan Keuangan</button>${isPusatSession() ? `<button type="button" class="btn outline" onclick="navigate('keuangan_rekap')">${icon('chart', 15)} Rekap Semua Cabang</button>` : canManage ? '' : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
-      ${keuPageBodyHTML(canManage)}`;
+    const mode = ui.keuMode === 'tabungan' ? 'tabungan' : 'umum';
+    return `${pageHead('Keuangan', mode === 'tabungan'
+      ? `Kelola tabungan santri cabang <b>${esc(branch ? branch.nama : '—')}</b>: setoran, penarikan, saldo, dan mutasi.`
+      : `Kelola arus kas masuk/keluar, kategori, aset tetap, kewajiban, dan neraca cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}). Nilai dalam Rupiah.`,
+      `<button type="button" class="btn soft" onclick="navigate('keuangan_laporan')">${icon('print', 15)} Laporan Keuangan</button>${isPusatSession() ? `<button type="button" class="btn outline" onclick="navigate('keuangan_rekap')">${icon('chart', 15)} Rekap Semua Cabang</button>` : canManage ? '' : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      ${keuModeSwitcherHTML()}
+      ${mode === 'tabungan' ? keuTabunganTabHTML(canManage) : keuPageBodyHTML(canManage)}`;
   }
 };
 
@@ -17323,13 +17859,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -17552,10 +18088,20 @@ function mapRowsToState(branchRow, rows, adminRow) {
     id: w.id, nama: w.nama || '', jumlah: Number(w.jumlah) || 0, jatuhTempo: w.jatuh_tempo || '', catatan: w.catatan || ''
   }));
   const profilRow = (rows.keuangan_profil || [])[0];
+  const tabungan = (rows.tabungan_santri || []).map(t => ({
+    id: t.id, santriId: t.santri_id || '', saldo: Number(t.saldo) || 0,
+    catatan: t.catatan || '', updatedAt: t.updated_at || ''
+  }));
+  const tabunganTrx = (rows.tabungan_transaksi || []).map(t => ({
+    id: t.id, santriId: t.santri_id || '', tanggal: t.tanggal || '',
+    jenis: t.jenis === 'tarik' ? 'tarik' : 'setor', jumlah: Number(t.jumlah) || 0,
+    metode: KEU_METODE.includes(t.metode) ? t.metode : 'tunai',
+    keterangan: t.keterangan || '', petugas: t.petugas || ''
+  }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
-    kategori, transaksi, aset, kewajiban
+    kategori, transaksi, aset, kewajiban, tabungan, tabunganTrx
   };
   const ac = adminRow
     ? { nama: adminRow.nama || 'Admin Cabang', pin: '', noHp: adminRow.no_hp || '', aktif: adminRow.aktif !== false }
@@ -17722,6 +18268,16 @@ function buildRowsForBranch(branch) {
   rows.keuangan_kewajiban = (keu.kewajiban || []).map(w => ({
     id: w.id, branch_id: bid, nama: w.nama || '', jumlah: Math.max(0, Number(w.jumlah) || 0),
     jatuh_tempo: cloudDateOrNull(w.jatuhTempo), catatan: w.catatan || ''
+  }));
+  rows.tabungan_santri = (keu.tabungan || []).map(t => ({
+    id: t.id, branch_id: bid, santri_id: t.santriId, saldo: Math.round((Number(t.saldo) || 0) * 100) / 100,
+    catatan: t.catatan || '', updated_at: t.updatedAt || new Date().toISOString()
+  }));
+  rows.tabungan_transaksi = (keu.tabunganTrx || []).map(t => ({
+    id: t.id, branch_id: bid, santri_id: t.santriId, tabungan_id: ((keu.tabungan || []).find(x => x.santriId === t.santriId) || {}).id || null,
+    tanggal: cloudDateOrNull(t.tanggal) || todayISO(), jenis: t.jenis === 'tarik' ? 'tarik' : 'setor',
+    jumlah: Math.max(0, Number(t.jumlah) || 0), metode: KEU_METODE.includes(t.metode) ? t.metode : 'tunai',
+    keterangan: t.keterangan || '', petugas: t.petugas || ''
   }));
   return rows;
 }
@@ -17966,7 +18522,8 @@ async function loadBranchData(branchId) {
     'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
     'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
     'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-    'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban'
+    'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban',
+    'tabungan_santri', 'tabungan_transaksi'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>

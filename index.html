@@ -1188,6 +1188,280 @@ svg{flex-shrink:0}
 .demo-row-total{background:#fff8d6;margin:6px -12px -8px;padding:8px 12px;border-bottom:0;font-weight:800;color:#0b3d2e;border-top:1px solid #f1e3a8}
 .demo-row-total b{font-weight:800}
 
+
+/* ==========================================================================
+   TEMA MODERN ELEGAN — v2 (override visual, tanpa mengubah fungsi)
+   ========================================================================== */
+:root{
+  --green-950:#052e2b;
+  --green-900:#0a3d3a;
+  --green-800:#0f5a4f;
+  --green-700:#0f8a6c;
+  --green-600:#12a37e;
+  --green-500:#2cc79a;
+  --green-100:#d7f5ea;
+  --green-50:#eefaf5;
+  --bg:#f4f8f6;
+  --card:#ffffff;
+  --ink:#0e2420;
+  --muted:#647a73;
+  --line:#e6efea;
+  --line-strong:#d5e3dc;
+  --amber:#c98a12;
+  --amber-bg:#fef5e0;
+  --red:#dc3d3d;
+  --red-bg:#feeaea;
+  --blue:#2b6fe0;
+  --blue-bg:#e8f0ff;
+  --purple:#6d4bd8;
+  --purple-bg:#efeaff;
+  --shadow:0 1px 2px rgba(9,42,35,.04), 0 6px 18px rgba(9,42,35,.05);
+  --shadow-lg:0 24px 60px rgba(6,38,32,.16);
+  --radius:18px;
+  --sidebar-w:264px;
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+html{background:var(--bg)}
+body{background:
+  radial-gradient(1100px 460px at 82% -8%, rgba(18,163,126,.075), transparent 62%),
+  radial-gradient(900px 420px at -6% 8%, rgba(43,111,224,.045), transparent 60%),
+  var(--bg);
+  background-attachment:fixed;
+  letter-spacing:-.005em;
+}
+::selection{background:#b9f0dd;color:#04352b}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c4d9cf;border:2px solid transparent;border-radius:99px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#9fc2b2;border:2px solid transparent;background-clip:padding-box}
+:focus-visible{outline:3px solid rgba(18,163,126,.3);outline-offset:2px;border-radius:8px}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{background:linear-gradient(178deg,#0c5d56 0%,#0a4b50 44%,#073746 100%);box-shadow:10px 0 34px rgba(4,32,36,.22);border-right:1px solid rgba(255,255,255,.06)}
+.sidebar::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px 200px at 20% 0%, rgba(94,234,212,.12), transparent 70%)}
+.sidebar-brand{position:relative;z-index:1;border-bottom:1px solid rgba(255,255,255,.09);padding:18px 16px 15px}
+.brand-mark{border-radius:13px;box-shadow:0 8px 18px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.5)}
+.brand-title{font-weight:800;letter-spacing:.02em}
+.brand-title small{color:#8ff0dc;letter-spacing:.1em}
+.nav{position:relative;z-index:1;scrollbar-color:rgba(255,255,255,.22) transparent;padding-top:8px}
+.nav-group-label,.nav-group-toggle{color:#a5ddd6;letter-spacing:.13em;font-size:9px;padding:14px 10px 6px}
+.nav-group-toggle{border-radius:9px;transition:color .16s ease,background .16s ease}
+.nav-group-toggle:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-group.open>.nav-group-toggle{color:#d9fbf5}
+.nav-item{border-radius:10px;padding:9px 11px;color:#dcf3ef;font-weight:550;transition:background .16s ease,color .16s ease,transform .16s ease}
+.nav-item svg{opacity:.85;color:#a7e8df}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(1px)}
+.nav-item.active{background:linear-gradient(90deg,rgba(94,234,212,.26),rgba(56,189,248,.08));box-shadow:inset 0 0 0 1px rgba(153,246,228,.18),0 4px 14px rgba(2,28,32,.18);color:#fff}
+.nav-item.active::before{left:-12px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#99f6e4,#5eead4);box-shadow:0 0 10px rgba(94,234,212,.6)}
+.nav-item.active svg{color:#b5f7ea;opacity:1}
+.sidebar-foot{border-top:1px solid rgba(255,255,255,.09);color:#a9d5d0}
+.sidebar-foot-row{color:#cdeee9}
+.sidebar-foot .dot{background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.18)}
+.sidebar-overlay{backdrop-filter:blur(4px);background:rgba(4,28,24,.48)}
+
+/* ---------- TOPBAR ---------- */
+.topbar{min-height:64px;padding:10px 28px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(214,228,221,.85);box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
+.breadcrumb{font-size:11.5px;color:#7b9088}
+.breadcrumb .crumb-school{color:var(--green-700);font-weight:800}
+.breadcrumb b{color:var(--ink);font-weight:750}
+.year-pill{background:linear-gradient(180deg,#f7fbf9,#eef6f2);border:1px solid #dfece5;color:#2f4d43;font-weight:700;padding:7px 13px;box-shadow:0 1px 2px rgba(9,42,35,.04);transition:border-color .16s ease,box-shadow .16s ease}
+.year-pill:hover{border-color:#bfd9cc;box-shadow:0 4px 12px rgba(9,42,35,.07)}
+.icon-btn{border-radius:11px;border:1px solid var(--line);color:#4c655c;background:#fff;transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.icon-btn:hover{background:#f3faf7;border-color:#c3ddd0;color:var(--green-800);box-shadow:0 4px 12px rgba(9,42,35,.07)}
+.branch-switch,.branch-switch .select{border-radius:999px}
+.branch-switch .select{background-color:#f7fbf9;border-color:#dfece5;font-weight:700;font-size:11.5px;box-shadow:0 1px 2px rgba(9,42,35,.04)}
+.admin-chip{border-left:1px solid var(--line);gap:10px}
+.admin-chip .admin-name{font-weight:800}
+.avatar{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 4px 10px rgba(9,42,35,.12)}
+
+/* ---------- PAGE / TYPO ---------- */
+.page-content{padding:26px 28px 34px}
+.page-head{margin-bottom:20px}
+.page-title{font-size:24px;font-weight:800;letter-spacing:-.03em;color:#0b2320}
+.page-sub{font-size:12.5px;color:#6b8078;line-height:1.55}
+.section-gap{margin-bottom:20px}
+
+/* ---------- HERO / BANNER SAPAAN ---------- */
+.hero{position:relative;padding:26px 28px;border-radius:22px;margin-bottom:20px;
+  background:
+    radial-gradient(520px 220px at 88% -30%, rgba(94,234,212,.35), transparent 62%),
+    radial-gradient(420px 200px at 12% 120%, rgba(43,111,224,.22), transparent 60%),
+    linear-gradient(116deg,#06342f 0%,#0b5b50 48%,#0f8a6c 100%);
+  box-shadow:0 18px 44px rgba(6,48,42,.26), inset 0 1px 0 rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.08);
+}
+.hero::before{right:-60px;top:-120px;width:340px;height:340px;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 66%)}
+.hero::after{left:42%;bottom:-140px;width:300px;height:300px;border:38px solid rgba(255,255,255,.05)}
+.hero-kicker{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#c9f6e8;font-size:10px;padding:5px 11px;letter-spacing:.09em;backdrop-filter:blur(4px)}
+.hero h2{font-size:24px;font-weight:800;letter-spacing:-.025em;line-height:1.22;margin-bottom:6px;text-shadow:0 2px 12px rgba(0,0,0,.15)}
+.hero p{color:rgba(236,255,250,.82);font-size:12.5px;line-height:1.55}
+.hero .btn.white{background:#fff;color:#0a4b40;border-radius:11px;box-shadow:0 8px 20px rgba(0,0,0,.18);font-weight:800}
+.hero .btn.white:hover{background:#f2fdf9;transform:translateY(-1px)}
+.hero .btn.glass{border-radius:11px;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);font-weight:700}
+.hero .btn.glass:hover{background:rgba(255,255,255,.2)}
+
+/* ---------- STAT CARDS ---------- */
+.stats-grid{gap:16px;margin-bottom:20px}
+.stat-card{min-height:128px;padding:18px 18px 16px;border-radius:18px;gap:12px;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 26px rgba(8,42,35,.14), inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(8,42,35,.18), inset 0 1px 0 rgba(255,255,255,.2)}
+.stat-card::after{right:-46px;bottom:-58px;width:150px;height:150px;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%)}
+.stat-card.green{background:linear-gradient(135deg,#0e7a5f 0%,#12a37e 55%,#22c39a 100%)}
+.stat-card.dark{background:linear-gradient(135deg,#0a3437 0%,#0d4f4c 55%,#0f6b5f 100%)}
+.stat-card.amber{background:linear-gradient(135deg,#b8730a 0%,#d98f14 55%,#f0b545 100%)}
+.stat-card.teal{background:linear-gradient(135deg,#0b6a72 0%,#0e8f94 55%,#17b3ae 100%)}
+.stat-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.88);letter-spacing:.02em}
+.stat-icon{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);backdrop-filter:blur(2px)}
+.stat-icon svg{width:18px;height:18px}
+.stat-value{font-size:29px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-value small{font-size:12.5px;font-weight:650;opacity:.82}
+.stat-foot{font-size:10.5px;color:rgba(255,255,255,.86)}
+
+/* ---------- MINI STATS ---------- */
+.mini-stat{border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,#ffffff,#fbfdfc);box-shadow:0 1px 2px rgba(9,42,35,.03),0 6px 16px rgba(9,42,35,.04);transition:transform .16s ease,box-shadow .16s ease}
+.mini-stat:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(9,42,35,.07)}
+.mini-stat-icon{border-radius:12px;background:linear-gradient(140deg,#e7f8f1,#d5f1e6);color:#0c7a5f}
+.mini-stat-icon.amber{background:#fff4dd;color:#a8620a}
+.mini-stat-icon.blue{background:#e8f0ff;color:#2459c4}
+.mini-stat-icon.purple{background:#f0ebff;color:#5a3bc4}
+.mini-stat .v{font-size:18px;letter-spacing:-.025em}
+
+/* ---------- CARDS ---------- */
+.card{border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(9,42,35,.03),0 8px 22px rgba(9,42,35,.045);transition:box-shadow .18s ease}
+.card:hover{box-shadow:0 2px 4px rgba(9,42,35,.03),0 12px 28px rgba(9,42,35,.06)}
+.card-head{padding:19px 21px 0;gap:14px}
+.card-title{font-size:14.5px;font-weight:800;letter-spacing:-.015em;color:#0d2823}
+.card-title svg{color:var(--green-600)}
+.card-sub{font-size:11.5px;color:#71867e;line-height:1.5}
+.card-body{padding:16px 21px 21px}
+.card-body.tight{padding:13px 16px 16px}
+.card-foot{border-top:1px solid var(--line);padding:13px 21px 16px}
+.dash-grid{gap:18px;margin-bottom:19px}
+
+/* ---------- BUTTONS ---------- */
+.btn{border-radius:11px;font-weight:700;padding:9px 15px;transition:filter .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .12s ease}
+.btn.primary{background:linear-gradient(135deg,#0c7c60 0%,#12a37e 60%,#1fbd94 100%);box-shadow:0 6px 16px rgba(12,140,108,.28), inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.primary:hover{filter:brightness(1.04);box-shadow:0 8px 20px rgba(12,140,108,.34);transform:translateY(-1px)}
+.btn.dark{background:linear-gradient(135deg,#0a3437,#0f5a4f);box-shadow:0 6px 16px rgba(9,52,50,.24)}
+.btn.dark:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.soft{background:linear-gradient(180deg,#eef9f4,#e2f4ec);color:#0b5c47;border-color:#cde9dc}
+.btn.soft:hover{background:linear-gradient(180deg,#e4f5ee,#d6efe5);border-color:#b8ddcc}
+.btn.outline{background:#fff;border-color:#d8e6df;color:#2f4a41;box-shadow:0 1px 2px rgba(9,42,35,.03)}
+.btn.outline:hover{background:#f7fbf9;border-color:#bdd8cb;box-shadow:0 4px 12px rgba(9,42,35,.06)}
+.btn.ghost{color:#657c74}
+.btn.ghost:hover{background:#f1f7f4;color:var(--ink)}
+.btn.danger{background:#fff4f4;color:#b83030;border-color:#fbd3d3}
+.btn.danger:hover{background:#fee7e7}
+.btn.danger-solid{background:linear-gradient(135deg,#c22b2b,#e04545);box-shadow:0 6px 16px rgba(200,45,45,.24)}
+.btn.white{color:#0a4b40}
+.btn.glass{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.12)}
+.btn.sm{padding:6px 11px;border-radius:9px}
+.btn.lg{padding:11px 19px;border-radius:12px}
+.btn.icon{border-radius:10px}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55}
+
+/* ---------- BADGES / CHIPS ---------- */
+.badge{padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.015em;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(9,42,35,.04)}
+.badge.green{background:#d9f6ea;color:#0a6b51}
+.badge.teal{background:#d3f3f0;color:#0a6360}
+.badge.amber{background:#fef2d6;color:#8a5608}
+.badge.red{background:#fee5e5;color:#a82626}
+.badge.blue{background:#e4eeff;color:#1f52b8}
+.badge.purple{background:#ede7ff;color:#5534b8}
+.badge.gray{background:#edf3f0;color:#4c635b}
+.badge.dark{background:linear-gradient(135deg,#0a3437,#0f5a4f);color:#fff}
+.badge.outline{background:#fff;border-color:#dbe8e2;color:#4c635b}
+.chip{border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700}
+.kode-chip{border-radius:999px;background:#eef8f4;border:1px solid #d4ebe1;color:#0c5c48;font-weight:800}
+
+/* ---------- FORM ---------- */
+.label{font-size:11px;font-weight:750;color:#3d564d;letter-spacing:.01em;margin-bottom:5px}
+.input,.select,.textarea{border-radius:11px;border:1px solid #d8e6df;background:#fff;padding:10px 12px;font-size:12.5px;box-shadow:0 1px 2px rgba(9,42,35,.025);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.input:hover,.select:hover,.textarea:hover{border-color:#bdd6c9}
+.input:focus,.select:focus,.textarea:focus{border-color:#2fb391;box-shadow:0 0 0 4px rgba(18,163,126,.13);background:#fff}
+.input::placeholder,.textarea::placeholder{color:#9fb2aa}
+.input:disabled,.select:disabled,.textarea:disabled{background:#f3f7f5;color:#8b9d95}
+.select{background-position:right 11px center;padding-right:34px}
+.input[readonly]{background:#f3f9f6;color:#134a3d}
+.field-hint{font-size:10.5px;color:#7d918a;line-height:1.5}
+.form-note{border-radius:13px;border:1px solid #d9ebe2;background:linear-gradient(180deg,#f3fbf7,#ecf7f2);color:#34534a}
+.form-note.warn{border-color:#f5dfb3;background:linear-gradient(180deg,#fffaf0,#fef5e2);color:#7a5310}
+.form-section-title{color:#0b4f40;letter-spacing:.04em}
+
+/* ---------- TABLES ---------- */
+.table-wrap{border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(9,42,35,.025);overflow:auto}
+.table th{background:linear-gradient(180deg,#f7fbf9,#f1f7f4);color:#5a7269;font-size:9.5px;letter-spacing:.08em;padding:11px 12px;border-bottom:1px solid #e2ede7}
+.table td{padding:11px 12px;border-bottom:1px solid #eef4f1;font-size:12px}
+.table tbody tr{transition:background .14s ease}
+.table tbody tr:hover{background:#f7fcf9}
+.table.compact th,.table.compact td{padding:9px 10px}
+.table .sub{color:#7b9088}
+.table-wrap.table-scroll{max-height:590px}
+
+/* ---------- MODAL ---------- */
+.modal-backdrop{background:rgba(4,30,26,.5);backdrop-filter:blur(6px)}
+.modal{border-radius:20px;box-shadow:0 30px 80px rgba(2,26,22,.32),0 0 0 1px rgba(255,255,255,.5) inset}
+.modal-head{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16.5px;letter-spacing:-.02em;color:#0b2320}
+.modal-body{padding:16px 22px}
+.modal-foot{padding:14px 22px 18px;border-top:1px solid var(--line);background:#fbfdfc}
+.modal-error{border-radius:11px}
+.toast{border-radius:13px;box-shadow:0 14px 34px rgba(6,38,32,.18);font-weight:650}
+
+/* ---------- DASHBOARD EXTRAS ---------- */
+.chart-insight{border-radius:13px;background:linear-gradient(180deg,#f8fcfa,#f2f9f6);border:1px solid #e3eee9}
+.chart-big{color:#0b5c47}
+.juz-cell{border-radius:12px;border-color:#e2ede7;background:linear-gradient(180deg,#fafdfc,#f4faf7);transition:transform .14s ease,box-shadow .14s ease}
+.juz-cell:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(9,42,35,.1)}
+.juz-cell.level-4{background:linear-gradient(145deg,#0c7c60,#12a37e);border-color:#0c7c60;box-shadow:0 6px 14px rgba(12,124,96,.22)}
+.juz-cell.selected{outline:2px solid #0a3d3a;outline-offset:2px}
+.lembaga-hero{border-radius:15px;background:linear-gradient(120deg,#effaf5,#f8fcfa);border-color:#d9ece3}
+.lembaga-logo{border-radius:14px;background:linear-gradient(140deg,#0a3d3a,#12a37e)}
+.activity-item{border-bottom:1px solid #eef4f1}
+.info-item .k{color:#7d938a}
+.info-item .v{color:#1f3f35}
+
+/* ---------- LOGIN ---------- */
+.login-shell{background:radial-gradient(900px 500px at 85% 0%, rgba(18,163,126,.12), transparent 60%),linear-gradient(160deg,#eef8f4,#e7f3ef)}
+.login-card{border-radius:22px;box-shadow:0 28px 70px rgba(6,44,38,.16),0 0 0 1px rgba(255,255,255,.6) inset;border:1px solid #e1eee7}
+.login-brand{background:linear-gradient(155deg,#073b37 0%,#0b5b50 52%,#0f8a6c 100%)}
+.login-tabs{background:#edf6f2;border-radius:14px}
+.login-tab{border-radius:10px;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.login-tab.active{box-shadow:0 4px 12px rgba(9,42,35,.12)}
+.login-tab.active{background:linear-gradient(135deg,#0c7c60,#12a37e);color:#fff}
+.login-form .btn.primary.lg{box-shadow:0 10px 22px rgba(12,140,108,.28)}
+
+/* ---------- MISC POLISH ---------- */
+.person-name{font-weight:750;color:#102824}
+.person-sub{color:#7b9088}
+.empty{border-radius:16px}
+.empty-icon{border-radius:14px;background:linear-gradient(140deg,#e8f8f2,#d9f2e8);color:#0c7a5f}
+.stat-card,.card,.mini-stat,.btn,.input,.select,.textarea,.nav-item,.table tbody tr,.icon-btn,.badge{transition-duration:.18s}
+.print-only{display:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+@media (max-width:1100px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mini-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .topbar{padding:9px 14px;min-height:58px}
+  .page-content{padding:16px 14px 24px}
+  .hero{padding:20px 18px;border-radius:18px}
+  .hero h2{font-size:20px}
+  .stat-card{min-height:112px;padding:15px 15px 13px;border-radius:16px}
+  .stat-value{font-size:24px}
+  .card-head{padding:16px 16px 0}
+  .card-body{padding:14px 16px 16px}
+  .page-title{font-size:20px}
+  .modal{border-radius:16px}
+}
+
 </style>
 </head>
 <body>
@@ -21789,7 +22063,18 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const ppPortofolio = (rows.pp_portofolio || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   const ppPrestasi = (rows.pp_prestasi || []).map(r => ({ id: r.id, santriId: r.santri_id || '', nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: r.tanggal || '', penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
   const ppKaldikFile = (rows.pp_kaldik_file || []).map(r => ({ id: r.id, nama: r.nama || '', tahunAjaran: r.tahun_ajaran || '', semester: r.semester || 'Genap', namaFile: r.nama_file || '', mime: r.mime || '', dataUrl: r.data_url || '', keterangan: r.keterangan || '', uploadedBy: r.uploaded_by || '' }));
-  const ppdbPendaftar = (rows.ppdb_pendaftar || []).map(r => ({ id: r.id, nomor: r.nomor || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L', tempatLahir: r.tempat_lahir || '', tanggalLahir: r.tanggal_lahir || '', asalSekolah: r.asal_sekolah || '', alamat: r.alamat || '', namaOrtu: r.nama_ortu || '', noHp: r.no_hp || '', email: r.email || '', program: r.program || '', gelombang: r.gelombang || '', tahunAjaran: r.tahun_ajaran || '', status: r.status || 'Baru', catatan: r.catatan || '', biayaPendaftaran: Number(r.biaya_pendaftaran) || 0, statusBayar: r.status_bayar || 'Belum Bayar' }));
+  const ppdbPendaftar = (rows.ppdb_pendaftar || []).map(r => ({
+    id: r.id, nomor: r.nomor || '', nis: r.nis || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L',
+    tempatLahir: r.tempat_lahir || '', tanggalLahir: r.tanggal_lahir || '', asalSekolah: r.asal_sekolah || '',
+    alamat: r.alamat || '', namaOrtu: r.nama_ortu || '', noHp: r.no_hp || '', email: r.email || '',
+    program: r.program || '', gelombang: r.gelombang || '', tahunAjaran: r.tahun_ajaran || '',
+    status: r.status || 'Baru', catatan: r.catatan || '', biayaPendaftaran: Number(r.biaya_pendaftaran) || 0,
+    statusBayar: r.status_bayar || 'Belum Bayar',
+    level: normalizeLevel(r.level || 'Level 1'), targetJuz: Number(r.target_juz) || 1,
+    statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(r.status_keluarga) ? r.status_keluarga : 'Lengkap',
+    statusEkonomi: ['Dhuafa','Mampu'].includes(r.status_ekonomi) ? r.status_ekonomi : 'Mampu',
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { const v = r[f[1]]; o[f[0]] = (v === null || v === undefined) ? (f[0] === 'statusKesantrian' ? 'Mukim' : '') : String(v); }); return o; })()
+  }));
   const ppdbSeleksi = (rows.ppdb_seleksi || []).map(r => ({ id: r.id, pendaftarId: r.pendaftar_id || '', jenis: r.jenis || '', tanggal: r.tanggal || '', penguji: r.penguji || '', skor: Number(r.skor) || 0, hasil: r.hasil || 'Menunggu', catatan: r.catatan || '' }));
   const ppdbDaftarUlang = (rows.ppdb_daftar_ulang || []).map(r => ({ id: r.id, pendaftarId: r.pendaftar_id || '', tanggal: r.tanggal || '', biaya: Number(r.biaya) || 0, status: r.status || 'Belum', catatan: r.catatan || '', sudahDikonversi: r.sudah_dikonversi === true, santriId: r.santri_id || '' }));
   const ksPelanggaran = (rows.ks_pelanggaran || []).map(r => ({ id: r.id, santriId: r.santri_id || '', tanggal: r.tanggal || '', jenis: r.jenis || '', kategori: r.kategori || 'Ringan', poin: Number(r.poin) || 0, tindakan: r.tindakan || '', catatan: r.catatan || '', pelapor: r.pelapor || '', status: r.status || 'Terbuka' }));
@@ -22279,7 +22564,18 @@ function buildRowsForBranch(branch) {
   rows.pp_portofolio = (data.ppPortofolio || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), kategori: r.kategori || 'Capaian', judul: r.judul || '', deskripsi: r.deskripsi || '', dokumentasi: r.dokumentasi || '', guru: r.guru || '' }));
   rows.pp_prestasi = (data.ppPrestasi || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, nama: r.nama || '', jenis: r.jenis || '', tingkat: r.tingkat || '', peringkat: r.peringkat || '', tanggal: cloudDateOrNull(r.tanggal), penyelenggara: r.penyelenggara || '', medali: r.medali || '', keterangan: r.keterangan || '' }));
   rows.pp_kaldik_file = (data.ppKaldikFile || []).map(r => ({ id: r.id, branch_id: bid, nama: r.nama || '', tahun_ajaran: r.tahunAjaran || '', semester: r.semester || 'Genap', nama_file: r.namaFile || '', mime: r.mime || '', data_url: r.dataUrl || '', keterangan: r.keterangan || '', uploaded_by: r.uploadedBy || '' }));
-  rows.ppdb_pendaftar = (data.ppdbPendaftar || []).map(r => ({ id: r.id, branch_id: bid, nomor: r.nomor || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L', tempat_lahir: r.tempatLahir || '', tanggal_lahir: cloudDateOrNull(r.tanggalLahir), asal_sekolah: r.asalSekolah || '', alamat: r.alamat || '', nama_ortu: r.namaOrtu || '', no_hp: r.noHp || '', email: r.email || '', program: r.program || '', gelombang: r.gelombang || '', tahun_ajaran: r.tahunAjaran || '', status: r.status || 'Baru', catatan: r.catatan || '', biaya_pendaftaran: Number(r.biayaPendaftaran) || 0, status_bayar: r.statusBayar || 'Belum Bayar' }));
+  rows.ppdb_pendaftar = (data.ppdbPendaftar || []).map(r => ({
+    id: r.id, branch_id: bid, nomor: r.nomor || '', nis: r.nis || '', nama: r.nama || '', jk: r.jk === 'P' ? 'P' : 'L',
+    tempat_lahir: r.tempatLahir || '', tanggal_lahir: cloudDateOrNull(r.tanggalLahir), asal_sekolah: r.asalSekolah || '',
+    alamat: r.alamat || '', nama_ortu: r.namaOrtu || '', no_hp: r.noHp || '', email: r.email || '',
+    program: r.program || '', gelombang: r.gelombang || '', tahun_ajaran: r.tahunAjaran || '',
+    status: r.status || 'Baru', catatan: r.catatan || '', biaya_pendaftaran: Number(r.biayaPendaftaran) || 0,
+    status_bayar: r.statusBayar || 'Belum Bayar',
+    level: normalizeLevel(r.level || 'Level 1'), target_juz: Number(r.targetJuz) || 1,
+    status_keluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(r.statusKeluarga) ? r.statusKeluarga : 'Lengkap',
+    status_ekonomi: ['Dhuafa','Mampu'].includes(r.statusEkonomi) ? r.statusEkonomi : 'Mampu',
+    ...(() => { const o = {}; BIO_FIELDS.forEach(f => { o[f[1]] = f[2] === 'd' ? cloudDateOrNull(r[f[0]]) : String(r[f[0]] === undefined || r[f[0]] === null ? (f[0] === 'statusKesantrian' ? 'Mukim' : '') : r[f[0]]); }); return o; })()
+  }));
   rows.ppdb_seleksi = (data.ppdbSeleksi || []).map(r => ({ id: r.id, branch_id: bid, pendaftar_id: r.pendaftarId || null, jenis: r.jenis || '', tanggal: cloudDateOrNull(r.tanggal), penguji: r.penguji || '', skor: Number(r.skor) || 0, hasil: r.hasil || 'Menunggu', catatan: r.catatan || '' }));
   rows.ppdb_daftar_ulang = (data.ppdbDaftarUlang || []).map(r => ({ id: r.id, branch_id: bid, pendaftar_id: r.pendaftarId || null, tanggal: cloudDateOrNull(r.tanggal), biaya: Number(r.biaya) || 0, status: r.status || 'Belum', catatan: r.catatan || '', sudah_dikonversi: !!r.sudahDikonversi, santri_id: r.santriId || '' }));
   rows.ks_pelanggaran = (data.ksPelanggaran || []).map(r => ({ id: r.id, branch_id: bid, santri_id: r.santriId || null, tanggal: cloudDateOrNull(r.tanggal), jenis: r.jenis || '', kategori: r.kategori || 'Ringan', poin: Number(r.poin) || 0, tindakan: r.tindakan || '', catatan: r.catatan || '', pelapor: r.pelapor || '', status: r.status || 'Terbuka' }));
@@ -28308,37 +28604,102 @@ function ppdbNoDaftar() { const y = String(todayISO()).slice(0, 4); let i = nbLi
 function ppdbOpenPendaftar(id) {
   if (!nbCanManage('ppdb')) { toast('Akses ditolak.', 'error'); return; }
   const existing = id ? ppdbPendaftarById(id) : null;
-  const p = existing || { nomor: ppdbNoDaftar(), nama: '', jk: 'L', tempatLahir: '', tanggalLahir: '', asalSekolah: '', alamat: '', namaOrtu: '', noHp: '', email: '', program: 'Tahfidz', gelombang: 'Gelombang 1', tahunAjaran: (state.lembaga && state.lembaga[0] && state.lembaga[0].tahunAjaran) || ACADEMIC_YEAR, status: 'Baru', catatan: '', biayaPendaftaran: 0, statusBayar: 'Belum Bayar' };
+  const base = { nomor: ppdbNoDaftar(), nis: '', nama: '', jk: 'L', tempatLahir: '', tanggalLahir: '', asalSekolah: '', alamat: '', namaOrtu: '', noHp: '', email: '', program: 'Tahfidz', gelombang: 'Gelombang 1', tahunAjaran: (state.lembaga && state.lembaga[0] && state.lembaga[0].tahunAjaran) || ACADEMIC_YEAR, status: 'Baru', catatan: '', biayaPendaftaran: 0, statusBayar: 'Belum Bayar', level: 'Level 1', targetJuz: 1, statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu', statusKesantrian: 'Mukim' };
+  const p = existing ? { ...base, ...existing } : base;
+  const bioField = (key, label, type) => {
+    const idAttr = 'ppdb_' + key;
+    const val = p[key] === undefined || p[key] === null ? '' : p[key];
+    if (key === 'statusKesantrian') return `<div><label class="label" for="${idAttr}">${label}</label><select class="select" id="${idAttr}" name="${key}">${['Mukim','Non Mukim'].map(k => `<option value="${k}"${String(val || 'Mukim') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>`;
+    if (key === 'golonganDarah') return `<div><label class="label" for="${idAttr}">${label}</label><select class="select" id="${idAttr}" name="${key}">${['','A','B','AB','O','-'].map(k => `<option value="${k}"${String(val) === k ? ' selected' : ''}>${k || '—'}</option>`).join('')}</select></div>`;
+    return `<div><label class="label" for="${idAttr}">${label}</label><input class="input" id="${idAttr}" name="${key}" type="${type === 'd' ? 'date' : 'text'}" ${type === 'd' ? '' : 'maxlength="120"'} value="${esc(val)}"></div>`;
+  };
+  const bio = (keys) => keys.map(k => { const f = BIO_FIELDS.find(x => x[0] === k); return f ? bioField(f[0], f[1] || f[0], f[2]) : ''; }).join('');
+  const bioLabels = { nik: 'NIK Santri', nisn: 'NISN', statusKesantrian: 'Status Kesantrian', mak: 'MAK', rincian: 'Rincian', anakKe: 'Anak Ke', jumlahSaudara: 'Jumlah Saudara', tahunMasuk: 'Tahun Masuk Askar Kauny', ijazahTerakhir: 'Ijazah Terakhir', golonganDarah: 'Golongan Darah', namaAyah: 'Nama Ayah', teleponAyah: 'Telepon Ayah', tanggalLahirAyah: 'Tanggal Lahir Ayah', pekerjaanAyah: 'Pekerjaan Ayah', penghasilanAyah: 'Penghasilan Ayah', pendidikanAyah: 'Pendidikan Terakhir Ayah', nikIbu: 'Nomor KTP Ibu', namaIbu: 'Nama Ibu', teleponIbu: 'Telepon Ibu', tanggalLahirIbu: 'Tanggal Lahir Ibu', pekerjaanIbu: 'Pekerjaan Ibu', penghasilanIbu: 'Penghasilan Ibu', pendidikanIbu: 'Pendidikan Terakhir Ibu', noKk: 'Nomor Kartu Keluarga', alamatKtp: 'Alamat Sesuai KTP', namaWaliKandung: 'Nama Wali', teleponWali: 'Telepon Wali', alamatWali: 'Alamat Wali', pekerjaanWali: 'Pekerjaan Wali', penghasilanWali: 'Penghasilan Wali', pendidikanWali: 'Pendidikan Terakhir Wali' };
+  const fld = (key, type) => { const f = BIO_FIELDS.find(x => x[0] === key) || [key, key, type || 't']; return bioField(key, bioLabels[key] || key, f[2]); };
   openModal({
     title: existing ? 'Edit Pendaftar PPDB' : 'Tambah Pendaftar PPDB', size: 'lg',
+    subtitle: 'Isian mengikuti standar lengkap Data Santri (identitas, biodata, orang tua/wali, kartu keluarga).',
     body: `<div class="form-grid">
       <div><label class="label">Nomor Pendaftaran <span class="req">*</span></label><input class="input mono" name="nomor" type="text" required maxlength="40" value="${esc(p.nomor)}"></div>
-      <div><label class="label">Nama Calon Santri <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="120" value="${esc(p.nama)}"></div>
+      <div><label class="label">NIS (jika sudah ada)</label><input class="input mono" name="nis" type="text" maxlength="20" value="${esc(p.nis || '')}" placeholder="Opsional, otomatis saat jadi santri"></div>
+      <div><label class="label">Nama Lengkap <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="120" value="${esc(p.nama)}"></div>
       <div><label class="label">Jenis Kelamin</label><select class="select" name="jk"><option value="L"${p.jk !== 'P' ? ' selected' : ''}>Laki-laki</option><option value="P"${p.jk === 'P' ? ' selected' : ''}>Perempuan</option></select></div>
       <div><label class="label">Tempat Lahir</label><input class="input" name="tempatLahir" type="text" maxlength="80" value="${esc(p.tempatLahir)}"></div>
       <div><label class="label">Tanggal Lahir</label><input class="input" name="tanggalLahir" type="date" value="${esc(p.tanggalLahir)}"></div>
       <div><label class="label">Asal Sekolah</label><input class="input" name="asalSekolah" type="text" maxlength="120" value="${esc(p.asalSekolah)}"></div>
+      <div><label class="label">Ijazah Terakhir</label><input class="input" name="ijazahTerakhir" type="text" maxlength="60" value="${esc(p.ijazahTerakhir || '')}" placeholder="Mis. SD/MI"></div>
       <div class="full"><label class="label">Alamat</label><input class="input" name="alamat" type="text" maxlength="200" value="${esc(p.alamat)}"></div>
       <div><label class="label">Nama Orang Tua / Wali</label><input class="input" name="namaOrtu" type="text" maxlength="120" value="${esc(p.namaOrtu)}"></div>
       <div><label class="label">No. HP</label><input class="input" name="noHp" type="text" maxlength="30" value="${esc(p.noHp)}"></div>
       <div><label class="label">Email</label><input class="input" name="email" type="email" maxlength="120" value="${esc(p.email)}"></div>
-      <div><label class="label">Program / Level Dituju</label><input class="input" name="program" type="text" maxlength="80" value="${esc(p.program)}"></div>
+      <div><label class="label">Level / Jenjang Dituju</label><select class="select" name="level">${LEVEL_LIST.map(lv => `<option value="${lv}"${normalizeLevel(p.level) === lv ? ' selected' : ''}>${lv}</option>`).join('')}</select></div>
+      <div><label class="label">Target Hafalan (Juz)</label><input class="input" name="targetJuz" type="number" min="1" max="30" step="1" value="${Number(p.targetJuz) || 1}"></div>
+      <div><label class="label">Program</label><input class="input" name="program" type="text" maxlength="80" value="${esc(p.program)}"></div>
       <div><label class="label">Gelombang</label><input class="input" name="gelombang" type="text" maxlength="60" value="${esc(p.gelombang)}"></div>
       <div><label class="label">Tahun Ajaran</label><input class="input" name="tahunAjaran" type="text" maxlength="60" value="${esc(p.tahunAjaran)}"></div>
+      <div><label class="label">Status Keluarga</label><select class="select" name="statusKeluarga">${['Yatim','Piatu','Yatim Piatu','Lengkap'].map(k => `<option value="${k}"${(p.statusKeluarga || 'Lengkap') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label class="label">Status Ekonomi</label><select class="select" name="statusEkonomi">${['Dhuafa','Mampu'].map(k => `<option value="${k}"${(p.statusEkonomi || 'Mampu') === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div><label class="label">Status</label><select class="select" name="status">${PPDB_STATUS.map(s => `<option value="${s}"${p.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
       <div><label class="label">Biaya Pendaftaran (Rp)</label><input class="input" name="biayaPendaftaran" type="number" min="0" step="1000" value="${nbNum(p.biayaPendaftaran)}"></div>
       <div><label class="label">Status Pembayaran</label><select class="select" name="statusBayar">${['Belum Bayar', 'Sebagian', 'Lunas'].map(s => `<option value="${s}"${p.statusBayar === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('users', 14)} Biodata Calon Santri</div>
+        <div class="form-grid">${fld('nik')}${fld('nisn')}${fld('statusKesantrian')}${fld('mak')}${fld('rincian')}${fld('anakKe')}${fld('jumlahSaudara')}${fld('tahunMasuk')}${fld('golonganDarah')}</div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('teacher', 14)} Biodata Ayah</div>
+        <div class="form-grid">${fld('namaAyah')}${fld('teleponAyah')}${fld('tanggalLahirAyah')}${fld('pekerjaanAyah')}${fld('penghasilanAyah')}${fld('pendidikanAyah')}</div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('heart', 14)} Biodata Ibu</div>
+        <div class="form-grid">${fld('nikIbu')}${fld('namaIbu')}${fld('teleponIbu')}${fld('tanggalLahirIbu')}${fld('pekerjaanIbu')}${fld('penghasilanIbu')}${fld('pendidikanIbu')}</div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('building', 14)} Kartu Keluarga &amp; Alamat</div>
+        <div class="form-grid">${fld('noKk')}${fld('alamatKtp')}</div>
+      </div>
+      <div class="full" style="padding:12px;border:1px dashed #b9dcc8;border-radius:12px;background:#f7fbf9">
+        <div class="form-section-title" style="margin-bottom:9px">${icon('userCheck', 14)} Biodata Wali</div>
+        <div class="form-grid">${fld('namaWaliKandung')}${fld('teleponWali')}${fld('alamatWali')}${fld('pekerjaanWali')}${fld('penghasilanWali')}${fld('pendidikanWali')}</div>
+      </div>
       <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(p.catatan)}</textarea></div>
     </div>`,
     onSubmit(fd) {
       const nomor = String(fd.get('nomor') || '').trim(), nama = String(fd.get('nama') || '').trim();
       if (!nomor || !nama) throw new Error('Nomor pendaftaran dan nama wajib diisi.');
       if (nbList('ppdbPendaftar').some(x => x.id !== (existing && existing.id) && String(x.nomor || '').toLowerCase() === nomor.toLowerCase())) throw new Error('Nomor pendaftaran sudah digunakan.');
-      const data = { nomor, nama, jk: fd.get('jk') === 'P' ? 'P' : 'L', tempatLahir: String(fd.get('tempatLahir') || '').trim(), tanggalLahir: String(fd.get('tanggalLahir') || ''), asalSekolah: String(fd.get('asalSekolah') || '').trim(), alamat: String(fd.get('alamat') || '').trim(), namaOrtu: String(fd.get('namaOrtu') || '').trim(), noHp: String(fd.get('noHp') || '').trim(), email: String(fd.get('email') || '').trim(), program: String(fd.get('program') || '').trim(), gelombang: String(fd.get('gelombang') || '').trim(), tahunAjaran: String(fd.get('tahunAjaran') || '').trim(), status: String(fd.get('status') || 'Baru'), catatan: String(fd.get('catatan') || '').trim(), biayaPendaftaran: Math.max(0, nbNum(fd.get('biayaPendaftaran'))), statusBayar: String(fd.get('statusBayar') || 'Belum Bayar') };
+      const data = {
+        nomor, nis: String(fd.get('nis') || '').trim(), nama, jk: fd.get('jk') === 'P' ? 'P' : 'L',
+        tempatLahir: String(fd.get('tempatLahir') || '').trim(), tanggalLahir: String(fd.get('tanggalLahir') || ''),
+        asalSekolah: String(fd.get('asalSekolah') || '').trim(), alamat: String(fd.get('alamat') || '').trim(),
+        namaOrtu: String(fd.get('namaOrtu') || '').trim(), noHp: String(fd.get('noHp') || '').trim(), email: String(fd.get('email') || '').trim(),
+        program: String(fd.get('program') || '').trim(), gelombang: String(fd.get('gelombang') || '').trim(), tahunAjaran: String(fd.get('tahunAjaran') || '').trim(),
+        status: String(fd.get('status') || 'Baru'), catatan: String(fd.get('catatan') || '').trim(),
+        biayaPendaftaran: Math.max(0, nbNum(fd.get('biayaPendaftaran'))), statusBayar: String(fd.get('statusBayar') || 'Belum Bayar'),
+        level: normalizeLevel(fd.get('level') || 'Level 1'), targetJuz: Math.min(30, Math.max(1, Math.round(nbNum(fd.get('targetJuz')) || 1))),
+        statusKeluarga: ['Yatim','Piatu','Yatim Piatu','Lengkap'].includes(String(fd.get('statusKeluarga') || '')) ? String(fd.get('statusKeluarga')) : 'Lengkap',
+        statusEkonomi: ['Dhuafa','Mampu'].includes(String(fd.get('statusEkonomi') || '')) ? String(fd.get('statusEkonomi')) : 'Mampu'
+      };
+      BIO_FIELDS.forEach(f => { const v = String(fd.get(f[0]) === undefined || fd.get(f[0]) === null ? '' : fd.get(f[0])).trim(); data[f[0]] = (f[0] === 'statusKesantrian' && !v) ? 'Mukim' : v; });
       if (existing) Object.assign(existing, data); else nbList('ppdbPendaftar').push({ id: uid('ppdb'), ...data });
       nbAudit(existing ? 'ppdb.ubah' : 'ppdb.tambah', `Pendaftar PPDB ${nomor} - ${nama}.`);
       saveState(); renderApp(); toast('Pendaftar PPDB disimpan.'); return true;
     }
+  });
+}
+function ppdbDetailPendaftar(id) {
+  const p = ppdbPendaftarById(id);
+  if (!p) { toast('Data pendaftar tidak ditemukan.', 'error'); return; }
+  const row = (l, v) => `<tr><td style="width:38%;font-weight:700;color:#52665d">${esc(l)}</td><td>${esc(v === undefined || v === null || String(v).trim() === '' ? '—' : String(v))}</td></tr>`;
+  const bioKeys = ['nik','nisn','statusKesantrian','mak','rincian','anakKe','jumlahSaudara','tahunMasuk','ijazahTerakhir','golonganDarah','namaAyah','teleponAyah','tanggalLahirAyah','pekerjaanAyah','penghasilanAyah','pendidikanAyah','nikIbu','namaIbu','teleponIbu','tanggalLahirIbu','pekerjaanIbu','penghasilanIbu','pendidikanIbu','noKk','alamatKtp','namaWaliKandung','teleponWali','alamatWali','pekerjaanWali','penghasilanWali','pendidikanWali'];
+  const labels = { nik: 'NIK Santri', nisn: 'NISN', statusKesantrian: 'Status Kesantrian', mak: 'MAK', rincian: 'Rincian', anakKe: 'Anak Ke', jumlahSaudara: 'Jumlah Saudara', tahunMasuk: 'Tahun Masuk Askar Kauny', ijazahTerakhir: 'Ijazah Terakhir', golonganDarah: 'Golongan Darah', namaAyah: 'Nama Ayah', teleponAyah: 'Telepon Ayah', tanggalLahirAyah: 'Tanggal Lahir Ayah', pekerjaanAyah: 'Pekerjaan Ayah', penghasilanAyah: 'Penghasilan Ayah', pendidikanAyah: 'Pendidikan Terakhir Ayah', nikIbu: 'Nomor KTP Ibu', namaIbu: 'Nama Ibu', teleponIbu: 'Telepon Ibu', tanggalLahirIbu: 'Tanggal Lahir Ibu', pekerjaanIbu: 'Pekerjaan Ibu', penghasilanIbu: 'Penghasilan Ibu', pendidikanIbu: 'Pendidikan Terakhir Ibu', noKk: 'Nomor Kartu Keluarga', alamatKtp: 'Alamat Sesuai KTP', namaWaliKandung: 'Nama Wali', teleponWali: 'Telepon Wali', alamatWali: 'Alamat Wali', pekerjaanWali: 'Pekerjaan Wali', penghasilanWali: 'Penghasilan Wali', pendidikanWali: 'Pendidikan Terakhir Wali' };
+  const bioRows = bioKeys.map(k => row(labels[k] || k, p[k])).join('');
+  openModal({
+    title: 'Detail Pendaftar PPDB', subtitle: `${p.nomor} · ${p.nama}`, hideSubmit: true, size: 'lg',
+    body: `<div class="table-wrap"><table class="table compact"><tbody>
+      ${row('Nomor Pendaftaran', p.nomor)}${row('NIS (jika ada)', p.nis)}${row('Nama Lengkap', p.nama)}${row('Jenis Kelamin', p.jk === 'P' ? 'Perempuan' : 'Laki-laki')}${row('Tempat, Tanggal Lahir', [p.tempatLahir, p.tanggalLahir ? formatDate(p.tanggalLahir) : ''].filter(Boolean).join(', '))}${row('Asal Sekolah', p.asalSekolah)}${row('Alamat', p.alamat)}${row('Nama Orang Tua / Wali', p.namaOrtu)}${row('No. HP', p.noHp)}${row('Email', p.email)}${row('Level / Jenjang Dituju', p.level)}${row('Target Hafalan', (p.targetJuz || 1) + ' juz')}${row('Program', p.program)}${row('Gelombang', p.gelombang)}${row('Tahun Ajaran', p.tahunAjaran)}${row('Status Keluarga', p.statusKeluarga)}${row('Status Ekonomi', p.statusEkonomi)}${row('Status', p.status)}${row('Biaya Pendaftaran', formatRupiah(p.biayaPendaftaran))}${row('Status Pembayaran', p.statusBayar)}${row('Catatan', p.catatan)}
+      ${bioRows}
+    </tbody></table></div>`
   });
 }
 function ppdbOpenSeleksi(id, pendaftarId) {
@@ -28404,14 +28765,15 @@ function ppdbJadikanSantri(id) {
     confirmLabel: 'Ya, Jadikan Santri', danger: false,
     onConfirm() {
       const firstHal = (state.halaqah || [])[0] || null;
-      let nis = String(p.nomor || '').trim(); if (!nis) nis = 'S' + String((state.santri || []).length + 1).padStart(4, '0');
+      let nis = String(p.nis || p.nomor || '').trim(); if (!nis) nis = 'S' + String((state.santri || []).length + 1).padStart(4, '0');
       const santriBaru = {
         id: uid('san'), nis, nama: p.nama || '', jenisKelamin: p.jk === 'P' ? 'P' : 'L',
         tempatLahir: p.tempatLahir || '', tanggalLahir: p.tanggalLahir || '', kelas: '',
-        halaqahId: firstHal ? firstHal.id : '', waliId: '', targetJuz: 1, alamat: p.alamat || '', aktif: true,
-        keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: normalizeLevel(firstHal ? firstHal.level : 'Level 1'),
-        statusKeluarga: 'Lengkap', statusEkonomi: 'Mampu'
+        halaqahId: firstHal ? firstHal.id : '', waliId: '', targetJuz: Number(p.targetJuz) || 1, alamat: p.alamat || '', aktif: true,
+        keterangan: 'Aktif', keteranganTanggal: '', keteranganCatatan: '', level: normalizeLevel(p.level || (firstHal ? firstHal.level : 'Level 1')),
+        statusKeluarga: p.statusKeluarga || 'Lengkap', statusEkonomi: p.statusEkonomi || 'Mampu'
       };
+      BIO_FIELDS.forEach(f => { santriBaru[f[0]] = p[f[0]] === undefined || p[f[0]] === null ? (f[0] === 'statusKesantrian' ? 'Mukim' : '') : String(p[f[0]]); });
       if (!Array.isArray(state.santri)) state.santri = [];
       state.santri.push(santriBaru);
       d.sudahDikonversi = true; d.santriId = santriBaru.id; d.status = 'Selesai';
@@ -28458,12 +28820,12 @@ PAGES.ppdb_pendaftar = {
       return true;
     });
     const rows = list.map(p => `<tr><td><b class="mono">${esc(p.nomor)}</b></td><td><b>${esc(p.nama)}</b><span class="sub">${p.jk === 'P' ? 'Perempuan' : 'Laki-laki'} · ${esc(p.asalSekolah || '—')}</span></td><td>${esc(p.namaOrtu || '—')}<span class="sub">${esc(p.noHp || '')}</span></td><td>${esc(p.program || '—')}<span class="sub">${esc(p.gelombang || '')} · ${esc(p.tahunAjaran || '')}</span></td><td>${ppdbStatusBadge(p.status)}</td><td>${formatRupiah(p.biayaPendaftaran)}<span class="sub">${esc(p.statusBayar)}</span></td>
-      <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="ppdbOpenSeleksi(null,'${esc(p.id)}')">${canManage ? 'Tes' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="ppdbOpenPendaftar('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ppdbPendaftar','${esc(p.id)}','pendaftar ${esc(p.nama)}','ppdb')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`).join('');
+      <td><div class="row-actions"><button type="button" class="btn soft sm" onclick="ppdbDetailPendaftar('${esc(p.id)}')">${icon('eye', 13)} Detail</button><button type="button" class="btn soft sm" onclick="ppdbOpenSeleksi(null,'${esc(p.id)}')">${canManage ? 'Tes' : 'Lihat'}</button>${canManage ? `<button type="button" class="btn icon soft" onclick="ppdbOpenPendaftar('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="nbDelete('ppdbPendaftar','${esc(p.id)}','pendaftar ${esc(p.nama)}','ppdb')">${icon('trash', 14)}</button>` : ''}</div></td></tr>`).join('');
     const gelList = Array.from(new Set(nbList('ppdbPendaftar').map(p => p.gelombang).filter(Boolean)));
-    const cols = ['No', 'Nomor', 'Nama', 'JK', 'Asal Sekolah', 'Nama Orang Tua', 'No HP', 'Program', 'Gelombang', 'Tahun Ajaran', 'Status', 'Biaya', 'Status Bayar'];
-    const expRows = list.map((p, i) => [i + 1, p.nomor, p.nama, p.jk === 'P' ? 'P' : 'L', p.asalSekolah || '—', p.namaOrtu || '—', p.noHp || '—', p.program || '—', p.gelombang || '—', p.tahunAjaran || '—', p.status, formatRupiah(p.biayaPendaftaran), p.statusBayar]);
+    const cols = ['No', 'Nomor', 'NIS', 'Nama', 'JK', 'Tempat Lahir', 'Tanggal Lahir', 'NIK', 'NISN', 'Status Kesantrian', 'Asal Sekolah', 'Alamat', 'Alamat KTP', 'No KK', 'Nama Orang Tua', 'No HP', 'Email', 'Level', 'Target Juz', 'Status Keluarga', 'Status Ekonomi', 'Nama Ayah', 'Telepon Ayah', 'Pekerjaan Ayah', 'Nama Ibu', 'Telepon Ibu', 'Pekerjaan Ibu', 'Nama Wali', 'Telepon Wali', 'Program', 'Gelombang', 'Tahun Ajaran', 'Status', 'Biaya', 'Status Bayar'];
+    const expRows = list.map((p, i) => [i + 1, p.nomor, p.nis || '—', p.nama, p.jk === 'P' ? 'P' : 'L', p.tempatLahir || '—', p.tanggalLahir || '—', p.nik || '—', p.nisn || '—', p.statusKesantrian || '—', p.asalSekolah || '—', p.alamat || '—', p.alamatKtp || '—', p.noKk || '—', p.namaOrtu || '—', p.noHp || '—', p.email || '—', p.level || '—', p.targetJuz || 1, p.statusKeluarga || '—', p.statusEkonomi || '—', p.namaAyah || '—', p.teleponAyah || '—', p.pekerjaanAyah || '—', p.namaIbu || '—', p.teleponIbu || '—', p.pekerjaanIbu || '—', p.namaWaliKandung || '—', p.teleponWali || '—', p.program || '—', p.gelombang || '—', p.tahunAjaran || '—', p.status, formatRupiah(p.biayaPendaftaran), p.statusBayar]);
     nbSetExport('data_pendaftar_ppdb', 'Data Pendaftar PPDB', `PPDB-Pendaftar-${String(todayISO()).slice(0, 4)}`, cols, expRows);
-    return `${pageHead('Pendaftar PPDB', 'Data calon santri baru: identitas, asal sekolah, orang tua, program, gelombang, status seleksi, dan pembayaran.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('data_pendaftar_ppdb')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ppdbOpenPendaftar()">${icon('plus', 15)} Tambah Pendaftar</button>` : ''}`)}
+    return `${pageHead('Pendaftar PPDB', 'Data calon santri baru dengan standar lengkap Data Santri: identitas, biodata, data ayah/ibu/wali, kartu keluarga, program, gelombang, status seleksi, dan pembayaran.', `${canManage ? `<button type="button" class="btn outline" onclick="nbOpenExportKey('data_pendaftar_ppdb')">${icon('download', 15)} Unduh</button><button type="button" class="btn primary" onclick="ppdbOpenPendaftar()">${icon('plus', 15)} Tambah Pendaftar</button>` : ''}`)}
       <div class="card section-gap"><div class="card-body">
         <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
           <input class="input" style="max-width:220px" type="text" placeholder="Cari nama/nomor/orang tua..." value="${esc(f.q || '')}" onchange="ui.ppdbFilter.q=this.value;renderApp()">

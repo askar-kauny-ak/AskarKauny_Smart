@@ -23529,7 +23529,8 @@ function mgJadwalExportMeta() {
   return { periode: mgJadwalPeriodeLabel(), oleh: mgNamaPelaku() };
 }
 function mgJadwalExport(fmt, pengajarId) {
-  const pid = pengajarId || _mgJadwalExportGuru;
+  const selEl = document.getElementById('mgJadwalExportGuru');
+  const pid = pengajarId || (selEl ? String(selEl.value || '') : '') || _mgJadwalExportGuru;
   if (!pid) { mgJadwalExportAll(fmt); return; }
   if (mgIsGuruRole() && normId(pid) !== normId(mgMyPengajarId())) { toast('Akses ditolak. Anda hanya dapat mengekspor jadwal sendiri.', 'error'); return; }
   const groups = mgJadwalGuruGroups(pid);
@@ -23561,6 +23562,7 @@ function mgJadwalExportAll(fmt) {
 }
 function mgJadwalSetExportGuru(val) {
   _mgJadwalExportGuru = String(val || '');
+  if (ui.page === 'mg_jadwal') renderApp();
 }
 function mgOpenJadwalExportModal(pengajarId) {
   const rows = mgJadwalRowsForExport(pengajarId);
@@ -23582,9 +23584,10 @@ function mgOpenJadwalExportModal(pengajarId) {
 /* ---------- Halaman: Jadwal & Beban Mengajar ---------- */
 PAGES.mg_jadwal = {
   render() {
-    const list = mgJadwalVisibleList();
+    const allList = mgJadwalVisibleList();
     const guruOpts = mgJadwalGuruOptions();
     if (_mgJadwalExportGuru && !guruOpts.some(g => g.id === _mgJadwalExportGuru)) _mgJadwalExportGuru = '';
+    const list = _mgJadwalExportGuru ? allList.filter(j => normId(j.pengajarId) === normId(_mgJadwalExportGuru)) : allList;
     const bebanMap = {};
     list.forEach(j => { const k = j.pengajarId; bebanMap[k] = (bebanMap[k] || 0) + (Number(j.jumlahJam) || 0); });
     const bebanRows = Object.keys(bebanMap).map(pid => `<tr>
@@ -23604,7 +23607,7 @@ PAGES.mg_jadwal = {
       <td>${mgCanManage() ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="mgOpenJadwal('${esc(x.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="mgDelete('guruJadwal','${esc(x.id)}','jadwal mengajar')">${icon('trash', 14)}</button></div>` : ''}</td>
     </tr>`).join('');
     const exportCard = `<div class="card section-gap">
-      <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Ekspor Jadwal Mengajar</h3><p class="card-sub">Unduh jadwal per guru atau seluruh guru dalam format PDF, Word (.doc), dan Excel (.xls). Pilih "Semua Guru" untuk mengunduh jadwal seluruh guru di cabang aktif sekaligus.</p></div></div>
+      <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Ekspor Jadwal Mengajar</h3><p class="card-sub">Pilih guru untuk memfilter daftar jadwal di bawah sekaligus mengunduh jadwalnya dalam format PDF, Word (.doc), atau Excel (.xls). Pilih "Semua Guru" untuk menampilkan dan mengunduh seluruh jadwal guru di cabang aktif.</p></div></div>
       <div class="card-body">
         <div class="toolbar" style="margin-bottom:0;align-items:flex-end;flex-wrap:wrap;gap:10px">
           <div style="min-width:230px">

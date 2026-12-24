@@ -1958,10 +1958,11 @@ function buatIdKomponen(nama) {
 }
 
 function normalizeState(s) {
-  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem'];
+  const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
+  if (!s.kpJenis.length) s.kpJenis = KP_JENIS_DEFAULT.map(j => ({ ...j }));
   /* Komponen penilaian dinamis. Data lama (hanya 'bobot') dimigrasikan ke 'komponen';
      'bobot' dipertahankan sebagai alias agar kompatibel dengan data/backup lama. */
   const hasKomponen = Array.isArray(s.komponen) && s.komponen.length > 0;
@@ -2242,7 +2243,7 @@ function buildAllBranchView() {
   if (!src.length) return null;
   const first = src[0];
   const base = JSON.parse(JSON.stringify(first.data || emptyBranchData()));
-  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan'];
+  const arrays = ['santri','pengajar','halaqah','wali','wakif','setoran','murojaah','tasmi','tilawah','absensi','penilaian','raporSnapshots','guruProfil','guruKompetensi','guruJadwal','guruJurnal','guruSupervisi','guruKpi','guruPelatihan','guruSertifikasi','guruKesejahteraan','kpJenis','kpKegiatan','kpPeserta','kpPanitia','kpRundown','kpBiaya'];
   arrays.forEach(k => { base[k] = []; });
   const kategori = [];
   const transaksi = [];
@@ -3678,6 +3679,7 @@ const NAV_GROUPS = [
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3688,6 +3690,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
+  { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Referensi', items: [['kurikulum', 'Kurikulum & Master Al-Qur\'an', 'book']] }
 ];
 const ADMIN_CABANG_NAV_GROUPS = [
@@ -3699,6 +3702,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_mutasi', 'Mutasi & Peminjaman', 'calendar'], ['inv_pemeliharaan', 'Pemeliharaan & Perbaikan', 'refresh'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan & Ekspor Inventaris', 'file']] },
+  { label: 'Kegiatan & Program', items: [['kp_dashboard', 'Dashboard Kegiatan', 'calendar'], ['kp_kegiatan', 'Data Kegiatan', 'clipboard'], ['kp_peserta', 'Peserta Kegiatan', 'users'], ['kp_panitia', 'Panitia & Rundown', 'userCheck'], ['kp_biaya', 'Anggaran & Biaya', 'wallet'], ['kp_laporan', 'Laporan Kegiatan', 'file']] },
   { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
@@ -3735,18 +3739,18 @@ const ROLE_PERMS = {
     manage_branches: true, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -3787,7 +3791,8 @@ const PAGE_TITLES = {
   mg_kpi: 'KPI & Kinerja Guru', mg_pelatihan: 'Pelatihan & Pengembangan', mg_sertifikasi: 'Sertifikasi & Kualifikasi',
   mg_kesejahteraan: 'Kesejahteraan & Administrasi Honor',
   inv_dashboard: 'Dashboard Inventaris', inv_barang: 'Data Barang / Aset Inventaris', inv_kategori: 'Kategori & Lokasi Inventaris',
-  inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris'
+  inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris',
+  kp_dashboard: 'Dashboard Kegiatan & Program', kp_kegiatan: 'Data Kegiatan & Program', kp_peserta: 'Peserta Kegiatan', kp_panitia: 'Panitia & Rundown Kegiatan', kp_biaya: 'Anggaran & Biaya Kegiatan', kp_laporan: 'Laporan Kegiatan & Program'
 };
 const PAGES = {};
 
@@ -3819,7 +3824,8 @@ const MODUL_HAK_AKSES = [
   { key: 'hak_akses', label: 'Pengaturan Hak Akses', grup: 'Sistem', halaman: ['hak_akses'], perm: [] },
   { key: 'audit_trail', label: 'Audit Trail Aktivitas', grup: 'Sistem', halaman: ['audit_trail'], perm: [] },
   { key: 'manajemen_guru', label: 'Manajemen Guru (Teacher Quality)', grup: 'Data Master', halaman: ['mg_dashboard','mg_profil','mg_kompetensi','mg_jadwal','mg_jurnal','mg_supervisi','mg_kpi','mg_pelatihan','mg_sertifikasi','mg_kesejahteraan'], perm: ['manage_pengajar'] },
-  { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] }
+  { key: 'inventaris', label: 'Inventaris Barang & Aset', grup: 'Data Master', halaman: ['inv_dashboard','inv_barang','inv_kategori','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_laporan'], perm: ['manage_inventaris'] },
+  { key: 'kegiatan', label: 'Kegiatan & Program', grup: 'Data Master', halaman: ['kp_dashboard','kp_kegiatan','kp_peserta','kp_panitia','kp_biaya','kp_laporan'], perm: ['manage_kegiatan'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -21150,13 +21156,13 @@ const CLOUD_TABLES_ORDER = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'hak_akses'
 ];
 const CLOUD_REALTIME_TABLES = [
   'branches', 'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
   'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
   'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'hak_akses'
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban', 'tabungan_santri', 'tabungan_transaksi', 'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi', 'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku', 'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan', 'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan', 'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item', 'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya', 'hak_akses'
 ];
 
 function cloudNum(v) {
@@ -21585,6 +21591,33 @@ function mapRowsToState(branchRow, rows, adminRow) {
     hargaSatuan: Number(r.harga_satuan) || 0, totalHarga: Number(r.total_harga) || 0,
     keterangan: r.keterangan || '', diterima: r.diterima === true
   }));
+  const kpJenis = (rows.kp_jenis || []).map(r => ({ id: r.id, nama: r.nama || '', keterangan: r.keterangan || '' }));
+  const kpKegiatan = (rows.kp_kegiatan || []).map(r => ({
+    id: r.id, kode: r.kode || '', nama: r.nama || '', jenisId: r.jenis_id || '', kategori: r.kategori || 'Keagamaan',
+    tanggalMulai: r.tanggal_mulai || '', tanggalSelesai: r.tanggal_selesai || '', jamMulai: r.jam_mulai || '', jamSelesai: r.jam_selesai || '',
+    lokasi: r.lokasi || '', penyelenggara: r.penyelenggara || '', targetPeserta: Number(r.target_peserta) || 0,
+    jumlahHadir: Number(r.jumlah_hadir) || 0, status: r.status || 'Direncanakan', anggaran: Number(r.anggaran) || 0,
+    realisasi: Number(r.realisasi) || 0, sumberDana: r.sumber_dana || 'Beli', deskripsi: r.deskripsi || '',
+    hasilEvaluasi: r.hasil_evaluasi || '', tahunAjaran: r.tahun_ajaran || ''
+  }));
+  const kpPeserta = (rows.kp_peserta || []).map(r => ({
+    id: r.id, kegiatanId: r.kegiatan_id || '', santriId: r.santri_id || '', nama: r.nama || '',
+    peran: r.peran || 'Peserta', kehadiran: r.kehadiran || 'Hadir', nilai: Number(r.nilai) || 0,
+    prestasi: r.prestasi || '', catatan: r.catatan || '', sertifikat: r.sertifikat === true, nomorSertifikat: r.nomor_sertifikat || ''
+  }));
+  const kpPanitia = (rows.kp_panitia || []).map(r => ({
+    id: r.id, kegiatanId: r.kegiatan_id || '', pengajarId: r.pengajar_id || '', nama: r.nama || '',
+    peran: r.peran || 'Panitia', kontak: r.kontak || '', keterangan: r.keterangan || ''
+  }));
+  const kpRundown = (rows.kp_rundown || []).map(r => ({
+    id: r.id, kegiatanId: r.kegiatan_id || '', waktu: r.waktu || '', acara: r.acara || '',
+    penanggungJawab: r.penanggung_jawab || '', keterangan: r.keterangan || ''
+  }));
+  const kpBiaya = (rows.kp_biaya || []).map(r => ({
+    id: r.id, kegiatanId: r.kegiatan_id || '', nama: r.nama || '', jumlah: Number(r.jumlah) || 0,
+    satuan: r.satuan || 'Unit', hargaSatuan: Number(r.harga_satuan) || 0, total: Number(r.total) || 0,
+    keterangan: r.keterangan || '', bukti: r.bukti || ''
+  }));
   const keuangan = {
     saldoAwal: profilRow ? (Number(profilRow.saldo_awal) || 0) : 0,
     catatan: profilRow ? (profilRow.catatan || '') : '',
@@ -21602,7 +21635,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     lembaga: lembagaList, pengajar, halaqah, wali, wakif, santri,
     setoran, murojaah, tasmi, tilawah, absensi, penilaian, raporSnapshots, riwayatLevel, hakAkses,
     komponen, bobot: komponen, predikat, kkm: computeKkm(predikat),
-    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem
+    keuangan, adminCabang: ac, guruProfil, guruKompetensi, guruJadwal, guruJurnal, guruSupervisi, guruKpi, guruPelatihan, guruSertifikasi, guruKesejahteraan, invKategori, invLokasi, invBarang, invMutasi, invPemeliharaan, invPengadaan, invPengadaanItem, kpJenis, kpKegiatan, kpPeserta, kpPanitia, kpRundown, kpBiaya
   });
   if (st.lembaga[0]) { st.lembaga[0].adminUser = ''; st.lembaga[0].adminPin = ''; }
   st.adminCabang = { ...ac, pin: '' };
@@ -21973,6 +22006,36 @@ function buildRowsForBranch(branch) {
     total_harga: Number(r.totalHarga) || ((Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0)),
     keterangan: r.keterangan || '', diterima: !!r.diterima
   }));
+  rows.kp_jenis = (data.kpJenis || []).map(r => ({
+    id: r.id, branch_id: bid, nama: r.nama || '', keterangan: r.keterangan || ''
+  }));
+  rows.kp_kegiatan = (data.kpKegiatan || []).map(r => ({
+    id: r.id, branch_id: bid, kode: r.kode || '', nama: r.nama || '', jenis_id: r.jenisId || null, kategori: r.kategori || 'Keagamaan',
+    tanggal_mulai: cloudDateOrNull(r.tanggalMulai), tanggal_selesai: cloudDateOrNull(r.tanggalSelesai),
+    jam_mulai: r.jamMulai || '', jam_selesai: r.jamSelesai || '', lokasi: r.lokasi || '', penyelenggara: r.penyelenggara || '',
+    target_peserta: Number(r.targetPeserta) || 0, jumlah_hadir: Number(r.jumlahHadir) || 0, status: r.status || 'Direncanakan',
+    anggaran: Number(r.anggaran) || 0, realisasi: Number(r.realisasi) || 0, sumber_dana: r.sumberDana || 'Beli',
+    deskripsi: r.deskripsi || '', hasil_evaluasi: r.hasilEvaluasi || '', tahun_ajaran: r.tahunAjaran || ''
+  }));
+  rows.kp_peserta = (data.kpPeserta || []).map(r => ({
+    id: r.id, branch_id: bid, kegiatan_id: r.kegiatanId || null, santri_id: r.santriId || null, nama: r.nama || '',
+    peran: r.peran || 'Peserta', kehadiran: r.kehadiran || 'Hadir', nilai: Number(r.nilai) || 0,
+    prestasi: r.prestasi || '', catatan: r.catatan || '', sertifikat: !!r.sertifikat, nomor_sertifikat: r.nomorSertifikat || ''
+  }));
+  rows.kp_panitia = (data.kpPanitia || []).map(r => ({
+    id: r.id, branch_id: bid, kegiatan_id: r.kegiatanId || null, pengajar_id: r.pengajarId || null, nama: r.nama || '',
+    peran: r.peran || 'Panitia', kontak: r.kontak || '', keterangan: r.keterangan || ''
+  }));
+  rows.kp_rundown = (data.kpRundown || []).map(r => ({
+    id: r.id, branch_id: bid, kegiatan_id: r.kegiatanId || null, waktu: r.waktu || '', acara: r.acara || '',
+    penanggung_jawab: r.penanggungJawab || '', keterangan: r.keterangan || ''
+  }));
+  rows.kp_biaya = (data.kpBiaya || []).map(r => ({
+    id: r.id, branch_id: bid, kegiatan_id: r.kegiatanId || null, nama: r.nama || '',
+    jumlah: Number(r.jumlah) || 0, satuan: r.satuan || 'Unit', harga_satuan: Number(r.hargaSatuan) || 0,
+    total: Number(r.total) || ((Number(r.jumlah) || 0) * (Number(r.hargaSatuan) || 0)),
+    keterangan: r.keterangan || '', bukti: r.bukti || ''
+  }));
   return rows;
 }
 function snapshotRows(rowsMap) {
@@ -22024,7 +22087,7 @@ async function syncBranch(branchId) {
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
   const isCustom = !!(session && session.role === 'custom');
-  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item'];
+  const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan','inv_kategori','inv_lokasi','inv_barang','inv_mutasi','inv_pemeliharaan','inv_pengadaan','inv_pengadaan_item','kp_jenis','kp_kegiatan','kp_peserta','kp_panitia','kp_rundown','kp_biaya'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
   if (isCustom) {
@@ -22038,7 +22101,8 @@ async function syncBranch(branchId) {
       honor_guru: 'keuangan', honor_pembayaran: 'keuangan',
       guru_profil: 'manajemen_guru', guru_kompetensi: 'manajemen_guru', guru_jadwal: 'manajemen_guru', guru_jurnal: 'manajemen_guru',
       guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru',
-      inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris'
+      inv_kategori: 'inventaris', inv_lokasi: 'inventaris', inv_barang: 'inventaris', inv_mutasi: 'inventaris', inv_pemeliharaan: 'inventaris', inv_pengadaan: 'inventaris', inv_pengadaan_item: 'inventaris',
+      kp_jenis: 'kegiatan', kp_kegiatan: 'kegiatan', kp_peserta: 'kegiatan', kp_panitia: 'kegiatan', kp_rundown: 'kegiatan', kp_biaya: 'kegiatan'
     };
     tablesToSync = tablesToSync.filter(t => {
       const mod = modForTable[t];
@@ -22268,7 +22332,8 @@ async function loadBranchData(branchId) {
     'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
     'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
     'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
-    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item'
+    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
+    'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya'
   ];
   const rows = {};
   const results = await Promise.all(tables.map(t =>
@@ -24699,6 +24764,865 @@ PAGES.inv_pengadaan = {
   }
 };
 
+/* ==========================================================================
+   MODUL KEGIATAN & PROGRAM — Tasmi' Ramadan, Ujian Terbuka, Penerimaan Rapor,
+   Wisuda, Khatmil Qur'an, dan Kegiatan Santri
+   Halaman: kp_dashboard, kp_kegiatan, kp_peserta, kp_panitia, kp_biaya, kp_laporan
+   ========================================================================== */
+const KP_KATEGORI = ['Keagamaan', 'Akademik', 'Seremonial', 'Ekstrakurikuler', 'Sosial'];
+const KP_STATUS = ['Direncanakan', 'Berlangsung', 'Selesai', 'Batal'];
+const KP_PERAN_PESERTA = ['Peserta', 'Penguji', 'Panitia', 'Pembicara'];
+const KP_KEHADIRAN = ['Hadir', 'Tidak Hadir', 'Izin'];
+const KP_SUMBER_DANA = ['Wakaf', 'Donasi', 'Beli', 'Hibah', 'Lainnya'];
+const KP_JENIS_DEFAULT = [
+  { id: 'kpj-tasmi-ramadan', nama: "Tasmi' Ramadan", keterangan: "Tasmi' dan murajaah Al-Qur'an selama Ramadan." },
+  { id: 'kpj-ujian-terbuka', nama: 'Ujian Terbuka', keterangan: 'Ujian terbuka tahfidz / tasmi di hadapan penguji dan wali.' },
+  { id: 'kpj-penerimaan-rapor', nama: 'Penerimaan Rapor', keterangan: 'Penyerahan rapor santri kepada wali santri.' },
+  { id: 'kpj-wisuda', nama: 'Wisuda', keterangan: 'Wisuda / kelulusan santri tahfidz.' },
+  { id: 'kpj-khatmil', nama: "Khatmil Qur'an", keterangan: "Khatmil Al-Qur'an bersama." },
+  { id: 'kpj-kegiatan-santri', nama: 'Kegiatan Santri', keterangan: 'Kegiatan santri lainnya (lomba, study tour, bakti sosial, dll).' },
+  { id: 'kpj-lainnya', nama: 'Lainnya', keterangan: 'Kegiatan lain di luar jenis di atas.' }
+];
+
+function kpIsGuruRole() { return !!(session && session.role === 'guru'); }
+function kpIsPusatRole() { return isPusatSession(); }
+function kpIsKepalaRole() { return !!(session && session.role === 'admincabang'); }
+function kpCanManage() {
+  if (kpIsPusatRole() || kpIsKepalaRole()) return true;
+  if (session && session.role === 'custom' && session.roleKey) {
+    return hasAkses(session.roleKey, 'kegiatan', 'c') || hasAkses(session.roleKey, 'kegiatan', 'u') || hasAkses(session.roleKey, 'kegiatan', 'd');
+  }
+  return false;
+}
+function kpList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
+function kpJenisName(id) { const j = kpList('kpJenis').find(x => x.id === id); return j ? j.nama : '—'; }
+function kpJenisOptions(selected, allowEmpty) {
+  return `${allowEmpty ? '<option value="">— Pilih jenis —</option>' : ''}` + kpList('kpJenis').map(j => `<option value="${esc(j.id)}"${j.id === selected ? ' selected' : ''}>${esc(j.nama)}</option>`).join('');
+}
+function kpKegiatanById(id) { return kpList('kpKegiatan').find(x => x.id === id) || null; }
+function kpKegiatanName(id) { const k = kpKegiatanById(id); return k ? k.nama : '—'; }
+function kpKegiatanOptions(selected, allowEmpty) {
+  return `${allowEmpty ? '<option value="">— Pilih kegiatan —</option>' : ''}` + kpList('kpKegiatan').slice().sort((a, b) => String(b.tanggalMulai || '').localeCompare(String(a.tanggalMulai || ''))).map(k => `<option value="${esc(k.id)}"${k.id === selected ? ' selected' : ''}>${esc(k.kode || '')} · ${esc(k.nama)}</option>`).join('');
+}
+function kpPesertaList(kegiatanId) { return kpList('kpPeserta').filter(p => p.kegiatanId === kegiatanId); }
+function kpPanitiaList(kegiatanId) { return kpList('kpPanitia').filter(p => p.kegiatanId === kegiatanId); }
+function kpRundownList(kegiatanId) { return kpList('kpRundown').filter(p => p.kegiatanId === kegiatanId); }
+function kpBiayaList(kegiatanId) { return kpList('kpBiaya').filter(p => p.kegiatanId === kegiatanId); }
+function kpBiayaTotal(kegiatanId) { return kpBiayaList(kegiatanId).reduce((a, b) => a + (Number(b.total) || (Number(b.jumlah) || 0) * (Number(b.hargaSatuan) || 0)), 0); }
+function kpRealisasiKegiatan(k) {
+  const fromBiaya = kpBiayaTotal(k.id);
+  return fromBiaya > 0 ? fromBiaya : (Number(k.realisasi) || 0);
+}
+function kpRupiah(n) { return formatRupiah(n); }
+function kpStatusBadge(s) {
+  const cls = s === 'Selesai' ? 'green' : s === 'Berlangsung' ? 'blue' : s === 'Batal' ? 'red' : 'amber';
+  return `<span class="badge ${cls}">${esc(s || '—')}</span>`;
+}
+function kpKehadiranBadge(h) {
+  const cls = h === 'Hadir' ? 'green' : h === 'Izin' ? 'amber' : 'red';
+  return `<span class="badge ${cls}">${esc(h || '—')}</span>`;
+}
+function kpToday() { return todayISO(); }
+function kpDaysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = parseDateAny(dateStr);
+  if (!d) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.ceil((d.getTime() - now.getTime()) / 86400000);
+}
+function kpIsOngoing(k) {
+  const t = todayISO();
+  const mulai = k.tanggalMulai || '';
+  const selesai = k.tanggalSelesai || k.tanggalMulai || '';
+  return k.status === 'Berlangsung' || (mulai && selesai && mulai <= t && selesai >= t && k.status !== 'Selesai' && k.status !== 'Batal');
+}
+function kpIsUpcoming(k) {
+  if (k.status === 'Selesai' || k.status === 'Batal') return false;
+  const d = kpDaysUntil(k.tanggalMulai);
+  return d !== null && d >= 0;
+}
+function kpAudit(aksi, ket) { try { catatAudit(aksi, ket); } catch (e) { /* abaikan */ } }
+function kpDelete(key, id, label, extraCheck) {
+  if (!kpCanManage()) { toast('Akses ditolak. Peran Anda hanya dapat melihat data kegiatan.', 'error'); return; }
+  if (typeof extraCheck === 'function' && !extraCheck()) return;
+  confirmModal({
+    title: 'Hapus Data Kegiatan',
+    message: `Hapus ${label || 'data'} ini secara permanen?`,
+    onConfirm() {
+      const arr = kpList(key);
+      const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      if (key === 'kpKegiatan') {
+        state.kpPeserta = kpList('kpPeserta').filter(x => x.kegiatanId !== id);
+        state.kpPanitia = kpList('kpPanitia').filter(x => x.kegiatanId !== id);
+        state.kpRundown = kpList('kpRundown').filter(x => x.kegiatanId !== id);
+        state.kpBiaya = kpList('kpBiaya').filter(x => x.kegiatanId !== id);
+      }
+      saveState(); renderApp(); toast('Data berhasil dihapus.');
+    }
+  });
+}
+
+/* ---------- Filter Kegiatan ---------- */
+function kpFilterState() {
+  if (!ui.kpFilter) ui.kpFilter = { q: '', jenis: '', status: '', kategori: '', dari: '', sampai: '', tahunAjaran: '' };
+  return ui.kpFilter;
+}
+function kpFiltered() {
+  const f = kpFilterState();
+  const q = String(f.q || '').trim().toLowerCase();
+  return kpList('kpKegiatan').filter(k => {
+    if (f.jenis && k.jenisId !== f.jenis) return false;
+    if (f.status && k.status !== f.status) return false;
+    if (f.kategori && k.kategori !== f.kategori) return false;
+    if (f.tahunAjaran && k.tahunAjaran !== f.tahunAjaran) return false;
+    if (f.dari && String(k.tanggalMulai || '') < f.dari) return false;
+    if (f.sampai && String(k.tanggalMulai || '') > f.sampai) return false;
+    if (q) {
+      const hay = [k.kode, k.nama, k.lokasi, k.penyelenggara, k.deskripsi, kpJenisName(k.jenisId)].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function kpSetFilter(patch) { Object.assign(kpFilterState(), patch || {}); renderApp(); }
+function kpResetFilter() { ui.kpFilter = { q: '', jenis: '', status: '', kategori: '', dari: '', sampai: '', tahunAjaran: '' }; renderApp(); }
+function kpSetView(v) { ui.kpView = v === 'calendar' ? 'calendar' : 'list'; renderApp(); }
+function kpSetMonth(v) { ui.kpMonth = v || todayISO().slice(0, 7); renderApp(); }
+function kpTahunAjaranList() {
+  const set = new Set(kpList('kpKegiatan').map(k => k.tahunAjaran).filter(Boolean));
+  const l = (state.lembaga && state.lembaga[0]) || {};
+  if (l.tahunAjaran) set.add(l.tahunAjaran);
+  return Array.from(set);
+}
+function kpDefaultTahunAjaran() {
+  const l = (state.lembaga && state.lembaga[0]) || {};
+  return l.tahunAjaran || ACADEMIC_YEAR || '';
+}
+function kpGenerateKode() {
+  const d = todayISO().replace(/-/g, '');
+  const used = new Set(kpList('kpKegiatan').map(k => String(k.kode || '').toLowerCase()));
+  let i = kpList('kpKegiatan').length + 1;
+  let code = `KEG-${d}-${String(i).padStart(3, '0')}`;
+  while (used.has(code.toLowerCase())) { i++; code = `KEG-${d}-${String(i).padStart(3, '0')}`; }
+  return code;
+}
+
+/* ---------- CRUD Jenis Kegiatan ---------- */
+function kpOpenJenis(id) {
+  if (!kpCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? kpList('kpJenis').find(x => x.id === id) : null;
+  const j = existing || { nama: '', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Jenis Kegiatan' : 'Tambah Jenis Kegiatan',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Nama Jenis <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="80" value="${esc(j.nama)}" placeholder="Contoh: Tasmi' Ramadan"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(j.keterangan || '')}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama jenis wajib diisi.');
+      if (kpList('kpJenis').some(x => x.id !== (existing && existing.id) && String(x.nama || '').toLowerCase() === nama.toLowerCase())) throw new Error('Nama jenis sudah ada.');
+      const data = { nama, keterangan: String(fd.get('keterangan') || '').trim() };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpJenis').push({ id: uid('kpj'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Jenis kegiatan diperbarui.' : 'Jenis kegiatan ditambahkan.'); return true;
+    }
+  });
+}
+function kpOpenJenisList() {
+  const canManage = kpCanManage();
+  const rows = kpList('kpJenis').map(j => {
+    const cnt = kpList('kpKegiatan').filter(k => k.jenisId === j.id).length;
+    return `<tr><td><b>${esc(j.nama)}</b><span class="sub">${esc(j.keterangan || '—')}</span></td><td>${cnt} kegiatan</td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="kpOpenJenis('${esc(j.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="kpDelete('kpJenis','${esc(j.id)}','jenis ${esc(j.nama)}')">${icon('trash', 14)}</button></div>` : ''}</td></tr>`;
+  }).join('');
+  openModal({
+    title: 'Kelola Jenis Kegiatan',
+    subtitle: 'Jenis kegiatan dapat ditambah, diubah, atau dihapus.',
+    size: 'lg',
+    hideSubmit: true,
+    body: `<div class="toolbar" style="margin-bottom:10px">${canManage ? `<button type="button" class="btn primary sm" onclick="closeModal();kpOpenJenis()">${icon('plus', 14)} Tambah Jenis</button>` : ''}</div>
+      <div class="table-wrap"><table class="table compact"><thead><tr><th>Jenis</th><th>Dipakai</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>`
+  });
+}
+
+/* ---------- Form: Kegiatan ---------- */
+function kpOpenKegiatan(id) {
+  if (!kpCanManage()) { toast('Hanya Pusat/Admin Cabang atau peran dengan izin yang dapat mengubah kegiatan.', 'error'); return; }
+  const existing = id ? kpKegiatanById(id) : null;
+  const k = existing || {
+    kode: kpGenerateKode(), nama: '', jenisId: (kpList('kpJenis')[0] || {}).id || '', kategori: 'Keagamaan',
+    tanggalMulai: todayISO(), tanggalSelesai: todayISO(), jamMulai: '08:00', jamSelesai: '11:00',
+    lokasi: '', penyelenggara: '', targetPeserta: 0, jumlahHadir: 0, status: 'Direncanakan',
+    anggaran: 0, realisasi: 0, sumberDana: 'Beli', deskripsi: '', hasilEvaluasi: '', tahunAjaran: kpDefaultTahunAjaran()
+  };
+  openModal({
+    title: existing ? 'Edit Kegiatan' : 'Tambah Kegiatan',
+    subtitle: "Lengkapi identitas kegiatan, jadwal, lokasi, peserta, anggaran, dan evaluasi.",
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div><label class="label">Kode Kegiatan <span class="req">*</span></label><input class="input mono" name="kode" type="text" required maxlength="50" value="${esc(k.kode)}"></div>
+      <div><label class="label">Nama Kegiatan <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="140" value="${esc(k.nama)}" placeholder="Contoh: Tasmi' Ramadan 1447 H"></div>
+      <div><label class="label">Jenis Kegiatan</label><select class="select" name="jenisId">${kpJenisOptions(k.jenisId, true)}</select></div>
+      <div><label class="label">Kategori</label><select class="select" name="kategori">${KP_KATEGORI.map(x => `<option value="${x}"${k.kategori === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label class="label">Tanggal Mulai <span class="req">*</span></label><input class="input" name="tanggalMulai" type="date" required value="${esc(k.tanggalMulai)}"></div>
+      <div><label class="label">Tanggal Selesai</label><input class="input" name="tanggalSelesai" type="date" value="${esc(k.tanggalSelesai)}"></div>
+      <div><label class="label">Jam Mulai</label><input class="input" name="jamMulai" type="time" value="${esc(k.jamMulai)}"></div>
+      <div><label class="label">Jam Selesai</label><input class="input" name="jamSelesai" type="time" value="${esc(k.jamSelesai)}"></div>
+      <div><label class="label">Lokasi</label><input class="input" name="lokasi" type="text" maxlength="140" value="${esc(k.lokasi)}" placeholder="Contoh: Aula / Masjid"></div>
+      <div><label class="label">Penyelenggara / Penanggung Jawab</label><input class="input" name="penyelenggara" type="text" maxlength="140" value="${esc(k.penyelenggara)}"></div>
+      <div><label class="label">Target Peserta</label><input class="input" name="targetPeserta" type="number" min="0" value="${Number(k.targetPeserta) || 0}"></div>
+      <div><label class="label">Jumlah Hadir</label><input class="input" name="jumlahHadir" type="number" min="0" value="${Number(k.jumlahHadir) || 0}"></div>
+      <div><label class="label">Status</label><select class="select" name="status">${KP_STATUS.map(s => `<option value="${s}"${k.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="label">Tahun Ajaran</label><input class="input" name="tahunAjaran" type="text" maxlength="60" value="${esc(k.tahunAjaran)}"></div>
+      <div><label class="label">Anggaran (Rp)</label><input class="input" name="anggaran" type="number" min="0" step="1000" value="${Number(k.anggaran) || 0}"></div>
+      <div><label class="label">Realisasi Biaya (Rp)</label><input class="input" name="realisasi" type="number" min="0" step="1000" value="${Number(k.realisasi) || 0}"><div class="field-hint">Otomatis mengikuti total rincian biaya bila rincian biaya diisi.</div></div>
+      <div><label class="label">Sumber Dana</label><select class="select" name="sumberDana">${KP_SUMBER_DANA.map(s => `<option value="${s}"${k.sumberDana === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="full"><label class="label">Deskripsi</label><textarea class="textarea" name="deskripsi" rows="2">${esc(k.deskripsi)}</textarea></div>
+      <div class="full"><label class="label">Hasil / Catatan Evaluasi</label><textarea class="textarea" name="hasilEvaluasi" rows="2">${esc(k.hasilEvaluasi)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kode = String(fd.get('kode') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      const tanggalMulai = String(fd.get('tanggalMulai') || todayISO());
+      if (!kode) throw new Error('Kode kegiatan wajib diisi.');
+      if (!nama) throw new Error('Nama kegiatan wajib diisi.');
+      if (kpList('kpKegiatan').some(x => x.id !== (existing && existing.id) && String(x.kode || '').toLowerCase() === kode.toLowerCase())) throw new Error(`Kode kegiatan "${kode}" sudah digunakan.`);
+      const tglSelesai = String(fd.get('tanggalSelesai') || '');
+      if (tglSelesai && tglSelesai < tanggalMulai) throw new Error('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+      const data = {
+        kode, nama, jenisId: String(fd.get('jenisId') || ''), kategori: String(fd.get('kategori') || 'Keagamaan'),
+        tanggalMulai, tanggalSelesai: tglSelesai || tanggalMulai,
+        jamMulai: String(fd.get('jamMulai') || ''), jamSelesai: String(fd.get('jamSelesai') || ''),
+        lokasi: String(fd.get('lokasi') || '').trim(), penyelenggara: String(fd.get('penyelenggara') || '').trim(),
+        targetPeserta: Math.max(0, Number(fd.get('targetPeserta')) || 0),
+        jumlahHadir: Math.max(0, Number(fd.get('jumlahHadir')) || 0),
+        status: String(fd.get('status') || 'Direncanakan'),
+        anggaran: Math.max(0, Number(fd.get('anggaran')) || 0),
+        realisasi: Math.max(0, Number(fd.get('realisasi')) || 0),
+        sumberDana: String(fd.get('sumberDana') || 'Beli'),
+        deskripsi: String(fd.get('deskripsi') || '').trim(),
+        hasilEvaluasi: String(fd.get('hasilEvaluasi') || '').trim(),
+        tahunAjaran: String(fd.get('tahunAjaran') || kpDefaultTahunAjaran()).trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpKegiatan').push({ id: uid('kpg'), ...data });
+      kpAudit(existing ? 'kegiatan.ubah' : 'kegiatan.tambah', `${existing ? 'Mengubah' : 'Menambah'} kegiatan ${kode} - ${nama}.`);
+      saveState(); renderApp(); toast(existing ? 'Kegiatan diperbarui.' : 'Kegiatan ditambahkan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Peserta ---------- */
+function kpOpenPeserta(id, kegiatanId) {
+  if (!kpCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!kpList('kpKegiatan').length) { toast('Tambahkan kegiatan terlebih dahulu.', 'warn'); return; }
+  const existing = id ? kpList('kpPeserta').find(x => x.id === id) : null;
+  const p = existing || {
+    kegiatanId: kegiatanId || (kpList('kpKegiatan')[0] || {}).id || '', santriId: '', nama: '',
+    peran: 'Peserta', kehadiran: 'Hadir', nilai: 0, prestasi: '', catatan: '', sertifikat: false, nomorSertifikat: ''
+  };
+  const santriOpts = `<option value="">— Nama bebas / tamu —</option>` + (state.santri || []).slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''))).map(s => `<option value="${esc(s.id)}"${p.santriId === s.id ? ' selected' : ''}>${esc(s.nama || '')}${s.nis ? ` (${esc(s.nis)})` : ''}</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Peserta Kegiatan' : 'Tambah Peserta Kegiatan',
+    subtitle: "Pilih santri existing atau isi nama bebas/tamu. Nilai/prestasi untuk Tasmi', ujian terbuka, dan khatmil.",
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Kegiatan <span class="req">*</span></label><select class="select" name="kegiatanId" required>${kpKegiatanOptions(p.kegiatanId, true)}</select></div>
+      <div><label class="label">Santri (opsional)</label><select class="select" name="santriId" onchange="kpPesertaSantriChange(this.value)">${santriOpts}</select></div>
+      <div><label class="label">Nama Peserta <span class="req">*</span></label><input class="input" id="kpPesertaNama" name="nama" type="text" required maxlength="120" value="${esc(p.nama)}"></div>
+      <div><label class="label">Peran</label><select class="select" name="peran">${KP_PERAN_PESERTA.map(x => `<option value="${x}"${p.peran === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label class="label">Kehadiran</label><select class="select" name="kehadiran">${KP_KEHADIRAN.map(x => `<option value="${x}"${p.kehadiran === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label class="label">Nilai (0–100)</label><input class="input" name="nilai" type="number" min="0" max="100" step="0.1" value="${Number(p.nilai) || 0}"></div>
+      <div><label class="label">Prestasi / Predikat</label><input class="input" name="prestasi" type="text" maxlength="100" value="${esc(p.prestasi)}" placeholder="Contoh: Mumtaz / Juara 1"></div>
+      <div><label class="label">Sertifikat</label><select class="select" name="sertifikat"><option value="1"${p.sertifikat ? ' selected' : ''}>Ada</option><option value="0"${!p.sertifikat ? ' selected' : ''}>Tidak</option></select></div>
+      <div><label class="label">Nomor Sertifikat</label><input class="input" name="nomorSertifikat" type="text" maxlength="80" value="${esc(p.nomorSertifikat)}"></div>
+      <div class="full"><label class="label">Catatan</label><textarea class="textarea" name="catatan" rows="2">${esc(p.catatan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kegiatanId = String(fd.get('kegiatanId') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      if (!kegiatanId) throw new Error('Pilih kegiatan terlebih dahulu.');
+      if (!nama) throw new Error('Nama peserta wajib diisi.');
+      const data = {
+        kegiatanId, santriId: String(fd.get('santriId') || ''), nama,
+        peran: String(fd.get('peran') || 'Peserta'), kehadiran: String(fd.get('kehadiran') || 'Hadir'),
+        nilai: clamp(Number(fd.get('nilai')) || 0, 0, 100),
+        prestasi: String(fd.get('prestasi') || '').trim(),
+        catatan: String(fd.get('catatan') || '').trim(),
+        sertifikat: fd.get('sertifikat') === '1',
+        nomorSertifikat: String(fd.get('nomorSertifikat') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpPeserta').push({ id: uid('kpp'), ...data });
+      kpAudit(existing ? 'kegiatan.peserta_ubah' : 'kegiatan.peserta_tambah', `Peserta ${nama} pada kegiatan ${kpKegiatanName(kegiatanId)}.`);
+      saveState(); renderApp(); toast(existing ? 'Peserta diperbarui.' : 'Peserta ditambahkan.'); return true;
+    }
+  });
+}
+function kpPesertaSantriChange(santriId) {
+  const s = (state.santri || []).find(x => x.id === santriId);
+  const el = document.getElementById('kpPesertaNama');
+  if (s && el) el.value = s.nama || '';
+}
+
+/* ---------- Form: Panitia ---------- */
+function kpOpenPanitia(id, kegiatanId) {
+  if (!kpCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!kpList('kpKegiatan').length) { toast('Tambahkan kegiatan terlebih dahulu.', 'warn'); return; }
+  const existing = id ? kpList('kpPanitia').find(x => x.id === id) : null;
+  const p = existing || { kegiatanId: kegiatanId || (kpList('kpKegiatan')[0] || {}).id || '', pengajarId: '', nama: '', peran: 'Panitia', kontak: '', keterangan: '' };
+  const guruOpts = `<option value="">— Nama bebas / petugas lain —</option>` + (state.pengajar || []).map(g => `<option value="${esc(g.id)}"${p.pengajarId === g.id ? ' selected' : ''}>${esc(g.nama)}</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Panitia / Petugas' : 'Tambah Panitia / Petugas',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Kegiatan <span class="req">*</span></label><select class="select" name="kegiatanId" required>${kpKegiatanOptions(p.kegiatanId, true)}</select></div>
+      <div><label class="label">Guru / Pengajar (opsional)</label><select class="select" name="pengajarId" onchange="kpPanitiaGuruChange(this.value)">${guruOpts}</select></div>
+      <div><label class="label">Nama Petugas <span class="req">*</span></label><input class="input" id="kpPanitiaNama" name="nama" type="text" required maxlength="120" value="${esc(p.nama)}"></div>
+      <div><label class="label">Peran / Tugas</label><input class="input" name="peran" type="text" maxlength="100" value="${esc(p.peran)}" placeholder="Contoh: Ketua Panitia / Sie Acara"></div>
+      <div><label class="label">Kontak</label><input class="input" name="kontak" type="text" maxlength="40" value="${esc(p.kontak)}" placeholder="No. HP / email"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(p.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kegiatanId = String(fd.get('kegiatanId') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      if (!kegiatanId) throw new Error('Pilih kegiatan terlebih dahulu.');
+      if (!nama) throw new Error('Nama petugas wajib diisi.');
+      const data = {
+        kegiatanId, pengajarId: String(fd.get('pengajarId') || ''), nama,
+        peran: String(fd.get('peran') || 'Panitia').trim(), kontak: String(fd.get('kontak') || '').trim(),
+        keterangan: String(fd.get('keterangan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpPanitia').push({ id: uid('kpn'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Panitia diperbarui.' : 'Panitia ditambahkan.'); return true;
+    }
+  });
+}
+function kpPanitiaGuruChange(guruId) {
+  const g = (state.pengajar || []).find(x => x.id === guruId);
+  const el = document.getElementById('kpPanitiaNama');
+  if (g && el) el.value = g.nama || '';
+}
+
+/* ---------- Form: Rundown ---------- */
+function kpOpenRundown(id, kegiatanId) {
+  if (!kpCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!kpList('kpKegiatan').length) { toast('Tambahkan kegiatan terlebih dahulu.', 'warn'); return; }
+  const existing = id ? kpList('kpRundown').find(x => x.id === id) : null;
+  const r = existing || { kegiatanId: kegiatanId || (kpList('kpKegiatan')[0] || {}).id || '', waktu: '08:00', acara: '', penanggungJawab: '', keterangan: '' };
+  openModal({
+    title: existing ? 'Edit Rundown / Tugas' : 'Tambah Rundown / Tugas',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Kegiatan <span class="req">*</span></label><select class="select" name="kegiatanId" required>${kpKegiatanOptions(r.kegiatanId, true)}</select></div>
+      <div><label class="label">Waktu <span class="req">*</span></label><input class="input" name="waktu" type="time" required value="${esc(r.waktu)}"></div>
+      <div><label class="label">Penanggung Jawab</label><input class="input" name="penanggungJawab" type="text" maxlength="100" value="${esc(r.penanggungJawab)}"></div>
+      <div class="full"><label class="label">Acara / Tugas <span class="req">*</span></label><input class="input" name="acara" type="text" required maxlength="160" value="${esc(r.acara)}"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(r.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kegiatanId = String(fd.get('kegiatanId') || '').trim();
+      const acara = String(fd.get('acara') || '').trim();
+      if (!kegiatanId) throw new Error('Pilih kegiatan terlebih dahulu.');
+      if (!acara) throw new Error('Nama acara wajib diisi.');
+      const data = {
+        kegiatanId, waktu: String(fd.get('waktu') || ''), acara,
+        penanggungJawab: String(fd.get('penanggungJawab') || '').trim(),
+        keterangan: String(fd.get('keterangan') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpRundown').push({ id: uid('kpr'), ...data });
+      saveState(); renderApp(); toast(existing ? 'Rundown diperbarui.' : 'Rundown ditambahkan.'); return true;
+    }
+  });
+}
+
+/* ---------- Form: Biaya ---------- */
+function kpOpenBiaya(id, kegiatanId) {
+  if (!kpCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!kpList('kpKegiatan').length) { toast('Tambahkan kegiatan terlebih dahulu.', 'warn'); return; }
+  const existing = id ? kpList('kpBiaya').find(x => x.id === id) : null;
+  const b = existing || { kegiatanId: kegiatanId || (kpList('kpKegiatan')[0] || {}).id || '', nama: '', jumlah: 1, satuan: 'Unit', hargaSatuan: 0, total: 0, keterangan: '', bukti: '' };
+  openModal({
+    title: existing ? 'Edit Item Biaya' : 'Tambah Item Biaya',
+    subtitle: 'Total = jumlah × harga satuan. Total rincian biaya menjadi realisasi biaya kegiatan.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Kegiatan <span class="req">*</span></label><select class="select" name="kegiatanId" required>${kpKegiatanOptions(b.kegiatanId, true)}</select></div>
+      <div class="full"><label class="label">Nama Biaya <span class="req">*</span></label><input class="input" name="nama" type="text" required maxlength="120" value="${esc(b.nama)}" placeholder="Contoh: Konsumsi peserta"></div>
+      <div><label class="label">Jumlah</label><input class="input" name="jumlah" type="number" min="0" step="0.5" value="${Number(b.jumlah) || 0}"></div>
+      <div><label class="label">Satuan</label><input class="input" name="satuan" type="text" maxlength="30" value="${esc(b.satuan || 'Unit')}"></div>
+      <div><label class="label">Harga Satuan (Rp)</label><input class="input" name="hargaSatuan" type="number" min="0" step="1000" value="${Number(b.hargaSatuan) || 0}"></div>
+      <div><label class="label">Bukti / Referensi</label><input class="input" name="bukti" type="text" maxlength="120" value="${esc(b.bukti)}" placeholder="No. kuitansi / nota"></div>
+      <div class="full"><label class="label">Keterangan</label><textarea class="textarea" name="keterangan" rows="2">${esc(b.keterangan)}</textarea></div>
+    </div>`,
+    onSubmit(fd) {
+      const kegiatanId = String(fd.get('kegiatanId') || '').trim();
+      const nama = String(fd.get('nama') || '').trim();
+      if (!kegiatanId) throw new Error('Pilih kegiatan terlebih dahulu.');
+      if (!nama) throw new Error('Nama biaya wajib diisi.');
+      const jumlah = Math.max(0, Number(fd.get('jumlah')) || 0);
+      const hargaSatuan = Math.max(0, Number(fd.get('hargaSatuan')) || 0);
+      const data = {
+        kegiatanId, nama, jumlah, satuan: String(fd.get('satuan') || 'Unit').trim() || 'Unit',
+        hargaSatuan, total: jumlah * hargaSatuan,
+        keterangan: String(fd.get('keterangan') || '').trim(),
+        bukti: String(fd.get('bukti') || '').trim()
+      };
+      if (existing) Object.assign(existing, data);
+      else kpList('kpBiaya').push({ id: uid('kpb'), ...data });
+      const k = kpKegiatanById(kegiatanId);
+      if (k) k.realisasi = kpBiayaTotal(kegiatanId);
+      saveState(); renderApp(); toast(existing ? 'Item biaya diperbarui.' : 'Item biaya ditambahkan.'); return true;
+    }
+  });
+}
+
+/* ---------- Ekspor Kegiatan & Program ---------- */
+function kpSlug(txt) { return String(txt || 'Kegiatan').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'Kegiatan'; }
+function kpExportMeta() {
+  const branch = getActiveBranch();
+  const f = kpFilterState();
+  const parts = [];
+  if (f.jenis) parts.push('Jenis: ' + kpJenisName(f.jenis));
+  if (f.status) parts.push('Status: ' + f.status);
+  if (f.kategori) parts.push('Kategori: ' + f.kategori);
+  if (f.tahunAjaran) parts.push('Tahun Ajaran: ' + f.tahunAjaran);
+  if (f.q) parts.push('Cari: ' + f.q);
+  return {
+    cabang: branch ? branch.nama + (branch.kode ? ' (' + branch.kode + ')' : '') : '—',
+    periode: (f.dari || f.sampai) ? `${f.dari ? formatDate(f.dari) : '…'} s.d. ${f.sampai ? formatDate(f.sampai) : '…'}` : 'Semua periode',
+    filter: parts.length ? parts.join(' · ') : 'Semua data',
+    oleh: (typeof mgNamaPelaku === 'function') ? mgNamaPelaku() : (session && session.nama ? session.nama : (isPusatSession() ? 'Administrator Pusat' : 'Pengguna'))
+  };
+}
+function kpKegiatanTableHtml(list) {
+  const cols = ['No', 'Kode', 'Nama Kegiatan', 'Jenis', 'Kategori', 'Tanggal Mulai', 'Tanggal Selesai', 'Jam', 'Lokasi', 'Penyelenggara', 'Target Peserta', 'Jumlah Hadir', 'Status', 'Anggaran', 'Realisasi', 'Sumber Dana', 'Tahun Ajaran', 'Keterangan / Evaluasi'];
+  const body = list.length ? list.map((k, i) => {
+    const vals = [i + 1, k.kode || '—', k.nama || '—', kpJenisName(k.jenisId), k.kategori || '—',
+      formatDate(k.tanggalMulai), formatDate(k.tanggalSelesai || k.tanggalMulai),
+      `${k.jamMulai || '—'}–${k.jamSelesai || '—'}`, k.lokasi || '—', k.penyelenggara || '—',
+      Number(k.targetPeserta) || 0, Number(k.jumlahHadir) || 0, k.status || '—',
+      kpRupiah(k.anggaran), kpRupiah(kpRealisasiKegiatan(k)), k.sumberDana || '—', k.tahunAjaran || '—',
+      [k.deskripsi, k.hasilEvaluasi].filter(Boolean).join(' | ') || '—'];
+    return `<tr>${vals.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">Tidak ada data kegiatan.</td></tr>`;
+  return `<table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function kpExportCss() {
+  return (typeof INV_EXPORT_CSS === 'string') ? INV_EXPORT_CSS : `body{font-family:Arial,sans-serif;margin:18px;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #b9c8c0;padding:4px 6px}`;
+}
+function kpListDocHtml(list, meta, forPrint) {
+  const totalAnggaran = list.reduce((a, k) => a + (Number(k.anggaran) || 0), 0);
+  const totalRealisasi = list.reduce((a, k) => a + kpRealisasiKegiatan(k), 0);
+  const totalHadir = list.reduce((a, k) => a + (Number(k.jumlahHadir) || 0), 0);
+  const body = `<div class="inv-export-head">
+    <h1>DAFTAR KEGIATAN &amp; PROGRAM</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Periode</b></td><td>: ${esc(meta.periode)}</td><td><b>Filter</b></td><td>: ${esc(meta.filter)}</td></tr>
+      <tr><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td><td><b>Dicetak Oleh</b></td><td>: ${esc(meta.oleh)}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Ringkasan:</b> ${list.length} kegiatan · total hadir ${totalHadir} peserta · total anggaran <b>${kpRupiah(totalAnggaran)}</b> · total realisasi <b>${kpRupiah(totalRealisasi)}</b></div>
+  ${kpKegiatanTableHtml(list)}
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}. Isi mengikuti cabang aktif dan filter yang berlaku.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Kegiatan</title><style>${kpExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Daftar Kegiatan</title><style>${kpExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function kpDetailDocHtml(k, meta, forPrint) {
+  const peserta = kpPesertaList(k.id);
+  const hadir = peserta.filter(p => p.kehadiran === 'Hadir').length;
+  const panitia = kpPanitiaList(k.id);
+  const rundown = kpRundownList(k.id).slice().sort((a, b) => String(a.waktu || '').localeCompare(String(b.waktu || '')));
+  const biaya = kpBiayaList(k.id);
+  const head = [
+    ['Kode Kegiatan', k.kode || '—'], ['Nama Kegiatan', k.nama || '—'], ['Jenis', kpJenisName(k.jenisId)], ['Kategori', k.kategori || '—'],
+    ['Tanggal Mulai', formatDate(k.tanggalMulai)], ['Tanggal Selesai', formatDate(k.tanggalSelesai || k.tanggalMulai)],
+    ['Jam', `${k.jamMulai || '—'}–${k.jamSelesai || '—'}`], ['Lokasi', k.lokasi || '—'], ['Penyelenggara / PJ', k.penyelenggara || '—'],
+    ['Target Peserta', String(Number(k.targetPeserta) || 0)], ['Jumlah Hadir', String(Number(k.jumlahHadir) || 0)],
+    ['Status', k.status || '—'], ['Tahun Ajaran', k.tahunAjaran || '—'],
+    ['Anggaran', kpRupiah(k.anggaran)], ['Realisasi Biaya', kpRupiah(kpRealisasiKegiatan(k))], ['Sumber Dana', k.sumberDana || '—'],
+    ['Deskripsi', k.deskripsi || '—'], ['Hasil / Evaluasi', k.hasilEvaluasi || '—']
+  ];
+  const pRows = peserta.length ? peserta.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nama || '—')}</td><td>${esc(p.peran || '—')}</td><td>${esc(p.kehadiran || '—')}</td><td>${Number(p.nilai) || 0}</td><td>${esc(p.prestasi || '—')}</td><td>${p.sertifikat ? 'Ada' : 'Tidak'}${p.nomorSertifikat ? ' · ' + esc(p.nomorSertifikat) : ''}</td><td>${esc(p.catatan || '—')}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;font-style:italic">Belum ada peserta.</td></tr>';
+  const nRows = panitia.length ? panitia.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.nama || '—')}</td><td>${esc(p.peran || '—')}</td><td>${esc(p.kontak || '—')}</td><td>${esc(p.keterangan || '—')}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;font-style:italic">Belum ada panitia.</td></tr>';
+  const rRows = rundown.length ? rundown.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.waktu || '—')}</td><td>${esc(r.acara || '—')}</td><td>${esc(r.penanggungJawab || '—')}</td><td>${esc(r.keterangan || '—')}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;font-style:italic">Belum ada rundown.</td></tr>';
+  const bRows = biaya.length ? biaya.map((b, i) => `<tr><td>${i + 1}</td><td>${esc(b.nama || '—')}</td><td>${Number(b.jumlah) || 0} ${esc(b.satuan || '')}</td><td>${kpRupiah(b.hargaSatuan)}</td><td>${kpRupiah(b.total)}</td><td>${esc(b.bukti || '—')}</td><td>${esc(b.keterangan || '—')}</td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;font-style:italic">Belum ada rincian biaya.</td></tr>';
+  const body = `<div class="inv-kartu">
+    <h1>DETAIL KEGIATAN &amp; PROGRAM</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')} · Dicetak ${esc(formatDateFull(todayISO()))}</div>
+    <table class="inv-kartu-grid">${head.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+  </div>
+  <h2>Peserta (${peserta.length} peserta · ${hadir} hadir)</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>No</th><th>Nama</th><th>Peran</th><th>Kehadiran</th><th>Nilai</th><th>Prestasi</th><th>Sertifikat</th><th>Catatan</th></tr></thead><tbody>${pRows}</tbody></table>
+  <h2>Panitia &amp; Petugas</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>No</th><th>Nama</th><th>Peran / Tugas</th><th>Kontak</th><th>Keterangan</th></tr></thead><tbody>${nRows}</tbody></table>
+  <h2>Rundown / Susunan Acara</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>No</th><th>Waktu</th><th>Acara / Tugas</th><th>Penanggung Jawab</th><th>Keterangan</th></tr></thead><tbody>${rRows}</tbody></table>
+  <h2>Rincian Biaya</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>No</th><th>Nama Biaya</th><th>Jumlah</th><th>Harga Satuan</th><th>Total</th><th>Bukti</th><th>Keterangan</th></tr></thead><tbody>${bRows}</tbody></table>
+  <div class="inv-export-summary" style="margin-top:10px"><b>Total Rincian Biaya:</b> ${kpRupiah(kpBiayaTotal(k.id))} · <b>Anggaran:</b> ${kpRupiah(k.anggaran)}</div>
+  <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kegiatan ${esc(k.nama)}</title><style>${kpExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Kegiatan ${esc(k.nama)}</title><style>${kpExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+function kpExport(fmt, kegiatanId) {
+  const meta = kpExportMeta();
+  const year = String(todayISO()).slice(0, 4);
+  let base, docFn;
+  if (kegiatanId) {
+    const k = kpKegiatanById(kegiatanId);
+    if (!k) { toast('Kegiatan tidak ditemukan.', 'error'); return; }
+    base = `Kegiatan-${kpSlug(k.kode || k.nama)}-${year}`;
+    docFn = (print) => kpDetailDocHtml(k, meta, print);
+  } else {
+    const list = kpFiltered();
+    if (!list.length) { toast('Tidak ada data kegiatan untuk diekspor.', 'warn'); return; }
+    base = `Kegiatan-Program-${kpSlug(meta.cabang.split(' (')[0])}-${year}`;
+    docFn = (print) => kpListDocHtml(list, meta, print);
+  }
+  if (fmt === 'pdf') {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Popup diblokir. Izinkan popup untuk mencetak PDF.', 'warn'); return; }
+    w.document.open(); w.document.write(docFn(true)); w.document.close();
+    toast('Jendela cetak PDF kegiatan dibuka. Pilih "Save as PDF".');
+  } else if (fmt === 'word') {
+    downloadBlob(base + '.doc', docFn(false), 'application/msword;charset=utf-8');
+    toast('Data kegiatan diunduh (Word).');
+  } else {
+    downloadBlob(base + '.xls', docFn(false), 'application/vnd.ms-excel;charset=utf-8');
+    toast('Data kegiatan diunduh (Excel).');
+  }
+}
+function kpOpenExportModal(kegiatanId) {
+  const k = kegiatanId ? kpKegiatanById(kegiatanId) : null;
+  openModal({
+    title: 'Unduh Data Kegiatan',
+    subtitle: k ? `${k.kode} · ${k.nama}` : 'Daftar kegiatan sesuai filter',
+    hideSubmit: true,
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih format unduhan. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+      <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+        <button type="button" class="btn primary" onclick="kpExport('pdf',${kegiatanId ? `'${esc(kegiatanId)}'` : 'null'});closeModal();">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="kpExport('word',${kegiatanId ? `'${esc(kegiatanId)}'` : 'null'});closeModal();">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="kpExport('excel',${kegiatanId ? `'${esc(kegiatanId)}'` : 'null'});closeModal();">${icon('download', 15)} Excel (.xls)</button>
+      </div>`
+  });
+}
+
+/* ---------- Statistik ---------- */
+function kpStats(list) {
+  const arr = Array.isArray(list) ? list : [];
+  const out = { total: arr.length, akanDatang: 0, berlangsung: 0, selesai: 0, batal: 0, anggaran: 0, realisasi: 0, hadir: 0, target: 0, perJenis: {}, perStatus: {}, perTahun: {} };
+  arr.forEach(k => {
+    if (kpIsOngoing(k)) out.berlangsung++;
+    else if (k.status === 'Selesai') out.selesai++;
+    else if (k.status === 'Batal') out.batal++;
+    if (kpIsUpcoming(k)) out.akanDatang++;
+    out.anggaran += Number(k.anggaran) || 0;
+    out.realisasi += kpRealisasiKegiatan(k);
+    out.hadir += Number(k.jumlahHadir) || 0;
+    out.target += Number(k.targetPeserta) || 0;
+    const jn = kpJenisName(k.jenisId);
+    out.perJenis[jn] = (out.perJenis[jn] || 0) + 1;
+    out.perStatus[k.status || '—'] = (out.perStatus[k.status || '—'] || 0) + 1;
+    const ta = k.tahunAjaran || '—';
+    out.perTahun[ta] = out.perTahun[ta] || { total: 0, anggaran: 0, realisasi: 0, hadir: 0 };
+    out.perTahun[ta].total++; out.perTahun[ta].anggaran += Number(k.anggaran) || 0;
+    out.perTahun[ta].realisasi += kpRealisasiKegiatan(k); out.perTahun[ta].hadir += Number(k.jumlahHadir) || 0;
+  });
+  return out;
+}
+function kpBarCss(label, val, max, color) {
+  const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+  return `<div style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px"><span>${esc(label)}</span><b>${val}</b></div>
+    <div style="height:8px;background:#e8f1ec;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${color || '#15803d'};border-radius:99px"></div></div>
+  </div>`;
+}
+
+/* ---------- Halaman: Dashboard Kegiatan ---------- */
+PAGES.kp_dashboard = {
+  render() {
+    const all = kpList('kpKegiatan');
+    const st = kpStats(all);
+    const canManage = kpCanManage();
+    const sorted = all.slice().sort((a, b) => String(a.tanggalMulai || '').localeCompare(String(b.tanggalMulai || '')));
+    const upcoming7 = sorted.filter(k => { const d = kpDaysUntil(k.tanggalMulai); return k.status !== 'Selesai' && k.status !== 'Batal' && d !== null && d >= 0 && d <= 7; });
+    const ongoing = sorted.filter(kpIsOngoing);
+    const agenda = sorted.filter(k => k.status !== 'Selesai' && k.status !== 'Batal' && (kpDaysUntil(k.tanggalMulai) === null || kpDaysUntil(k.tanggalMulai) >= 0)).slice(0, 8);
+    const katEntries = Object.entries(st.perJenis).sort((a, b) => b[1] - a[1]);
+    const maxKat = katEntries.length ? katEntries[0][1] : 0;
+    const monthMap = {};
+    sorted.forEach(k => { const m = String(k.tanggalMulai || '').slice(0, 7); if (m) { monthMap[m] = monthMap[m] || []; monthMap[m].push(k); } });
+    const months = Object.keys(monthMap).sort();
+    const monthHtml = months.length ? months.map(m => `<div style="margin-bottom:10px"><div style="font-weight:800;font-size:12px;color:#0b3d2e;margin-bottom:4px">${esc(m)} · ${monthMap[m].length} kegiatan</div>${monthMap[m].map(k => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px dashed #d7e3dc"><span><b>${formatDate(k.tanggalMulai)}</b> — ${esc(k.nama)}</span>${kpStatusBadge(k.status)}</div>`).join('')}</div>`).join('') : emptyState('calendar', 'Belum ada agenda', 'Tambahkan kegiatan untuk melihat kalender bulanan.', '', true);
+    return `${pageHead('Dashboard Kegiatan & Program', "Ringkasan kegiatan: agenda terdekat, kegiatan berlangsung, distribusi jenis kegiatan, peringatan 7 hari ke depan, dan rekap biaya/partisipasi.", canManage ? `<button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Total Kegiatan</span><span class="stat-icon">${icon('calendar', 18)}</span></div><div class="stat-value">${st.total} <small>kegiatan</small></div><div class="stat-foot">${st.berlangsung} berlangsung · ${st.selesai} selesai · ${st.batal} batal</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Akan Datang</span><span class="stat-icon">${icon('clock', 18)}</span></div><div class="stat-value">${st.akanDatang} <small>agenda</small></div><div class="stat-foot">${upcoming7.length} kegiatan dalam 7 hari ke depan</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Total Anggaran</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${kpRupiah(st.anggaran)}</div><div class="stat-foot">Realisasi ${kpRupiah(st.realisasi)}</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Partisipasi</span><span class="stat-icon">${icon('users', 18)}</span></div><div class="stat-value">${st.hadir} <small>hadir</small></div><div class="stat-foot">Target ${st.target} peserta</div></div>
+      </section>
+      ${(upcoming7.length || ongoing.length) ? `<div class="form-note warn section-gap">${icon('alert', 15)}<div>${ongoing.length ? `<b>${ongoing.length} kegiatan sedang berlangsung:</b> ${ongoing.slice(0, 4).map(k => esc(k.nama) + ' (' + formatDate(k.tanggalMulai) + ')').join('; ')}. ` : ''}${upcoming7.length ? `<b>${upcoming7.length} kegiatan dalam 7 hari ke depan:</b> ${upcoming7.slice(0, 4).map(k => esc(k.nama) + ' (' + formatDate(k.tanggalMulai) + ')').join('; ')}${upcoming7.length > 4 ? ' …' : ''}.` : ''}</div></div>` : ''}
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Agenda Terdekat</h3><p class="card-sub">Kegiatan yang akan datang.</p></div><div class="page-actions"><button type="button" class="btn soft sm" onclick="navigate('kp_kegiatan')">Lihat Semua</button></div></div>
+          <div class="card-body">${agenda.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Lokasi</th><th>Status</th></tr></thead><tbody>${agenda.map(k => `<tr><td>${formatDate(k.tanggalMulai)}</td><td><b>${esc(k.nama)}</b><span class="sub">${esc(kpJenisName(k.jenisId))}</span></td><td>${esc(k.lokasi || '—')}</td><td>${kpStatusBadge(k.status)}</td></tr>`).join('')}</tbody></table></div>` : emptyState('calendar', 'Belum ada agenda mendatang', 'Semua kegiatan sudah selesai atau belum ditambahkan.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Distribusi Jenis Kegiatan</h3><p class="card-sub">Jumlah kegiatan per jenis.</p></div></div>
+          <div class="card-body">${katEntries.length ? katEntries.map(e => kpBarCss(e[0], e[1], maxKat, '#15803d')).join('') : emptyState('chart', 'Belum ada data', 'Tambahkan kegiatan terlebih dahulu.', '', true)}</div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Kalender / Daftar Bulanan</h3><p class="card-sub">Kegiatan dikelompokkan per bulan.</p></div></div>
+        <div class="card-body">${monthHtml}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Data Kegiatan ---------- */
+PAGES.kp_kegiatan = {
+  render() {
+    const f = kpFilterState();
+    const list = kpFiltered().slice().sort((a, b) => String(a.tanggalMulai || '').localeCompare(String(b.tanggalMulai || '')));
+    const st = kpStats(list);
+    const canManage = kpCanManage();
+    const view = ui.kpView === 'calendar' ? 'calendar' : 'list';
+    const rows = list.map(k => {
+      const peserta = kpPesertaList(k.id);
+      const hadir = peserta.filter(p => p.kehadiran === 'Hadir').length;
+      const real = kpRealisasiKegiatan(k);
+      return `<tr>
+        <td><b class="mono">${esc(k.kode || '—')}</b><span class="sub">${esc(k.tahunAjaran || '')}</span></td>
+        <td><b>${esc(k.nama || '—')}</b><span class="sub">${esc(kpJenisName(k.jenisId))} · ${esc(k.kategori || '')}</span></td>
+        <td>${formatDate(k.tanggalMulai)}${k.tanggalSelesai && k.tanggalSelesai !== k.tanggalMulai ? ` – ${formatDate(k.tanggalSelesai)}` : ''}<span class="sub">${esc(k.jamMulai || '')}–${esc(k.jamSelesai || '')}</span></td>
+        <td>${esc(k.lokasi || '—')}<span class="sub">${esc(k.penyelenggara || '')}</span></td>
+        <td>${Number(k.targetPeserta) || 0} target<span class="sub">${peserta.length} peserta · ${hadir} hadir</span></td>
+        <td>${kpStatusBadge(k.status)}</td>
+        <td class="num">${kpRupiah(k.anggaran)}<span class="sub">real ${kpRupiah(real)}</span></td>
+        <td><div class="row-actions">
+          <button type="button" class="btn icon soft" title="Detail & ekspor" onclick="kpOpenExportModal('${esc(k.id)}')">${icon('download', 14)}</button>
+          <button type="button" class="btn icon soft" title="Peserta" onclick="navigate('kp_peserta')">${icon('users', 14)}</button>
+          ${canManage ? `<button type="button" class="btn icon soft" title="Edit" onclick="kpOpenKegiatan('${esc(k.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" title="Hapus" onclick="kpDelete('kpKegiatan','${esc(k.id)}','kegiatan ${esc(k.nama)}')">${icon('trash', 14)}</button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('');
+    let calendarHtml = '';
+    if (view === 'calendar') {
+      const ym = (ui.kpMonth && /^\d{4}-\d{2}$/.test(ui.kpMonth)) ? ui.kpMonth : todayISO().slice(0, 7);
+      const [yy, mm] = ym.split('-').map(Number);
+      const first = new Date(yy, mm - 1, 1);
+      const daysInMonth = new Date(yy, mm, 0).getDate();
+      const startDow = (first.getDay() + 6) % 7;
+      const byDay = {};
+      list.forEach(k => { const t = String(k.tanggalMulai || ''); if (t.slice(0, 7) === ym) { const d = Number(t.slice(8, 10)); byDay[d] = byDay[d] || []; byDay[d].push(k); } });
+      let cells = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(d => `<div style="font-weight:800;font-size:10px;color:#52665d;text-align:center;padding:4px">${d}</div>`).join('');
+      for (let i = 0; i < startDow; i++) cells += '<div style="min-height:70px;border:1px solid #e2eae5;border-radius:8px;background:#f8fbf9"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const evs = byDay[d] || [];
+        cells += `<div style="min-height:70px;border:1px solid #d7e3dc;border-radius:8px;padding:4px;font-size:10px"><b>${d}</b>${evs.map(k => `<div style="margin-top:2px;padding:2px 4px;border-radius:5px;background:#dcfce7;color:#0b3d2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(k.nama)}">${esc(k.nama)}</div>`).join('')}</div>`;
+      }
+      calendarHtml = `<div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Kalender Kegiatan</h3><p class="card-sub">Tampilan bulanan sederhana.</p></div>
+        <div class="page-actions"><input class="input" type="month" value="${esc(ym)}" onchange="kpSetMonth(this.value)"></div></div>
+        <div class="card-body"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">${cells}</div></div></div>`;
+    }
+    return `${pageHead('Kegiatan & Program', "Kelola kegiatan: Tasmi' Ramadan, ujian terbuka, penerimaan rapor, wisuda, khatmil Qur'an, dan kegiatan santri.", `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenJenisList()">${icon('layers', 15)} Kelola Jenis</button><button type="button" class="btn primary" onclick="kpOpenKegiatan()">${icon('plus', 15)} Tambah Kegiatan</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('download', 17)} Unduh Data Kegiatan</h3><p class="card-sub">Ekspor daftar kegiatan sesuai filter atau detail satu kegiatan (PDF / Word / Excel).</p></div></div>
+        <div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn primary sm" onclick="kpOpenExportModal()">${icon('download', 14)} Unduh Daftar Kegiatan</button>
+          <div class="toolbar" style="margin:0;gap:4px">
+            <button type="button" class="btn ${view === 'list' ? 'primary' : 'outline'} sm" onclick="kpSetView('list')">${icon('file', 13)} Daftar</button>
+            <button type="button" class="btn ${view === 'calendar' ? 'primary' : 'outline'} sm" onclick="kpSetView('calendar')">${icon('calendar', 13)} Kalender</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="badge outline">${list.length} kegiatan · ${kpRupiah(st.anggaran)}</span>
+        </div></div>
+      </div>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:220px" type="text" placeholder="Cari kode/nama/lokasi..." value="${esc(f.q || '')}" onchange="kpSetFilter({q:this.value})" onkeydown="if(event.key==='Enter')kpSetFilter({q:this.value})">
+          <select class="select" onchange="kpSetFilter({jenis:this.value})"><option value="">Semua Jenis</option>${kpList('kpJenis').map(j => `<option value="${esc(j.id)}"${f.jenis === j.id ? ' selected' : ''}>${esc(j.nama)}</option>`).join('')}</select>
+          <select class="select" onchange="kpSetFilter({status:this.value})"><option value="">Semua Status</option>${KP_STATUS.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <select class="select" onchange="kpSetFilter({kategori:this.value})"><option value="">Semua Kategori</option>${KP_KATEGORI.map(c => `<option value="${c}"${f.kategori === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
+          <select class="select" onchange="kpSetFilter({tahunAjaran:this.value})"><option value="">Semua Tahun Ajaran</option>${kpTahunAjaranList().map(t => `<option value="${esc(t)}"${f.tahunAjaran === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+          <input class="input" type="date" value="${esc(f.dari || '')}" onchange="kpSetFilter({dari:this.value})" title="Dari tanggal">
+          <input class="input" type="date" value="${esc(f.sampai || '')}" onchange="kpSetFilter({sampai:this.value})" title="Sampai tanggal">
+          <button type="button" class="btn outline sm" onclick="kpResetFilter()">${icon('refresh', 14)} Reset</button>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1200px"><thead><tr><th>Kode</th><th>Nama / Jenis</th><th>Tanggal / Jam</th><th>Lokasi / PJ</th><th>Peserta</th><th>Status</th><th>Anggaran / Realisasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('calendar', 'Belum ada kegiatan', canManage ? 'Tambahkan kegiatan pertama atau ubah filter.' : 'Belum ada kegiatan yang tercatat.', canManage ? `<button type="button" class="btn primary sm" onclick="kpOpenKegiatan()">${icon('plus', 14)} Tambah Kegiatan</button>` : '', true)}
+      </div></div>
+      ${calendarHtml}`;
+  }
+};
+
+/* ---------- Halaman: Peserta Kegiatan ---------- */
+PAGES.kp_peserta = {
+  render() {
+    const canManage = kpCanManage();
+    const kFilter = ui.kpPesertaKegiatan || '';
+    const list = kpList('kpPeserta').filter(p => !kFilter || p.kegiatanId === kFilter).slice().sort((a, b) => String(kpKegiatanName(a.kegiatanId)).localeCompare(String(kpKegiatanName(b.kegiatanId))) || String(a.nama || '').localeCompare(String(b.nama || '')));
+    const kegiatanList = kpList('kpKegiatan');
+    const summary = kegiatanList.map(k => {
+      const ps = kpPesertaList(k.id);
+      const hadir = ps.filter(p => p.kehadiran === 'Hadir').length;
+      const izin = ps.filter(p => p.kehadiran === 'Izin').length;
+      const absen = ps.filter(p => p.kehadiran === 'Tidak Hadir').length;
+      const bersertifikat = ps.filter(p => p.sertifikat).length;
+      return `<tr><td><b>${esc(k.nama)}</b><span class="sub">${formatDate(k.tanggalMulai)} · ${esc(kpJenisName(k.jenisId))}</span></td><td>${ps.length}</td><td>${hadir}</td><td>${izin}</td><td>${absen}</td><td>${bersertifikat}</td><td><button type="button" class="btn soft sm" onclick="ui.kpPesertaKegiatan='${esc(k.id)}';renderApp()">Lihat</button></td></tr>`;
+    }).join('');
+    const rows = list.map(p => `<tr>
+      <td><b>${esc(kpKegiatanName(p.kegiatanId))}</b></td>
+      <td><b>${esc(p.nama || '—')}</b><span class="sub">${esc(p.peran || '')}</span></td>
+      <td>${kpKehadiranBadge(p.kehadiran)}</td>
+      <td>${Number(p.nilai) || 0}<span class="sub">${esc(p.prestasi || '')}</span></td>
+      <td>${p.sertifikat ? `<span class="badge green">Ada</span><span class="sub">${esc(p.nomorSertifikat || '')}</span>` : '<span class="badge gray">Tidak</span>'}</td>
+      <td><span class="sub">${esc(p.catatan || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="kpOpenPeserta('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="kpDelete('kpPeserta','${esc(p.id)}','peserta ${esc(p.nama)}')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Peserta Kegiatan', "Peserta per kegiatan: pilih santri existing atau nama bebas/tamu, peran, kehadiran, nilai/prestasi, sertifikat, dan catatan.", canManage ? `<button type="button" class="btn primary" onclick="kpOpenPeserta()">${icon('plus', 15)} Tambah Peserta</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Ringkasan Peserta per Kegiatan</h3><p class="card-sub">Jumlah peserta, kehadiran, dan sertifikat per kegiatan.</p></div></div>
+        <div class="card-body">${summary ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Kegiatan</th><th>Peserta</th><th>Hadir</th><th>Izin</th><th>Tidak Hadir</th><th>Sertifikat</th><th></th></tr></thead><tbody>${summary}</tbody></table></div>` : emptyState('calendar', 'Belum ada kegiatan', 'Tambahkan kegiatan terlebih dahulu.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <select class="select" onchange="ui.kpPesertaKegiatan=this.value;renderApp()"><option value="">Semua Kegiatan</option>${kpKegiatanOptions(kFilter, false)}</select>
+          <span class="spacer"></span>
+          <span class="badge outline">${list.length} peserta · ${list.filter(p => p.kehadiran === 'Hadir').length} hadir</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Kegiatan</th><th>Nama / Peran</th><th>Kehadiran</th><th>Nilai / Prestasi</th><th>Sertifikat</th><th>Catatan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('users', 'Belum ada peserta', 'Tambahkan peserta untuk kegiatan yang sudah dibuat.', canManage ? `<button type="button" class="btn primary sm" onclick="kpOpenPeserta()">${icon('plus', 14)} Tambah Peserta</button>` : '', true)}
+      </div></div>`;
+  }
+};
+
+/* ---------- Halaman: Panitia & Rundown ---------- */
+PAGES.kp_panitia = {
+  render() {
+    const canManage = kpCanManage();
+    const kFilter = ui.kpPanitiaKegiatan || '';
+    const list = kpList('kpPanitia').filter(p => !kFilter || p.kegiatanId === kFilter);
+    const rundown = kpList('kpRundown').filter(p => !kFilter || p.kegiatanId === kFilter).slice().sort((a, b) => String(a.waktu || '').localeCompare(String(b.waktu || '')));
+    const rows = list.map(p => `<tr>
+      <td><b>${esc(kpKegiatanName(p.kegiatanId))}</b></td>
+      <td><b>${esc(p.nama || '—')}</b></td>
+      <td>${esc(p.peran || '—')}</td>
+      <td>${esc(p.kontak || '—')}</td>
+      <td><span class="sub">${esc(p.keterangan || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="kpOpenPanitia('${esc(p.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="kpDelete('kpPanitia','${esc(p.id)}','panitia ${esc(p.nama)}')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    const rRows = rundown.map(r => `<tr>
+      <td><b>${esc(kpKegiatanName(r.kegiatanId))}</b></td>
+      <td>${esc(r.waktu || '—')}</td>
+      <td>${esc(r.acara || '—')}</td>
+      <td>${esc(r.penanggungJawab || '—')}</td>
+      <td><span class="sub">${esc(r.keterangan || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="kpOpenRundown('${esc(r.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="kpDelete('kpRundown','${esc(r.id)}','rundown')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Panitia & Rundown Kegiatan', 'Panitia/petugas per kegiatan (dari guru atau nama bebas) serta daftar tugas/rundown acara.', `${canManage ? `<button type="button" class="btn outline" onclick="kpOpenRundown()">${icon('plus', 15)} Tambah Rundown</button><button type="button" class="btn primary" onclick="kpOpenPanitia()">${icon('plus', 15)} Tambah Panitia</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <select class="select" onchange="ui.kpPanitiaKegiatan=this.value;renderApp()"><option value="">Semua Kegiatan</option>${kpKegiatanOptions(kFilter, false)}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} panitia · ${rundown.length} rundown</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:950px"><thead><tr><th>Kegiatan</th><th>Nama</th><th>Peran / Tugas</th><th>Kontak</th><th>Keterangan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada panitia', 'Tambahkan panitia atau petugas kegiatan.', canManage ? `<button type="button" class="btn primary sm" onclick="kpOpenPanitia()">${icon('plus', 14)} Tambah Panitia</button>` : '', true)}
+      </div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Rundown / Susunan Acara</h3><p class="card-sub">Waktu, acara, penanggung jawab, dan keterangan.</p></div>${canManage ? `<button type="button" class="btn primary sm" onclick="kpOpenRundown()">${icon('plus', 14)} Tambah Rundown</button>` : ''}</div>
+        <div class="card-body">${rRows ? `<div class="table-wrap"><table class="table compact" style="min-width:900px"><thead><tr><th>Kegiatan</th><th>Waktu</th><th>Acara / Tugas</th><th>Penanggung Jawab</th><th>Keterangan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rRows}</tbody></table></div>` : emptyState('calendar', 'Belum ada rundown', 'Tambahkan susunan acara atau daftar tugas kepanitiaan.', '', true)}</div></div>`;
+  }
+};
+
+/* ---------- Halaman: Anggaran & Biaya Kegiatan ---------- */
+PAGES.kp_biaya = {
+  render() {
+    const canManage = kpCanManage();
+    const kFilter = ui.kpBiayaKegiatan || '';
+    const kegiatan = kpList('kpKegiatan').filter(k => !kFilter || k.id === kFilter);
+    const list = kpList('kpBiaya').filter(b => !kFilter || b.kegiatanId === kFilter);
+    const totalBiaya = list.reduce((a, b) => a + (Number(b.total) || (Number(b.jumlah) || 0) * (Number(b.hargaSatuan) || 0)), 0);
+    const totalAnggaran = kegiatan.reduce((a, k) => a + (Number(k.anggaran) || 0), 0);
+    const rekapRows = kegiatan.map(k => {
+      const bs = kpBiayaList(k.id);
+      const tot = kpBiayaTotal(k.id);
+      const ang = Number(k.anggaran) || 0;
+      const sisa = ang - tot;
+      return `<tr><td><b>${esc(k.nama)}</b><span class="sub">${esc(kpJenisName(k.jenisId))} · ${formatDate(k.tanggalMulai)}</span></td><td class="num">${kpRupiah(ang)}</td><td class="num">${kpRupiah(tot)}</td><td class="num"><b style="color:${sisa < 0 ? '#b91c1c' : '#166534'}">${kpRupiah(sisa)}</b></td><td>${bs.length} item</td><td><button type="button" class="btn soft sm" onclick="ui.kpBiayaKegiatan='${esc(k.id)}';renderApp()">Lihat</button></td></tr>`;
+    }).join('');
+    const rows = list.map(b => `<tr>
+      <td><b>${esc(kpKegiatanName(b.kegiatanId))}</b></td>
+      <td><b>${esc(b.nama || '—')}</b><span class="sub">${esc(b.bukti || '')}</span></td>
+      <td>${Number(b.jumlah) || 0} ${esc(b.satuan || '')}</td>
+      <td class="num">${kpRupiah(b.hargaSatuan)}</td>
+      <td class="num"><b>${kpRupiah(Number(b.total) || (Number(b.jumlah) || 0) * (Number(b.hargaSatuan) || 0))}</b></td>
+      <td><span class="sub">${esc(b.keterangan || '—')}</span></td>
+      <td>${canManage ? `<div class="row-actions"><button type="button" class="btn icon soft" onclick="kpOpenBiaya('${esc(b.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" onclick="kpDelete('kpBiaya','${esc(b.id)}','item biaya')">${icon('trash', 14)}</button></div>` : ''}</td>
+    </tr>`).join('');
+    return `${pageHead('Anggaran & Biaya Kegiatan', 'Rincian anggaran dan realisasi biaya per kegiatan (nama, jumlah, harga satuan, total, keterangan, bukti) dengan total otomatis.', canManage ? `<button type="button" class="btn primary" onclick="kpOpenBiaya()">${icon('plus', 15)} Tambah Item Biaya</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+      <section class="mini-stats">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('calendar', 17)}</div><div><div class="k">Kegiatan</div><div class="v">${kegiatan.length}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('wallet', 17)}</div><div><div class="k">Total Anggaran</div><div class="v" style="font-size:14px">${kpRupiah(totalAnggaran)}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('file', 17)}</div><div><div class="k">Total Realisasi (Filter)</div><div class="v" style="font-size:14px">${kpRupiah(totalBiaya)}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Item Biaya</div><div class="v">${list.length}</div></div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap Anggaran vs Realisasi</h3><p class="card-sub">Selisih anggaran dikurangi total rincian biaya.</p></div></div>
+        <div class="card-body">${rekapRows ? `<div class="table-wrap"><table class="table compact" style="min-width:850px"><thead><tr><th>Kegiatan</th><th>Anggaran</th><th>Realisasi</th><th>Sisa</th><th>Item</th><th></th></tr></thead><tbody>${rekapRows}</tbody></table></div>` : emptyState('calendar', 'Belum ada kegiatan', 'Tambahkan kegiatan terlebih dahulu.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <select class="select" onchange="ui.kpBiayaKegiatan=this.value;renderApp()"><option value="">Semua Kegiatan</option>${kpKegiatanOptions(kFilter, false)}</select>
+          <span class="spacer"></span><span class="badge outline">${list.length} item · ${kpRupiah(totalBiaya)}</span>
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Kegiatan</th><th>Nama Biaya</th><th>Jumlah</th><th>Harga Satuan</th><th>Total</th><th>Keterangan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('wallet', 'Belum ada rincian biaya', 'Tambahkan item biaya untuk kegiatan.', canManage ? `<button type="button" class="btn primary sm" onclick="kpOpenBiaya()">${icon('plus', 14)} Tambah Item Biaya</button>` : '', true)}
+      </div></div>`;
+  }
+};
+
+/* ---------- Halaman: Laporan Kegiatan ---------- */
+PAGES.kp_laporan = {
+  render() {
+    const f = kpFilterState();
+    const list = kpFiltered();
+    const st = kpStats(list);
+    const pesertaAll = kpList('kpPeserta').filter(p => list.some(k => k.id === p.kegiatanId));
+    const hadirPeserta = pesertaAll.filter(p => p.kehadiran === 'Hadir').length;
+    const jenisEntries = Object.entries(st.perJenis).sort((a, b) => b[1] - a[1]);
+    const maxJenis = jenisEntries.length ? jenisEntries[0][1] : 0;
+    const statusRows = KP_STATUS.map(s => `<tr><td>${kpStatusBadge(s)}</td><td>${st.perStatus[s] || 0}</td></tr>`).join('');
+    const tahunRows = Object.entries(st.perTahun).map(([ta, v]) => `<tr><td><b>${esc(ta)}</b></td><td>${v.total}</td><td>${v.hadir}</td><td class="num">${kpRupiah(v.anggaran)}</td><td class="num">${kpRupiah(v.realisasi)}</td></tr>`).join('');
+    const rows = list.slice().sort((a, b) => String(a.tanggalMulai || '').localeCompare(String(b.tanggalMulai || ''))).map(k => `<tr>
+      <td>${formatDate(k.tanggalMulai)}</td><td><b>${esc(k.kode)}</b> · ${esc(k.nama)}</td><td>${esc(kpJenisName(k.jenisId))}</td>
+      <td>${kpStatusBadge(k.status)}</td><td>${Number(k.jumlahHadir) || 0}/${Number(k.targetPeserta) || 0}</td>
+      <td class="num">${kpRupiah(k.anggaran)}</td><td class="num">${kpRupiah(kpRealisasiKegiatan(k))}</td><td>${esc(k.tahunAjaran || '—')}</td>
+    </tr>`).join('');
+    return `${pageHead('Laporan Kegiatan & Program', 'Rekap per jenis, status, tahun ajaran, total peserta & kehadiran, serta total anggaran vs realisasi. Ekspor PDF / Word / Excel dan cetak laporan.', `<span class="portal-readonly">${icon('shield', 12)} Laporan</span>`)}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <input class="input" style="max-width:200px" type="text" placeholder="Cari kegiatan..." value="${esc(f.q || '')}" onchange="kpSetFilter({q:this.value})">
+          <select class="select" onchange="kpSetFilter({jenis:this.value})"><option value="">Semua Jenis</option>${kpList('kpJenis').map(j => `<option value="${esc(j.id)}"${f.jenis === j.id ? ' selected' : ''}>${esc(j.nama)}</option>`).join('')}</select>
+          <select class="select" onchange="kpSetFilter({status:this.value})"><option value="">Semua Status</option>${KP_STATUS.map(s => `<option value="${s}"${f.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+          <select class="select" onchange="kpSetFilter({tahunAjaran:this.value})"><option value="">Semua Tahun Ajaran</option>${kpTahunAjaranList().map(t => `<option value="${esc(t)}"${f.tahunAjaran === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+          <input class="input" type="date" value="${esc(f.dari || '')}" onchange="kpSetFilter({dari:this.value})">
+          <input class="input" type="date" value="${esc(f.sampai || '')}" onchange="kpSetFilter({sampai:this.value})">
+          <button type="button" class="btn outline sm" onclick="kpResetFilter()">${icon('refresh', 14)} Reset</button>
+        </div>
+        <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn primary sm" onclick="kpExport('pdf')">${icon('print', 14)} PDF</button>
+          <button type="button" class="btn soft sm" onclick="kpExport('word')">${icon('file', 14)} Word (.doc)</button>
+          <button type="button" class="btn soft sm" onclick="kpExport('excel')">${icon('download', 14)} Excel (.xls)</button>
+          <span class="spacer"></span><span class="badge outline">${list.length} kegiatan · ${kpRupiah(st.anggaran)}</span>
+        </div>
+      </div></div>
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Jumlah Kegiatan</span><span class="stat-icon">${icon('calendar', 18)}</span></div><div class="stat-value">${st.total} <small>kegiatan</small></div><div class="stat-foot">${st.selesai} selesai · ${st.akanDatang} akan datang</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Total Anggaran</span><span class="stat-icon">${icon('wallet', 18)}</span></div><div class="stat-value" style="font-size:20px">${kpRupiah(st.anggaran)}</div><div class="stat-foot">Realisasi ${kpRupiah(st.realisasi)}</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Partisipasi</span><span class="stat-icon">${icon('users', 18)}</span></div><div class="stat-value">${st.hadir} <small>hadir</small></div><div class="stat-foot">${pesertaAll.length} peserta tercatat · ${hadirPeserta} hadir</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Selisih Anggaran</span><span class="stat-icon">${icon('chart', 18)}</span></div><div class="stat-value" style="font-size:20px">${kpRupiah(st.anggaran - st.realisasi)}</div><div class="stat-foot">Anggaran − realisasi</div></div>
+      </section>
+      <div class="dash-grid">
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('chart', 17)} Rekap per Jenis Kegiatan</h3><p class="card-sub">Jumlah kegiatan per jenis pada filter aktif.</p></div></div>
+          <div class="card-body">${jenisEntries.length ? jenisEntries.map(e => kpBarCss(e[0], e[1], maxJenis, '#15803d')).join('') : emptyState('chart', 'Tidak ada data', 'Ubah filter laporan.', '', true)}</div></div>
+        <div class="card"><div class="card-head"><div><h3 class="card-title">${icon('clipboard', 17)} Rekap per Status</h3><p class="card-sub">Distribusi status kegiatan.</p></div></div>
+          <div class="card-body"><div class="table-wrap"><table class="table compact"><thead><tr><th>Status</th><th>Jumlah</th></tr></thead><tbody>${statusRows}</tbody></table></div></div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('calendar', 17)} Rekap per Tahun Ajaran</h3><p class="card-sub">Jumlah kegiatan, kehadiran, anggaran, dan realisasi.</p></div></div>
+        <div class="card-body">${tahunRows ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Tahun Ajaran</th><th>Kegiatan</th><th>Hadir</th><th>Anggaran</th><th>Realisasi</th></tr></thead><tbody>${tahunRows}</tbody></table></div>` : emptyState('calendar', 'Belum ada data tahun ajaran', 'Tambahkan kegiatan terlebih dahulu.', '', true)}</div></div>
+      <div class="card section-gap"><div class="card-body">${rows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Tanggal</th><th>Kode / Nama Kegiatan</th><th>Jenis</th><th>Status</th><th>Hadir / Target</th><th>Anggaran</th><th>Realisasi</th><th>Tahun Ajaran</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('inbox', 'Tidak ada data pada filter ini', 'Ubah filter atau reset.', '', true)}</div></div>`;
+  }
+};
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -24716,7 +25640,7 @@ const MG_KPI_FIELDS = [
   ['disiplin', 'Kedisiplinan'], ['kehadiran', 'Kehadiran'], ['pelaksanaan', 'Pelaksanaan Tugas'],
   ['kualitas', 'Kualitas Pembelajaran'], ['target', 'Pencapaian Target'], ['perkembangan', 'Perkembangan Santri Binaan']
 ];
-const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem'];
+const MG_GURU_KEYS = ['guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya'];
 const MG_HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const MG_STATUS_JURNAL = ['Draft', 'Menunggu Verifikasi', 'Diverifikasi', 'Perlu Perbaikan'];
 const MG_JENIS_PELATIHAN = ['Pelatihan', 'Workshop', 'Coaching', 'Microteaching', 'Sertifikasi'];

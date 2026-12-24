@@ -19353,15 +19353,65 @@ function kljCatatRiwayat(refTabel, refId, aksi, lama, baru) {
 function kljBuktiList(refTabel, refId) {
   return kljList('transaksiBukti').filter(b => b.refTabel === refTabel && b.refId === refId);
 }
+function kljBuktiDataUrl(buktiId) {
+  const b = kljList('transaksiBukti').find(x => x.id === buktiId);
+  return b ? String(b.dataUrl || '') : '';
+}
+function kljBuktiBlobUrl(dataUrl) {
+  try {
+    const parts = String(dataUrl || '').split(',');
+    if (parts.length < 2) return '';
+    const mimeMatch = /data:([^;]+)/.exec(parts[0]);
+    const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+    const bin = atob(parts[1]);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
+  } catch (e) { return ''; }
+}
+function kljUnduhBukti(buktiId) {
+  const b = kljList('transaksiBukti').find(x => x.id === buktiId);
+  if (!b) { toast('Bukti tidak ditemukan.', 'warn'); return; }
+  if (!b.dataUrl) { toast('File bukti kosong / tidak tersedia.', 'warn'); return; }
+  const url = kljBuktiBlobUrl(b.dataUrl);
+  if (!url) { toast('Gagal menyiapkan file bukti.', 'error'); return; }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = b.namaFile || ('bukti-' + (b.id || 'transaksi'));
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* abaikan */ } }, 4000);
+  toast('Bukti diunduh: ' + (b.namaFile || 'bukti'), 'success');
+}
+function kljBukaBukti(buktiId) {
+  const b = kljList('transaksiBukti').find(x => x.id === buktiId);
+  if (!b || !b.dataUrl) { toast('File bukti tidak tersedia.', 'warn'); return; }
+  const url = kljBuktiBlobUrl(b.dataUrl);
+  if (!url) { toast('Gagal membuka file bukti.', 'error'); return; }
+  const w = window.open(url, '_blank');
+  if (!w) { kljUnduhBukti(buktiId); return; }
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* abaikan */ } }, 60000);
+}
 function kljBuktiModal(refTabel, refId, label) {
   if (!rolePerm('view_keuangan')) return;
   const canWrite = kljCanManage();
   const list = kljBuktiList(refTabel, refId);
-  const listHtml = list.length ? list.map(b => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:8px;border:1px solid #e2eae5;border-radius:10px">
-      ${/^image\//.test(b.mime) ? `<img src="${b.dataUrl}" alt="${esc(b.namaFile)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${b.dataUrl}','_blank')">` : `<a href="${b.dataUrl}" target="_blank" rel="noopener" class="btn soft sm">${icon('file', 14)} Buka</a>`}
+  const listHtml = list.length ? list.map(b => {
+    const isImg = /^image\//.test(b.mime || '');
+    const url = kljBuktiBlobUrl(b.dataUrl);
+    const thumb = isImg && url
+      ? `<img src="${url}" alt="${esc(b.namaFile)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="kljBukaBukti('${b.id}')">`
+      : `<span class="btn soft sm" style="pointer-events:none">${icon('file', 14)}</span>`;
+    return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:8px;border:1px solid #e2eae5;border-radius:10px">
+      ${thumb}
       <div style="flex:1;min-width:0"><b style="font-size:12px">${esc(b.namaFile || 'Bukti')}</b><div class="sub">${esc(b.mime || '')} · ${esc(b.uploadedBy || '')}</div></div>
+      <button type="button" class="btn soft sm" onclick="kljBukaBukti('${b.id}')">${icon('eye', 13)} Buka</button>
+      <button type="button" class="btn primary sm" onclick="kljUnduhBukti('${b.id}')">${icon('download', 13)} Unduh</button>
       ${canWrite ? `<button type="button" class="btn icon danger" onclick="kljHapusBukti('${b.id}','${esc(refTabel)}','${esc(refId)}','${esc(label || '')}')">${icon('trash', 13)}</button>` : ''}
-    </div>`).join('') : emptyState('file', 'Belum ada bukti', 'Unggah foto/PDF kecil (maks ~300KB) sebagai bukti transaksi.', '', true);
+    </div>`;
+  }).join('') : emptyState('file', 'Belum ada bukti', 'Unggah foto/PDF kecil (maks ~300KB) sebagai bukti transaksi.', '', true);
   openModal({
     title: `Bukti Transaksi${label ? ' — ' + label : ''}`,
     size: 'lg', hideSubmit: true, cancelLabel: 'Tutup',

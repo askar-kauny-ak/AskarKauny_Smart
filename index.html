@@ -837,6 +837,9 @@ svg{flex-shrink:0}
 .login-tabs.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .login-tabs.five .login-tab{padding:9px 2px;font-size:10.5px;gap:4px}
 .login-tabs.five .login-tab svg{width:13px;height:13px}
+.login-tabs.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.login-tabs.six .login-tab{padding:8px 4px;font-size:10.5px;gap:4px}
+.login-tabs.six .login-tab svg{width:13px;height:13px}
 .login-branch-banner{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:11px 12px;border-radius:12px;background:rgba(74,222,128,.12);border:1px solid rgba(134,239,172,.3);color:#dcfce7}
 .login-branch-banner.warn{background:rgba(251,191,36,.14);border-color:rgba(252,211,77,.4);color:#fef3c7}
 .login-branch-banner svg{flex:0 0 auto;margin-top:2px;color:#86efac}
@@ -1037,7 +1040,7 @@ svg{flex-shrink:0}
   .login-card{padding:22px 18px 16px}
   .login-card-head h2{font-size:19px}
   .login-tabs{grid-template-columns:1fr 1fr}
-  .login-tabs.four,.login-tabs.five{grid-template-columns:1fr 1fr}
+  .login-tabs.four,.login-tabs.five,.login-tabs.six{grid-template-columns:1fr 1fr}
   .login-tab{font-size:11px;padding:9px 6px;gap:5px}
   .wali-quick-grid{grid-template-columns:minmax(0,1fr)}
   .import-upload-row{grid-template-columns:minmax(0,1fr)}
@@ -1996,7 +1999,8 @@ function normalizeState(s) {
   });
   /* Normalisasi hak akses per role (override atas default ROLE_PERMS). */
   s.hakAkses = (s.hakAkses || []).filter(r => r && typeof r === 'object').map(r => {
-    const role = ['pusat','admin_cabang','guru','wali','wakif'].includes(r.role) ? r.role : 'admin_cabang';
+    const rawRole = String(r.role || '').trim();
+    const role = ['pusat','admin_cabang','guru','wali','wakif'].includes(rawRole) ? rawRole : (/^custom:[A-Za-z0-9_-]+$/.test(rawRole) ? rawRole : 'admin_cabang');
     const modul = String(r.modul || '').trim();
     return {
       id: r.id || `${role}:${modul}`,
@@ -2190,11 +2194,12 @@ function getBranchById(id) {
   return db && Array.isArray(db.branches) ? (db.branches.find(b => b.id === id) || null) : null;
 }
 function getActiveBranchId() {
+  if (session && session.role === 'custom' && !session.branchId) return db ? db.activeBranchId : null;
   if (session && session.role !== 'pusat' && session.branchId && getBranchById(session.branchId)) return session.branchId;
   return db ? db.activeBranchId : null;
 }
 function isAllBranchMode() {
-  return !!(session && session.role === 'pusat' && db && db.activeBranchId === ALL_BRANCH_ID);
+  return !!(session && (session.role === 'pusat' || (session.role === 'custom' && !session.branchId)) && db && db.activeBranchId === ALL_BRANCH_ID);
 }
 /* Bangun tampilan gabungan (konsolidasi) seluruh cabang tanpa menimpa branch.data asli. */
 function buildAllBranchView() {
@@ -2277,7 +2282,7 @@ function buildAllBranchView() {
 }
 function getActiveBranch() {
   const activeId = getActiveBranchId();
-  if (activeId === ALL_BRANCH_ID && session && session.role === 'pusat') {
+  if (activeId === ALL_BRANCH_ID && session && (session.role === 'pusat' || (session.role === 'custom' && !session.branchId))) {
     if (!_allBranchView) _allBranchView = buildAllBranchView();
     if (_allBranchView) return _allBranchView;
   }
@@ -3553,6 +3558,17 @@ function closeModal() {
 function openModal(opts) {
   if (!isStaffSession()) { toast('Akses ditolak. Fitur ini hanya untuk Pusat atau Guru.', 'error'); return; }
   const o = opts || {};
+  if (isCustomSession()) {
+    const t = String(o.title || '').toLowerCase();
+    const m = modulUntukHalaman(ui.page);
+    if (m) {
+      let need = '';
+      if (/hapus|delete/.test(t)) need = 'd';
+      else if (/edit|ubah|perbarui|update/.test(t)) need = 'u';
+      else if (/tambah|baru|buat|create/.test(t)) need = 'c';
+      if (need && !hasAkses(session.roleKey, m.key, need)) { toast('Akses ditolak. Peran custom Anda tidak memiliki izin untuk tindakan ini.', 'error'); return; }
+    }
+  }
   const root = document.getElementById('modalRoot');
   const hideSubmit = !!o.hideSubmit;
   const hideCancel = !!o.hideCancel;
@@ -3596,6 +3612,11 @@ function openModal(opts) {
 }
 function confirmModal(opts) {
   const o = opts || {};
+  if (isCustomSession()) {
+    const txt = String((o.title || '') + ' ' + (o.confirmLabel || '')).toLowerCase();
+    const m = modulUntukHalaman(ui.page);
+    if (m && /hapus|delete/.test(txt) && !hasAkses(session.roleKey, m.key, 'd')) { toast('Akses ditolak. Peran custom Anda tidak memiliki izin hapus pada modul ini.', 'error'); return; }
+  }
   openModal({
     title: o.title || 'Konfirmasi',
     size: 'sm',
@@ -3761,6 +3782,7 @@ const MODUL_HAK_AKSES = [
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
   const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  if (hakIsCustomRole(roleKey)) return { c: false, r: false, u: false, d: false };
   const permKey = rk === 'admin_cabang' ? 'admincabang' : rk;
   if (!m || !ROLE_PERMS[permKey]) return { c: false, r: false, u: false, d: false };
   if (rk === 'pusat') return { c: true, r: true, u: true, d: true };
@@ -3775,7 +3797,7 @@ function hakAksesDefault(roleKey, modulKey) {
   return { c, r, u, d };
 }
 function hakAksesFor(roleKey, modulKey) {
-  const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  const rk = hakResolveRoleKey(roleKey);
   if (rk === 'pusat') return { c: true, r: true, u: true, d: true };
   const def = hakAksesDefault(rk, modulKey);
   const list = (typeof state !== 'undefined' && state && Array.isArray(state.hakAkses)) ? state.hakAkses : [];
@@ -3795,8 +3817,14 @@ function modulUntukHalaman(page) {
   return MODUL_HAK_AKSES.find(m => m.halaman.includes(page)) || null;
 }
 function halamanDiizinkanRole(roleKey, page) {
-  const rk = HAK_ROLE_MAP[roleKey] || roleKey;
+  const rk = hakResolveRoleKey(roleKey);
   if (rk === 'pusat') return true;
+  if (hakIsCustomRole(rk)) {
+    if (page === 'dashboard') return true;
+    const m = modulUntukHalaman(page);
+    if (!m) return false;
+    return !!hakAksesFor(rk, m.key).r;
+  }
   const m = modulUntukHalaman(page);
   if (!m) return true;
   return !!hakAksesFor(rk, m.key).r;
@@ -3804,12 +3832,21 @@ function halamanDiizinkanRole(roleKey, page) {
 function currentRole() { return session ? session.role : null; }
 function rolePerm(perm) {
   const r = currentRole();
-  if (!r || !ROLE_PERMS[r]) return false;
+  if (!r) return false;
+  if (r === 'custom') {
+    const rk = (session && session.roleKey) ? session.roleKey : '';
+    if (!rk) return false;
+    const mods = MODUL_HAK_AKSES.filter(m => m.perm.includes(perm));
+    if (!mods.length) return false;
+    const aksiRead = (perm === 'view_keuangan' || perm === 'portal_preview' || perm === 'manage_weights' || perm === 'reset' || perm === 'manage_admincabang' || perm === 'manage_codes' || perm === 'publish_rapor');
+    if (aksiRead) return mods.some(m => hasAkses(rk, m.key, 'r'));
+    return mods.some(m => hasAkses(rk, m.key, 'c') || hasAkses(rk, m.key, 'u') || hasAkses(rk, m.key, 'd'));
+  }
+  if (!ROLE_PERMS[r]) return false;
   const rk = HAK_ROLE_MAP[r] || r;
   if (rk === 'pusat') return !!ROLE_PERMS[r][perm];
   const mods = MODUL_HAK_AKSES.filter(m => m.perm.includes(perm));
   if (mods.length) {
-    /* Cek override hanya bila ada baris tersimpan untuk modul terkait. */
     const list = (state && Array.isArray(state.hakAkses)) ? state.hakAkses : [];
     let adaOverride = false;
     for (const m of mods) {
@@ -3821,15 +3858,25 @@ function rolePerm(perm) {
       }
     }
     if (adaOverride) {
-      /* Jika semua modul terkait punya override, ikuti override; jika tidak, fallback ke default. */
       const semuaOverride = mods.every(m => list.some(x => x.role === rk && x.modul === m.key));
       if (semuaOverride) return false;
     }
   }
   return !!ROLE_PERMS[r][perm];
 }
+function customAllowedPages() {
+  const rk = (session && session.roleKey) ? session.roleKey : '';
+  const out = [];
+  ADMIN_PAGES.forEach(p => {
+    if (p === 'dashboard') { out.push(p); return; }
+    const m = modulUntukHalaman(p);
+    if (m && hasAkses(rk, m.key, 'r')) out.push(p);
+  });
+  return out;
+}
 function allowedPagesFor(role) {
   if (role === 'pusat') return ADMIN_PAGES.slice();
+  if (role === 'custom') return customAllowedPages();
   if (role === 'admincabang') return ADMIN_CABANG_PAGES.filter(p => halamanDiizinkanRole('admin_cabang', p));
   if (role === 'guru') return GURU_PAGES.filter(p => halamanDiizinkanRole('guru', p));
   if (role === 'wali') return WALI_PAGES.filter(p => halamanDiizinkanRole('wali', p));
@@ -3837,6 +3884,10 @@ function allowedPagesFor(role) {
   return [];
 }
 function navGroupsFor(role) {
+  if (role === 'custom') {
+    const allowed = new Set(customAllowedPages());
+    return NAV_GROUPS.map(g => ({ ...g, items: g.items.filter(it => allowed.has(it[0])) })).filter(g => g.items.length);
+  }
   const base = role === 'pusat' ? NAV_GROUPS
     : role === 'admincabang' ? ADMIN_CABANG_NAV_GROUPS
     : role === 'guru' ? GURU_NAV_GROUPS
@@ -3846,6 +3897,139 @@ function navGroupsFor(role) {
   const rk = HAK_ROLE_MAP[role] || role;
   return base.map(g => ({ ...g, items: g.items.filter(it => halamanDiizinkanRole(rk, it[0])) })).filter(g => g.items.length);
 }
+function customRoleKey(id) { return 'custom:' + id; }
+function customIsRoleKey(rk) { return typeof rk === 'string' && rk.indexOf('custom:') === 0; }
+function customRoleById(id) { return (_customPeranList || []).find(x => x.id === id) || null; }
+function customRoleByKey(rk) { return customRoleById(String(rk || '').replace(/^custom:/, '')); }
+function customRoleName(rk) {
+  const r = customRoleByKey(rk);
+  if (r) return r.nama + (r.aktif === false ? ' (nonaktif)' : '');
+  return 'Peran Custom';
+}
+function hakIsCustomRole(roleKey) {
+  if (customIsRoleKey(roleKey)) return true;
+  return roleKey === 'custom';
+}
+function hakResolveRoleKey(roleKey) {
+  if (customIsRoleKey(roleKey)) return roleKey;
+  if (roleKey === 'custom') return (session && session.roleKey) ? session.roleKey : 'custom:';
+  return HAK_ROLE_MAP[roleKey] || roleKey;
+}
+function hakTabRole() {
+  const valid = HAK_ROLE_KEYS.includes(ui.hakRole) || (customIsRoleKey(ui.hakRole) && !!customRoleById(String(ui.hakRole).replace(/^custom:/, '')));
+  if (!valid) ui.hakRole = 'admin_cabang';
+  return ui.hakRole;
+}
+function hakDraftMatrix() {
+  if (!ui.hakDraft || typeof ui.hakDraft !== 'object') ui.hakDraft = {};
+  const role = hakTabRole();
+  if (!ui.hakDraft[role]) {
+    const m = {};
+    MODUL_HAK_AKSES.forEach(mod => {
+      const h = hakAksesFor(role, mod.key);
+      m[mod.key] = { c: h.c, r: h.r, u: h.u, d: h.d };
+    });
+    ui.hakDraft[role] = m;
+  }
+  return ui.hakDraft[role];
+}
+function hakSetTab(role) {
+  if (!isPusatSession()) return;
+  if (!(HAK_ROLE_KEYS.includes(role) || customIsRoleKey(role))) return;
+  ui.hakRole = role;
+  renderApp();
+}
+function hakSetCell(modulKey, aksi, checked) {
+  if (!isPusatSession()) return;
+  const role = hakTabRole();
+  if (role === 'pusat') return;
+  const m = hakDraftMatrix();
+  if (!m[modulKey]) m[modulKey] = hakAksesFor(role, modulKey);
+  m[modulKey][aksi] = !!checked;
+  if (aksi === 'r' && !checked) { m[modulKey].c = false; m[modulKey].u = false; m[modulKey].d = false; }
+  renderApp();
+}
+function hakSetSemua(mode) {
+  if (!isPusatSession()) return;
+  const role = hakTabRole();
+  if (role === 'pusat') return;
+  const m = hakDraftMatrix();
+  MODUL_HAK_AKSES.forEach(mod => {
+    if (mode === 'all') m[mod.key] = { c: true, r: true, u: true, d: true };
+    else if (mode === 'read') m[mod.key] = { c: false, r: true, u: false, d: false };
+    else if (mode === 'default') m[mod.key] = hakAksesDefault(role, mod.key);
+  });
+  renderApp();
+}
+function hakResetDraftRole() {
+  if (!isPusatSession()) return;
+  const role = hakTabRole();
+  if (role === 'pusat') return;
+  if (ui.hakDraft) delete ui.hakDraft[role];
+  renderApp();
+  toast('Draft direset ke default (belum disimpan).', 'info');
+}
+function hakSimpanPerubahan() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengubah hak akses.', 'error'); return; }
+  const role = hakTabRole();
+  if (role === 'pusat') { toast('Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.', 'info'); return; }
+  const m = hakDraftMatrix();
+  const total = MODUL_HAK_AKSES.length;
+  const ringkas = MODUL_HAK_AKSES.map(mod => `${mod.label}: ${['c','r','u','d'].filter(a => m[mod.key] && m[mod.key][a]).map(a => a.toUpperCase()).join('') || '—'}`).slice(0, 6).join('; ');
+  confirmModal({
+    title: 'Simpan Perubahan Hak Akses?',
+    message: `Hak akses peran <b>${esc(hakRoleLabel(role))}</b> untuk <b>${total} modul</b> akan diperbarui dan langsung berlaku pada menu serta tombol pengguna. Contoh: ${esc(ringkas)}${total > 6 ? ' …' : ''}`,
+    confirmLabel: 'Ya, Simpan Perubahan',
+    danger: false,
+    onConfirm() { hakApplySimpan(role); }
+  });
+}
+function hakRoleLabel(role) {
+  if (customIsRoleKey(role)) return customRoleName(role);
+  return role === 'admin_cabang' ? 'Admin Cabang' : role === 'pusat' ? 'Pusat' : role === 'guru' ? 'Guru' : role === 'wali' ? 'Wali Santri' : role === 'wakif' ? 'Wakif' : role;
+}
+function hakApplySimpan(role) {
+  const m = hakDraftMatrix();
+  const nowIso = new Date().toISOString();
+  const oleh = (session && session.role === 'pusat') ? 'Pusat' : 'Admin';
+  if (!Array.isArray(state.hakAkses)) state.hakAkses = [];
+  MODUL_HAK_AKSES.forEach(mod => {
+    const val = m[mod.key] || hakAksesDefault(role, mod.key);
+    const id = `${role}:${mod.key}`;
+    let row = state.hakAkses.find(x => x.role === role && x.modul === mod.key);
+    if (!row) { row = { id, role, modul: mod.key }; state.hakAkses.push(row); }
+    row.id = id;
+    row.canCreate = !!val.c; row.canRead = val.r !== false; row.canUpdate = !!val.u; row.canDelete = !!val.d;
+    row.updatedAt = nowIso; row.updatedBy = oleh;
+  });
+  if (customIsRoleKey(role)) customSyncRoleRowsAcrossBranches(role);
+  saveState();
+  if (customIsRoleKey(role) && sbClient) {
+    const rows = MODUL_HAK_AKSES.map(mod => {
+      const row = state.hakAkses.find(x => x.role === role && x.modul === mod.key);
+      return {
+        id: row.id, branch_id: 'GLOBAL', role, modul: mod.key,
+        can_create: !!row.canCreate, can_read: row.canRead !== false,
+        can_update: !!row.canUpdate, can_delete: !!row.canDelete,
+        updated_at: row.updatedAt || nowIso, updated_by: row.updatedBy || oleh
+      };
+    });
+    sbClient.from('hak_akses').upsert(rows, { onConflict: 'id' }).then(({ error }) => {
+      if (error) toast('Gagal menyimpan hak akses peran custom ke Supabase: ' + error.message, 'error');
+    }).catch(() => {});
+  }
+  catatAudit('hak_akses.disimpan', `Menyimpan perubahan hak akses peran ${hakRoleLabel(role)} untuk ${MODUL_HAK_AKSES.length} modul.`);
+  ui.hakDraft = {};
+  renderNav();
+  renderApp();
+  toast(`Hak akses ${hakRoleLabel(role)} berhasil disimpan dan langsung berlaku.`);
+}
+function hakModulStatus(role, mod) {
+  const h = hakAksesFor(role, mod.key);
+  const def = hakAksesDefault(role, mod.key);
+  return h.c === def.c && h.r === def.r && h.u === def.u && h.d === def.d ? 'default' : 'custom';
+}
+
 function renderNav() {
   const nav = document.getElementById('navMenu');
   if (!nav) return;
@@ -3923,6 +4107,22 @@ function renderNav() {
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
     return;
   }
+  if (role === 'custom') {
+    nav.innerHTML = `
+      <div class="nav-wali-card">
+        <div class="nav-wali-kicker">${icon('users', 12)} Akses Pengguna Custom</div>
+        <div class="nav-wali-name">${esc(session.nama || 'Pengguna Custom')}</div>
+        <div class="nav-wali-sub">${esc(customRoleName(session.roleKey))}</div>
+        <div class="nav-wali-branch">${icon('building', 11)} ${esc(branch ? branch.nama : '—')}${!session.branchId ? ' · Semua Cabang' : ''}</div>
+      </div>
+      ${navGroupsFor('custom').map(group => `
+        <div class="nav-group-label">${esc(group.label)}</div>
+        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
+      `).join('')}
+      <div class="nav-group-label">Sesi</div>
+      <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
+    return;
+  }
   nav.innerHTML = `
     <div class="nav-branch-card">
       <div class="nav-branch-kicker">${icon('building', 12)} Cabang Aktif</div>
@@ -3943,7 +4143,7 @@ function renderTopbar() {
   document.title = `${title} · ${APP_NAME} — ${activeName}`;
   const schoolEl = document.getElementById('sidebarSchool');
   if (schoolEl) {
-    const roleTag = session ? (session.role === 'pusat' ? 'Pusat' : session.role === 'admincabang' ? 'Admin Cabang' : session.role === 'guru' ? 'Guru' : session.role === 'wakif' ? 'Portal Wakif' : 'Portal Wali') : '';
+    const roleTag = session ? (session.role === 'pusat' ? 'Pusat' : session.role === 'admincabang' ? 'Admin Cabang' : session.role === 'guru' ? 'Guru' : session.role === 'custom' ? ('Custom · ' + customRoleName(session.roleKey)) : session.role === 'wakif' ? 'Portal Wakif' : 'Portal Wali') : '';
     schoolEl.textContent = `${activeName} · ${roleTag}`;
   }
   const topbar = document.getElementById('topbar');
@@ -4036,6 +4236,38 @@ function renderTopbar() {
     return;
   }
 
+  if (session && session.role === 'custom') {
+    const allScope = !session.branchId;
+    const isAllMode = db.activeBranchId === ALL_BRANCH_ID;
+    const branchOpts = `<option value="${ALL_BRANCH_ID}"${isAllMode ? ' selected' : ''}>Semua Cabang (Konsolidasi)</option>` + db.branches.map(b => `<option value="${b.id}"${!isAllMode && b.id === (branch ? branch.id : '') ? ' selected' : ''}>${esc(b.nama)} (${esc(b.kode)})</option>`).join('');
+    topbar.innerHTML = `
+      <button type="button" class="icon-btn menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu navigasi">${icon('menu', 20)}</button>
+      <div class="topbar-left">
+        <div class="breadcrumb" aria-label="Lokasi halaman">
+          <span class="crumb-school">${esc(branch ? branch.kode : '—')}</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-portal">Pengguna Custom</span>
+          <span class="crumb-sep">/</span>
+          <b>${esc(title)}</b>
+        </div>
+      </div>
+      <div class="topbar-right">
+        ${allScope
+          ? `<label class="branch-switch" title="Pilih cabang aktif"><span class="branch-switch-label">${icon('building', 14)} Cabang</span><select class="select" id="branchSelect" onchange="switchBranch(this.value)" aria-label="Pilih cabang aktif">${branchOpts}</select></label>`
+          : `<span class="branch-badge" title="Cabang terkunci untuk akun ini">${icon('building', 13)} ${esc(branch ? branch.nama : '—')} <b>${esc(branch ? branch.kode : '')}</b></span>`}
+        <span class="year-pill">${icon('calendar', 14)} ${esc(ACADEMIC_YEAR)}</span>
+        <div class="admin-chip">
+          ${avatarHTML(session.nama || 'Pengguna', 'sm')}
+          <div class="admin-text">
+            <div class="admin-name">${esc(session.nama || 'Pengguna Custom')}</div>
+            <div class="admin-role">${esc(customRoleName(session.roleKey))}${allScope ? ' · Semua Cabang' : ''}</div>
+          </div>
+        </div>
+        <button type="button" class="btn outline sm logout-btn" onclick="logout()" title="Keluar dari aplikasi">${icon('logout', 15)}<span>Keluar</span></button>
+      </div>`;
+    return;
+  }
+
   if (session && session.role === 'guru') {
     const p = getPengajar(session.pengajarId);
     topbar.innerHTML = `
@@ -4100,7 +4332,7 @@ function renderFooter() {
   const branch = getActiveBranch();
   const role = currentRole();
   const allMode = isAllBranchMode();
-  const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? `Mode Guru · ${guruScopeLabel()}` : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : (allMode ? 'Mode Pusat · Semua Cabang (Konsolidasi · Baca-saja)' : 'Mode Pusat · Semua Cabang');
+  const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? `Mode Guru · ${guruScopeLabel()}` : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : role === 'custom' ? `Pengguna Custom · ${customRoleName(session && session.roleKey)}${allMode ? ' · Semua Cabang (Konsolidasi · Baca-saja)' : ''}` : (allMode ? 'Mode Pusat · Semua Cabang (Konsolidasi · Baca-saja)' : 'Mode Pusat · Semua Cabang');
   el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase</span>`;
 }
 function renderApp() {
@@ -12179,6 +12411,7 @@ ui.adminStep = 'pick';
 ui.adminBranchId = null;
 
 function isPusatSession() { return !!(session && session.role === 'pusat'); }
+function isCustomSession() { return !!(session && session.role === 'custom'); }
 function isGuruSession() { return !!(session && session.role === 'guru'); }
 function isWaliSession() { return !!(session && session.role === 'wali'); }
 function isWakifSession() { return !!(session && session.role === 'wakif'); }
@@ -12190,7 +12423,13 @@ function getAdminCabangCred() {
 function getWakifById(id) {
   return state && Array.isArray(state.wakif) ? (state.wakif.find(w => w.id === id) || null) : null;
 }
-function isStaffSession() { return !!(session && (session.role === 'pusat' || session.role === 'admincabang' || session.role === 'guru')); }
+function customHasAnyAccess() {
+  if (!session || session.role !== 'custom') return false;
+  const rk = session.roleKey || '';
+  if (!rk) return false;
+  return MODUL_HAK_AKSES.some(m => { const h = hakAksesFor(rk, m.key); return h.r || h.c || h.u || h.d; });
+}
+function isStaffSession() { return !!(session && (session.role === 'pusat' || session.role === 'admincabang' || session.role === 'guru' || (session.role === 'custom' && customHasAnyAccess()))); }
 /* Dipertahankan agar pemanggilan lama tetap bekerja: requireAdmin = khusus Pusat. */
 function isAdminSession() { return isPusatSession(); }
 function requireAdmin() {
@@ -12205,6 +12444,12 @@ function requireStaff() {
 }
 function requireOps() {
   if (isPusatSession() || isAdminCabangSession()) return true;
+  if (isCustomSession()) {
+    const m = modulUntukHalaman(ui.page);
+    if (m && (hasAkses(session.roleKey, m.key, 'c') || hasAkses(session.roleKey, m.key, 'u') || hasAkses(session.roleKey, m.key, 'd'))) return true;
+    toast('Akses ditolak. Peran custom Anda tidak memiliki izin tambah/ubah/hapus pada modul ini.', 'error');
+    return false;
+  }
   toast('Akses ditolak. Fitur ini hanya untuk Pusat atau Admin Cabang.', 'error');
   return false;
 }
@@ -12272,7 +12517,7 @@ function onWaliChildChange(id) {
 
 /* ---------- Layar login ---------- */
 function setLoginMode(mode) {
-  ui.loginMode = ['pusat', 'admincabang', 'guru', 'wali', 'wakif'].includes(mode) ? mode : 'pusat';
+  ui.loginMode = ['pusat', 'admincabang', 'guru', 'wali', 'wakif', 'custom'].includes(mode) ? mode : 'pusat';
   if (ui.loginMode === 'admincabang') {
     const link = parseBranchLink();
     if (link && link.branch) { ui.adminBranchId = link.branch.id; ui.adminStep = 'login'; }
@@ -12439,7 +12684,7 @@ function branchFieldHTML(prefix, mode, link) {
 function renderLogin() {
   const root = document.getElementById('loginScreen');
   if (!root) return;
-  const mode = ['pusat', 'admincabang', 'guru', 'wali', 'wakif'].includes(ui.loginMode) ? ui.loginMode : 'pusat';
+  const mode = ['pusat', 'admincabang', 'guru', 'wali', 'wakif', 'custom'].includes(ui.loginMode) ? ui.loginMode : 'pusat';
   const link = parseBranchLink();
   const linkInvalid = !!(link && !link.branch);
   const demoBranch = (link && link.branch) || db.branches[0] || null;
@@ -12489,12 +12734,13 @@ function renderLogin() {
           <h2>Masuk ke aplikasi</h2>
           <p>Pilih jenis akses Anda untuk melanjutkan.</p>
         </div>
-        <div class="login-tabs five" role="tablist" aria-label="Jenis akses">
+        <div class="login-tabs six" role="tablist" aria-label="Jenis akses">
           <button type="button" class="login-tab ${mode === 'pusat' ? 'active' : ''}" role="tab" aria-selected="${mode === 'pusat'}" onclick="setLoginMode('pusat')">${icon('shield', 15)} Pusat</button>
           <button type="button" class="login-tab ${mode === 'admincabang' ? 'active' : ''}" role="tab" aria-selected="${mode === 'admincabang'}" onclick="setLoginMode('admincabang')">${icon('building', 15)} Admin Cabang</button>
           <button type="button" class="login-tab ${mode === 'guru' ? 'active' : ''}" role="tab" aria-selected="${mode === 'guru'}" onclick="setLoginMode('guru')">${icon('teacher', 15)} Guru</button>
           <button type="button" class="login-tab ${mode === 'wali' ? 'active' : ''}" role="tab" aria-selected="${mode === 'wali'}" onclick="setLoginMode('wali')">${icon('heart', 15)} Wali Santri</button>
           <button type="button" class="login-tab ${mode === 'wakif' ? 'active' : ''}" role="tab" aria-selected="${mode === 'wakif'}" onclick="setLoginMode('wakif')">${icon('star', 15)} Wakif</button>
+          <button type="button" class="login-tab ${mode === 'custom' ? 'active' : ''}" role="tab" aria-selected="${mode === 'custom'}" onclick="setLoginMode('custom')">${icon('users', 15)} Pengguna Custom</button>
         </div>
         <div class="login-error" id="loginError" hidden></div>
 
@@ -12685,6 +12931,21 @@ function renderLogin() {
           `}
         </form>
 
+        <form id="loginCustomForm" class="login-form ${mode === 'custom' ? '' : 'hidden'}" novalidate autocomplete="off" onsubmit="return submitCustomLogin(event)">
+          <div class="login-hint">${icon('info', 15)}<div>Akun <b>Pengguna Custom</b> dibuat oleh Pusat di menu <b>Pengaturan Hak Akses</b>. Akses menu dan tombol mengikuti matriks C/R/U/D peran custom Anda.</div></div>
+          <div>
+            <label class="label" for="loginCustomUsername">Username <span class="req">*</span></label>
+            <input class="input" id="loginCustomUsername" type="text" required maxlength="40" placeholder="contoh: manajemen1" autocomplete="username">
+          </div>
+          <div>
+            <label class="label" for="loginCustomPin">PIN (6 digit) <span class="req">*</span></label>
+            <input class="input login-code-input" id="loginCustomPin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="••••••" autocomplete="current-password">
+            <div class="field-hint">Jika tabel peran custom / Edge Function <code>login-custom</code> belum disiapkan, hubungi Pusat.</div>
+          </div>
+          <button type="submit" class="btn primary lg block">${icon('users', 16)} Masuk sebagai Pengguna Custom</button>
+          <p class="login-note">Mode ini hanya untuk akun yang dibuat Pusat melalui Pengaturan Hak Akses. Login Pusat/Admin/Guru/Wali/Wakif tetap berjalan seperti biasa.</p>
+        </form>
+
         <div class="login-foot">
           <span>${icon('lock', 12)} Sesi tersimpan aman di peramban ini</span>
           <span>v2.9 · ${esc(db.branches.length)} cabang · 5 Peran Akses</span>
@@ -12695,7 +12956,7 @@ function renderLogin() {
   const appEl = document.getElementById('app');
   if (appEl) appEl.hidden = true;
   document.body.classList.add('login-active');
-  const focusId = mode === 'pusat' ? 'loginPusatPin' : mode === 'guru' ? 'loginGuruKode' : 'loginWaliKode';
+  const focusId = mode === 'pusat' ? 'loginPusatPin' : mode === 'guru' ? 'loginGuruKode' : mode === 'custom' ? 'loginCustomUsername' : 'loginWaliKode';
   const ft = document.getElementById(focusId);
   if (ft) setTimeout(() => { try { ft.focus(); } catch (e) { /* abaikan */ } }, 60);
 }
@@ -12808,7 +13069,7 @@ function submitWakifLogin(ev) {
 function startSession(sess) {
   session = { ...sess, loginAt: new Date().toISOString() };
   const link = parseBranchLink();
-  if (session.role === 'pusat') {
+  if (session.role === 'pusat' || (session.role === 'custom' && !session.branchId)) {
     if (link && link.branch) db.activeBranchId = link.branch.id;
     if (!getBranchById(db.activeBranchId)) db.activeBranchId = db.branches[0].id;
   } else if (link && link.branch && link.branch.id !== session.branchId) {
@@ -12858,6 +13119,8 @@ function startSession(sess) {
   } else if (session.role === 'wakif') {
     const wk = getWakifById(session.wakifId);
     toast(`Selamat datang, ${wk ? wk.nama : 'Wakif'} — Portal Wakif ${branch ? branch.nama : ''} (baca-saja).`, 'info');
+  } else if (session.role === 'custom') {
+    toast(`Selamat datang, ${session.nama || 'Pengguna Custom'} — peran ${customRoleName(session.roleKey)}${session.branchId ? '' : ' (Semua Cabang)'}.`, 'info');
   } else {
     toast(`Berhasil masuk sebagai Pusat. Cabang aktif: ${branch ? branch.nama : '—'}.`);
   }
@@ -12890,7 +13153,7 @@ function logout() {
   const branch = getActiveBranch();
   state = branch ? branch.data : state;
   document.title = `${APP_NAME} — Masuk`;
-  ui.loginMode = prevRole === 'guru' ? 'guru' : prevRole === 'wali' ? 'wali' : prevRole === 'wakif' ? 'wakif' : prevRole === 'admincabang' ? 'admincabang' : 'pusat';
+  ui.loginMode = prevRole === 'guru' ? 'guru' : prevRole === 'wali' ? 'wali' : prevRole === 'wakif' ? 'wakif' : prevRole === 'admincabang' ? 'admincabang' : prevRole === 'custom' ? 'custom' : 'pusat';
   ui.guruStep = 'pick';
   ui.guruBranchId = null;
   ui.wakifStep = 'pick';
@@ -12932,11 +13195,13 @@ function handleHashRoute() {
 
 /* ---------- Pindah cabang (khusus Pusat) ---------- */
 function switchBranch(branchId) {
-  if (!requireAdmin()) {
+  if (!(isPusatSession() || (session && session.role === 'custom' && !session.branchId))) {
+    if (!requireAdmin()) {
     const sel = document.getElementById('branchSelect');
     const branch = getActiveBranch();
     if (sel && branch) sel.value = branch.id;
     return;
+    }
   }
   const wantAll = branchId === ALL_BRANCH_ID;
   const branch = wantAll ? null : getBranchById(branchId);
@@ -15375,112 +15640,88 @@ PAGES.monitoring = {
 /* ==========================================================================
    PENGATURAN HAK AKSES (CRUD) PER ROLE
    ========================================================================== */
-function hakTabRole() {
-  if (!HAK_ROLE_KEYS.includes(ui.hakRole)) ui.hakRole = 'admin_cabang';
-  return ui.hakRole;
+/* ---------- UI Pengelolaan Peran Custom & Pengguna Custom (khusus Pusat) ---------- */
+function customRbacNoteHTML() {
+  if (!_customRbacMissing) return '';
+  return `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Tabel peran_custom / pengguna_custom belum tersedia di Supabase.</b> Jalankan file <code>08-peran-custom.sql</code> di SQL Editor, lalu muat ulang halaman. Fitur login lama tetap berjalan normal.</div></div>`;
 }
-function hakDraftMatrix() {
-  if (!ui.hakDraft || typeof ui.hakDraft !== 'object') ui.hakDraft = {};
-  const role = hakTabRole();
-  if (!ui.hakDraft[role]) {
-    const m = {};
-    MODUL_HAK_AKSES.forEach(mod => {
-      const h = hakAksesFor(role, mod.key);
-      m[mod.key] = { c: h.c, r: h.r, u: h.u, d: h.d };
-    });
-    ui.hakDraft[role] = m;
-  }
-  return ui.hakDraft[role];
+function customPeranCardHTML() {
+  const rows = (_customPeranList || []).map(r => {
+    const users = (_customPenggunaList || []).filter(u => u.role_id === r.id).length;
+    return `<tr>
+      <td><b>${esc(r.nama)}</b><span class="sub">${esc(r.deskripsi || '—')}</span></td>
+      <td>${users} pengguna</td>
+      <td>${r.aktif === false ? '<span class="badge gray">Nonaktif</span>' : '<span class="badge green">Aktif</span>'}</td>
+      <td><div class="row-actions">
+        <button type="button" class="btn soft sm" onclick="hakSetTab('${esc(customRoleKey(r.id))}')">${icon('shield', 13)} Atur Akses</button>
+        <button type="button" class="btn icon soft" title="Edit peran" onclick="customOpenPeranModal('${esc(r.id)}')">${icon('edit', 14)}</button>
+        <button type="button" class="btn icon soft" title="${r.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}" onclick="customTogglePeran('${esc(r.id)}')">${icon(r.aktif === false ? 'check' : 'lock', 14)}</button>
+        <button type="button" class="btn icon danger" title="Hapus peran" onclick="customDeletePeran('${esc(r.id)}')">${icon('trash', 14)}</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="card section-gap">
+    <div class="card-head">
+      <div><h3 class="card-title">${icon('users', 17)} Peran Custom</h3><p class="card-sub">Buat peran sendiri dengan nama bebas dan atur matriks C/R/U/D per modul. Jumlah peran tidak dibatasi. Klik "Atur Akses" lalu centang matriks di bawah.</p></div>
+      <button type="button" class="btn primary sm" onclick="customOpenPeranModal()">${icon('plus', 14)} Tambah Peran Custom</button>
+    </div>
+    <div class="card-body">
+      ${rows ? `<div class="table-wrap"><table class="table compact" style="min-width:700px"><thead><tr><th>Nama Peran</th><th>Dipakai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('users', 'Belum ada peran custom', 'Tambahkan peran seperti Manajemen, Tamu, atau Koordinator lalu atur hak aksesnya per modul.', `<button type="button" class="btn primary sm" onclick="customOpenPeranModal()">${icon('plus', 14)} Tambah Peran Custom</button>`, true)}
+    </div>
+  </div>`;
 }
-function hakSetTab(role) {
-  if (!isPusatSession()) return;
-  if (!HAK_ROLE_KEYS.includes(role)) return;
-  ui.hakRole = role;
-  renderApp();
-}
-function hakSetCell(modulKey, aksi, checked) {
-  if (!isPusatSession()) return;
-  const role = hakTabRole();
-  if (role === 'pusat') return;
-  const m = hakDraftMatrix();
-  if (!m[modulKey]) m[modulKey] = hakAksesFor(role, modulKey);
-  m[modulKey][aksi] = !!checked;
-  /* Jika Read dimatikan, C/U/D ikut dinonaktifkan agar konsisten. */
-  if (aksi === 'r' && !checked) { m[modulKey].c = false; m[modulKey].u = false; m[modulKey].d = false; }
-  renderApp();
-}
-function hakSetSemua(mode) {
-  if (!isPusatSession()) return;
-  const role = hakTabRole();
-  if (role === 'pusat') return;
-  const m = hakDraftMatrix();
-  MODUL_HAK_AKSES.forEach(mod => {
-    if (mode === 'all') m[mod.key] = { c: true, r: true, u: true, d: true };
-    else if (mode === 'read') m[mod.key] = { c: false, r: true, u: false, d: false };
-    else if (mode === 'default') m[mod.key] = hakAksesDefault(role, mod.key);
-  });
-  renderApp();
-}
-function hakResetDraftRole() {
-  if (!isPusatSession()) return;
-  ui.hakDraft[hakTabRole()] = null;
-  delete ui.hakDraft[hakTabRole()];
-  renderApp();
-  toast('Draft direset ke default (belum disimpan).', 'info');
-}
-function hakSimpanPerubahan() {
-  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengubah hak akses.', 'error'); return; }
-  const role = hakTabRole();
-  if (role === 'pusat') { toast('Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.', 'info'); return; }
-  const m = hakDraftMatrix();
-  const total = MODUL_HAK_AKSES.length;
-  const ringkas = MODUL_HAK_AKSES.map(mod => `${mod.label}: ${['c','r','u','d'].filter(a => m[mod.key] && m[mod.key][a]).map(a => a.toUpperCase()).join('') || '—'}`).slice(0, 6).join('; ');
-  confirmModal({
-    title: 'Simpan Perubahan Hak Akses?',
-    message: `Hak akses peran <b>${esc(hakRoleLabel(role))}</b> untuk <b>${total} modul</b> akan diperbarui dan langsung berlaku pada menu serta tombol pengguna. Contoh: ${esc(ringkas)}${total > 6 ? ' …' : ''}`,
-    confirmLabel: 'Ya, Simpan Perubahan',
-    danger: false,
-    onConfirm() { hakApplySimpan(role); }
-  });
-}
-function hakRoleLabel(role) {
-  return role === 'admin_cabang' ? 'Admin Cabang' : role === 'pusat' ? 'Pusat' : role === 'guru' ? 'Guru' : role === 'wali' ? 'Wali Santri' : 'Wakif';
-}
-function hakApplySimpan(role) {
-  const m = hakDraftMatrix();
-  const nowIso = new Date().toISOString();
-  const oleh = (session && session.role === 'pusat') ? 'Pusat' : 'Admin';
-  if (!Array.isArray(state.hakAkses)) state.hakAkses = [];
-  MODUL_HAK_AKSES.forEach(mod => {
-    const val = m[mod.key] || hakAksesDefault(role, mod.key);
-    const id = `${role}:${mod.key}`;
-    let row = state.hakAkses.find(x => x.role === role && x.modul === mod.key);
-    if (!row) { row = { id, role, modul: mod.key }; state.hakAkses.push(row); }
-    row.id = id;
-    row.canCreate = !!val.c; row.canRead = val.r !== false; row.canUpdate = !!val.u; row.canDelete = !!val.d;
-    row.updatedAt = nowIso; row.updatedBy = oleh;
-  });
-  saveState();
-  catatAudit('hak_akses.disimpan', `Menyimpan perubahan hak akses peran ${hakRoleLabel(role)} untuk ${MODUL_HAK_AKSES.length} modul.`);
-  ui.hakDraft = {};
-  renderNav();
-  renderApp();
-  toast(`Hak akses ${hakRoleLabel(role)} berhasil disimpan dan langsung berlaku.`);
-}
-function hakModulStatus(role, mod) {
-  const h = hakAksesFor(role, mod.key);
-  const def = hakAksesDefault(role, mod.key);
-  return h.c === def.c && h.r === def.r && h.u === def.u && h.d === def.d ? 'default' : 'custom';
+function customPenggunaCardHTML() {
+  const rows = (_customPenggunaList || []).map(u => {
+    const role = customRoleById(u.role_id);
+    const branch = u.branch_id ? getBranchById(u.branch_id) : null;
+    return `<tr>
+      <td><b>${esc(u.nama || '—')}</b><span class="sub">@${esc(u.username || '—')}</span></td>
+      <td>${esc(role ? role.nama : 'Peran tidak ditemukan')}${role && role.aktif === false ? ' <span class="badge gray">nonaktif</span>' : ''}</td>
+      <td>${u.branch_id ? esc(branch ? branch.nama : u.branch_id) : '<span class="badge blue">Semua Cabang</span>'}</td>
+      <td>${u.aktif === false ? '<span class="badge gray">Nonaktif</span>' : '<span class="badge green">Aktif</span>'}</td>
+      <td><div class="row-actions">
+        <button type="button" class="btn icon soft" title="Edit pengguna" onclick="customOpenPenggunaModal('${esc(u.id)}')">${icon('edit', 14)}</button>
+        <button type="button" class="btn icon soft" title="${u.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}" onclick="customTogglePengguna('${esc(u.id)}')">${icon(u.aktif === false ? 'check' : 'lock', 14)}</button>
+        <button type="button" class="btn icon danger" title="Hapus pengguna" onclick="customDeletePengguna('${esc(u.id)}')">${icon('trash', 14)}</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="card section-gap">
+    <div class="card-head">
+      <div><h3 class="card-title">${icon('userCheck', 17)} Pengguna Custom</h3><p class="card-sub">Buat akun pengguna dengan peran custom, username unik, dan PIN 6 digit. PIN disimpan sebagai hash SHA-256 (tidak pernah ditampilkan). Jumlah pengguna tidak dibatasi.</p></div>
+      <button type="button" class="btn primary sm" onclick="customOpenPenggunaModal()">${icon('plus', 14)} Tambah Pengguna</button>
+    </div>
+    <div class="card-body">
+      ${rows ? `<div class="table-wrap"><table class="table compact" style="min-width:850px"><thead><tr><th>Nama / Username</th><th>Peran Custom</th><th>Cakupan Cabang</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('userCheck', 'Belum ada pengguna custom', 'Tambahkan pengguna lalu berikan peran custom yang sudah dibuat. Pengguna masuk lewat tab "Pengguna Custom" di layar login.', `<button type="button" class="btn primary sm" onclick="customOpenPenggunaModal()">${icon('plus', 14)} Tambah Pengguna</button>`, true)}
+    </div>
+  </div>`;
 }
 PAGES.hak_akses = {
   render() {
-    if (!isPusatSession()) {
+    const isCustomReader = session && session.role === 'custom';
+    if (!isPusatSession() && !isCustomReader) {
       return pageHead('Pengaturan Hak Akses (CRUD) per Role', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Pengaturan hak akses hanya dapat diubah oleh Pusat.', '', false)}</div>`;
+    }
+    if (isCustomReader) {
+      const rk = session.roleKey || '';
+      const matrix = MODUL_HAK_AKSES.map(mod => {
+        const h = hakAksesFor(rk, mod.key);
+        const mark = (v) => v ? `<span class="badge green">Ya</span>` : `<span class="badge gray">Tidak</span>`;
+        return `<tr><td><b>${esc(mod.label)}</b><span class="sub">${esc(mod.grup)} · ${esc(mod.key)}</span></td><td style="text-align:center">${mark(h.c)}</td><td style="text-align:center">${mark(h.r)}</td><td style="text-align:center">${mark(h.u)}</td><td style="text-align:center">${mark(h.d)}</td></tr>`;
+      }).join('');
+      return `${pageHead('Pengaturan Hak Akses (CRUD) per Role', `Matriks hak akses untuk peran Anda: <b>${esc(customRoleName(rk))}</b>.`, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+        <div class="card"><div class="card-body"><div class="table-wrap"><table class="table compact" style="min-width:640px"><thead><tr><th>Modul / Fitur</th><th style="text-align:center">CREATE (C)</th><th style="text-align:center">READ (R)</th><th style="text-align:center">UPDATE (U)</th><th style="text-align:center">DELETE (D)</th></tr></thead><tbody>${matrix}</tbody></table></div></div></div>`;
     }
     const role = hakTabRole();
     const isPusatTab = role === 'pusat';
+    const isCustomTab = customIsRoleKey(role);
     const draft = hakDraftMatrix();
-    const tabs = HAK_ROLE_KEYS.map(rk => `<button type="button" class="btn ${rk === role ? 'primary' : 'outline'} sm" onclick="hakSetTab('${rk}')">${esc(hakRoleLabel(rk))}</button>`).join('');
+    const fixedTabs = HAK_ROLE_KEYS.map(rk => `<button type="button" class="btn ${rk === role ? 'primary' : 'outline'} sm" onclick="hakSetTab('${rk}')">${esc(hakRoleLabel(rk))}</button>`).join('');
+    const customTabs = (_customPeranList || []).map(r => {
+      const rk = customRoleKey(r.id);
+      return `<button type="button" class="btn ${rk === role ? 'primary' : 'outline'} sm" onclick="hakSetTab('${esc(rk)}')">${icon('users', 13)} ${esc(r.nama)}${r.aktif === false ? ' (nonaktif)' : ''}</button>`;
+    }).join('');
+    const tabs = fixedTabs + customTabs;
     const grups = ['Data Master', 'Tahfidz', 'Administrasi', 'Keuangan', 'Sistem'];
     const matrix = grups.map(g => {
       const mods = MODUL_HAK_AKSES.filter(m => m.grup === g);
@@ -15498,15 +15739,17 @@ PAGES.hak_akses = {
       return `<tr><td colspan="5" style="background:#f1f9f4;font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#0f5132">${esc(g)}</td></tr>${rows}`;
     }).join('');
     return `${pageHead('Pengaturan Hak Akses (CRUD) per Role', 'Atur checklist Create, Read, Update, Delete untuk setiap modul pada tiap peran secara fleksibel. Peran Pusat selalu memiliki akses penuh. Hak akses ini lapisan UI; RLS database tetap penjaga utama.', `<span class="portal-readonly">${icon('shield', 12)} Khusus Pusat</span>`)}
+      ${customRbacNoteHTML()}
       <div class="card section-gap">
-        <div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Pilih Peran (Role)</h3><p class="card-sub">Perubahan pada satu peran tidak memengaruhi peran lain.</p></div></div>
+        <div class="card-head"><div><h3 class="card-title">${icon('users', 17)} Pilih Peran (Role)</h3><p class="card-sub">Perubahan pada satu peran tidak memengaruhi peran lain. Peran custom muncul di samping peran tetap.</p></div></div>
         <div class="card-body">
           <div class="toolbar" style="flex-wrap:wrap;gap:6px">${tabs}</div>
         </div>
       </div>
+      ${customPeranCardHTML()}
       <div class="card section-gap">
         <div class="card-head">
-          <div><h3 class="card-title">${icon('shield', 17)} Matriks Akses: ${esc(hakRoleLabel(role))}</h3><p class="card-sub">${isPusatTab ? 'Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.' : 'Centang izin Create (C), Read (R), Update (U), Delete (D) per modul. Jika Read dimatikan, C/U/D otomatis nonaktif.'}</p></div>
+          <div><h3 class="card-title">${icon('shield', 17)} Matriks Akses: ${esc(hakRoleLabel(role))}</h3><p class="card-sub">${isPusatTab ? 'Pusat selalu memiliki akses penuh dan tidak dapat dibatasi.' : isCustomTab ? 'Peran custom: default semua akses tertutup. Centang C/R/U/D per modul lalu klik Simpan Perubahan.' : 'Centang izin Create (C), Read (R), Update (U), Delete (D) per modul. Jika Read dimatikan, C/U/D otomatis nonaktif.'}</p></div>
           <div class="page-actions" style="flex-wrap:wrap">
             ${isPusatTab ? '' : `<button type="button" class="btn soft sm" onclick="hakSetSemua('all')">Pilih Semua</button>
             <button type="button" class="btn outline sm" onclick="hakSetSemua('read')">Hanya Baca (R)</button>
@@ -15522,10 +15765,11 @@ PAGES.hak_akses = {
           ${isPusatTab ? '' : `<div class="form-actions" style="margin-top:14px">
             <button type="button" class="btn primary" onclick="hakSimpanPerubahan()">${icon('save', 15)} Simpan Perubahan</button>
             <button type="button" class="btn outline" onclick="hakResetDraftRole()">${icon('refresh', 15)} Batalkan Perubahan</button>
-            <span class="result-count">Status: ${state.hakAkses && state.hakAkses.some(x => x.role === role) ? 'tersimpan (sebagian/override)' : 'default'}</span>
+            <span class="result-count">Status: ${state.hakAkses && state.hakAkses.some(x => x.role === role) ? 'tersimpan (sebagian/override)' : (isCustomTab ? 'belum ada akses (default tertutup)' : 'default')}</span>
           </div>`}
         </div>
-      </div>`;
+      </div>
+      ${customPenggunaCardHTML()}`;
   }
 };
 
@@ -15565,6 +15809,8 @@ function auditPelakuInfo() {
   } else if (r === 'wakif') {
     const wk = getWakifById(session.wakifId);
     pelaku = wk ? wk.nama : 'Wakif';
+  } else if (r === 'custom') {
+    pelaku = (session && session.nama) ? session.nama : 'Pengguna Custom';
   }
   return { pelaku, peran, branchId: branch ? branch.id : '', branchNama: branch ? branch.nama : '' };
 }
@@ -21615,9 +21861,28 @@ async function syncBranch(branchId) {
   const branch = getBranchById(branchId);
   if (!branch || !branch.data) return [];
   const isGuru = !!(session && session.role === 'guru');
+  const isCustom = !!(session && session.role === 'custom');
   const GURU_ALLOWED_TABLES = ['halaqah','santri','setoran','murojaah','tasmi','tilawah','absensi','penilaian','rapor_snapshots','guru_profil','guru_kompetensi','guru_jadwal','guru_jurnal','guru_supervisi','guru_kpi','guru_pelatihan','guru_sertifikasi','guru_kesejahteraan'];
   let tablesToSync = isGuru ? GURU_ALLOWED_TABLES : CLOUD_TABLES_ORDER;
   if (!isPusatSession()) tablesToSync = tablesToSync.filter(t => t !== 'hak_akses');
+  if (isCustom) {
+    const rk = session.roleKey || '';
+    const modForTable = {
+      branches: 'cabang', lembaga: 'lembaga', pengajar: 'pengajar', halaqah: 'halaqah', wali: 'wali', wakif: 'wakif',
+      santri: 'santri', riwayat_level: 'kenaikan_level', setoran: 'setoran', murojaah: 'murojaah', tasmi: 'tasmi', tilawah: 'tilawah',
+      absensi: 'absensi', komponen_penilaian: 'penilaian', predikat: 'penilaian', penilaian: 'penilaian', rapor_snapshots: 'rapor',
+      keuangan_profil: 'keuangan', keuangan_kategori: 'keuangan', keuangan_transaksi: 'keuangan', keuangan_aset: 'keuangan', keuangan_kewajiban: 'keuangan',
+      tabungan_santri: 'tabungan_santri', tabungan_transaksi: 'tabungan_santri',
+      honor_guru: 'keuangan', honor_pembayaran: 'keuangan',
+      guru_profil: 'manajemen_guru', guru_kompetensi: 'manajemen_guru', guru_jadwal: 'manajemen_guru', guru_jurnal: 'manajemen_guru',
+      guru_supervisi: 'manajemen_guru', guru_kpi: 'manajemen_guru', guru_pelatihan: 'manajemen_guru', guru_sertifikasi: 'manajemen_guru', guru_kesejahteraan: 'manajemen_guru'
+    };
+    tablesToSync = tablesToSync.filter(t => {
+      const mod = modForTable[t];
+      if (!mod) return false;
+      return hasAkses(rk, mod, 'c') || hasAkses(rk, mod, 'u') || hasAkses(rk, mod, 'd');
+    });
+  }
   const rowsMap = buildRowsForBranch(branch);
   const prevSnap = _syncedSnapshots[branchId] || {};
   const errors = [];
@@ -21755,6 +22020,13 @@ function saveDb() {
   return true;
 }
 function saveState() {
+  if (isCustomSession()) {
+    const m = modulUntukHalaman(ui.page);
+    if (!m || !(hasAkses(session.roleKey, m.key, 'c') || hasAkses(session.roleKey, m.key, 'u') || hasAkses(session.roleKey, m.key, 'd'))) {
+      toast('Akses ditolak. Peran custom Anda tidak memiliki izin ubah pada modul ini.', 'error');
+      return false;
+    }
+  }
   if (isAllBranchMode() || (db && db.activeBranchId === ALL_BRANCH_ID)) {
     toast('Pilih cabang tertentu untuk mengubah data.', 'warn');
     return false;
@@ -21801,6 +22073,7 @@ async function fetchBranchesForSession(sess) {
     const pub = _publicBranchRows.find(r => r.id === sess.branchId);
     if (pub) rows = [pub];
   }
+  if (sess && sess.role === 'custom' && sess.branchId) rows = rows.filter(r => r.id === sess.branchId);
   return rows;
 }
 async function loadBranchData(branchId) {
@@ -21932,6 +22205,7 @@ function enforceGuruScope() {
 }
 
 async function loadDataForSession(sess) {
+  await loadCustomRbacData();
   const branchRows = await fetchBranchesForSession(sess);
   if (!branchRows.length) throw new Error('Data cabang tidak dapat dibaca. Periksa policy RLS dan pastikan cabang sudah ada.');
   const branches = [];
@@ -21978,6 +22252,11 @@ function sessionFromProfile(profile, user) {
   if (role === 'guru') return { role: 'guru', branchId, pengajarId: refId, loginAt };
   if (role === 'wali') return { role: 'wali', branchId, waliId: refId, santriId: null, loginAt };
   if (role === 'wakif') return { role: 'wakif', branchId, wakifId: refId, loginAt };
+  if (role === 'custom') {
+    const roleId = String(p.role_id || meta.role_id || '');
+    if (!roleId) throw new Error('Peran custom tidak memiliki role_id.');
+    return { role: 'custom', roleKey: 'custom:' + roleId, roleId, branchId: branchId || '', nama: String(p.nama || meta.nama || 'Pengguna Custom'), username: String(p.username || meta.username || ''), loginAt };
+  }
   throw new Error('Peran dari server tidak dikenali.');
 }
 function loadSession() {
@@ -22016,7 +22295,8 @@ function clearSession() {
 async function cloudLoginRequest(payload) {
   let res;
   try {
-    res = await fetch(LOGIN_FUNCTION_URL, {
+    const fnUrl = (payload && payload.mode === 'custom') ? LOGIN_CUSTOM_FUNCTION_URL : LOGIN_FUNCTION_URL;
+    res = await fetch(fnUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -22026,7 +22306,7 @@ async function cloudLoginRequest(payload) {
       body: JSON.stringify(payload)
     });
   } catch (err) {
-    throw new Error('Tidak dapat menghubungi Edge Function login. Periksa koneksi atau pastikan fungsi sudah dideploy.');
+    throw new Error(`Tidak dapat menghubungi Edge Function ${payload && payload.mode === 'custom' ? 'login-custom' : 'login'}. Periksa koneksi atau pastikan fungsi sudah dideploy.`);
   }
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }
@@ -22569,6 +22849,283 @@ async function bootCloudApp() {
   }
 }
 
+/* ==========================================================================
+   PERAN CUSTOM & PENGGUNA CUSTOM (RBAC dinamis + login via Edge Function)
+   ========================================================================== */
+let _customPeranList = [];
+let _customPenggunaList = [];
+let _customRbacLoaded = false;
+let _customRbacMissing = false;
+const LOGIN_CUSTOM_FUNCTION_URL = 'https://dnsxjvdyitcmaqqskjer.supabase.co/functions/v1/login-custom';
+
+async function loadCustomRbacData(force) {
+  if (!sbClient) return;
+  if (_customRbacLoaded && !force) return;
+  try {
+    const [pr, pu] = await Promise.all([
+      sbClient.from('peran_custom').select('*').order('created_at', { ascending: true }),
+      sbClient.from('pengguna_custom').select('*').order('created_at', { ascending: true })
+    ]);
+    const err = pr.error || pu.error;
+    if (err) {
+      _customRbacMissing = true;
+      console.warn('Tabel peran_custom/pengguna_custom belum tersedia:', err.message);
+      _customPeranList = pr.error ? [] : (pr.data || []);
+      _customPenggunaList = pu.error ? [] : (pu.data || []);
+    } else {
+      _customRbacMissing = false;
+      _customPeranList = pr.data || [];
+      _customPenggunaList = pu.data || [];
+    }
+    _customRbacLoaded = true;
+  } catch (e) {
+    _customRbacMissing = true;
+    _customRbacLoaded = true;
+    console.warn('Gagal memuat data peran/pengguna custom:', e && e.message ? e.message : e);
+  }
+}
+function customSha256Pure(ascii) {
+  function rr(v, amt) { return (v >>> amt) | (v << (32 - amt)); }
+  const maxWord = Math.pow(2, 32);
+  const asciiStr = unescape(encodeURIComponent(String(ascii)));
+  const asciiBitLength = asciiStr.length * 8;
+  const k = customSha256Pure._k = customSha256Pure._k || [];
+  if (!customSha256Pure._init) {
+    const init = [];
+    const isComposite = {};
+    let primeCounter = 0;
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        init[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    customSha256Pure._init = init;
+  }
+  const hash = customSha256Pure._init.slice();
+  const words = [];
+  let s = asciiStr + '\x80';
+  while ((s.length % 64) - 56) s += '\x00';
+  for (let i = 0; i < s.length; i++) {
+    const j = s.charCodeAt(i);
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16);
+    const oldHash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash[7] = hash[6]; hash[6] = hash[5]; hash[5] = hash[4];
+      hash[4] = (hash[3] + temp1) | 0;
+      hash[3] = hash[2]; hash[2] = hash[1]; hash[1] = hash[0];
+      hash[0] = (temp1 + temp2) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  let result = '';
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j >= 0; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? '0' : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+async function customHashPin(pin) {
+  const text = String(pin === null || pin === undefined ? '' : pin);
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* fallback pure JS */ }
+  return customSha256Pure(text);
+}
+function customSyncRoleRowsAcrossBranches(role) {
+  if (!db || !Array.isArray(db.branches)) return;
+  const active = (state && Array.isArray(state.hakAkses)) ? state.hakAkses : [];
+  const rowsForRole = active.filter(x => x && x.role === role).map(x => ({ ...x }));
+  db.branches.forEach(b => {
+    if (!b || !b.data) return;
+    if (!Array.isArray(b.data.hakAkses)) b.data.hakAkses = [];
+    b.data.hakAkses = b.data.hakAkses.filter(x => x && x.role !== role).concat(rowsForRole.map(x => ({ ...x })));
+  });
+}
+function customRemoveRoleRowsAcrossBranches(role) {
+  if (!db || !Array.isArray(db.branches)) return;
+  db.branches.forEach(b => {
+    if (!b || !b.data || !Array.isArray(b.data.hakAkses)) return;
+    b.data.hakAkses = b.data.hakAkses.filter(x => x && x.role !== role);
+  });
+}
+function customOpenPeranModal(id) {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengelola peran custom.', 'error'); return; }
+  const existing = id ? customRoleById(id) : null;
+  const r = existing || { nama: '', deskripsi: '', aktif: true };
+  openModal({
+    title: existing ? 'Edit Peran Custom' : 'Tambah Peran Custom',
+    subtitle: 'Nama peran bebas (mis. Manajemen, Tamu, Koordinator). Atur hak akses C/R/U/D setelah peran dibuat.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="crlNama">Nama Peran <span class="req">*</span></label><input class="input" id="crlNama" name="nama" type="text" required maxlength="60" value="${esc(r.nama)}" placeholder="Contoh: Manajemen"></div>
+      <div class="full"><label class="label" for="crlDesk">Deskripsi</label><textarea class="textarea" id="crlDesk" name="deskripsi" rows="2" maxlength="200" placeholder="Keterangan singkat peran">${esc(r.deskripsi || '')}</textarea></div>
+      <div><label class="label" for="crlAktif">Status</label><select class="select" id="crlAktif" name="aktif"><option value="1"${r.aktif !== false ? ' selected' : ''}>Aktif</option><option value="0"${r.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      if (!nama) throw new Error('Nama peran wajib diisi.');
+      if ((_customPeranList || []).some(x => x.id !== (existing && existing.id) && String(x.nama || '').toLowerCase() === nama.toLowerCase())) throw new Error('Nama peran sudah digunakan.');
+      if (!sbClient) throw new Error('Supabase belum siap.');
+      if (_customRbacMissing) throw new Error('Tabel peran_custom belum ada. Jalankan 08-peran-custom.sql terlebih dahulu.');
+      const now = new Date().toISOString();
+      const row = { id: existing ? existing.id : uid('crl'), nama, deskripsi: String(fd.get('deskripsi') || '').trim(), aktif: fd.get('aktif') !== '0', updated_at: now };
+      if (!existing) row.created_at = now;
+      sbClient.from('peran_custom').upsert(row, { onConflict: 'id' }).then(({ error }) => {
+        if (error) { showModalError('Gagal menyimpan peran custom: ' + error.message); return; }
+        if (existing) Object.assign(existing, row); else _customPeranList.push(row);
+        closeModal(); renderApp();
+        toast(existing ? 'Peran custom diperbarui.' : 'Peran custom ditambahkan. Atur hak aksesnya di matriks.');
+      }).catch(err => showModalError('Gagal menyimpan peran custom: ' + (err && err.message ? err.message : err)));
+      return false;
+    }
+  });
+}
+function customTogglePeran(id) {
+  if (!isPusatSession()) return;
+  const r = customRoleById(id);
+  if (!r || !sbClient) return;
+  const row = { ...r, aktif: r.aktif === false, updated_at: new Date().toISOString() };
+  sbClient.from('peran_custom').upsert(row, { onConflict: 'id' }).then(({ error }) => {
+    if (error) { toast('Gagal mengubah status peran: ' + error.message, 'error'); return; }
+    Object.assign(r, row); renderApp(); toast(`Peran ${r.nama} ${row.aktif ? 'diaktifkan' : 'dinonaktifkan'}.`);
+  }).catch(() => toast('Gagal mengubah status peran.', 'error'));
+}
+function customDeletePeran(id) {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat menghapus peran custom.', 'error'); return; }
+  const r = customRoleById(id);
+  if (!r) return;
+  const used = (_customPenggunaList || []).filter(u => u.role_id === id).length;
+  if (used) { toast(`Peran "${r.nama}" masih dipakai oleh ${used} pengguna. Pindahkan/hapus pengguna tersebut terlebih dahulu.`, 'error'); return; }
+  confirmModal({
+    title: 'Hapus Peran Custom?',
+    message: `Peran <b>${esc(r.nama)}</b> beserta seluruh pengaturan hak aksesnya akan dihapus permanen.`,
+    onConfirm() {
+      const rk = customRoleKey(id);
+      if (Array.isArray(state.hakAkses)) state.hakAkses = state.hakAkses.filter(x => x.role !== rk);
+      customRemoveRoleRowsAcrossBranches(rk);
+      _customPeranList = _customPeranList.filter(x => x.id !== id);
+      if (ui.hakRole === rk) ui.hakRole = 'admin_cabang';
+      if (ui.hakDraft) delete ui.hakDraft[rk];
+      if (sbClient) {
+        sbClient.from('hak_akses').delete().eq('role', rk).then(() => {}).catch(() => {});
+        sbClient.from('peran_custom').delete().eq('id', id).then(({ error }) => {
+          if (error) toast('Gagal menghapus peran di Supabase: ' + error.message, 'error');
+        }).catch(() => {});
+      }
+      if (!isAllBranchMode()) saveState();
+      renderApp();
+      toast('Peran custom dihapus.');
+    }
+  });
+}
+function customOpenPenggunaModal(id) {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengelola pengguna custom.', 'error'); return; }
+  const existing = id ? (_customPenggunaList || []).find(x => x.id === id) : null;
+  const u = existing || { nama: '', username: '', role_id: '', branch_id: null, aktif: true };
+  const roles = (_customPeranList || []).filter(r => r.aktif !== false || (existing && existing.role_id === r.id));
+  if (!roles.length) { toast('Buat peran custom terlebih dahulu sebelum menambah pengguna.', 'warn'); return; }
+  const roleOpts = `<option value="">— Pilih peran custom —</option>` + roles.map(r => `<option value="${esc(r.id)}"${u.role_id === r.id ? ' selected' : ''}>${esc(r.nama)}${r.aktif === false ? ' (nonaktif)' : ''}</option>`).join('');
+  const branchOpts = `<option value=""${!u.branch_id ? ' selected' : ''}>Semua Cabang</option>` + (db.branches || []).map(b => `<option value="${esc(b.id)}"${u.branch_id === b.id ? ' selected' : ''}>${esc(b.nama)} (${esc(b.kode)})</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Pengguna Custom' : 'Tambah Pengguna Custom',
+    subtitle: existing ? `Username: ${u.username}. Kosongkan PIN bila tidak ingin mengubahnya.` : 'Username unik (huruf, angka, titik) dan PIN 6 digit. PIN di-hash SHA-256 di peramban.',
+    size: 'lg',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="cpuNama">Nama Lengkap <span class="req">*</span></label><input class="input" id="cpuNama" name="nama" type="text" required maxlength="80" value="${esc(u.nama)}" placeholder="Nama pengguna"></div>
+      <div><label class="label" for="cpuUser">Username <span class="req">*</span></label><input class="input mono" id="cpuUser" name="username" type="text" required maxlength="40" pattern="[A-Za-z0-9.]+" value="${esc(u.username)}" placeholder="contoh: manajemen1" autocomplete="off"></div>
+      <div><label class="label" for="cpuPin">PIN ${existing ? '(kosongkan bila tetap)' : '<span class="req">*</span>'}</label><input class="input mono" id="cpuPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" ${existing ? '' : 'required'} placeholder="6 digit angka" autocomplete="new-password"></div>
+      <div><label class="label" for="cpuRole">Peran Custom <span class="req">*</span></label><select class="select" id="cpuRole" name="role_id" required>${roleOpts}</select></div>
+      <div><label class="label" for="cpuBranch">Cakupan Cabang</label><select class="select" id="cpuBranch" name="branch_id">${branchOpts}</select><div class="field-hint">Semua Cabang = dapat melihat seluruh cabang (tulis tetap mengikuti matriks &amp; cabang aktif).</div></div>
+      <div><label class="label" for="cpuAktif">Status</label><select class="select" id="cpuAktif" name="aktif"><option value="1"${u.aktif !== false ? ' selected' : ''}>Aktif</option><option value="0"${u.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
+    </div>`,
+    onSubmit(fd) {
+      const nama = String(fd.get('nama') || '').trim();
+      const username = String(fd.get('username') || '').trim().toLowerCase();
+      const roleId = String(fd.get('role_id') || '').trim();
+      const pin = String(fd.get('pin') || '').trim();
+      const branchId = String(fd.get('branch_id') || '').trim();
+      if (!nama) throw new Error('Nama wajib diisi.');
+      if (!/^[a-z0-9.]+$/.test(username)) throw new Error('Username hanya boleh huruf, angka, dan titik (tanpa spasi).');
+      if (!roleId) throw new Error('Pilih peran custom.');
+      if ((_customPenggunaList || []).some(x => x.id !== (existing && existing.id) && String(x.username || '').toLowerCase() === username)) throw new Error('Username sudah digunakan pengguna lain.');
+      if (!existing && !/^\d{6}$/.test(pin)) throw new Error('PIN harus terdiri dari 6 digit angka.');
+      if (existing && pin && !/^\d{6}$/.test(pin)) throw new Error('PIN harus terdiri dari 6 digit angka (atau kosongkan bila tidak diubah).');
+      if (!sbClient) throw new Error('Supabase belum siap.');
+      if (_customRbacMissing) throw new Error('Tabel pengguna_custom belum ada. Jalankan 08-peran-custom.sql terlebih dahulu.');
+      const proceed = async () => {
+        let pinHash = existing ? existing.pin_hash : '';
+        if (pin) pinHash = await customHashPin(pin);
+        const now = new Date().toISOString();
+        const row = {
+          id: existing ? existing.id : uid('cpu'), nama, username, pin_hash: pinHash,
+          role_id: roleId, branch_id: branchId || null, aktif: fd.get('aktif') !== '0', updated_at: now
+        };
+        if (!existing) row.created_at = now;
+        const { error } = await sbClient.from('pengguna_custom').upsert(row, { onConflict: 'id' });
+        if (error) throw new Error('Gagal menyimpan pengguna custom: ' + error.message);
+        if (existing) Object.assign(existing, row); else _customPenggunaList.push(row);
+        closeModal(); renderApp();
+        toast(existing ? 'Pengguna custom diperbarui.' : 'Pengguna custom ditambahkan.');
+      };
+      proceed().catch(err => showModalError(err && err.message ? err.message : 'Gagal menyimpan pengguna custom.'));
+      return false;
+    }
+  });
+}
+function customTogglePengguna(id) {
+  if (!isPusatSession()) return;
+  const u = (_customPenggunaList || []).find(x => x.id === id);
+  if (!u || !sbClient) return;
+  const row = { ...u, aktif: u.aktif === false, updated_at: new Date().toISOString() };
+  sbClient.from('pengguna_custom').upsert(row, { onConflict: 'id' }).then(({ error }) => {
+    if (error) { toast('Gagal mengubah status pengguna: ' + error.message, 'error'); return; }
+    Object.assign(u, row); renderApp(); toast(`Pengguna ${u.nama} ${row.aktif ? 'diaktifkan' : 'dinonaktifkan'}.`);
+  }).catch(() => toast('Gagal mengubah status pengguna.', 'error'));
+}
+function customDeletePengguna(id) {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat menghapus pengguna custom.', 'error'); return; }
+  const u = (_customPenggunaList || []).find(x => x.id === id);
+  if (!u) return;
+  confirmModal({
+    title: 'Hapus Pengguna Custom?',
+    message: `Pengguna <b>${esc(u.nama)}</b> (@${esc(u.username)}) akan dihapus dan tidak dapat login lagi.`,
+    onConfirm() {
+      _customPenggunaList = _customPenggunaList.filter(x => x.id !== id);
+      if (sbClient) sbClient.from('pengguna_custom').delete().eq('id', id).then(({ error }) => {
+        if (error) toast('Gagal menghapus pengguna di Supabase: ' + error.message, 'error');
+      }).catch(() => {});
+      renderApp();
+      toast('Pengguna custom dihapus.');
+    }
+  });
+}
+async function submitCustomLogin(ev) {
+  if (ev) ev.preventDefault();
+  const userEl = document.getElementById('loginCustomUsername');
+  const pinEl = document.getElementById('loginCustomPin');
+  const username = String(userEl ? userEl.value : '').trim().toLowerCase();
+  const pin = String(pinEl ? pinEl.value : '').trim();
+  if (!username) { showLoginError('Username pengguna custom wajib diisi.'); return false; }
+  if (!/^\d{6}$/.test(pin)) { showLoginError('PIN pengguna custom harus terdiri dari 6 digit angka.'); return false; }
+  await performCloudLogin({ mode: 'custom', username, pin });
+  return false;
+}
+
 bootCloudApp();
 
 /* ==========================================================================
@@ -22596,7 +23153,13 @@ const MG_STATUS_KEPEGAWAIAN = ['Tetap', 'Kontrak', 'Honor', 'Magang', 'Nonaktif'
 function mgIsGuruRole() { return !!(session && session.role === 'guru'); }
 function mgIsKepalaRole() { return !!(session && session.role === 'admincabang'); }
 function mgIsPusatRole() { return isPusatSession(); }
-function mgCanManage() { return mgIsPusatRole() || mgIsKepalaRole(); }
+function mgCanManage() {
+  if (mgIsPusatRole() || mgIsKepalaRole()) return true;
+  if (session && session.role === 'custom' && session.roleKey) {
+    return hasAkses(session.roleKey, 'manajemen_guru', 'c') || hasAkses(session.roleKey, 'manajemen_guru', 'u') || hasAkses(session.roleKey, 'manajemen_guru', 'd');
+  }
+  return false;
+}
 function mgMyPengajarId() { return resolveGuruPengajarId(state, session && session.pengajarId); }
 function mgList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
 function mgPengajarName(id) {

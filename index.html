@@ -68,6 +68,13 @@ svg{flex-shrink:0}
 .nav{flex:1;overflow-y:auto;padding:6px 12px 18px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 .nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18)}
 .nav-group-label{font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#7eab99;padding:15px 10px 6px}
+.nav-group{margin:0}
+.nav-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:transparent;border:0;cursor:pointer;text-align:left;font:inherit;font-size:9.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#7eab99;padding:15px 10px 6px;border-radius:8px}
+.nav-group-toggle:hover{color:#d7f0e4}
+.nav-group-chevron{display:inline-flex;transition:transform .18s ease;opacity:.85}
+.nav-group.open>.nav-group-toggle .nav-group-chevron{transform:rotate(180deg)}
+.nav-group-items{display:none}
+.nav-group.open>.nav-group-items{display:block}
 .nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#c5dfd4;padding:9px 11px;border-radius:9px;font-size:12.5px;font-weight:500;text-align:left;line-height:1.3;transition:background .16s ease,color .16s ease}
 .nav-item + .nav-item{margin-top:2px}
 .nav-item svg{width:18px;height:18px;opacity:.92}
@@ -3091,6 +3098,7 @@ const ICONS = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
@@ -4038,6 +4046,41 @@ function hakModulStatus(role, mod) {
   return h.c === def.c && h.r === def.r && h.u === def.u && h.d === def.d ? 'default' : 'custom';
 }
 
+/* Grup menu sidebar dapat dilipat: sub-menu muncul saat judul grup diklik. */
+let _navOpenGroups = {};
+function navGroupHtml(group, activePage, opts) {
+  const o = opts || {};
+  const hasActive = group.items.some(it => it[0] === activePage);
+  const key = group.label;
+  const open = hasActive || !!_navOpenGroups[key];
+  const items = group.items.map(item => {
+    const badge = o.notif && item[0] === 'w_notifikasi' && notifUnreadCount() > 0 ? `<span class="nav-badge">${notifUnreadCount()}</span>` : '';
+    return `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span>${badge}</button>`;
+  }).join('');
+  return `<div class="nav-group${open ? ' open' : ''}" data-group="${esc(key)}">
+    <button type="button" class="nav-group-toggle" aria-expanded="${open ? 'true' : 'false'}" onclick="toggleNavGroup(this)"><span>${esc(key)}</span><span class="nav-group-chevron">${icon('chevronDown', 14)}</span></button>
+    <div class="nav-group-items">${items}</div>
+  </div>`;
+}
+function navGroupsHtml(groups, activePage, opts) {
+  return (groups || []).map(g => navGroupHtml(g, activePage, opts)).join('');
+}
+function toggleNavGroup(btn) {
+  const wrap = btn && btn.closest ? btn.closest('.nav-group') : null;
+  if (!wrap) return;
+  const key = wrap.getAttribute('data-group') || '';
+  const isOpen = wrap.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  _navOpenGroups[key] = isOpen;
+  if (isOpen) {
+    Object.keys(_navOpenGroups).forEach(k => {
+      if (k === key) return;
+      _navOpenGroups[k] = false;
+      const other = document.querySelector(`.nav-group[data-group="${k.replace(/"/g, '\\"')}"]`);
+      if (other) { other.classList.remove('open'); const b = other.querySelector('.nav-group-toggle'); if (b) b.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+}
 function renderNav() {
   const nav = document.getElementById('navMenu');
   if (!nav) return;
@@ -4055,10 +4098,7 @@ function renderNav() {
         <div class="nav-wali-sub">${anak.length} santri terhubung${activeChild ? ` · ${esc(activeChild.nama)}` : ''}</div>
         <div class="nav-wali-branch">${icon('building', 11)} ${esc(branch ? branch.nama : '—')}</div>
       </div>
-      ${navGroupsFor('wali').map(group => `
-        <div class="nav-group-label">${esc(group.label)}</div>
-        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span>${item[0] === 'w_notifikasi' && notifUnreadCount() > 0 ? `<span class="nav-badge">${notifUnreadCount()}</span>` : ''}</button>`).join('')}
-      `).join('')}
+      ${navGroupsHtml(navGroupsFor('wali'), ui.page, { notif: true })}
       <div class="nav-group-label">Sesi</div>
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar dari Portal Wali</span></button>`;
     return;
@@ -4072,10 +4112,7 @@ function renderNav() {
         <div class="nav-wali-sub">${esc(branch ? branch.nama : '—')}</div>
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
       </div>
-      ${navGroupsFor('admincabang').map(group => `
-        <div class="nav-group-label">${esc(group.label)}</div>
-        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
-      `).join('')}
+      ${navGroupsHtml(navGroupsFor('admincabang'), ui.page)}
       <div class="nav-group-label">Sesi</div>
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
     return;
@@ -4089,10 +4126,7 @@ function renderNav() {
         <div class="nav-wali-sub">${esc(branch ? branch.nama : '—')}</div>
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
       </div>
-      ${navGroupsFor('wakif').map(group => `
-        <div class="nav-group-label">${esc(group.label)}</div>
-        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
-      `).join('')}
+      ${navGroupsHtml(navGroupsFor('wakif'), ui.page)}
       <div class="nav-group-label">Sesi</div>
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar dari Portal Wakif</span></button>`;
     return;
@@ -4107,10 +4141,7 @@ function renderNav() {
         <div class="nav-wali-branch">${icon('building', 11)} Kode cabang: ${esc(branch ? branch.kode : '—')}</div>
         <div class="nav-wali-branch">${icon('layers', 11)} ${esc(guruScopeLabel())}</div>
       </div>
-      ${navGroupsFor('guru').map(group => `
-        <div class="nav-group-label">${esc(group.label)}</div>
-        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
-      `).join('')}
+      ${navGroupsHtml(navGroupsFor('guru'), ui.page)}
       <div class="nav-group-label">Sesi</div>
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
     return;
@@ -4123,10 +4154,7 @@ function renderNav() {
         <div class="nav-wali-sub">${esc(customRoleName(session.roleKey))}</div>
         <div class="nav-wali-branch">${icon('building', 11)} ${esc(branch ? branch.nama : '—')}${!session.branchId ? ' · Semua Cabang' : ''}</div>
       </div>
-      ${navGroupsFor('custom').map(group => `
-        <div class="nav-group-label">${esc(group.label)}</div>
-        ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
-      `).join('')}
+      ${navGroupsHtml(navGroupsFor('custom'), ui.page)}
       <div class="nav-group-label">Sesi</div>
       <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
     return;
@@ -4137,10 +4165,7 @@ function renderNav() {
       <div class="nav-branch-name">${esc(branch ? branch.nama : '—')}</div>
       <div class="nav-branch-code">Kode: <b>${esc(branch ? branch.kode : '—')}</b></div>
     </div>` +
-    NAV_GROUPS.map(group => `
-    <div class="nav-group-label">${esc(group.label)}</div>
-    ${group.items.map(item => `<button type="button" class="nav-item" data-page="${item[0]}" onclick="navigate('${item[0]}')">${icon(item[2], 18)}<span>${esc(item[1])}</span></button>`).join('')}
-  `).join('') + `
+    navGroupsHtml(NAV_GROUPS, ui.page) + `
     <div class="nav-group-label">Sesi</div>
     <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
 }

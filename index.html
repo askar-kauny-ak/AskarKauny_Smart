@@ -14765,15 +14765,10 @@ function rekapRata(arr) {
   arr.forEach(v => { if (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) { sum += Number(v); n++; } });
   return n ? { avg: sum / n, n } : { avg: null, n: 0 };
 }
-function rekapHitung(start, end) {
-  const ketFilter = ui.rekapKeterangan || 'Aktif';
-  let santriScope = (typeof isGuruScopedSession === 'function' && isGuruScopedSession())
-    ? scopedSantriSemua()
-    : (state.santri || []);
+function rekapHitungBranch(start, end, st, branchId, branchNama) {
+  let santriScope = (st.santri || []).slice();
   if (ketFilter !== 'Semua') santriScope = santriScope.filter(s => (s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar')) === ketFilter);
-  const halaqahScope = (typeof isGuruScopedSession === 'function' && isGuruScopedSession())
-    ? guruScopedHalaqah()
-    : (state.halaqah || []);
+  const halaqahScope = (st.halaqah || []);
   const inRange = (tgl) => { const t = String(tgl || '').slice(0, 10); return t >= start && t <= end; };
   const santriById = new Map();
   santriScope.forEach(s => santriById.set(s.id, s));
@@ -14794,7 +14789,7 @@ function rekapHitung(start, end) {
   };
   const onlyScope = (sid) => !santriById.has(sid) ? null : ensure(sid);
 
-  (state.setoran || []).forEach(r => {
+  (st.setoran || []).forEach(r => {
     if (!r) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
@@ -14808,7 +14803,7 @@ function rekapHitung(start, end) {
     if (isLulus && Number.isInteger(juz) && juz >= 1 && juz <= 30) a.juzLulusBaru.add(juz);
     if (r.nilai !== null && r.nilai !== undefined && r.nilai !== '') a.setoranNilai.push(Number(r.nilai));
   });
-  (state.murojaah || []).forEach(r => {
+  (st.murojaah || []).forEach(r => {
     if (!r || !inRange(r.tanggal)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
@@ -14816,7 +14811,7 @@ function rekapHitung(start, end) {
     const v = (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran;
     if (v !== null && v !== undefined && v !== '') a.muroNilai.push(Number(v));
   });
-  (state.tasmi || []).forEach(r => {
+  (st.tasmi || []).forEach(r => {
     if (!r || !inRange(r.tanggal)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
@@ -14825,7 +14820,7 @@ function rekapHitung(start, end) {
     const v = (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran;
     if (v !== null && v !== undefined && v !== '') a.tasmiNilai.push(Number(v));
   });
-  (state.tilawah || []).forEach(r => {
+  (st.tilawah || []).forEach(r => {
     if (!r || !inRange(r.tanggal)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
@@ -14833,7 +14828,7 @@ function rekapHitung(start, end) {
     if (r.jenis === 'quran') a.tilawahQuran++; else a.tilawahIqro++;
     if (r.kelancaran !== null && r.kelancaran !== undefined && r.kelancaran !== '') a.tilawahNilai.push(Number(r.kelancaran));
   });
-  (state.absensi || []).forEach(r => {
+  (st.absensi || []).forEach(r => {
     if (!r || !inRange(r.tanggal)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
@@ -14871,7 +14866,7 @@ function rekapHitung(start, end) {
     const persenTarget = target > 0 ? Math.min(100, Math.round(juzKumulatif / target * 100)) : 0;
     const h = halaqahScope.find(x => x.id === s.halaqahId) || null;
     rows.push({
-      s, halaqah: h ? h.nama : '—', halaqahId: s.halaqahId || '',
+      s, branchId: branchId || '', branchNama: branchNama || '', halaqah: h ? h.nama : '—', halaqahId: s.halaqahId || '',
       setoran: a.setoran, setoranLulus: a.setoranLulus, setoranUlang: a.setoranUlang,
       rataSetoran: setR.avg,
       murojaah: a.murojaah, rataMurojaah: murR.avg,
@@ -14885,16 +14880,77 @@ function rekapHitung(start, end) {
       catatan: (s.aktif === false) ? 'Nonaktif' : ''
     });
   });
-  /* Filter UI */
-  const q = String(ui.rekapSearch || '').trim().toLowerCase();
-  const filtered = rows.filter(r => {
-    if (ui.rekapAktif && (r.s.aktif === false || (r.s.keterangan && r.s.keterangan !== 'Aktif'))) return false;
-    if (ui.rekapHalaqah && r.halaqahId !== ui.rekapHalaqah) return false;
-    if (!q) return true;
-    return [r.s.nama, r.s.nis, r.s.kelas, r.halaqah].join(' ').toLowerCase().includes(q);
+  return { rows: rows, bobot: bobot };
+}
+
+/* ---------- Cakupan / cabang untuk Rekap Keseluruhan Santri ---------- */
+function rekapFilterState() {
+  const r = rekapState();
+  if (ui.rekapCabang === undefined) ui.rekapCabang = '';
+  if (!ui.rekapCakupan) ui.rekapCakupan = 'semua';
+  if (ui.rekapSantri === undefined) ui.rekapSantri = '';
+  if (ui.rekapKelas === undefined) ui.rekapKelas = '';
+  return { cabang: ui.rekapCabang, cakupan: ui.rekapCakupan, santri: ui.rekapSantri, kelas: ui.rekapKelas };
+}
+function rekapBranchList() {
+  const f = rekapFilterState();
+  if (typeof isGuruScopedSession === 'function' && isGuruScopedSession()) {
+    const b = getActiveBranch(); return b ? [b] : [];
+  }
+  const all = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (typeof isPusatSession === 'function' && isPusatSession() && all.length) {
+    if (f.cabang) { const b = all.find(x => x.id === f.cabang); return b ? [b] : []; }
+    if (f.cakupan === 'semua_cabang') return all.slice();
+    const act = getActiveBranch(); return act ? [act] : all.slice();
+  }
+  const b = getActiveBranch(); return b ? [b] : [];
+}
+function rekapSetCabang(v) { ui.rekapCabang = String(v || ''); ui.rekapHalaqah = ''; ui.rekapKelas = ''; ui.rekapSantri = ''; renderApp(); }
+function rekapSetCakupan(v) { ui.rekapCakupan = ['semua','halaqah','kelas','santri','semua_cabang'].includes(v) ? v : 'semua'; ui.rekapHalaqah = ''; ui.rekapKelas = ''; ui.rekapSantri = ''; renderApp(); }
+function rekapSetKelas(v) { ui.rekapKelas = String(v || ''); ui.rekapSantri = ''; renderApp(); }
+function rekapSetSantri(v) { ui.rekapSantri = String(v || ''); renderApp(); }
+function rekapCakupanLabel() {
+  const f = rekapFilterState();
+  const bl = rekapBranchList();
+  const cab = bl.length > 1 ? ('Semua Cabang (' + bl.length + ')') : ('Cabang ' + ((bl[0] && bl[0].nama) || '—'));
+  if (f.cakupan === 'halaqah' && f.halaqah) return cab + ' · Halaqah ' + (((bl[0] && bl[0].data && (bl[0].data.halaqah || []).find(h => h.id === f.halaqah)) || {}).nama || '—');
+  if (f.cakupan === 'kelas' && f.kelas) return cab + ' · Kelas ' + f.kelas;
+  if (f.cakupan === 'santri' && f.santri) {
+    let nm = '—';
+    bl.forEach(b => { const x = ((b.data && b.data.santri) || []).find(s => s.id === f.santri); if (x) nm = x.nama; });
+    return cab + ' · Santri ' + nm;
+  }
+  return cab;
+}
+function rekapHitung(start, end) {
+  const f = rekapFilterState();
+  const ketFilter = ui.rekapKeterangan || 'Aktif';
+  const branches = rekapBranchList();
+  let rows = [];
+  let bobot = null;
+  branches.forEach(b => {
+    const st = b.data || {};
+    const res = rekapHitungBranch(start, end, st, b.id, b.nama || '');
+    bobot = res.bobot || bobot;
+    rows = rows.concat(res.rows || []);
   });
-  filtered.sort((a, b) => String(a.halaqah || '').localeCompare(String(b.halaqah || '')) || String(a.s.nama || '').localeCompare(String(b.s.nama || '')));
-  return { rows: filtered, allRows: rows, bobot };
+  /* Filter status santri */
+  rows = rows.filter(r => {
+    const ket = (r.s.keterangan || (isSantriAktif(r.s) ? 'Aktif' : 'Keluar'));
+    if (ketFilter !== 'Semua' && ket !== ketFilter) return false;
+    if (ui.rekapAktif && (r.s.aktif === false || (r.s.keterangan && r.s.keterangan !== 'Aktif'))) return false;
+    return true;
+  });
+  /* Filter cakupan */
+  if (f.cakupan === 'halaqah' && f.halaqah) rows = rows.filter(r => r.halaqahId === f.halaqah);
+  if (f.cakupan === 'kelas' && f.kelas) rows = rows.filter(r => String(r.s.kelas || '') === f.kelas);
+  if (f.cakupan === 'santri' && f.santri) rows = rows.filter(r => r.s.id === f.santri);
+  /* Filter halaqah lama (jika dipilih dari dropdown halaqah) */
+  if (ui.rekapHalaqah && f.cakupan !== 'halaqah') rows = rows.filter(r => r.halaqahId === ui.rekapHalaqah);
+  const q = String(ui.rekapSearch || '').trim().toLowerCase();
+  if (q) rows = rows.filter(r => [r.s.nama, r.s.nis, r.s.kelas, r.halaqah, r.branchNama].join(' ').toLowerCase().includes(q));
+  rows.sort((a, b) => String(a.branchNama || '').localeCompare(String(b.branchNama || '')) || String(a.halaqah || '').localeCompare(String(b.halaqah || '')) || String(a.s.nama || '').localeCompare(String(b.s.nama || '')));
+  return { rows: rows, allRows: rows, bobot: bobot || rekapBobotAkademik() };
 }
 function rekapRataKolom(rows, key) {
   const nums = rows.map(r => r[key]).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
@@ -14975,7 +15031,7 @@ function buildRekapCetakHTML(start, end) {
   const lembaga = getActiveLembaga();
   const kop = rekapDokKopHTML('Rekap Keseluruhan Santri', `${ACADEMIC_YEAR} · Tahfidz Metode Kauny`,
     [['Lembaga', lembaga.nama || '—'], ['Cabang', branch ? `${branch.nama} (${branch.kode})` : '—'], ['Rentang Tanggal', rekapRangeLabel(start, end)]],
-    [['Jumlah Santri', `${rows.length} santri`], ['Tanggal Cetak', formatDateLong(todayISO())], ['Filter Halaqah', ui.rekapHalaqah ? ((state.halaqah || []).find(h => h.id === ui.rekapHalaqah) || {}).nama || '—' : 'Semua Halaqah']]
+    [['Jumlah Santri', `${rows.length} santri`], ['Tanggal Cetak', formatDateLong(todayISO())], ['Cakupan', rekapCakupanLabel()]]
   );
   const body = rows.length ? rows.map((r, i) => `<tr>
       <td class="c">${i + 1}</td>
@@ -14983,6 +15039,7 @@ function buildRekapCetakHTML(start, end) {
       <td>${esc(r.s.nama)}</td>
       <td>${esc(r.s.kelas || '—')}</td>
       <td>${esc(r.halaqah)}</td>
+      <td>${esc(r.branchNama || '—')}</td>
       <td class="c">${r.setoran} <span style="font-size:6.6pt">(${r.setoranLulus}/${r.setoranUlang})</span></td>
       <td class="c">${rekapAngka(r.rataSetoran)}</td>
       <td class="c">${r.murojaah}</td>
@@ -14996,9 +15053,9 @@ function buildRekapCetakHTML(start, end) {
       <td class="c"><b>${rekapAngka(r.nilaiAkhir)}</b></td>
       <td>${r.nilaiAkhir !== null ? esc(r.pkt.label) : 'Belum Dinilai'}</td>
       <td class="c">${r.nilaiAkhir !== null ? (r.lulus ? 'Lulus' : 'Tidak Lulus') : '—'}</td>
-    </tr>`).join('') : '<tr><td colspan="18" class="c">Tidak ada data santri pada filter/rentang ini.</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="19" class="c">Tidak ada data santri pada filter/rentang ini.</td></tr>';
   const totalRow = `<tr class="rp-total-row" style="background:#dcece2;font-weight:800">
-      <td colspan="5" class="c">TOTAL / RATA-RATA (${tot.jumlah} santri)</td>
+      <td colspan="6" class="c">TOTAL / RATA-RATA (${tot.jumlah} santri)</td>
       <td class="c">${tot.setoran}</td><td class="c">${rekapAngka(tot.rataSetoran)}</td>
       <td class="c">${tot.murojaah}</td><td class="c">${rekapAngka(tot.rataMurojaah)}</td>
       <td class="c">${tot.tasmi}</td><td class="c">${rekapAngka(tot.rataTasmi)}</td>
@@ -15014,7 +15071,7 @@ function buildRekapCetakHTML(start, end) {
       <h4 class="rp-section-title">Rekap Semua Santri — ${esc(rekapRangeLabel(start, end))}</h4>
       <table class="rp-table rekap-rp-table">
         <thead><tr>
-          <th class="c" style="width:18px">No</th><th style="width:44px">NIS</th><th>Nama Santri</th><th style="width:34px">Kelas</th><th>Halaqah</th>
+          <th class="c" style="width:18px">No</th><th style="width:44px">NIS</th><th>Nama Santri</th><th style="width:34px">Kelas</th><th>Halaqah</th><th>Cabang</th>
           <th class="c" style="width:40px">Setoran (L/U)</th><th class="c" style="width:32px">Rata Setoran</th>
           <th class="c" style="width:28px">Murojaah</th><th class="c" style="width:32px">Rata Murojaah</th>
           <th class="c" style="width:34px">Tasmi (L)</th><th class="c" style="width:32px">Rata Tasmi</th>
@@ -15040,7 +15097,7 @@ function cetakRekapSantri() {
   try { window.print(); } finally { document.title = prevTitle; }
 }
 function rekapColumnsForExport() {
-  return ['No', 'NIS', 'Nama', 'Kelas', 'Halaqah', 'Jml Setoran', 'Setoran Lulus', 'Setoran Ulang', 'Rata-rata Nilai Setoran',
+  return ['No', 'NIS', 'Nama', 'Kelas', 'Halaqah', 'Cabang', 'Jml Setoran', 'Setoran Lulus', 'Setoran Ulang', 'Rata-rata Nilai Setoran',
     'Jml Murojaah', 'Rata-rata Nilai Murojaah', 'Jml Tasmi', 'Tasmi Lulus', 'Rata-rata Nilai Tasmi',
     'Jml Tilawah', 'Tilawah Iqro', 'Tilawah Quran', 'Rata-rata Kelancaran Tilawah',
     'Persentase Kehadiran', 'Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa', 'Jml Pertemuan Absensi',
@@ -15050,7 +15107,7 @@ function rekapColumnsForExport() {
 function rekapRowsForExport(start, end) {
   const hasil = rekapHitung(start, end);
   const rows = hasil.rows.map((r, i) => [
-    i + 1, r.s.nis, r.s.nama, r.s.kelas || '', r.halaqah,
+    i + 1, r.s.nis, r.s.nama, r.s.kelas || '', r.halaqah, r.branchNama || '',
     r.setoran, r.setoranLulus, r.setoranUlang, r.rataSetoran === null ? '' : Math.round(r.rataSetoran * 100) / 100,
     r.murojaah, r.rataMurojaah === null ? '' : Math.round(r.rataMurojaah * 100) / 100,
     r.tasmi, r.tasmiLulus, r.rataTasmi === null ? '' : Math.round(r.rataTasmi * 100) / 100,
@@ -15169,7 +15226,7 @@ PAGES.rekap_santri = {
         <td><span class="mono">${esc(r.s.nis)}</span></td>
         <td><div class="person-text"><div class="person-name" style="max-width:170px">${esc(r.s.nama)}</div>${r.s.aktif === false ? '<span class="sub">Nonaktif</span>' : ''}</div></td>
         <td>${esc(r.s.kelas || '—')}</td>
-        <td>${esc(r.halaqah)}</td>
+        <td>${esc(r.halaqah)}</td>${blRK.length > 1 ? `<td>${esc(r.branchNama || '—')}</td>` : ''}
         <td class="num">${r.setoran}<span class="sub">${r.setoranLulus} lulus · ${r.setoranUlang} ulang</span></td>
         <td class="num">${rekapAngka(r.rataSetoran)}</td>
         <td class="num">${r.murojaah}</td>
@@ -15196,6 +15253,29 @@ PAGES.rekap_santri = {
         <td>${tot.lulusCount} Lulus</td>
         <td></td>
       </tr>` : '';
+    const fRK = rekapFilterState();
+    const blRK = rekapBranchList();
+    const isPusatRK = (typeof isPusatSession === 'function' && isPusatSession());
+    const cabOptsRK = (db && Array.isArray(db.branches) ? db.branches : []).map(b => `<option value="${esc(b.id)}"${fRK.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('');
+    const halaqahOptsRK = (function () {
+      let list = [];
+      if (blRK.length === 1) list = ((blRK[0].data && blRK[0].data.halaqah) || []);
+      else blRK.forEach(b => { ((b.data && b.data.halaqah) || []).forEach(h => list.push(h)); });
+      return '<option value="">— Pilih halaqah —</option>' + list.map(h => `<option value="${esc(h.id)}"${fRK.halaqah === h.id ? ' selected' : ''}>${esc(h.nama)}</option>`).join('');
+    })();
+    const kelasOptsRK = (function () {
+      const set = new Set();
+      blRK.forEach(b => { ((b.data && b.data.santri) || []).forEach(s => { if (s.kelas) set.add(s.kelas); }); });
+      return '<option value="">— Pilih kelas —</option>' + Array.from(set).sort().map(k => `<option value="${esc(k)}"${fRK.kelas === k ? ' selected' : ''}>${esc(k)}</option>`).join('');
+    })();
+    const santriOptsRK = (function () {
+      let list = [];
+      blRK.forEach(b => { ((b.data && b.data.santri) || []).forEach(s => list.push({ s, cab: b.nama })); });
+      list.sort((a, b) => String(a.s.nama || '').localeCompare(String(b.s.nama || '')));
+      return '<option value="">— Pilih santri —</option>' + list.map(x => `<option value="${esc(x.s.id)}"${fRK.santri === x.s.id ? ' selected' : ''}>${esc(x.s.nama)}${x.s.kelas ? ' (' + esc(x.s.kelas) + ')' : ''}${blRK.length > 1 ? ' · ' + esc(x.cab) : ''}</option>`).join('');
+    })();
+    const cakupanOptsRK = [['semua', 'Semua Santri'], ['halaqah', 'Per Halaqah'], ['kelas', 'Per Kelas'], ['santri', 'Santri Tertentu']];
+    if (isPusatRK) cakupanOptsRK.push(['semua_cabang', 'Semua Cabang']);
     const bobot = hasil.bobot;
     const bobotText = `Setoran ${Math.round(bobot.setoran * 1000) / 10}% · Murojaah ${Math.round(bobot.murojaah * 1000) / 10}% · Tasmi' ${Math.round(bobot.tasmi * 1000) / 10}% · Tilawah ${Math.round(bobot.tilawah * 1000) / 10}% · Kehadiran ${Math.round(REKAP_WEIGHT_KEHADIRAN * 1000) / 10}%`;
     return `${pageHead('Rekap Keseluruhan Santri', `Rekap seluruh santri untuk rentang <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b>: jumlah dan rata-rata setoran, murojaah, tasmi', tilawah, kehadiran, capaian juz, serta nilai akhir akumulasi dan predikat.`, `${readOnly ? `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>` : ''}<button type="button" class="btn soft" onclick="cetakRekapSantri()">${icon('print', 15)} Cetak Rekap</button><button type="button" class="btn outline" onclick="eksporRekapSantriXLSX()">${icon('download', 15)} Ekspor Excel (.xlsx)</button><button type="button" class="btn ghost sm" onclick="eksporRekapSantriCSV()">${icon('download', 13)} CSV</button>`)}
@@ -15209,12 +15289,17 @@ PAGES.rekap_santri = {
           <div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap;gap:10px">
             <div><label class="label" for="rekapMulai">Tanggal Mulai</label><input class="input" id="rekapMulai" type="date" value="${esc(info.r.start)}" onchange="rekapSetTanggal('start', this.value)"></div>
             <div><label class="label" for="rekapAkhir">Tanggal Akhir</label><input class="input" id="rekapAkhir" type="date" value="${esc(info.r.end)}" onchange="rekapSetTanggal('end', this.value)"></div>
+            ${isPusatRK ? `<div style="min-width:200px"><label class="label" for="rekapCabang">Pilih Cabang</label><select class="select" id="rekapCabang" onchange="rekapSetCabang(this.value)"><option value=""${!fRK.cabang ? ' selected' : ''}>— Cabang Aktif —</option>${cabOptsRK}</select></div>` : ''}
+            <div style="min-width:190px"><label class="label" for="rekapCakupan">Cakupan</label><select class="select" id="rekapCakupan" onchange="rekapSetCakupan(this.value)">${cakupanOptsRK.map(c => `<option value="${c[0]}"${fRK.cakupan === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
+            ${fRK.cakupan === 'halaqah' ? `<div style="min-width:190px"><label class="label" for="rekapHalaqahCakupan">Halaqah</label><select class="select" id="rekapHalaqahCakupan" onchange="rekapSetHalaqah(this.value)">${halaqahOptsRK}</select></div>` : ''}
+            ${fRK.cakupan === 'kelas' ? `<div style="min-width:160px"><label class="label" for="rekapKelasCakupan">Kelas</label><select class="select" id="rekapKelasCakupan" onchange="rekapSetKelas(this.value)">${kelasOptsRK}</select></div>` : ''}
+            ${fRK.cakupan === 'santri' ? `<div style="min-width:240px"><label class="label" for="rekapSantriCakupan">Santri</label><select class="select" id="rekapSantriCakupan" onchange="rekapSetSantri(this.value)">${santriOptsRK}</select></div>` : ''}
             <div style="min-width:190px"><label class="label" for="rekapHalaqah">Filter Halaqah</label><select class="select" id="rekapHalaqah" onchange="rekapSetHalaqah(this.value)">${rekapHalaqahOptions(ui.rekapHalaqah)}</select></div>
             <div style="min-width:200px"><label class="label" for="rekapSearch">Cari Nama / NIS</label><input class="input" id="rekapSearch" type="search" value="${esc(ui.rekapSearch || '')}" placeholder="Ketik nama atau NIS" onchange="rekapSetSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rekapSetSearch(this.value);}"></div>
             <div style="min-width:150px"><label class="label" for="rekapKeterangan">Status Santri</label><select class="select" id="rekapKeterangan" onchange="rekapSetKeterangan(this.value)">${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].map(k => `<option value="${k}"${(ui.rekapKeterangan || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}</select></div>
             <label style="display:flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;white-space:nowrap"><input type="checkbox" ${ui.rekapAktif ? 'checked' : ''} onchange="rekapSetAktif(this.checked)"> Hanya santri aktif</label>
           </div>
-          <div class="field-hint">Rentang terbaca: <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b> (${esc(info.h)}) · ${rows.length} santri ditampilkan. ${readOnly ? 'Mode baca-saja untuk Wakif.' : (isGuruScopedSession() ? 'Data dibatasi pada halaqah yang Anda bimbing.' : '')}</div>
+          <div class="field-hint">Rentang terbaca: <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b> (${esc(info.h)}) · Cakupan: <b>${esc(rekapCakupanLabel())}</b> · ${rows.length} santri ditampilkan. ${readOnly ? 'Mode baca-saja untuk Wakif.' : (isGuruScopedSession() ? 'Data dibatasi pada halaqah yang Anda bimbing.' : '')}</div>
           <div class="field-hint" style="margin-top:4px"><b>Bobot nilai akhir akumulasi:</b> ${esc(bobotText)}. Komponen tanpa data pada rentang diabaikan dan bobot sisanya dinormalisasi ulang. Predikat &amp; kelulusan mengikuti KKM cabang (${fmtAngka(getKkm())}).</div>
         </div>
       </div>
@@ -15233,7 +15318,7 @@ PAGES.rekap_santri = {
         <div class="card-body">
           ${rows.length ? `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1500px">
             <thead><tr>
-              <th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Halaqah</th>
+              <th class="col-no">No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Halaqah</th>${blRK.length > 1 ? '<th>Cabang</th>' : ''}
               <th class="num">Setoran</th><th class="num">Rata Nilai Setoran</th>
               <th class="num">Murojaah</th><th class="num">Rata Nilai Murojaah</th>
               <th class="num">Tasmi</th><th class="num">Rata Nilai Tasmi</th>

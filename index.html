@@ -368,6 +368,11 @@ svg{flex-shrink:0}
 .halaqah-meta-row svg{width:15px;height:15px;color:#7b9387}
 .halaqah-members{padding-top:11px;border-top:1px solid var(--line)}
 .halaqah-members-label{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#8b9d95;margin-bottom:6px}
+.pin-santri-list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;background:#f8fbf9;display:flex;flex-direction:column;gap:4px}
+.pin-santri-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:12.5px}
+.pin-santri-item:hover{background:#eef6f1}
+.pin-santri-item input{width:16px;height:16px;accent-color:#0f766e}
+.pin-santri-item small{display:block;color:#657a71;font-size:10.5px}
 .halaqah-card .card-actions{padding-top:11px;border-top:1px solid var(--line);margin-top:auto}
 
 /* ============ SPLIT / FORM PAGES ============ */
@@ -2359,7 +2364,7 @@ function normalizeState(s) {
     santriId: r.santriId || '',
     dariLevel: r.dariLevel ? normalizeLevel(r.dariLevel) : '',
     keLevel: r.keLevel ? normalizeLevel(r.keLevel) : '',
-    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    jenis: ['naik','tinggal','lulus','awal','pindah'].includes(r.jenis) ? r.jenis : 'naik',
     tahunAjaran: String(r.tahunAjaran || ''),
     tanggal: /^\d{4}-\d{2}-\d{2}$/.test(String(r.tanggal || '')) ? String(r.tanggal) : todayISO(),
     catatan: String(r.catatan || ''),
@@ -6429,13 +6434,14 @@ PAGES.halaqah = {
             ${anggota.length ? `<div class="chips">${anggota.map(s => `<span class="chip">${esc(s.nama)}</span>`).join('')}</div>` : `<div class="text-muted" style="font-size:11.5px">Belum ada santri di halaqah ini.</div>`}
           </div>
           ${canManageH ? `<div class="card-actions">
+            <button type="button" class="btn soft sm" onclick="openPindahHalaqahModal('${h.id}')">${icon('refresh', 14)} Pindah Santri</button>
             <button type="button" class="btn soft sm" onclick="openHalaqahModal('${h.id}')">${icon('edit', 14)} Edit Halaqah</button>
             <button type="button" class="btn danger sm" onclick="deleteHalaqah('${h.id}')">${icon('trash', 14)} Hapus</button>
           </div>` : ''}
         </div>
       </article>`;
     }).join('');
-    return `${pageHead('Halaqah / Kelas', canManageH ? 'Kelompok belajar tahfidz beserta pembimbing dan anggota santri. Satu pengajar dapat membimbing lebih dari satu halaqah.' : 'Daftar halaqah cabang ini (mode baca-saja untuk Guru).', canManageH ? `<button type="button" class="btn primary" onclick="openHalaqahModal()">${icon('plus', 16)} Tambah Halaqah</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+    return `${pageHead('Halaqah / Kelas', canManageH ? 'Kelompok belajar tahfidz beserta pembimbing dan anggota santri. Satu pengajar dapat membimbing lebih dari satu halaqah.' : 'Daftar halaqah cabang ini (mode baca-saja untuk Guru).', canManageH ? `<button type="button" class="btn soft" onclick="openPindahHalaqahModal()">${icon('refresh', 16)} Pindah Halaqah</button><button type="button" class="btn primary" onclick="openHalaqahModal()">${icon('plus', 16)} Tambah Halaqah</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
       <div class="mini-stats">
         <div class="mini-stat"><div class="mini-stat-icon">${icon('layers', 17)}</div><div><div class="k">Total Halaqah</div><div class="v">${scopedHalaqahList.length}</div></div></div>
         <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 17)}</div><div><div class="k">Santri Terhalaqah</div><div class="v">${totalAnggota} <small>santri</small></div></div></div>
@@ -6476,6 +6482,109 @@ function openHalaqahModal(id) {
       return true;
     }
   });
+}
+function openPindahHalaqahModal(asalId) {
+  if (!requirePerm('manage_halaqah')) return;
+  const listH = guruScopedHalaqah();
+  if (!listH.length) { toast('Belum ada halaqah untuk dipindahkan.', 'warn'); return; }
+  const asalId0 = (asalId && listH.some(h => h.id === asalId)) ? asalId : (listH[0] ? listH[0].id : '');
+  const hOpts = listH.map(h => `<option value="${esc(h.id)}"${h.id === asalId0 ? ' selected' : ''}>${esc(h.nama)} — ${esc(normalizeLevel(h.level || h.tingkat))} (${santriByHalaqah(h.id).length} santri)</option>`).join('');
+  openModal({
+    title: 'Pindah Halaqah Santri',
+    subtitle: 'Pindahkan satu atau beberapa santri ke halaqah lain kapan saja. Riwayat perpindahan tercatat otomatis.',
+    size: 'lg',
+    submitLabel: 'Pindahkan Santri',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label" for="pinHalAsal">Halaqah Asal <span class="req">*</span></label>
+        <select class="select" id="pinHalAsal" name="asalId" required onchange="pindahHalaqahRenderSantri(this.value)">${hOpts}</select></div>
+      <div class="full">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+          <label class="label" style="margin:0">Santri yang Dipindahkan <span class="req">*</span></label>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn ghost sm" onclick="pindahHalaqahPilihSemua(true)">Pilih Semua</button>
+            <button type="button" class="btn ghost sm" onclick="pindahHalaqahPilihSemua(false)">Kosongkan</button>
+          </div>
+        </div>
+        <div id="pinHalSantriList" class="pin-santri-list">${pindahHalaqahSantriHtml(asalId0)}</div>
+      </div>
+      <div><label class="label" for="pinHalTujuan">Halaqah Tujuan <span class="req">*</span></label>
+        <select class="select" id="pinHalTujuan" name="tujuanId" required onchange="pindahHalaqahSyncLevel()">${listH.map(h => `<option value="${esc(h.id)}"${h.id !== asalId0 ? ' selected' : ''}>${esc(h.nama)} — ${esc(normalizeLevel(h.level || h.tingkat))} (${santriByHalaqah(h.id).length} santri)</option>`).join('')}</select>
+        <div class="field-hint">Halaqah tujuan harus berbeda dengan halaqah asal.</div></div>
+      <div><label class="label" for="pinHalTanggal">Tanggal Pindah <span class="req">*</span></label>
+        <input class="input" id="pinHalTanggal" name="tanggal" type="date" required value="${todayISO()}"></div>
+      <div><label class="label" for="pinHalLevel">Level / Jenjang Baru</label>
+        <select class="select" id="pinHalLevel" name="level">${LEVEL_LIST.map(lv => `<option value="${lv}">${lv}</option>`).join('')}</select>
+        <div class="field-hint">Otomatis mengikuti level halaqah tujuan; dapat diubah manual.</div></div>
+      <div><label class="label" for="pinHalKelas">Kelas / Rombel Baru</label>
+        <input class="input" id="pinHalKelas" name="kelas" type="text" maxlength="20" placeholder="Kosongkan = tetap">
+        <div class="field-hint">Opsional. Isi bila kelas ikut berubah.</div></div>
+      <div class="full"><label class="label" for="pinHalAlasan">Alasan / Keterangan</label>
+        <input class="input" id="pinHalAlasan" name="alasan" type="text" maxlength="200" placeholder="Mis. penyesuaian level, pindah ruang, rotasi pembimbing"></div>
+      <div class="full"><div class="field-hint">${icon('info', 13)} Semua data santri (setoran, absensi, rapor, pengembangan) tetap utuh. Yang berubah hanya halaqah, level, dan kelas (bila diisi). Perpindahan tercatat di Riwayat Level &amp; Audit Trail.</div></div>
+    </div>`,
+    onSubmit(fd) {
+      const asalId = String(fd.get('asalId') || '');
+      const tujuanId = String(fd.get('tujuanId') || '');
+      const tanggal = String(fd.get('tanggal') || todayISO());
+      const levelBaru = normalizeLevel(fd.get('level') || 'Level 1');
+      const kelasBaru = String(fd.get('kelas') || '').trim();
+      const alasan = String(fd.get('alasan') || '').trim();
+      if (!asalId || !tujuanId) throw new Error('Halaqah asal dan tujuan wajib dipilih.');
+      if (asalId === tujuanId) throw new Error('Halaqah tujuan harus berbeda dengan halaqah asal.');
+      const asal = getHalaqah(asalId), tujuan = getHalaqah(tujuanId);
+      if (!asal || !tujuan) throw new Error('Halaqah tidak ditemukan.');
+      const ids = Array.from(document.querySelectorAll('#pinHalSantriList input[type="checkbox"]:checked')).map(el => el.value).filter(Boolean);
+      if (!ids.length) throw new Error('Pilih minimal satu santri untuk dipindahkan.');
+      const selected = state.santri.filter(s => ids.includes(s.id) && s.halaqahId === asalId);
+      if (!selected.length) throw new Error('Santri yang dipilih tidak berada di halaqah asal.');
+      if (!Array.isArray(state.riwayatLevel)) state.riwayatLevel = [];
+      const oleh = (session && (session.nama || session.role)) ? (session.nama || session.role) : 'Admin';
+      selected.forEach(s => {
+        const dariLevel = normalizeLevel(s.level || asal.level || asal.tingkat);
+        const dariKelas = s.kelas || '';
+        s.halaqahId = tujuanId;
+        s.level = levelBaru;
+        if (kelasBaru) s.kelas = kelasBaru;
+        state.riwayatLevel.push({
+          id: uid('riw'), santriId: s.id, dariLevel, keLevel: levelBaru, jenis: 'pindah',
+          tahunAjaran: ACADEMIC_YEAR, tanggal,
+          catatan: `Pindah halaqah: ${asal.nama} → ${tujuan.nama}${dariKelas && kelasBaru ? ` · kelas ${dariKelas} → ${kelasBaru}` : ''}${alasan ? ' · ' + alasan : ''}`,
+          dibuatOleh: oleh
+        });
+      });
+      saveState();
+      catatAudit('halaqah.pindah', `Pindah ${selected.length} santri: ${asal.nama} → ${tujuan.nama} (level ${levelBaru})${alasan ? ' · ' + alasan : ''}.`);
+      renderApp();
+      toast(`${selected.length} santri dipindahkan dari ${asal.nama} ke ${tujuan.nama}.`);
+      return true;
+    }
+  });
+  setTimeout(() => pindahHalaqahSyncLevel(), 0);
+}
+function pindahHalaqahSantriHtml(asalId) {
+  const anggota = santriByHalaqah(asalId);
+  if (!anggota.length) return `<div class="text-muted" style="font-size:12px;padding:8px">Halaqah ini belum memiliki santri.</div>`;
+  return anggota.map(s => `<label class="pin-santri-item"><input type="checkbox" value="${esc(s.id)}" checked><span><b>${esc(s.nama)}</b><small>NIS ${esc(s.nis || '—')} · ${esc(s.kelas || '—')} · ${esc(normalizeLevel(s.level))}</small></span></label>`).join('');
+}
+function pindahHalaqahRenderSantri(asalId) {
+  const el = document.getElementById('pinHalSantriList');
+  if (el) el.innerHTML = pindahHalaqahSantriHtml(asalId);
+  const sel = document.getElementById('pinHalTujuan');
+  if (sel && sel.value === asalId) {
+    const opt = Array.from(sel.options).find(o => o.value !== asalId);
+    if (opt) sel.value = opt.value;
+  }
+  pindahHalaqahSyncLevel();
+}
+function pindahHalaqahPilihSemua(checked) {
+  document.querySelectorAll('#pinHalSantriList input[type="checkbox"]').forEach(el => { el.checked = !!checked; });
+}
+function pindahHalaqahSyncLevel() {
+  const sel = document.getElementById('pinHalTujuan');
+  const lvl = document.getElementById('pinHalLevel');
+  if (!sel || !lvl) return;
+  const h = getHalaqah(sel.value);
+  if (h) lvl.value = normalizeLevel(h.level || h.tingkat);
 }
 function deleteHalaqah(id) {
   if (!requirePerm('manage_halaqah')) return;
@@ -22068,7 +22177,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
   const riwayatLevel = (rows.riwayat_level || []).map(r => ({
     id: r.id, santriId: r.santri_id || '',
     dariLevel: r.dari_level || '', keLevel: r.ke_level || '',
-    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    jenis: ['naik','tinggal','lulus','awal','pindah'].includes(r.jenis) ? r.jenis : 'naik',
     tahunAjaran: r.tahun_ajaran || '', tanggal: r.tanggal || '',
     catatan: r.catatan || '', dibuatOleh: r.dibuat_oleh || ''
   }));
@@ -22480,7 +22589,7 @@ function buildRowsForBranch(branch) {
   rows.riwayat_level = (data.riwayatLevel || []).map(r => ({
     id: r.id, branch_id: bid, santri_id: r.santriId || null,
     dari_level: r.dariLevel || null, ke_level: r.keLevel || null,
-    jenis: ['naik','tinggal','lulus','awal'].includes(r.jenis) ? r.jenis : 'naik',
+    jenis: ['naik','tinggal','lulus','awal','pindah'].includes(r.jenis) ? r.jenis : 'naik',
     tahun_ajaran: r.tahunAjaran || '', tanggal: cloudDateOrNull(r.tanggal) || todayISO(),
     catatan: r.catatan || '', dibuat_oleh: r.dibuatOleh || ''
   }));

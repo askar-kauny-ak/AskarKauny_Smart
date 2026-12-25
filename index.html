@@ -28867,7 +28867,16 @@ function ppDataAspekScores(data, santriId, periode) {
   const pick = (list) => (list || []).filter(r => r && r.santriId === santriId && (!periode || r.periode === periode)).slice().sort((a, b) => String(b.periode || '').localeCompare(String(a.periode || '')) || String(b.tanggal || '').localeCompare(String(a.tanggal || '')))[0] || null;
   const q = pick(d.ppQuran), k = pick(d.ppKarakter), s = pick(d.ppSosial);
   const pen = ppDataKnowledgeScore(d, santriId);
-  return { quran: q ? ppQuranAvg(q) : 0, quranRow: q, pengetahuan: pen.score, pengetahuanSource: pen.source, karakter: k ? ppKarakterAvg(k) : 0, karakterRow: k, sosial: s ? ppSosialAvg(s) : 0, potensi: s ? ppPotensiAvg(s) : 0, sosialRow: s };
+  let quranSkor = q ? ppQuranAvg(q) : 0;
+  let quranSource = q ? 'Evaluasi Kompetensi Al-Qur\'an' : '';
+  if (!q) {
+    const vals = [];
+    (d.setoran || []).forEach(r => { if (r.santriId === santriId && r.nilai !== null && r.nilai !== undefined && r.nilai !== '' && Number.isFinite(Number(r.nilai))) vals.push(Number(r.nilai)); });
+    (d.tilawah || []).forEach(r => { if (r.santriId === santriId && r.kelancaran !== null && r.kelancaran !== undefined && r.kelancaran !== '' && Number.isFinite(Number(r.kelancaran))) vals.push(Number(r.kelancaran)); });
+    (d.tasmi || []).forEach(r => { if (r.santriId === santriId && r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '' && Number.isFinite(Number(r.nilaiAkhir))) vals.push(Number(r.nilaiAkhir)); });
+    if (vals.length) { quranSkor = Math.round(((vals.reduce((a, b) => a + b, 0) / vals.length) / 100 * 5) * 100) / 100; quranSource = 'Rata-rata nilai setoran/tilawah/tasmi (' + vals.length + ' catatan)'; }
+  }
+  return { quran: quranSkor, quranRow: q, quranSource: quranSource, pengetahuan: pen.score, pengetahuanSource: pen.source, karakter: k ? ppKarakterAvg(k) : 0, karakterRow: k, sosial: s ? ppSosialAvg(s) : 0, potensi: s ? ppPotensiAvg(s) : 0, sosialRow: s };
 }
 function ppRekapFilter() {
   if (!ui.ppRekapFilter) ui.ppRekapFilter = { cakupan: 'cabang', cabang: '', halaqah: '', kelas: '', santri: '', periode: '' };
@@ -28914,6 +28923,65 @@ function ppRekapCakupanLabel() {
   if (f.cakupan === 'semua_cabang') return cabLabel;
   return 'Cabang ' + ((getActiveBranch() || {}).nama || 'Aktif');
 }
+function ppRekapPeriodeMatch(tgl, periode) {
+  if (!periode) return true;
+  const t = String(tgl || '');
+  const p = String(periode);
+  return t.startsWith(p) || p.startsWith(t) || p.toLowerCase().includes(t.toLowerCase());
+}
+function ppRekapDetailHafalanHtml(d, santriId, periode) {
+  const inPer = (r) => ppRekapPeriodeMatch(r.tanggal, periode);
+  const setoran = (d.setoran || []).filter(r => r.santriId === santriId && inPer(r)).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const murojaah = (d.murojaah || []).filter(r => r.santriId === santriId && inPer(r)).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const tasmi = (d.tasmi || []).filter(r => r.santriId === santriId && inPer(r)).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const tilawah = (d.tilawah || []).filter(r => r.santriId === santriId && inPer(r)).slice().sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+  const absensi = (d.absensi || []).filter(r => r.santriId === santriId && inPer(r));
+  const fmtTgl = (t) => { try { return typeof formatDate === 'function' ? formatDate(t) : String(t || '—'); } catch (e) { return String(t || '—'); } };
+  const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? '—' : String(v);
+  const ay = (r) => { const a = r.ayatStart || r.ayat; const b = r.ayatEnd; return (a || b) ? `${a || ''}${b && b !== a ? '-' + b : ''}` : '—'; };
+  const tbl = (title, cols, body, emptyMsg) => `<h3 style="font-size:10pt;margin:12px 0 4px">${esc(title)}</h3><table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" style="text-align:center;font-style:italic">${esc(emptyMsg || 'Belum ada data')}</td></tr>`}</tbody></table>`;
+  const setoranBody = setoran.map(r => `<tr><td>${esc(fmtTgl(r.tanggal))}</td><td style="text-align:center">${esc(num(r.juz))}</td><td>${esc(r.surah || '—')}</td><td style="text-align:center">${esc(ay(r))}</td><td>${esc(r.metode || '—')}</td><td style="text-align:center">${esc(num(r.nilai))}</td><td style="text-align:center">${esc(r.status || '—')}</td><td>${esc(r.catatan || '')}</td></tr>`).join('');
+  const muroBody = murojaah.map(r => `<tr><td>${esc(fmtTgl(r.tanggal))}</td><td style="text-align:center">${esc(num(r.juz))}</td><td>${esc(r.surah || '—')}</td><td style="text-align:center">${esc(ay(r))}</td><td style="text-align:center">${esc(num(r.nilaiAkhir))}</td><td style="text-align:center">${esc(r.status || '—')}</td><td>${esc(r.catatan || '')}</td></tr>`).join('');
+  const tasmiBody = tasmi.map(r => `<tr><td>${esc(fmtTgl(r.tanggal))}</td><td>${esc(r.jenis || '—')}</td><td style="text-align:center">${esc(num(r.juz))}</td><td>${esc(r.surah || '—')}</td><td style="text-align:center">${esc(ay(r))}</td><td style="text-align:center">${esc(num(r.nilaiAkhir))}</td><td style="text-align:center">${esc(r.status || '—')}</td><td>${esc(r.catatan || '')}</td></tr>`).join('');
+  const tilawahBody = tilawah.map(r => `<tr><td>${esc(fmtTgl(r.tanggal))}</td><td>${r.jenis === 'quran' ? "Al-Qur'an" : "Iqro'"}</td><td>${esc(r.surah || '—')}</td><td style="text-align:center">${esc(r.ayat || (r.jilid ? 'Jilid ' + r.jilid : '—'))}</td><td style="text-align:center">${esc(r.halamanAwal ? (r.halamanAwal + (r.halamanAkhir ? '-' + r.halamanAkhir : '')) : '—')}</td><td style="text-align:center">${esc(num(r.kelancaran))}</td><td style="text-align:center">${esc(num(r.tajwid))}</td><td>${esc(r.catatan || '')}</td></tr>`).join('');
+  const hadir = absensi.filter(r => r.status === 'Hadir' || r.status === 'Terlambat').length;
+  const absBody = absensi.length ? `<tr><td style="text-align:center">${absensi.length}</td><td style="text-align:center">${hadir}</td><td style="text-align:center">${absensi.filter(r => r.status === 'Terlambat').length}</td><td style="text-align:center">${absensi.filter(r => r.status === 'Sakit').length}</td><td style="text-align:center">${absensi.filter(r => r.status === 'Izin').length}</td><td style="text-align:center">${absensi.filter(r => r.status === 'Alpa').length}</td><td style="text-align:center">${absensi.length ? Math.round(hadir / absensi.length * 1000) / 10 + '%' : '—'}</td></tr>` : '';
+  const juzLulus = new Set(setoran.filter(r => r.status === 'Lulus' && Number.isInteger(Number(r.juz))).map(r => Number(r.juz)));
+  const latest = setoran[0] || null;
+  const sedang = latest ? `${latest.surah || '—'}${latest.juz ? ' (Juz ' + latest.juz + ')' : ''} · ayat ${ay(latest)} · ${latest.status || ''}` : 'Belum ada setoran';
+  return `<div style="font-size:9pt;margin:8px 0 2px"><b>Sedang dihafal (setoran terakhir):</b> ${esc(sedang)} · <b>Total Juz Lulus:</b> ${juzLulus.size} juz</div>`
+    + tbl('Rincian Setoran Hafalan (Ziyadah)', ['Tanggal', 'Juz', 'Surah', 'Ayat', 'Metode', 'Nilai', 'Status', 'Catatan'], setoranBody)
+    + tbl('Rincian Murojaah', ['Tanggal', 'Juz', 'Surah', 'Ayat', 'Nilai', 'Status', 'Catatan'], muroBody)
+    + tbl("Rincian Tasmi' / Ujian", ['Tanggal', 'Jenis', 'Juz', 'Surah', 'Ayat', 'Nilai', 'Status', 'Catatan'], tasmiBody)
+    + tbl('Rincian Tilawah (Iqro\' / Al-Qur\'an)', ['Tanggal', 'Jenis', 'Surah', 'Ayat / Jilid', 'Halaman', 'Kelancaran', 'Tajwid', 'Catatan'], tilawahBody)
+    + tbl('Ringkasan Kehadiran', ['Pertemuan', 'Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa', 'Persentase'], absBody, 'Belum ada data absensi');
+}
+function ppRekapDetailCardHtml(e, idx, periode) {
+  const s = e.santri; const d = e.data;
+  const q = e.sc.quranRow, k = e.sc.karakterRow, sos = e.sc.sosialRow;
+  const prestasi = (d.ppPrestasi || []).filter(p => p.santriId === s.id);
+  const porto = (d.ppPortofolio || []).filter(p => p.santriId === s.id);
+  const pembinaan = (d.ppPembinaan || []).filter(p => p.santriId === s.id);
+  const pen = (d.ppPengetahuan || []).filter(p => p.santriId === s.id);
+  const line = (label, obj, aspek) => `<tr><td><b>${esc(label)}</b></td><td style="text-align:center">${fmtAngka(obj)}</td><td>${esc(aspek || '')}</td></tr>`;
+  const _periode = periode || '';
+  return `<div class="inv-kartu" style="page-break-inside:avoid">
+      <h2 style="margin-top:0">${idx + 1}. ${esc(s.nama || '—')}</h2>
+      <div class="inv-export-sub">NIS ${esc(s.nis || '—')} · Kelas ${esc(s.kelas || '—')} · ${esc(ppHalaqahNameIn(d, s.halaqahId))} · ${esc(e.branchNama)} · Skor Gabungan ${fmtAngka(e.comp)} (${esc(ppPredikatSkala(e.comp))})</div>
+      <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Aspek</th><th style="text-align:center">Skor (1–5)</th><th>Rincian</th></tr></thead><tbody>
+        ${line("Al-Qur'an", e.sc.quran, q ? PP_QURAN_ASPEK.map(a => `${a[1]}: ${fmtAngka(q[a[0]])}`).join('; ') : (e.sc.quranSource || 'Belum ada data'))}
+        ${line('Pengetahuan', e.sc.pengetahuan, e.sc.pengetahuanSource + (pen.length ? ' · ' + pen.map(p => `${p.periode}: ${fmtAngka(p.nilai)}`).join('; ') : ''))}
+        ${line('Karakter & Adab', e.sc.karakter, k ? PP_KARAKTER_ASPEK.map(a => `${a[1]}: ${fmtAngka(k[a[0]])}`).join('; ') : 'Belum ada data')}
+        ${line('Sosial', e.sc.sosial, sos ? PP_SOSIAL_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
+        ${line('Kemandirian & Potensi', e.sc.potensi, sos ? PP_POTENSI_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
+      </tbody></table>
+      ${ppRekapDetailHafalanHtml(d, s.id, _periode)}
+      ${pembinaan.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Pembinaan:</b> ${pembinaan.map(p => `${esc(p.jenis)} (${esc(p.status)}) - ${esc(p.masalah || p.targetPerbaikan || '—')}`).join('; ')}</p>` : ''}
+      ${prestasi.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Prestasi:</b> ${prestasi.map(p => `${esc(p.nama)} (${esc(p.tingkat)}${p.peringkat ? ', ' + esc(p.peringkat) : ''})`).join('; ')}</p>` : ''}
+      ${porto.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Portofolio/Catatan Guru:</b> ${porto.map(p => `${esc(p.kategori)}: ${esc(p.judul)}${p.deskripsi ? ' - ' + esc(p.deskripsi) : ''}`).join('; ')}</p>` : ''}
+    </div>`;
+
+}
 function ppRekapLaporanDocHtml(entries, meta, forPrint) {
   const avg = (k) => entries.length ? Math.round((entries.reduce((a, e) => a + (e.sc[k] || 0), 0) / entries.length) * 100) / 100 : 0;
   const avgComp = entries.length ? Math.round((entries.reduce((a, e) => a + e.comp, 0) / entries.length) * 100) / 100 : 0;
@@ -28925,29 +28993,8 @@ function ppRekapLaporanDocHtml(entries, meta, forPrint) {
   const halaqahMap = {};
   entries.forEach(e => { const key = e.branchNama + ' · ' + ppHalaqahNameIn(e.data, e.santri.halaqahId); halaqahMap[key] = halaqahMap[key] || []; halaqahMap[key].push(e); });
   const halaqahRows = Object.keys(halaqahMap).map(k => { const arr = halaqahMap[k]; const ac = arr.reduce((a, e) => a + e.comp, 0) / arr.length; return `<tr><td>${esc(k)}</td><td>${arr.length}</td><td>${fmtAngka(Math.round(ac * 100) / 100)}</td><td>${esc(ppPredikatSkala(ac))}</td></tr>`; }).join('');
-  const detailHtml = entries.map((e, idx) => {
-    const s = e.santri; const d = e.data;
-    const q = e.sc.quranRow, k = e.sc.karakterRow, sos = e.sc.sosialRow;
-    const prestasi = (d.ppPrestasi || []).filter(p => p.santriId === s.id);
-    const porto = (d.ppPortofolio || []).filter(p => p.santriId === s.id);
-    const pembinaan = (d.ppPembinaan || []).filter(p => p.santriId === s.id);
-    const pen = (d.ppPengetahuan || []).filter(p => p.santriId === s.id);
-    const line = (label, obj, aspek) => `<tr><td><b>${esc(label)}</b></td><td style="text-align:center">${fmtAngka(obj)}</td><td>${esc(aspek || '')}</td></tr>`;
-    return `<div class="inv-kartu" style="page-break-inside:avoid">
-      <h2 style="margin-top:0">${idx + 1}. ${esc(s.nama || '—')}</h2>
-      <div class="inv-export-sub">NIS ${esc(s.nis || '—')} · Kelas ${esc(s.kelas || '—')} · ${esc(ppHalaqahNameIn(d, s.halaqahId))} · ${esc(e.branchNama)} · Skor Gabungan ${fmtAngka(e.comp)} (${esc(ppPredikatSkala(e.comp))})</div>
-      <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr><th>Aspek</th><th style="text-align:center">Skor (1–5)</th><th>Rincian</th></tr></thead><tbody>
-        ${line("Al-Qur'an", e.sc.quran, q ? PP_QURAN_ASPEK.map(a => `${a[1]}: ${fmtAngka(q[a[0]])}`).join('; ') : 'Belum ada data')}
-        ${line('Pengetahuan', e.sc.pengetahuan, e.sc.pengetahuanSource + (pen.length ? ' · ' + pen.map(p => `${p.periode}: ${fmtAngka(p.nilai)}`).join('; ') : ''))}
-        ${line('Karakter & Adab', e.sc.karakter, k ? PP_KARAKTER_ASPEK.map(a => `${a[1]}: ${fmtAngka(k[a[0]])}`).join('; ') : 'Belum ada data')}
-        ${line('Sosial', e.sc.sosial, sos ? PP_SOSIAL_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
-        ${line('Kemandirian & Potensi', e.sc.potensi, sos ? PP_POTENSI_ASPEK.map(a => `${a[1]}: ${fmtAngka(sos[a[0]])}`).join('; ') : 'Belum ada data')}
-      </tbody></table>
-      ${pembinaan.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Pembinaan:</b> ${pembinaan.map(p => `${esc(p.jenis)} (${esc(p.status)}) - ${esc(p.masalah || p.targetPerbaikan || '—')}`).join('; ')}</p>` : ''}
-      ${prestasi.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Prestasi:</b> ${prestasi.map(p => `${esc(p.nama)} (${esc(p.tingkat)}${p.peringkat ? ', ' + esc(p.peringkat) : ''})`).join('; ')}</p>` : ''}
-      ${porto.length ? `<p style="font-size:9pt;margin:6px 0 2px"><b>Portofolio/Catatan Guru:</b> ${porto.map(p => `${esc(p.kategori)}: ${esc(p.judul)}${p.deskripsi ? ' - ' + esc(p.deskripsi) : ''}`).join('; ')}</p>` : ''}
-    </div>`;
-  }).join('');
+  const _periode = (ui.ppRekapFilter && ui.ppRekapFilter.periode) ? ui.ppRekapFilter.periode : '';
+  const detailHtml = entries.map((e, idx) => ppRekapDetailCardHtml(e, idx, _periode)).join('');
   const prestasiTerbaru = [];
   entries.forEach(e => (e.data.ppPrestasi || []).filter(p => p.santriId === e.santri.id).forEach(p => prestasiTerbaru.push({ ...p, santriNama: e.santri.nama, branchNama: e.branchNama })));
   prestasiTerbaru.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
@@ -28984,6 +29031,141 @@ function ppExportRekapLaporan(fmt) {
   const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: bl.length > 1 ? 'Semua Cabang' : ((bl[0] && bl[0].nama) || ppMeta().cabang), oleh: ppMeta().oleh };
   const base = `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`;
   ppExportSave(base, fmt, (print) => ppRekapLaporanDocHtml(entries, meta, print));
+}
+function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
+  const _periode = (ui.ppRekapFilter && ui.ppRekapFilter.periode) ? ui.ppRekapFilter.periode : '';
+  const cover = `<div class="inv-export-head">
+    <h1>LAPORAN PERKEMBANGAN SANTRI</h1>
+    <div class="inv-export-sub">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(meta.cabang || '—')}</div>
+    <table border="0" cellpadding="2" cellspacing="0" class="inv-export-meta">
+      <tr><td><b>Cakupan</b></td><td>: ${esc(meta.cakupan)}</td><td><b>Periode</b></td><td>: ${esc(meta.periode)}</td></tr>
+      <tr><td><b>Jumlah Santri</b></td><td>: ${entries.length} santri</td><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td></tr>
+    </table>
+  </div>
+  <div class="inv-export-summary"><b>Daftar Santri:</b> ${entries.map((e, i) => `${i + 1}. ${esc(e.santri.nama || '—')} (${esc(e.santri.nis || '—')})`).join(' · ')}</div>`;
+  const pages = entries.map((e, idx) => `<div class="pp-santri-page" style="${idx === 0 ? '' : 'page-break-before:always;break-before:page;'}">${ppRekapDetailCardHtml(e, idx, _periode)}</div>`).join('');
+  const body = `${cover}${pages}<div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}.pp-santri-page{page-break-before:always}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
+}
+let _ppRekapSel = null;
+let _ppRekapMode = 'gabungan';
+function ppRekapModalPilihSemua(checked) {
+  document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]').forEach(el => { el.checked = !!checked; });
+  ppRekapModalHitung();
+}
+function ppRekapModalHitung() {
+  const all = document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]');
+  const sel = document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]:checked');
+  const el = document.getElementById('ppRekapSelInfo');
+  if (el) el.textContent = `${sel.length} dari ${all.length} santri dipilih`;
+}
+function ppRekapModalPilihHalaqah(hid) {
+  const all = ppRekapEntries();
+  const want = new Set(all.filter(e => String(e.santri.halaqahId || '') === String(hid || '')).map(e => e.santri.id));
+  document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]').forEach(el => { el.checked = hid ? want.has(el.value) : true; });
+  ppRekapModalHitung();
+}
+function ppRekapModalPilihCabang(bid) {
+  const all = ppRekapEntries();
+  const want = new Set(all.filter(e => String(e.branchId || '') === String(bid || '')).map(e => e.santri.id));
+  document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]').forEach(el => { el.checked = bid ? want.has(el.value) : true; });
+  ppRekapModalHitung();
+}
+function ppRekapModalSetMode(v) { _ppRekapMode = v === 'per_santri' ? 'per_santri' : 'gabungan'; }
+function ppRekapModalExport(fmt) {
+  const ids = Array.from(document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]:checked')).map(el => el.value).filter(Boolean);
+  if (!ids.length) { toast('Pilih minimal satu santri untuk diunduh.', 'warn'); return; }
+  const all = ppRekapEntries();
+  const entries = all.filter(e => ids.includes(e.santri.id));
+  if (!entries.length) { toast('Tidak ada santri terpilih pada cakupan ini.', 'warn'); return; }
+  const f = ppRekapFilter();
+  const bl = ppRekapBranchList();
+  const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: bl.length > 1 ? 'Semua Cabang' : ((bl[0] && bl[0].nama) || ppMeta().cabang), oleh: ppMeta().oleh };
+  const mode = _ppRekapMode;
+  const satu = entries.length === 1;
+  const base = satu
+    ? `Laporan-Perkembangan-${ppSlug(entries[0].santri.nama)}-${String(todayISO()).slice(0, 4)}`
+    : (mode === 'per_santri' ? `Laporan-Perkembangan-Santri-Terpisah-${entries.length}-Santri-${String(todayISO()).slice(0, 4)}` : `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`);
+  ppExportSave(base, fmt, (print) => (satu || mode === 'per_santri') ? ppRekapPerSantriDocHtml(entries, meta, print) : ppRekapLaporanDocHtml(entries, meta, print));
+  closeModal();
+}
+function ppRekapSelIds() {
+  return Array.from(document.querySelectorAll('#ppRekapSantriList input[type="checkbox"]:checked')).map(el => el.value).filter(Boolean);
+}
+async function ppRekapExportZip(fmt) {
+  const ids = ppRekapSelIds();
+  if (!ids.length) { toast('Pilih minimal satu santri untuk diunduh.', 'warn'); return; }
+  const entries = ppRekapEntries().filter(e => ids.includes(e.santri.id));
+  if (!entries.length) { toast('Tidak ada santri terpilih pada cakupan ini.', 'warn'); return; }
+  const f = ppRekapFilter();
+  const bl = ppRekapBranchList();
+  const meta = { cakupan: ppRekapCakupanLabel(), periode: f.periode || 'Semua Periode', cabang: bl.length > 1 ? 'Semua Cabang' : ((bl[0] && bl[0].nama) || ppMeta().cabang), oleh: ppMeta().oleh };
+  const _periode = f.periode || '';
+  const mode = fmt === 'pdf' ? 'pdf' : (fmt === 'word' ? 'doc' : 'xls');
+  let JSZip, jsPDF, html2canvas;
+  toast('Menyiapkan file terpisah per santri...', 'info');
+  try {
+    JSZip = (await import('https://esm.sh/jszip@3.10.1')).default;
+    if (mode === 'pdf') {
+      jsPDF = (await import('https://esm.sh/jspdf@2.5.1')).jsPDF;
+      html2canvas = (await import('https://esm.sh/html2canvas@1.4.1')).default;
+    }
+  } catch (err) {
+    toast('Gagal memuat pustaka dari CDN (mungkin offline/diblokir). Gunakan tombol PDF/Word/Excel biasa.', 'error');
+    return;
+  }
+  const zip = new JSZip();
+  let stage = null, styleEl = null;
+  if (mode === 'pdf') {
+    stage = document.getElementById('ppRekapPdfStage');
+    if (!stage) { stage = document.createElement('div'); stage.id = 'ppRekapPdfStage'; stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:1100px;background:#fff;z-index:-1;'; document.body.appendChild(stage); }
+    styleEl = document.getElementById('ppRekapPdfStyle');
+    if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'ppRekapPdfStyle'; styleEl.textContent = ppExportCss(); document.head.appendChild(styleEl); }
+  }
+  let berhasil = 0, gagal = 0;
+  try {
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const nm = ppSlug(e.santri.nama || ('santri-' + (i + 1)));
+      const nis = String(e.santri.nis || '').trim();
+      const baseName = `Laporan-Perkembangan-${nm}${nis ? '-' + ppSlug(nis) : ''}`;
+      try {
+        if (mode === 'pdf') {
+          stage.innerHTML = `<div class="inv-kartu">${ppRekapDetailCardHtml(e, i, _periode)}</div>`;
+          await new Promise(r => setTimeout(r, 40));
+          const node = stage.firstElementChild;
+          const canvas = await html2canvas(node, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 1100 });
+          const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+          const imgW = 297, pageH = 210;
+          const imgH = canvas.height * imgW / canvas.width;
+          const imgData = canvas.toDataURL('image/jpeg', 0.92);
+          let heightLeft = imgH, position = 0;
+          pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+          heightLeft -= pageH;
+          while (heightLeft > 0.5) { position = heightLeft - imgH; pdf.addPage(); pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH); heightLeft -= pageH; }
+          zip.file(baseName + '.pdf', pdf.output('blob'));
+        } else {
+          const html = ppRekapPerSantriDocHtml([e], meta, false);
+          zip.file(baseName + '.' + mode, html);
+        }
+        berhasil++;
+      } catch (err) { gagal++; }
+      if (i % 5 === 0) await new Promise(r => setTimeout(r, 10));
+    }
+    if (!berhasil) { toast('Tidak ada file yang berhasil dibuat.', 'error'); return; }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const zipName = `Laporan-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${berhasil}SANTRI-${mode.toUpperCase()}.zip`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = zipName; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`${berhasil} file ${mode.toUpperCase()} terpisah berhasil diunduh dalam ZIP${gagal ? ` (${gagal} gagal)` : ''}.`);
+    closeModal();
+  } catch (err) {
+    toast('Gagal membuat ZIP: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'), 'error');
+  } finally {
+    if (stage) stage.innerHTML = '';
+  }
 }
 PAGES.pp_rekap = {
   render() {
@@ -29028,16 +29210,54 @@ PAGES.pp_rekap = {
 function ppOpenRekapExportModal() {
   const entries = ppRekapEntries();
   if (!entries.length) { toast('Tidak ada santri pada cakupan ini untuk diekspor.', 'warn'); return; }
+  const list = entries.slice().sort((a, b) => String(a.santri.nama || '').localeCompare(String(b.santri.nama || '')));
+  const rows = list.map(e => `<label class="pin-santri-item"><input type="checkbox" value="${esc(e.santri.id)}" checked onchange="ppRekapModalHitung()"><span><b>${esc(e.santri.nama || '—')}</b><small>NIS ${esc(e.santri.nis || '—')} · Kelas ${esc(e.santri.kelas || '—')} · ${esc(ppHalaqahNameIn(e.data, e.santri.halaqahId))}${e.branchNama ? ' · ' + esc(e.branchNama) : ''}</small></span></label>`).join('');
+  _ppRekapMode = 'gabungan';
   openModal({
     title: 'Unduh Rekap Laporan Pengembangan Santri',
     subtitle: `${ppRekapCakupanLabel()} · ${entries.length} santri`,
+    size: 'lg',
     hideSubmit: true,
-    body: `<div class="form-note">${icon('info', 15)}<div>Satu dokumen laporan berisi ringkasan, tabel 5 aspek, dan rincian per santri. PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>.</div></div>
+    body: `<div class="form-note">${icon('info', 15)}<div>Pilih santri yang akan diunduh (bisa semua, per halaqah, atau santri tertentu), lalu pilih bentuk dokumen. Tombol <b>PDF/Word/Excel</b> menghasilkan satu file (PDF dibuka lewat jendela cetak — pilih <b>Save as PDF</b>). Untuk mengirim ke wali santri, gunakan tombol <b>ZIP — per Santri</b> di bagian bawah agar setiap santri mendapat file sendiri.</div></div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="full">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <label class="label" style="margin:0">Pilih Santri <span class="badge outline" id="ppRekapSelInfo">${list.length} dari ${list.length} santri dipilih</span></label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn ghost sm" onclick="ppRekapModalPilihSemua(true)">Pilih Semua</button>
+              <button type="button" class="btn ghost sm" onclick="ppRekapModalPilihSemua(false)">Kosongkan</button>
+            </div>
+          </div>
+          <div class="toolbar" style="margin:6px 0;flex-wrap:wrap;gap:8px">
+            <div style="min-width:200px"><label class="label" for="ppRekapQuickHalaqah">Pilih cepat: Halaqah</label>
+              <select class="select" id="ppRekapQuickHalaqah" onchange="ppRekapModalPilihHalaqah(this.value)"><option value="">— Semua Halaqah —</option>${(() => { const map = new Map(); list.forEach(e => { const hid = e.santri.halaqahId || ''; const nm = ppHalaqahNameIn(e.data, hid); if (!map.has(hid)) map.set(hid, nm); }); return Array.from(map.entries()).map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join(''); })()}</select></div>
+            ${isPusatSession() ? `<div style="min-width:200px"><label class="label" for="ppRekapQuickCabang">Pilih cepat: Cabang</label>
+              <select class="select" id="ppRekapQuickCabang" onchange="ppRekapModalPilihCabang(this.value)"><option value="">— Semua Cabang —</option>${(() => { const set = new Set(); list.forEach(e => { if (e.branchId) set.add(e.branchId + '|' + (e.branchNama || '')); }); return Array.from(set).map(x => { const [id, nm] = x.split('|'); return `<option value="${esc(id)}">${esc(nm)}</option>`; }).join(''); })()}</select></div>` : ''}
+          </div>
+          <div id="ppRekapSantriList" class="pin-santri-list" style="max-height:200px">${rows}</div>
+          <div class="field-hint">Centang manual atau pakai pilihan cepat di atas. Untuk memilih santri di luar cakupan halaman ini, tutup jendela lalu ubah filter <b>Cakupan</b> / <b>Pilih Cabang</b> di halaman.</div>
+        </div>
+        <div class="full">
+          <label class="label">Bentuk Dokumen (untuk tombol PDF/Word/Excel)</label>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="pin-santri-item"><input type="radio" name="ppRekapMode" value="gabungan" checked onchange="ppRekapModalSetMode(this.value)"><span><b>Gabungan Satu Dokumen</b><small>Ringkasan + tabel 5 aspek semua santri, lalu rincian tiap santri dalam satu dokumen.</small></span></label>
+            <label class="pin-santri-item"><input type="radio" name="ppRekapMode" value="per_santri" onchange="ppRekapModalSetMode(this.value)"><span><b>Terpisah per Santri dalam satu dokumen (satu halaman per santri)</b><small>Setiap santri punya halaman sendiri (page break) di dalam satu file: rincian lengkap 5 aspek, setoran (surah/ayat/juz), murojaah, tasmi', tilawah, kehadiran, pembinaan, prestasi, portofolio.</small></span></label>
+          </div>
+        </div>
+      </div>
       <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
-        <button type="button" class="btn primary" onclick="ppExportRekapLaporan('pdf');closeModal();">${icon('print', 15)} PDF</button>
-        <button type="button" class="btn soft" onclick="ppExportRekapLaporan('word');closeModal();">${icon('file', 15)} Word (.doc)</button>
-        <button type="button" class="btn soft" onclick="ppExportRekapLaporan('excel');closeModal();">${icon('download', 15)} Excel (.xls)</button>
-      </div>`
+        <button type="button" class="btn primary" onclick="ppRekapModalExport('pdf')">${icon('print', 15)} PDF</button>
+        <button type="button" class="btn soft" onclick="ppRekapModalExport('word')">${icon('file', 15)} Word (.doc)</button>
+        <button type="button" class="btn soft" onclick="ppRekapModalExport('excel')">${icon('download', 15)} Excel (.xls)</button>
+        <button type="button" class="btn outline" onclick="closeModal()">Batal</button>
+      </div>
+      <div class="form-note" style="margin-top:12px">${icon('download', 15)}<div><b>File terpisah per santri (untuk dikirim ke wali santri):</b> setiap santri menjadi satu file sendiri dan dibungkus dalam satu ZIP.
+        <div class="form-actions" style="margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary sm" onclick="ppRekapExportZip('pdf')">${icon('print', 14)} ZIP — PDF per Santri</button>
+          <button type="button" class="btn soft sm" onclick="ppRekapExportZip('word')">${icon('file', 14)} ZIP — Word per Santri</button>
+          <button type="button" class="btn soft sm" onclick="ppRekapExportZip('excel')">${icon('download', 14)} ZIP — Excel per Santri</button>
+        </div>
+      </div></div>`
   });
 }
 

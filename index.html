@@ -3439,6 +3439,30 @@ function esc(value) {
 function uid(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
+function isUuidStr(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '')); }
+function uuidNew() {
+  try { if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* lanjut */ }
+  const h = (n) => Math.floor(Math.random() * n).toString(16).padStart(1, '0');
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; const v = c === 'x' ? r : (r & 0x3 | 0x8); return v.toString(16); });
+}
+/* UUID deterministik dari string id lama (mis. "riw-...") agar tabel ber-kolom uuid tetap menerima. */
+function uuidFromStr(str) {
+  const t = String(str || '');
+  if (isUuidStr(t)) return t.toLowerCase();
+  let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0x9e3779b9, h4 = 0x85ebca6b;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x85ebca6b) >>> 0;
+    h3 = Math.imul(h3 ^ c, 0xc2b2ae35) >>> 0;
+    h4 = Math.imul(h4 ^ c, 0x27d4eb2f) >>> 0;
+  }
+  const hex = (n, len) => (n >>> 0).toString(16).padStart(8, '0').slice(0, len);
+  const a = hex(h1, 8), b = hex(h2, 4), c = hex(h3, 4), d = hex(h4, 4);
+  const e = hex((h1 ^ h2 ^ h3 ^ h4) >>> 0, 8) + hex((h1 + h3) >>> 0, 4);
+  return `${a}-${b}-4${c.slice(1)}-a${d.slice(1)}-${e.slice(0, 12)}`;
+}
+function riwayatId() { return uuidNew(); }
 function fmtAngka(n) {
   if (n === null || n === undefined || n === '' || Number.isNaN(Number(n))) return '—';
   return Number(n).toLocaleString('id-ID', { maximumFractionDigits: 1 });
@@ -6546,7 +6570,7 @@ function openPindahHalaqahModal(asalId) {
         s.level = levelBaru;
         if (kelasBaru) s.kelas = kelasBaru;
         state.riwayatLevel.push({
-          id: uid('riw'), santriId: s.id, dariLevel, keLevel: levelBaru, jenis: 'pindah',
+          id: riwayatId(), santriId: s.id, dariLevel, keLevel: levelBaru, jenis: 'pindah',
           tahunAjaran: ACADEMIC_YEAR, tanggal,
           catatan: `Pindah halaqah: ${asal.nama} → ${tujuan.nama}${dariKelas && kelasBaru ? ` · kelas ${dariKelas} → ${kelasBaru}` : ''}${alasan ? ' · ' + alasan : ''}`,
           dibuatOleh: oleh
@@ -15445,7 +15469,7 @@ function runProsesKenaikanLevel(cfg, list) {
       s.keteranganCatatan = [cfg.catatan, cfg.tahunAjaran].filter(Boolean).join(' · ');
       lulus++;
       state.riwayatLevel.push({
-        id: uid('riw'), santriId: s.id, dariLevel: dari, keLevel: 'Lulus', jenis: 'lulus',
+        id: riwayatId(), santriId: s.id, dariLevel: dari, keLevel: 'Lulus', jenis: 'lulus',
         tahunAjaran: cfg.tahunAjaran, tanggal, catatan: cfg.catatan || ('Lulus tahun ajaran ' + cfg.tahunAjaran), dibuatOleh: oleh
       });
       return;
@@ -15456,7 +15480,7 @@ function runProsesKenaikanLevel(cfg, list) {
     else s.kelas = tujuan;
     if (cfg.jenis === 'tinggal') tinggal++; else naik++;
     state.riwayatLevel.push({
-      id: uid('riw'), santriId: s.id, dariLevel: dari, keLevel: tujuan, jenis: cfg.jenis === 'tinggal' ? 'tinggal' : 'naik',
+      id: riwayatId(), santriId: s.id, dariLevel: dari, keLevel: tujuan, jenis: cfg.jenis === 'tinggal' ? 'tinggal' : 'naik',
       tahunAjaran: cfg.tahunAjaran, tanggal, catatan: cfg.catatan || '', dibuatOleh: oleh
     });
   });
@@ -22175,7 +22199,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
     updatedAt: r.updated_at || '', updatedBy: r.updated_by || ''
   }));
   const riwayatLevel = (rows.riwayat_level || []).map(r => ({
-    id: r.id, santriId: r.santri_id || '',
+    id: isUuidStr(r.id) ? String(r.id).toLowerCase() : uuidFromStr(r.id), santriId: r.santri_id || '',
     dariLevel: r.dari_level || '', keLevel: r.ke_level || '',
     jenis: ['naik','tinggal','lulus','awal','pindah'].includes(r.jenis) ? r.jenis : 'naik',
     tahunAjaran: r.tahun_ajaran || '', tanggal: r.tanggal || '',
@@ -22587,7 +22611,7 @@ function buildRowsForBranch(branch) {
     updated_by: r.updatedBy || ''
   }));
   rows.riwayat_level = (data.riwayatLevel || []).map(r => ({
-    id: r.id, branch_id: bid, santri_id: r.santriId || null,
+    id: isUuidStr(r.id) ? String(r.id).toLowerCase() : uuidFromStr(r.id), branch_id: bid, santri_id: r.santriId || null,
     dari_level: r.dariLevel || null, ke_level: r.keLevel || null,
     jenis: ['naik','tinggal','lulus','awal','pindah'].includes(r.jenis) ? r.jenis : 'naik',
     tahun_ajaran: r.tahunAjaran || '', tanggal: cloudDateOrNull(r.tanggal) || todayISO(),

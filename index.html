@@ -4040,7 +4040,7 @@ const NAV_GROUPS = [
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
-  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['menu_layout', 'Pengaturan Tata Letak Menu', 'layers'], ['audit_trail', 'Audit Trail', 'file']] },
+  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['menu_layout', 'Pengaturan Tata Letak Menu', 'layers'], ['wa_pusat', 'Pusat WhatsApp', 'send'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
@@ -4074,7 +4074,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
-  { label: 'Pengaturan', items: [['audit_trail', 'Audit Trail', 'file']] },
+  { label: 'Pengaturan', items: [['wa_pusat', 'Pusat WhatsApp', 'send'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const WALI_NAV_GROUPS = [
@@ -4110,15 +4110,15 @@ const ROLE_PERMS = {
     manage_branches: true, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: true, manage_wakif: true, manage_admincabang: true, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true, manage_whatsapp: true
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ppdb_dashboard', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftarulang', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ppdb_dashboard', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftarulang', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen', 'wa_pusat'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
-    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true
+    manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true, manage_whatsapp: true
   },
   guru: {
     label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
@@ -4165,7 +4165,7 @@ const PAGE_TITLES = {
   inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris',
   kp_dashboard: 'Dashboard Kegiatan & Program', kp_kegiatan: 'Data Kegiatan & Program', kp_peserta: 'Peserta Kegiatan', kp_panitia: 'Panitia & Rundown Kegiatan', kp_biaya: 'Anggaran & Biaya Kegiatan', kp_laporan: 'Laporan Kegiatan & Program',
   mq_dashboard: 'Dashboard Mutu & Perkembangan Cabang', mq_kpi: 'KPI Cabang', mq_mutu: 'Evaluasi Mutu Pembelajaran', mq_sop: 'Monitoring Kepatuhan SOP',
-  mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang', menu_layout: 'Pengaturan Tata Letak Menu',
+  mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang', menu_layout: 'Pengaturan Tata Letak Menu', wa_pusat: 'Pusat WhatsApp',
   pp_dashboard: 'Dashboard Pengembangan Santri', pp_kurikulum: 'Kurikulum & Perencanaan Pembelajaran', pp_karakter: 'Penilaian Karakter & Adab', pp_quran: 'Evaluasi Kompetensi Al-Qur\'an',
   pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri', pp_rekap: 'Rekap Laporan Pengembangan Santri',
   ppdb_dashboard: 'Dashboard PPDB', ppdb_pendaftar: 'Pendaftar PPDB', ppdb_seleksi: 'Seleksi & Tes PPDB', ppdb_daftarulang: 'Daftar Ulang Santri Diterima',
@@ -4211,7 +4211,8 @@ const MODUL_HAK_AKSES = [
   { key: 'perpustakaan', label: 'Perpustakaan', grup: 'Data Master', halaman: ['lib_katalog','lib_peminjaman'], perm: ['manage_perpustakaan'] },
   { key: 'persuratan', label: 'Persuratan & Arsip', grup: 'Data Master', halaman: ['ars_surat','ars_dokumen'], perm: ['manage_persuratan'] },
   { key: 'peringatan_dini', label: 'Peringatan Dini (Monitoring)', grup: 'Administrasi', halaman: ['mon_peringatan'], perm: [] },
-  { key: 'tampilan', label: 'Tampilan & Tata Letak Menu', grup: 'Sistem', halaman: ['menu_layout'], perm: [] }
+  { key: 'tampilan', label: 'Tampilan & Tata Letak Menu', grup: 'Sistem', halaman: ['menu_layout'], perm: [] },
+  { key: 'whatsapp', label: 'Pusat WhatsApp', grup: 'Sistem', halaman: ['wa_pusat'], perm: ['manage_whatsapp'] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -23463,31 +23464,90 @@ async function fetchBranchesForSession(sess) {
   if (sess && sess.role === 'custom' && sess.branchId) rows = rows.filter(r => r.id === sess.branchId);
   return rows;
 }
-async function loadBranchData(branchId) {
-  const tables = [
-    'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
-    'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
-    'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
-    'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban',
-    'tabungan_santri', 'tabungan_transaksi',
-    'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi',
-    'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
-    'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
-    'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
-    'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
-    'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya',
-    'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl',
-    'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file',
-    'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftar_ulang', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'lib_buku', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'
-  ];
+const LOAD_TABLES = [
+  'lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'riwayat_level',
+  'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi',
+  'komponen_penilaian', 'predikat', 'penilaian', 'rapor_snapshots',
+  'keuangan_profil', 'keuangan_kategori', 'keuangan_transaksi', 'keuangan_aset', 'keuangan_kewajiban',
+  'tabungan_santri', 'tabungan_transaksi',
+  'sahriyah_tagihan', 'sahriyah_pembayaran', 'keringanan_santri', 'dana_masuk', 'rab_anggaran', 'rab_realisasi',
+  'honor_guru', 'honor_pembayaran', 'rekening', 'transfer_rekening', 'rekonsiliasi_bank', 'penutupan_buku',
+  'pengajuan_pengeluaran', 'transaksi_bukti', 'riwayat_transaksi', 'dana_penyaluran', 'rab_pendapatan', 'aset_pemeliharaan',
+  'guru_profil', 'guru_kompetensi', 'guru_jadwal', 'guru_jurnal', 'guru_supervisi', 'guru_kpi', 'guru_pelatihan', 'guru_sertifikasi', 'guru_kesejahteraan',
+  'inv_kategori', 'inv_lokasi', 'inv_barang', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_pengadaan_item',
+  'kp_jenis', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_rundown', 'kp_biaya',
+  'mq_kpi_indikator', 'mq_kpi_capaian', 'mq_standar_mutu', 'mq_evaluasi_mutu', 'mq_sop', 'mq_sop_kepatuhan', 'mq_evaluasi_kepala', 'mq_audit', 'mq_audit_temuan', 'mq_rtl',
+  'pp_kalender', 'pp_silabus', 'pp_rpp', 'pp_materi', 'pp_jadwal', 'pp_karakter', 'pp_quran', 'pp_sosial', 'pp_pengetahuan', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_kaldik_file',
+  'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftar_ulang', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'lib_buku', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'
+];
+
+/* Ambil semua baris sebuah tabel (otomatis halaman 1000 baris) agar tidak terpotong batas Supabase. */
+async function sbSelectAllRows(table, filterFn) {
+  const pageSize = 1000;
+  const all = [];
+  for (let page = 0; page < 60; page++) {
+    let q = sbClient.from(table).select('*').range(page * pageSize, page * pageSize + pageSize - 1);
+    if (typeof filterFn === 'function') q = filterFn(q);
+    const { data, error } = await q;
+    if (error) return { data: all, error };
+    const rows = data || [];
+    for (let i = 0; i < rows.length; i++) all.push(rows[i]);
+    if (rows.length < pageSize) break;
+  }
+  return { data: all, error: null };
+}
+/* Muat data banyak cabang sekaligus: satu query per tabel (filter .in branch_id)
+   lalu baris dikelompokkan per cabang. Jauh lebih cepat daripada query per cabang. */
+async function loadBranchesData(branchIds, opts) {
+  const o = opts || {};
+  const ids = (branchIds || []).filter(Boolean);
+  const out = {};
+  ids.forEach(id => { out[id] = { rows: {}, adminRow: null }; });
+  if (!ids.length) return out;
+  if (ids.length === 1) {
+    const res = await loadBranchData(ids[0], o);
+    out[ids[0]] = { rows: res.rows, adminRow: res.adminRow };
+    return out;
+  }
+  const results = await Promise.all(LOAD_TABLES.map(t =>
+    sbSelectAllRows(t, q => q.in('branch_id', ids)).then(res => ({ t, res })).catch(err => ({ t, res: { error: { message: String(err && err.message ? err.message : err) }, data: [] } }))
+  ));
+  ids.forEach(id => { LOAD_TABLES.forEach(t => { out[id].rows[t] = []; }); });
+  results.forEach(({ t, res }) => {
+    if (res.error) {
+      console.warn(`Gagal membaca tabel ${t}:`, res.error.message);
+      return;
+    }
+    (res.data || []).forEach(r => {
+      const bid = r && r.branch_id;
+      if (bid && out[bid]) out[bid].rows[t].push(r);
+    });
+  });
+  try {
+    const { data } = await sbClient.from('admin_cabang_publik')
+      .select('branch_id,nama,no_hp,aktif').in('branch_id', ids);
+    const map = {};
+    (data || []).forEach(r => { map[r.branch_id] = r; });
+    ids.forEach(id => { out[id].adminRow = map[id] || null; });
+  } catch (e) { /* abaikan */ }
+  return out;
+}
+
+async function loadBranchData(branchId, opts) {
+  const o = opts || {};
+  const tables = LOAD_TABLES;
   const rows = {};
   const results = await Promise.all(tables.map(t =>
-    sbClient.from(t).select('*').eq('branch_id', branchId).then(res => ({ t, res }))
+    sbSelectAllRows(t, q => q.eq('branch_id', branchId)).then(res => ({ t, res })).catch(err => ({ t, res: { error: { message: String(err && err.message ? err.message : err) }, data: [] } }))
   ));
-  try {
-    const hk = await sbClient.from('hak_akses').select('*');
-    rows.hak_akses = hk.error ? [] : (hk.data || []);
-  } catch (e) { rows.hak_akses = []; }
+  if (o.hakAkses) {
+    rows.hak_akses = o.hakAkses;
+  } else {
+    try {
+      const hk = await sbClient.from('hak_akses').select('*');
+      rows.hak_akses = hk.error ? [] : (hk.data || []);
+    } catch (e) { rows.hak_akses = []; }
+  }
   results.forEach(({ t, res }) => {
     if (res.error) {
       console.warn(`Gagal membaca tabel ${t}:`, res.error.message);
@@ -23597,21 +23657,35 @@ function enforceGuruScope() {
 }
 
 async function loadDataForSession(sess) {
-  await loadCustomRbacData();
-  try { if (typeof loadMenuLayout === 'function') await loadMenuLayout(); } catch (e) { /* abaikan */ }
-  const branchRows = await fetchBranchesForSession(sess);
+  /* Muat RBAC, tata letak menu, dan daftar cabang secara paralel. */
+  const branchRows = await (async () => {
+    const rbacP = loadCustomRbacData().catch(() => {});
+    const layoutP = (typeof loadMenuLayout === 'function') ? loadMenuLayout().catch(() => {}) : Promise.resolve();
+    const rows = await fetchBranchesForSession(sess);
+    await Promise.all([rbacP, layoutP]);
+    return rows;
+  })();
   if (!branchRows.length) throw new Error('Data cabang tidak dapat dibaca. Periksa policy RLS dan pastikan cabang sudah ada.');
-  const branches = [];
-  for (const br of branchRows) {
-    const { rows, adminRow } = await loadBranchData(br.id);
-    const fullData = mapRowsToState(br, rows, adminRow);
+  const ids = branchRows.map(b => b.id);
+  let hakAkses = null;
+  try {
+    const hk = await sbClient.from('hak_akses').select('*');
+    hakAkses = hk.error ? [] : (hk.data || []);
+  } catch (e) { hakAkses = []; }
+  /* Satu kali query per tabel untuk semua cabang (bukan per cabang). */
+  const byBranch = await loadBranchesData(ids, { hakAkses });
+  const branches = branchRows.map(br => {
+    const packed = byBranch[br.id] || { rows: {}, adminRow: null };
+    const rows = packed.rows || {};
+    rows.hak_akses = hakAkses || [];
+    const fullData = mapRowsToState(br, rows, packed.adminRow);
     const branchObj = {
       id: br.id, kode: br.kode, nama: br.nama, alamat: br.alamat || '',
       kepala: br.kepala || '', aktif: br.aktif !== false, data: fullData
     };
     if (sess && sess.role === 'guru') applyGuruScopeToBranch(branchObj, sess.pengajarId);
-    branches.push(branchObj);
-  }
+    return branchObj;
+  });
   _allBranchView = null;
   let activeId = (sess && sess.branchId && branches.some(b => b.id === sess.branchId))
     ? sess.branchId : branches[0].id;
@@ -23711,9 +23785,28 @@ async function cloudLoginRequest(payload) {
   }
   return data;
 }
+function showLoginBusy(msg) {
+  let el = document.getElementById('loginBusyOverlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loginBusyOverlay';
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(6,40,32,.45);backdrop-filter:blur(3px)';
+    el.innerHTML = `<div style="background:#fff;border-radius:18px;padding:22px 26px;box-shadow:0 18px 46px rgba(6,40,32,.25);display:flex;align-items:center;gap:12px;min-width:260px"><div style="width:28px;height:28px;border-radius:50%;border:3px solid #d1fae5;border-top-color:#0f766e;animation:spin .8s linear infinite"></div><div><b id="loginBusyTitle" style="display:block;color:#0b3d2e;font-size:13px">Memproses…</b><span id="loginBusyMsg" style="font-size:11.5px;color:#657a71"></span></div></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+    document.body.appendChild(el);
+  }
+  const t = document.getElementById('loginBusyTitle');
+  const m = document.getElementById('loginBusyMsg');
+  if (t) t.textContent = 'Masuk ke aplikasi…';
+  if (m) m.textContent = msg || '';
+}
+function hideLoginBusy() {
+  const el = document.getElementById('loginBusyOverlay');
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
 async function performCloudLogin(payload) {
   if (_cloudBusy) return;
   _cloudBusy = true;
+  showLoginBusy('Memeriksa akun…');
   try {
     const data = await cloudLoginRequest(payload);
     const { error: setErr } = await sbClient.auth.setSession({
@@ -23722,6 +23815,7 @@ async function performCloudLogin(payload) {
     });
     if (setErr) throw new Error(`Gagal menyimpan sesi Supabase: ${setErr.message}`);
     const sess = sessionFromProfile(data.profile, data.user);
+    showLoginBusy('Memuat data cabang & santri…');
     await loadDataForSession(sess);
     if (sess.role === 'wali') {
       const branch = getBranchById(sess.branchId);
@@ -23741,9 +23835,11 @@ async function performCloudLogin(payload) {
   } catch (err) {
     try { if (sbClient) await sbClient.auth.signOut(); } catch (e) { /* abaikan */ }
     catatAudit('login.gagal', `Login gagal (mode ${payload && payload.mode ? payload.mode : '-'}): ${err && err.message ? err.message : 'kesalahan tidak diketahui'}.`, { branchId: (payload && payload.branch_id) || '' });
+    hideLoginBusy();
     showLoginError(err && err.message ? err.message : 'Login gagal.');
   } finally {
     _cloudBusy = false;
+    hideLoginBusy();
   }
 }
 async function submitPusatLogin(ev) {
@@ -30483,6 +30579,333 @@ PAGES.menu_layout = {
         <span class="spacer"></span>
         <span class="sub" style="font-size:11px;color:#52665d">Perubahan baru berlaku setelah <b>Simpan Tata Letak</b> ditekan.</span>
       </div></div></div>`;
+  }
+};
+
+/* ==========================================================================
+   PUSAT WHATSAPP — pendaftaran nomor WA guru, panduan format pesan,
+   riwayat pesan masuk & balasan (wa_pengajar, wa_log)
+   ========================================================================== */
+let _waPengajar = [];
+let _waLog = [];
+let _waLoaded = false;
+let _waMissing = false;
+let _waLoading = false;
+const WA_WEBHOOK_URL = 'https://dnsxjvdyitcmaqqskjer.supabase.co/functions/v1/wa-webhook';
+const WA_PANDUAN = [
+  ['SETOR', 'Catat setoran hafalan santri', 'SETOR NIS JUZ SURAH AYAT NILAI STATUS CATATAN\nContoh: SETOR 24011 1 Al-Fatihah 1-7 95 Lulus lancar'],
+  ['MUROJAAH', 'Catat murojaah santri', 'MUROJAAH NIS JUZ SURAH AYAT NILAI\nContoh: MUROJAAH 24011 1 Al-Baqarah 1-20 90'],
+  ['TASMI', 'Catat tasmi\' / ujian', 'TASMI NIS JENIS JUZ SURAH AYAT NILAI STATUS\nContoh: TASMI 24011 Tasmi 1 Al-Baqarah 1-141 88 Lulus'],
+  ['TILAWAH', 'Catat tilawah Iqro\' / Al-Qur\'an', 'TILAWAH NIS JENIS JILID HALAMAN SURAH AYAT NILAI\nContoh: TILAWAH 24011 quran 0 5 Al-Baqarah 1-5 90'],
+  ['IQRO', 'Catat tilawah Iqro\'', 'IQRO NIS JILID HALAMAN NILAI CATATAN\nContoh: IQRO 24011 3 12 85 lancar'],
+  ['ABSEN', 'Catat absensi harian santri', 'ABSEN TANGGAL STATUS KETERANGAN\nContoh: ABSEN 2026-01-10 Hadir'],
+  ['ABSENHAL', 'Catat absensi seluruh halaqah', 'ABSENHAL HALAQAH TANGGAL STATUS\nContoh: ABSENHAL Halaqah A 2026-01-10 Hadir'],
+  ['JURNAL', 'Catat jurnal mengajar guru', 'JURNAL TANGGAL MATERI AKTIVITAS KENDALA EVALUASI\nContoh: JURNAL 2026-01-10 Juz 1 Al-Baqarah 1-20 Setoran lancar'],
+  ['BANTUAN', 'Tampilkan daftar perintah', 'BANTUAN']
+];
+function waRoleAllowed() { return !!(isPusatSession() || (session && session.role === 'admincabang') || (session && session.role === 'custom' && session.roleKey && (hasAkses(session.roleKey, 'whatsapp', 'r') || hasAkses(session.roleKey, 'whatsapp', 'c')))); }
+function waCanManage() {
+  if (isPusatSession() || (session && session.role === 'admincabang')) return true;
+  if (session && session.role === 'custom' && session.roleKey) return hasAkses(session.roleKey, 'whatsapp', 'c') || hasAkses(session.roleKey, 'whatsapp', 'u') || hasAkses(session.roleKey, 'whatsapp', 'd');
+  return false;
+}
+function waNormPhone(v) {
+  let s = String(v === null || v === undefined ? '' : v).replace(/[^\d+]/g, '');
+  s = s.replace(/^\+/, '');
+  if (s.indexOf('0') === 0) s = '62' + s.slice(1);
+  else if (s.indexOf('8') === 0) s = '62' + s;
+  else if (s.indexOf('62') !== 0 && s.length > 8) s = '62' + s;
+  return s;
+}
+function waPhoneValid(p) { return /^62\d{8,14}$/.test(String(p || '')); }
+function waPengajarName(id) {
+  const p = (state.pengajar || []).find(x => x.id === id);
+  if (p) return p.nama;
+  if (db && Array.isArray(db.branches)) {
+    for (const b of db.branches) { const q = ((b.data && b.data.pengajar) || []).find(x => x.id === id); if (q) return q.nama; }
+  }
+  return '—';
+}
+function waCabangName(id) {
+  if (!id) return 'Semua / Umum';
+  const b = (db && db.branches || []).find(x => x.id === id);
+  return b ? b.nama : id;
+}
+function waVisibleList() {
+  const role = session ? session.role : '';
+  const branch = getActiveBranch();
+  if (isPusatSession()) return _waPengajar.slice();
+  const bid = branch ? branch.id : '';
+  return _waPengajar.filter(x => !x.branch_id || x.branch_id === bid);
+}
+function waVisibleLog() {
+  const role = session ? session.role : '';
+  const branch = getActiveBranch();
+  if (isPusatSession()) return _waLog.slice();
+  const bid = branch ? branch.id : '';
+  return _waLog.filter(x => !x.branch_id || x.branch_id === bid);
+}
+async function loadWaData(force) {
+  if (typeof sbClient === 'undefined' || !sbClient || !session) return;
+  if (_waLoading) return;
+  if (_waLoaded && !force) return;
+  _waLoading = true;
+  try {
+    const [rp, rl] = await Promise.all([
+      sbClient.from('wa_pengajar').select('*').order('created_at', { ascending: true }),
+      sbClient.from('wa_log').select('*').order('created_at', { ascending: false }).limit(200)
+    ]);
+    const err = rp.error || rl.error;
+    if (err) {
+      _waMissing = true;
+      console.warn('Tabel WhatsApp (wa_pengajar/wa_log) belum tersedia:', err.message);
+      _waPengajar = rp.error ? [] : (rp.data || []);
+      _waLog = rl.error ? [] : (rl.data || []);
+    } else {
+      _waMissing = false;
+      _waPengajar = rp.data || [];
+      _waLog = rl.data || [];
+    }
+    _waLoaded = true;
+  } catch (e) {
+    _waMissing = true;
+    _waLoaded = true;
+  } finally {
+    _waLoading = false;
+  }
+  if (ui.page === 'wa_pusat') renderApp();
+}
+function waReload() { _waLoaded = false; loadWaData(true).then(() => { if (ui.page === 'wa_pusat') renderApp(); }); toast('Memuat ulang data WhatsApp...', 'info'); }
+function waAllPengajar() {
+  const out = [];
+  const seen = new Set();
+  const push = (p, branchId) => { if (p && p.id && !seen.has(p.id)) { seen.add(p.id); out.push({ ...p, branchId }); } };
+  if (isPusatSession() && db && Array.isArray(db.branches)) {
+    db.branches.forEach(b => ((b.data && b.data.pengajar) || []).forEach(p => push(p, b.id)));
+  } else {
+    const b = getActiveBranch();
+    (state.pengajar || []).forEach(p => push(p, b ? b.id : ''));
+  }
+  return out;
+}
+function waOpenPengajarModal(id) {
+  if (!waCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const existing = id ? _waPengajar.find(x => x.id === id) : null;
+  const p = existing || { pengajar_id: '', nomor: '', nama: '', aktif: true, branch_id: (getActiveBranch() || {}).id || '' };
+  const list = waAllPengajar();
+  const opts = `<option value="">— Pilih pengajar —</option>` + list.map(g => `<option value="${esc(g.id)}"${g.id === p.pengajar_id ? ' selected' : ''}>${esc(g.nama)}${g.nip ? ` (${esc(g.nip)})` : ''}${isPusatSession() ? ' · ' + esc(waCabangName(g.branchId)) : ''}</option>`).join('');
+  openModal({
+    title: existing ? 'Edit Nomor WhatsApp Guru' : 'Tambah Nomor WhatsApp Guru',
+    subtitle: 'Nomor akan dinormalisasi otomatis ke format 628xxx.',
+    body: `<div class="form-grid">
+      <div class="full"><label class="label">Pengajar <span class="req">*</span></label><select class="select" id="waPengajarSel" name="pengajar_id" required onchange="waPengajarSelChange(this.value)">${opts}</select></div>
+      <div><label class="label">Nomor WhatsApp <span class="req">*</span></label><input class="input mono" name="nomor" type="text" required maxlength="25" value="${esc(p.nomor || '')}" placeholder="0812xxxx atau 62812xxxx"></div>
+      <div><label class="label">Nama (opsional)</label><input class="input" id="waNamaInput" name="nama" type="text" maxlength="100" value="${esc(p.nama || '')}" placeholder="Default nama pengajar"></div>
+      <div><label class="label">Aktif</label><select class="select" name="aktif"><option value="1"${p.aktif !== false ? ' selected' : ''}>Aktif</option><option value="0"${p.aktif === false ? ' selected' : ''}>Nonaktif</option></select></div>
+      <div class="full"><label class="label">Cabang</label><select class="select" name="branch_id" ${isPusatSession() ? '' : 'disabled'}>${isPusatSession() ? ((db && db.branches || []).map(b => `<option value="${esc(b.id)}"${(p.branch_id || '') === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('') + `<option value=""${!p.branch_id ? ' selected' : ''}>— Semua / Umum —</option>`) : `<option value="${esc((getActiveBranch() || {}).id || '')}">${esc((getActiveBranch() || {}).nama || '—')}</option>`}</select></div>
+    </div>`,
+    onSubmit(fd) {
+      const pengajarId = String(fd.get('pengajar_id') || '').trim();
+      if (!pengajarId) throw new Error('Pilih pengajar terlebih dahulu.');
+      const nomor = waNormPhone(fd.get('nomor'));
+      if (!waPhoneValid(nomor)) throw new Error('Nomor WhatsApp tidak valid. Gunakan format 08xxx atau 628xxx.');
+      if (_waPengajar.some(x => x.id !== (existing && existing.id) && waNormPhone(x.nomor) === nomor)) throw new Error('Nomor WhatsApp sudah terdaftar untuk guru lain.');
+      const sel = list.find(g => g.id === pengajarId);
+      const nama = String(fd.get('nama') || '').trim() || (sel ? sel.nama : waPengajarName(pengajarId));
+      const branchId = isPusatSession() ? String(fd.get('branch_id') || '') : ((getActiveBranch() || {}).id || '');
+      const row = { pengajar_id: pengajarId, nomor, nama, aktif: fd.get('aktif') !== '0', branch_id: branchId || null, updated_at: new Date().toISOString() };
+      if (existing) { row.id = existing.id; }
+      const doSave = async () => {
+        if (!sbClient) throw new Error('Supabase belum siap.');
+        const { data, error } = await sbClient.from('wa_pengajar').upsert(row, { onConflict: 'id' }).select();
+        if (error) throw new Error('Gagal menyimpan nomor WA: ' + error.message + '. Pastikan SQL 23-whatsapp-cloud-api.sql sudah dijalankan.');
+        if (existing) Object.assign(existing, row); else _waPengajar.push((data && data[0]) || { id: 'local-' + Date.now(), ...row });
+        _waMissing = false;
+        closeModal();
+        try { catatAudit(existing ? 'whatsapp.nomor_ubah' : 'whatsapp.nomor_tambah', `Nomor WA ${nomor} (${nama}).`); } catch (e) { /* abaikan */ }
+        renderApp();
+        toast(existing ? 'Nomor WhatsApp diperbarui.' : 'Nomor WhatsApp ditambahkan.');
+      };
+      doSave().catch(err => showModalError(err && err.message ? err.message : 'Gagal menyimpan.'));
+      return false;
+    }
+  });
+}
+function waPengajarSelChange(id) {
+  const g = waAllPengajar().find(x => x.id === id);
+  const namaEl = document.getElementById('waNamaInput');
+  if (g && namaEl && !namaEl.value.trim()) namaEl.value = g.nama || '';
+  const nomorInput = document.querySelector('#modalForm input[name="nomor"]');
+  if (g && nomorInput && !nomorInput.value.trim() && g.telepon) nomorInput.value = waNormPhone(g.telepon);
+}
+function waDeletePengajar(id) {
+  if (!waCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  const row = _waPengajar.find(x => x.id === id);
+  if (!row) return;
+  confirmModal({
+    title: 'Hapus Nomor WhatsApp?',
+    message: `Nomor <b>${esc(row.nomor)}</b> (${esc(row.nama || waPengajarName(row.pengajar_id))}) akan dihapus.`,
+    onConfirm() {
+      const doDel = async () => {
+        if (sbClient) {
+          const { error } = await sbClient.from('wa_pengajar').delete().eq('id', id);
+          if (error) { toast('Gagal menghapus di Supabase: ' + error.message, 'error'); return; }
+        }
+        _waPengajar = _waPengajar.filter(x => x.id !== id);
+        renderApp(); toast('Nomor WhatsApp dihapus.');
+      };
+      doDel();
+    }
+  });
+}
+async function waBulkDaftar() {
+  if (!waCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  if (!sbClient) { toast('Supabase belum siap.', 'error'); return; }
+  const list = waAllPengajar();
+  const existingNums = new Set(_waPengajar.map(x => waNormPhone(x.nomor)));
+  const existingGuru = new Set(_waPengajar.map(x => x.pengajar_id));
+  const rows = [];
+  list.forEach(g => {
+    const nomor = waNormPhone(g.telepon || '');
+    if (!waPhoneValid(nomor)) return;
+    if (existingNums.has(nomor) || existingGuru.has(g.id)) return;
+    existingNums.add(nomor); existingGuru.add(g.id);
+    rows.push({ pengajar_id: g.id, nomor, nama: g.nama || '', aktif: true, branch_id: g.branchId || null, updated_at: new Date().toISOString() });
+  });
+  if (!rows.length) { toast('Tidak ada pengajar dengan nomor HP valid yang belum terdaftar.', 'info'); return; }
+  const { data, error } = await sbClient.from('wa_pengajar').insert(rows).select();
+  if (error) { toast('Gagal mendaftarkan massal: ' + error.message, 'error'); return; }
+  _waPengajar = _waPengajar.concat(data || rows.map((r, i) => ({ id: 'local-' + Date.now() + '-' + i, ...r })));
+  try { catatAudit('whatsapp.nomor_bulk', `Mendaftarkan ${rows.length} nomor WA pengajar secara massal.`); } catch (e) { /* abaikan */ }
+  renderApp();
+  toast(`${rows.length} nomor WhatsApp pengajar berhasil didaftarkan.`);
+}
+function waPanduanText() {
+  return 'PANDUAN FORMAT PESAN WHATSAPP — ASKAR KAUNY SMART\n' + WA_PANDUAN.map(x => `\n${x[0]} — ${x[1]}\nFormat: ${x[2]}`).join('\n') + '\n\nKirim pesan dari nomor guru yang sudah terdaftar di Pusat WhatsApp.';
+}
+function waSalinPanduan() { salinTeks(waPanduanText(), 'Panduan format pesan WhatsApp disalin.'); }
+function waKirimPanduan(nomor) {
+  const n = waNormPhone(nomor || '');
+  if (!waPhoneValid(n)) { toast('Nomor WhatsApp tidak valid.', 'warn'); return; }
+  const url = `https://wa.me/${n}?text=${encodeURIComponent(waPanduanText())}`;
+  try { window.open(url, '_blank'); } catch (e) { toast('Gagal membuka WhatsApp.', 'error'); }
+}
+function waKirimPanduanModal() {
+  const list = waVisibleList().filter(x => x.aktif !== false && waPhoneValid(x.nomor));
+  if (!list.length) { toast('Belum ada nomor WA guru terdaftar.', 'warn'); return; }
+  const opts = list.map(x => `<option value="${esc(x.nomor)}">${esc(x.nama || waPengajarName(x.pengajar_id))} — ${esc(x.nomor)}</option>`).join('');
+  openModal({
+    title: 'Kirim Panduan ke Guru',
+    subtitle: 'Membuka WhatsApp (wa.me) dengan teks panduan terisi otomatis.',
+    submitLabel: 'Buka WhatsApp', hideCancel: false,
+    body: `<div class="form-grid"><div class="full"><label class="label">Pilih Guru</label><select class="select" name="nomor" required>${opts}</select></div></div>`,
+    onSubmit(fd) { waKirimPanduan(String(fd.get('nomor') || '')); return true; }
+  });
+}
+function waDetailLog(id) {
+  const r = _waLog.find(x => x.id === id);
+  if (!r) return;
+  let payload = '';
+  try { payload = r.payload ? JSON.stringify(r.payload, null, 2) : ''; } catch (e) { payload = String(r.payload || ''); }
+  openModal({
+    title: 'Detail Pesan WhatsApp', size: 'lg', hideSubmit: true, cancelLabel: 'Tutup',
+    body: `<div class="table-wrap" style="margin-bottom:10px"><table class="table compact"><tbody>
+      <tr><th style="width:160px">Waktu</th><td>${esc(formatDateTime(r.created_at))}</td></tr>
+      <tr><th>Nomor</th><td class="mono">${esc(r.wa_from || '—')}</td></tr>
+      <tr><th>Nama</th><td>${esc(r.nama || '—')}</td></tr>
+      <tr><th>Perintah</th><td><b>${esc(r.perintah || '—')}</b></td></tr>
+      <tr><th>Status</th><td>${waStatusBadge(r.status)}</td></tr>
+      <tr><th>Isi</th><td>${esc(r.isi || '—')}</td></tr>
+      <tr><th>Balasan</th><td>${esc(r.balasan || '—')}</td></tr>
+      <tr><th>Cabang</th><td>${esc(waCabangName(r.branch_id))}</td></tr>
+    </tbody></table></div>
+    ${payload ? `<label class="label">Payload</label><pre style="max-height:220px;overflow:auto;background:#f6faf8;border:1px solid #e2ede7;border-radius:10px;padding:10px;font-size:11px">${esc(payload)}</pre>` : ''}`
+  });
+}
+function waStatusBadge(st) {
+  const v = String(st || '—');
+  const cls = /berhasil|sukses|success|terkirim|ok|diproses/i.test(v) && !/gagal|tidak/i.test(v) ? 'green' : /gagal|error|tidak|invalid|ditolak/i.test(v) ? 'red' : /menunggu|pending/i.test(v) ? 'amber' : 'gray';
+  return `<span class="badge ${cls}">${esc(v)}</span>`;
+}
+PAGES.wa_pusat = {
+  render() {
+    if (!waRoleAllowed()) {
+      return pageHead('Pusat WhatsApp', 'Halaman ini hanya untuk Pusat dan Admin Cabang.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Halaman Pusat WhatsApp tidak tersedia untuk peran Anda.', '', false)}</div>`;
+    }
+    if (!_waLoaded && !_waLoading) { setTimeout(() => { loadWaData(true); }, 0); }
+    const canManage = waCanManage();
+    const list = waVisibleList();
+    const logs = waVisibleLog();
+    const aktifCount = list.filter(x => x.aktif !== false).length;
+    const lastLog = logs[0] || null;
+    const f = ui.waLogFilter || (ui.waLogFilter = { status: '', q: '' });
+    const statusSet = Array.from(new Set(logs.map(l => l.status).filter(Boolean)));
+    const filteredLogs = logs.filter(l => {
+      if (f.status && l.status !== f.status) return false;
+      if (f.q) { const hay = [l.wa_from, l.nama, l.perintah, l.isi, l.balasan].join(' ').toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) === -1) return false; }
+      return true;
+    }).slice(0, 100);
+    const guruRows = list.slice().sort((a, b) => String(a.nama || waPengajarName(a.pengajar_id)).localeCompare(String(b.nama || waPengajarName(b.pengajar_id)))).map(r => `<tr>
+      <td><b>${esc(r.nama || waPengajarName(r.pengajar_id))}</b><span class="sub">${esc(waPengajarName(r.pengajar_id))}</span></td>
+      <td><span class="mono">${esc(r.nomor || '—')}</span></td>
+      <td>${esc(waCabangName(r.branch_id))}</td>
+      <td>${r.aktif !== false ? '<span class="badge green">Aktif</span>' : '<span class="badge gray">Nonaktif</span>'}</td>
+      <td><div class="row-actions">
+        <button type="button" class="btn soft sm" onclick="waKirimPanduan('${esc(r.nomor)}')">${icon('send', 13)} WA</button>
+        ${canManage ? `<button type="button" class="btn icon soft" title="Edit" onclick="waOpenPengajarModal('${esc(r.id)}')">${icon('edit', 14)}</button><button type="button" class="btn icon danger" title="Hapus" onclick="waDeletePengajar('${esc(r.id)}')">${icon('trash', 14)}</button>` : ''}
+      </div></td></tr>`).join('');
+    const logRows = filteredLogs.map(l => `<tr style="cursor:pointer" onclick="waDetailLog('${esc(l.id)}')">
+      <td class="nowrap">${esc(formatDateTime(l.created_at))}</td>
+      <td><span class="mono">${esc(l.wa_from || '—')}</span><span class="sub">${esc(l.nama || '')}</span></td>
+      <td>${l.perintah ? `<span class="badge outline">${esc(l.perintah)}</span>` : '—'}<span class="sub">${esc(String(l.isi || '').slice(0, 70))}${String(l.isi || '').length > 70 ? '…' : ''}</span></td>
+      <td>${waStatusBadge(l.status)}</td>
+      <td><span class="sub">${esc(String(l.balasan || '—').slice(0, 80))}${String(l.balasan || '').length > 80 ? '…' : ''}</span></td>
+      <td>${esc(l.branch_id ? waCabangName(l.branch_id) : '—')}</td>
+    </tr>`).join('');
+    const panduanRows = WA_PANDUAN.map(p => `<tr><td><span class="badge dark mono">${esc(p[0])}</span></td><td><b>${esc(p[1])}</b></td><td><span class="sub" style="white-space:pre-wrap">${esc(p[2])}</span></td></tr>`).join('');
+    return `${pageHead('Pusat WhatsApp', 'Kelola input data guru melalui WhatsApp Cloud API: pendaftaran nomor WA guru, panduan format pesan, dan riwayat pesan masuk & balasan.', `${canManage ? `<button type="button" class="btn outline" onclick="waReload()">${icon('refresh', 15)} Muat Ulang</button><button type="button" class="btn primary" onclick="waOpenPengajarModal()">${icon('plus', 15)} Tambah Nomor WA</button>` : `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`}`)}
+      ${_waMissing ? `<div class="form-note warn section-gap">${icon('alert', 15)}<div><b>Tabel WhatsApp belum tersedia di Supabase.</b> Jalankan file <code>23-whatsapp-cloud-api.sql</code> di SQL Editor agar data nomor &amp; log dapat dimuat/diubah.</div></div>` : ''}
+      <section class="stats-grid">
+        <div class="stat-card green"><div class="stat-top"><span class="stat-label">Nomor WA Terdaftar</span><span class="stat-icon">${icon('send', 18)}</span></div><div class="stat-value">${list.length} <small>nomor</small></div><div class="stat-foot">${aktifCount} aktif</div></div>
+        <div class="stat-card dark"><div class="stat-top"><span class="stat-label">Pesan Masuk (wa_log)</span><span class="stat-icon">${icon('inbox', 18)}</span></div><div class="stat-value">${logs.length} <small>pesan</small></div><div class="stat-foot">${logs.filter(l => /berhasil|sukses|success|ok/i.test(String(l.status || '')) && !/gagal|tidak/i.test(String(l.status || ''))).length} berhasil diproses</div></div>
+        <div class="stat-card teal"><div class="stat-top"><span class="stat-label">Pesan Terakhir</span><span class="stat-icon">${icon('clock', 18)}</span></div><div class="stat-value" style="font-size:15px">${lastLog ? esc(formatDateTime(lastLog.created_at)) : '—'}</div><div class="stat-foot">${lastLog ? `${esc(lastLog.nama || lastLog.wa_from || '—')} · ${esc(lastLog.perintah || lastLog.status || '')}` : 'Belum ada pesan'}</div></div>
+        <div class="stat-card amber"><div class="stat-top"><span class="stat-label">Status Konfigurasi</span><span class="stat-icon">${icon('shield', 18)}</span></div><div class="stat-value" style="font-size:15px">${_waMissing ? 'Perlu SQL 23' : 'Tersambung'}</div><div class="stat-foot">Webhook wa-webhook siap menerima pesan</div></div>
+      </section>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('info', 17)} Panduan Singkat Menyiapkan WhatsApp Cloud API</h3><p class="card-sub">Konfigurasi dilakukan sekali di Supabase (Edge Function + Secrets), lalu guru dapat mengirim data lewat WhatsApp.</p></div></div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item"><div class="k">1. Deploy Edge Function</div><div class="v">Deploy fungsi <b>wa-webhook</b> di Supabase (sudah dibuat terpisah).</div></div>
+            <div class="info-item"><div class="k">2. Secrets Supabase</div><div class="v"><code>WHATSAPP_TOKEN</code>, <code>WHATSAPP_PHONE_NUMBER_ID</code>, <code>WHATSAPP_VERIFY_TOKEN</code>.</div></div>
+            <div class="info-item"><div class="k">3. URL Webhook</div><div class="v"><span class="mono">${esc(WA_WEBHOOK_URL)}</span> <button type="button" class="btn soft sm" onclick="salinTeks('${esc(WA_WEBHOOK_URL)}','URL webhook disalin.')">${icon('copy', 12)} Salin</button></div></div>
+            <div class="info-item"><div class="k">4. Verify Token &amp; Subscribe</div><div class="v">Isi Verify Token sesuai secret <code>WHATSAPP_VERIFY_TOKEN</code>, lalu subscribe field <b>messages</b> pada webhook Meta.</div></div>
+          </div>
+          <div class="form-note" style="margin-top:10px">${icon('info', 15)}<div>Guru mengirim pesan dari nomor yang sudah terdaftar di tabel <b>Nomor WhatsApp Guru</b> di bawah. Pesan dari nomor belum terdaftar tetap tercatat di riwayat (log tanpa cabang).</div></div>
+        </div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('teacher', 17)} Nomor WhatsApp Guru</h3><p class="card-sub">Pendaftaran nomor WA pengajar/guru. Nomor dinormalisasi ke format 628xxx.</p></div>
+        <div class="page-actions" style="flex-wrap:wrap">
+          ${canManage ? `<button type="button" class="btn soft sm" onclick="waBulkDaftar()">${icon('refresh', 14)} Daftarkan semua pengajar yang punya nomor HP</button><button type="button" class="btn primary sm" onclick="waOpenPengajarModal()">${icon('plus', 14)} Tambah Nomor WA</button>` : ''}
+        </div>
+      </div>
+        <div class="card-body">${guruRows ? `<div class="table-wrap"><table class="table" style="min-width:900px"><thead><tr><th>Nama Guru / Pengajar</th><th>Nomor WA</th><th>Cabang</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${guruRows}</tbody></table></div>` : emptyState('send', 'Belum ada nomor WhatsApp guru', 'Tambahkan nomor WA guru atau daftarkan massal dari nomor HP pengajar.', canManage ? `<button type="button" class="btn primary sm" onclick="waOpenPengajarModal()">${icon('plus', 14)} Tambah Nomor WA</button>` : '', true)}</div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('bookOpen', 17)} Panduan Format Pesan WhatsApp</h3><p class="card-sub">Daftar perintah yang dikenali webhook wa-webhook beserta contoh penulisan.</p></div>
+        <div class="page-actions" style="flex-wrap:wrap">
+          <button type="button" class="btn soft sm" onclick="waSalinPanduan()">${icon('copy', 14)} Salin Panduan</button>
+          ${canManage ? `<button type="button" class="btn outline sm" onclick="waKirimPanduanModal()">${icon('send', 14)} Kirim Panduan ke Guru</button>` : ''}
+        </div>
+      </div>
+        <div class="card-body"><div class="table-wrap"><table class="table" style="min-width:850px"><thead><tr><th style="width:130px">Perintah</th><th style="width:220px">Fungsi</th><th>Format &amp; Contoh</th></tr></thead><tbody>${panduanRows}</tbody></table></div></div></div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('inbox', 17)} Riwayat Pesan Masuk (wa_log)</h3><p class="card-sub">${filteredLogs.length} dari ${logs.length} pesan · klik baris untuk melihat detail lengkap.</p></div>
+        <div class="page-actions"><button type="button" class="btn soft sm" onclick="waReload()">${icon('refresh', 14)} Muat Ulang</button></div>
+      </div>
+        <div class="card-body">
+          <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <input class="input" style="max-width:240px" type="text" placeholder="Cari nomor/nama/perintah/isi..." value="${esc(f.q || '')}" onchange="ui.waLogFilter.q=this.value;renderApp()">
+            <select class="select" onchange="ui.waLogFilter.status=this.value;renderApp()"><option value="">Semua Status</option>${statusSet.map(s => `<option value="${esc(s)}"${f.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+            <span class="spacer"></span><span class="badge outline">Maks 100 terbaru</span>
+          </div>
+          ${logRows ? `<div class="table-wrap"><table class="table" style="min-width:1050px"><thead><tr><th>Waktu</th><th>Nomor / Nama</th><th>Perintah / Isi</th><th>Status</th><th>Balasan</th><th>Cabang</th></tr></thead><tbody>${logRows}</tbody></table></div>` : emptyState('inbox', 'Belum ada pesan masuk', 'Riwayat pesan WhatsApp dari guru akan tampil di sini setelah webhook menerima pesan.', '', true)}
+        </div></div>`;
   }
 };
 

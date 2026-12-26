@@ -8170,7 +8170,7 @@ function tasmiRekapDocHeadHtml(meta, title) {
   </div>`;
 }
 function tasmiRekapDocWrap(title, body, forPrint, extraCss) {
-  const css = ppExportCss() + (extraCss || '');
+  const css = ppExportCss() + '.tasmi-santri-list{font-size:9pt}.tasmi-santri-list th,.tasmi-santri-list td{padding:3px 6px}.tasmi-santri-list tr{page-break-inside:avoid;break-inside:avoid}table.inv-export-table tr{page-break-inside:avoid;break-inside:avoid}' + (extraCss || '');
   if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
 }
@@ -8246,10 +8246,20 @@ function tasmiRekapGabunganDocHtml(entries, meta, forPrint) {
     <div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
   return tasmiRekapDocWrap("Rekap Tasmi' & Ujian", body, forPrint);
 }
+function tasmiRekapSantriListTableHtml(entries) {
+  const rows = (entries || []).map((e, i) => {
+    const s = e.santri || {};
+    const jml = (e.records || []).length;
+    const cells = [i + 1, s.nama || '—', s.nis || '—', s.kelas || '—', e.halaqahNama || '—', jml];
+    return `<tr>${cells.map((c, ci) => `<td${ci === 0 || ci === 5 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<h2>Daftar Santri</h2>
+    <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table tasmi-santri-list"><thead><tr>${['No', 'Nama Santri', 'NIS', 'Kelas', 'Halaqah', 'Jml Catatan'].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="6" style="text-align:center;font-style:italic">Tidak ada santri.</td></tr>`}</tbody></table>`;
+}
 function tasmiRekapPerSantriDocHtml(entries, meta, forPrint) {
   const cover = `${tasmiRekapDocHeadHtml(meta)}
     ${tasmiRekapSummaryHtml(entries)}
-    <div class="inv-export-summary"><b>Daftar Santri:</b> ${entries.map((e, i) => `${i + 1}. ${esc(e.santri.nama || '—')} (${esc(e.santri.nis || '—')})`).join(' · ')}</div>`;
+    ${tasmiRekapSantriListTableHtml(entries)}`;
   const pages = entries.map((e, i) => `<div class="tasmi-rekap-page" style="${i === 0 ? '' : 'page-break-before:always;break-before:page;'}">${tasmiRekapSantriBlockHtml(e, i)}</div>`).join('');
   const body = `${cover}${pages}<div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
   return tasmiRekapDocWrap("Rekap Tasmi' & Ujian per Santri", body, forPrint, '.tasmi-rekap-page{page-break-before:always}');
@@ -30184,7 +30194,8 @@ function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
       <tr><td><b>Jumlah Santri</b></td><td>: ${entries.length} santri</td><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td></tr>
     </table>
   </div>
-  <div class="inv-export-summary"><b>Daftar Santri:</b> ${entries.map((e, i) => `${i + 1}. ${esc(e.santri.nama || '—')} (${esc(e.santri.nis || '—')})`).join(' · ')}</div>`;
+  <h2>Daftar Santri</h2>
+  <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${['No', 'Nama Santri', 'NIS', 'Kelas', 'Halaqah'].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${entries.map((e, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(e.santri.nama || '—')}</td><td>${esc(e.santri.nis || '—')}</td><td>${esc(e.santri.kelas || '—')}</td><td>${esc(ppHalaqahNameIn(e.data, e.santri.halaqahId))}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;font-style:italic">Tidak ada santri.</td></tr>`}</tbody></table>`;
   const pages = entries.map((e, idx) => `<div class="pp-santri-page" style="${idx === 0 ? '' : 'page-break-before:always;break-before:page;'}">${ppRekapDetailCardHtml(e, idx, _periode)}</div>`).join('');
   const body = `${cover}${pages}<div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
   if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;

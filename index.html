@@ -1467,6 +1467,52 @@ body{background:
   .modal{border-radius:16px}
 }
 
+
+/* ==========================================================================
+   SIDEBAR LEBIH CERAH & TEKS DOMINAN (tetap hijau, elegan modern)
+   ========================================================================== */
+.sidebar{
+  background:linear-gradient(178deg,#12a37e 0%,#0d8576 34%,#0b6f6d 68%,#095a63 100%);
+  box-shadow:10px 0 34px rgba(4,44,42,.24);
+  border-right:1px solid rgba(255,255,255,.12);
+}
+.sidebar::after{background:radial-gradient(420px 240px at 18% 0%, rgba(190,255,238,.22), transparent 70%), radial-gradient(300px 200px at 100% 100%, rgba(125,211,252,.12), transparent 70%)}
+.sidebar-brand{border-bottom:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05)}
+.brand-title{color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,.18);font-size:13.5px}
+.brand-title small{color:#d9fff5;font-weight:800}
+.brand-sub{color:#eafff9;font-weight:600;font-size:10.5px}
+.brand-mark{box-shadow:0 8px 18px rgba(0,0,0,.22), 0 0 0 2px rgba(255,255,255,.35)}
+.nav{padding:8px 12px 18px;scrollbar-color:rgba(255,255,255,.45) transparent}
+.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.42);border-radius:99px}
+.nav::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.6)}
+.nav-group{border-top:1px solid rgba(255,255,255,.12);margin-top:4px;padding-top:2px}
+.nav-group:first-of-type{border-top:0;margin-top:0}
+.nav-group-label,.nav-group-toggle{color:#e2fff8;font-size:9.5px;font-weight:800;letter-spacing:.14em;padding:13px 10px 7px;text-shadow:0 1px 3px rgba(0,0,0,.16)}
+.nav-group-toggle:hover{color:#ffffff;background:rgba(255,255,255,.14)}
+.nav-group.open>.nav-group-toggle{color:#ffffff}
+.nav-group-chevron{opacity:1;color:#d7fff6}
+.nav-group-items{padding-bottom:4px}
+.nav-item{color:#f2fffb;font-weight:600;font-size:12.5px;padding:9px 11px;border-radius:11px;text-shadow:0 1px 2px rgba(0,0,0,.10);transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+.nav-item svg{color:#c8fff2;opacity:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.nav-item:hover{background:rgba(255,255,255,.18);color:#ffffff;transform:translateX(2px)}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(255,255,255,.30),rgba(167,243,226,.22));
+  color:#ffffff;font-weight:800;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), 0 6px 16px rgba(2,44,40,.22);
+  text-shadow:0 1px 2px rgba(0,0,0,.18);
+}
+.nav-item.active::before{left:-12px;width:4px;border-radius:0 6px 6px 0;background:linear-gradient(180deg,#ffffff,#a7f3e2);box-shadow:0 0 12px rgba(255,255,255,.75)}
+.nav-item.active svg{color:#ffffff;opacity:1}
+.nav-branch-card,.nav-wali-card{margin:10px 4px 6px;padding:11px 12px 10px;border-radius:14px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 16px rgba(2,44,40,.14);backdrop-filter:blur(4px)}
+.nav-branch-kicker,.nav-wali-kicker{color:#d9fff6;font-weight:800;letter-spacing:.08em}
+.nav-branch-name,.nav-wali-name{color:#ffffff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.15)}
+.nav-branch-code,.nav-wali-sub,.nav-wali-branch{color:#eafff9;font-weight:600}
+.nav-logout{color:#ffe9e9}
+.nav-logout svg{color:#ffd6d6}
+.sidebar-foot{border-top:1px solid rgba(255,255,255,.18);color:#e2fff8;background:rgba(0,40,40,.14)}
+.sidebar-foot-row{color:#f0fffb;font-weight:600}
+.sidebar-foot .dot{background:#8effd9;box-shadow:0 0 0 3px rgba(142,255,217,.28)}
+
 </style>
 </head>
 <body>
@@ -3426,7 +3472,10 @@ const ICONS = {
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
-  child: '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'
+  child: '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>',
+  arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>'
 };
 
 function icon(name, size) {
@@ -3991,7 +4040,7 @@ const NAV_GROUPS = [
   { label: 'Mutu Cabang', items: [['mq_dashboard', 'Dashboard Mutu', 'shield'], ['mq_kpi', 'KPI Cabang', 'target'], ['mq_mutu', 'Evaluasi Mutu Pembelajaran', 'award'], ['mq_sop', 'Kepatuhan SOP', 'clipboard'], ['mq_kepala', 'Evaluasi Kepala Cabang', 'userCheck'], ['mq_audit', 'Audit Akademik', 'file'], ['mq_rtl', 'Rencana Tindak Lanjut', 'refresh'], ['mq_benchmark', 'Benchmark Cabang', 'chart']] },
   { label: 'Pengembangan Santri', items: [['pp_dashboard', 'Dashboard Pengembangan', 'chart'], ['pp_kurikulum', 'Kurikulum & Perencanaan', 'book'], ['pp_karakter', 'Penilaian Karakter & Adab', 'heart'], ['pp_quran', 'Kompetensi Al-Qur\'an', 'bookOpen'], ['pp_pembinaan', 'Program Pembinaan', 'clipboard'], ['pp_portofolio', 'Portofolio Santri', 'file'], ['pp_prestasi', 'Prestasi & Penghargaan', 'award'], ['pp_profil', 'Profil Perkembangan Santri', 'userCheck'], ['pp_rekap', 'Rekap Laporan Pengembangan', 'file']] },
   { label: 'Persuratan & Arsip', items: [['ars_surat', 'Surat Masuk / Keluar', 'inbox'], ['ars_dokumen', 'Arsip Dokumen', 'file']] },
-  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['audit_trail', 'Audit Trail', 'file']] },
+  { label: 'Pengaturan', items: [['hak_akses', 'Pengaturan Hak Akses', 'shield'], ['menu_layout', 'Pengaturan Tata Letak Menu', 'layers'], ['audit_trail', 'Audit Trail', 'file']] },
   { label: 'Data & Import', items: [['impor', 'Import / Ekspor Data', 'inbox']] }
 ];
 const GURU_NAV_GROUPS = [
@@ -4116,7 +4165,7 @@ const PAGE_TITLES = {
   inv_mutasi: 'Mutasi / Peminjaman & Pengembalian', inv_pemeliharaan: 'Pemeliharaan / Perbaikan', inv_pengadaan: 'Pengadaan Barang', inv_laporan: 'Laporan & Ekspor Inventaris',
   kp_dashboard: 'Dashboard Kegiatan & Program', kp_kegiatan: 'Data Kegiatan & Program', kp_peserta: 'Peserta Kegiatan', kp_panitia: 'Panitia & Rundown Kegiatan', kp_biaya: 'Anggaran & Biaya Kegiatan', kp_laporan: 'Laporan Kegiatan & Program',
   mq_dashboard: 'Dashboard Mutu & Perkembangan Cabang', mq_kpi: 'KPI Cabang', mq_mutu: 'Evaluasi Mutu Pembelajaran', mq_sop: 'Monitoring Kepatuhan SOP',
-  mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang',
+  mq_kepala: 'Evaluasi Kepala Cabang', mq_audit: 'Audit Akademik', mq_rtl: 'Rencana Tindak Lanjut', mq_benchmark: 'Benchmark Cabang', menu_layout: 'Pengaturan Tata Letak Menu',
   pp_dashboard: 'Dashboard Pengembangan Santri', pp_kurikulum: 'Kurikulum & Perencanaan Pembelajaran', pp_karakter: 'Penilaian Karakter & Adab', pp_quran: 'Evaluasi Kompetensi Al-Qur\'an',
   pp_pembinaan: 'Program Pembinaan Santri', pp_portofolio: 'Portofolio Perkembangan Santri', pp_prestasi: 'Prestasi & Penghargaan', pp_profil: 'Profil Perkembangan Santri', pp_rekap: 'Rekap Laporan Pengembangan Santri',
   ppdb_dashboard: 'Dashboard PPDB', ppdb_pendaftar: 'Pendaftar PPDB', ppdb_seleksi: 'Seleksi & Tes PPDB', ppdb_daftarulang: 'Daftar Ulang Santri Diterima',
@@ -4161,7 +4210,8 @@ const MODUL_HAK_AKSES = [
   { key: 'kesiswaan', label: 'Kesiswaan & BK', grup: 'Data Master', halaman: ['ks_dashboard','ks_pelanggaran','ks_konseling','ks_izin','ks_mutasi'], perm: ['manage_kesiswaan'] },
   { key: 'perpustakaan', label: 'Perpustakaan', grup: 'Data Master', halaman: ['lib_katalog','lib_peminjaman'], perm: ['manage_perpustakaan'] },
   { key: 'persuratan', label: 'Persuratan & Arsip', grup: 'Data Master', halaman: ['ars_surat','ars_dokumen'], perm: ['manage_persuratan'] },
-  { key: 'peringatan_dini', label: 'Peringatan Dini (Monitoring)', grup: 'Administrasi', halaman: ['mon_peringatan'], perm: [] }
+  { key: 'peringatan_dini', label: 'Peringatan Dini (Monitoring)', grup: 'Administrasi', halaman: ['mon_peringatan'], perm: [] },
+  { key: 'tampilan', label: 'Tampilan & Tata Letak Menu', grup: 'Sistem', halaman: ['menu_layout'], perm: [] }
 ];
 function hakAksesDefault(roleKey, modulKey) {
   const m = MODUL_HAK_AKSES.find(x => x.key === modulKey);
@@ -4270,16 +4320,22 @@ function allowedPagesFor(role) {
 function navGroupsFor(role) {
   if (role === 'custom') {
     const allowed = new Set(customAllowedPages());
-    return NAV_GROUPS.map(g => ({ ...g, items: g.items.filter(it => allowed.has(it[0])) })).filter(g => g.items.length);
+    const groups = NAV_GROUPS.map(g => ({ ...g, items: g.items.filter(it => allowed.has(it[0])) })).filter(g => g.items.length);
+    return (typeof menuApplyLayout === 'function') ? menuApplyLayout('custom', groups) : groups;
   }
   const base = role === 'pusat' ? NAV_GROUPS
     : role === 'admincabang' ? ADMIN_CABANG_NAV_GROUPS
     : role === 'guru' ? GURU_NAV_GROUPS
     : role === 'wali' ? WALI_NAV_GROUPS
     : role === 'wakif' ? WAKIF_NAV_GROUPS : [];
-  if (role === 'pusat') return base;
-  const rk = HAK_ROLE_MAP[role] || role;
-  return base.map(g => ({ ...g, items: g.items.filter(it => halamanDiizinkanRole(rk, it[0])) })).filter(g => g.items.length);
+  let groups;
+  if (role === 'pusat') {
+    groups = base;
+  } else {
+    const rk = HAK_ROLE_MAP[role] || role;
+    groups = base.map(g => ({ ...g, items: g.items.filter(it => halamanDiizinkanRole(rk, it[0])) })).filter(g => g.items.length);
+  }
+  return (typeof menuApplyLayout === 'function') ? menuApplyLayout(role, groups) : groups;
 }
 function customRoleKey(id) { return 'custom:' + id; }
 function customIsRoleKey(rk) { return typeof rk === 'string' && rk.indexOf('custom:') === 0; }
@@ -4533,7 +4589,7 @@ function renderNav() {
       <div class="nav-branch-name">${esc(branch ? branch.nama : '—')}</div>
       <div class="nav-branch-code">Kode: <b>${esc(branch ? branch.kode : '—')}</b></div>
     </div>` +
-    navGroupsHtml(NAV_GROUPS, ui.page) + `
+    navGroupsHtml(navGroupsFor('pusat'), ui.page) + `
     <div class="nav-group-label">Sesi</div>
     <button type="button" class="nav-item nav-logout" onclick="logout()">${icon('logout', 18)}<span>Keluar (Logout)</span></button>`;
 }
@@ -23542,6 +23598,7 @@ function enforceGuruScope() {
 
 async function loadDataForSession(sess) {
   await loadCustomRbacData();
+  try { if (typeof loadMenuLayout === 'function') await loadMenuLayout(); } catch (e) { /* abaikan */ }
   const branchRows = await fetchBranchesForSession(sess);
   if (!branchRows.length) throw new Error('Data cabang tidak dapat dibaca. Periksa policy RLS dan pastikan cabang sudah ada.');
   const branches = [];
@@ -23604,6 +23661,7 @@ function saveSession() {
 function clearSession() {
   session = null;
   _restoredSession = null;
+  try { _menuLayout = {}; _menuLayoutLoaded = false; } catch (e) { /* abaikan */ }
   if (_realtimeChannel && sbClient) {
     try { sbClient.removeChannel(_realtimeChannel); } catch (e) { /* abaikan */ }
     _realtimeChannel = null;
@@ -30136,6 +30194,295 @@ PAGES.ars_dokumen = {
           <span class="spacer"></span><span class="badge outline">${list.length} dokumen</span>
         </div>
         ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Nama Dokumen</th><th>Kategori</th><th>Nomor</th><th>Tanggal</th><th>Pihak</th><th>File</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('file', 'Belum ada arsip dokumen', 'Tambahkan arsip dokumen lembaga.', canManage ? `<button type="button" class="btn primary sm" onclick="arsOpenDokumen()">${icon('plus', 14)} Tambah Dokumen</button>` : '', true)}</div></div>`;
+  }
+};
+
+/* ==========================================================================
+   PENGATURAN TATA LETAK MENU SIDEBAR (khusus Pusat)
+   + penyimpanan global tabel Supabase `menu_layout` (fallback localStorage)
+   ========================================================================== */
+let _menuLayout = {};
+let _menuLayoutLoaded = false;
+let _menuLayoutMissing = false;
+const MENU_LAYOUT_LS_KEY = 'ak_menu_layout_v1';
+
+function menuLayoutBaseGroups(role) {
+  if (role === 'admincabang') return ADMIN_CABANG_NAV_GROUPS;
+  if (role === 'guru') return GURU_NAV_GROUPS;
+  if (role === 'wali') return WALI_NAV_GROUPS;
+  if (role === 'wakif') return WAKIF_NAV_GROUPS;
+  return NAV_GROUPS;
+}
+function menuLayoutDefault(role) {
+  const base = menuLayoutBaseGroups(role);
+  const groups = base.map(g => ({ label: g.label, items: g.items.map(it => [it[0], it[1], it[2] || 'file']) }));
+  return { groups, hidden: [] };
+}
+function menuLayoutClone(obj) { try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return menuLayoutDefault('pusat'); } }
+function menuLayoutLsRead() {
+  try { const raw = localStorage.getItem(MENU_LAYOUT_LS_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
+}
+function menuLayoutLsWrite(obj) {
+  try { localStorage.setItem(MENU_LAYOUT_LS_KEY, JSON.stringify(obj || {})); } catch (e) { /* abaikan */ }
+}
+function menuLayoutNormalize(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  Object.keys(raw).forEach(role => {
+    const l = raw[role];
+    if (!l || typeof l !== 'object' || !Array.isArray(l.groups)) return;
+    const groups = l.groups.filter(g => g && typeof g === 'object').map(g => ({
+      label: String(g.label || 'Grup').trim() || 'Grup',
+      items: (Array.isArray(g.items) ? g.items : []).filter(it => Array.isArray(it) && it[0]).map(it => [String(it[0]), String(it[1] || it[0]), String(it[2] || 'file')])
+    }));
+    out[role] = { groups, hidden: Array.isArray(l.hidden) ? l.hidden.map(String) : [] };
+  });
+  return out;
+}
+async function loadMenuLayout(force) {
+  if (_menuLayoutLoaded && !force) return;
+  let remote = null;
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session) {
+    try {
+      const { data, error } = await sbClient.from('menu_layout').select('*');
+      if (error) {
+        _menuLayoutMissing = true;
+        console.warn('Tabel menu_layout belum tersedia:', error.message);
+      } else {
+        _menuLayoutMissing = false;
+        remote = {};
+        (data || []).forEach(r => {
+          const role = String(r.role || r.id || '').trim();
+          let layout = r.layout;
+          if (typeof layout === 'string') { try { layout = JSON.parse(layout); } catch (e) { layout = null; } }
+          if (role && layout) remote[role] = layout;
+        });
+      }
+    } catch (e) { _menuLayoutMissing = true; }
+  }
+  const ls = menuLayoutLsRead();
+  _menuLayout = menuLayoutNormalize({ ...ls, ...(remote || {}) });
+  _menuLayoutLoaded = true;
+}
+async function saveMenuLayoutRole(role, layout) {
+  _menuLayout[role] = menuLayoutClone(layout);
+  const ls = menuLayoutLsRead(); ls[role] = _menuLayout[role]; menuLayoutLsWrite(ls);
+  const oleh = (session && (session.nama || (session.role === 'pusat' ? 'Pusat' : session.role))) || 'Pusat';
+  const row = { id: role, role, layout: _menuLayout[role], updated_at: new Date().toISOString(), updated_by: oleh };
+  if (typeof sbClient !== 'undefined' && sbClient) {
+    try {
+      const { error } = await sbClient.from('menu_layout').upsert(row, { onConflict: 'id' });
+      if (error) {
+        _menuLayoutMissing = true;
+        toast('Tata letak tersimpan lokal (localStorage), tetapi gagal ke Supabase: ' + error.message + '. Jalankan SQL 22-menu-layout.sql.', 'warn');
+        return false;
+      }
+      _menuLayoutMissing = false;
+      return true;
+    } catch (e) {
+      _menuLayoutMissing = true;
+      toast('Tata letak tersimpan lokal, gagal menghubungi Supabase.', 'warn');
+      return false;
+    }
+  }
+  return true;
+}
+function menuApplyLayout(role, groups) {
+  const layout = _menuLayout && _menuLayout[role];
+  if (!layout || !Array.isArray(layout.groups) || !layout.groups.length) return groups;
+  const hidden = new Set(layout.hidden || []);
+  const allowed = new Set();
+  const defByKey = {};
+  (groups || []).forEach(g => g.items.forEach(it => { allowed.add(it[0]); defByKey[it[0]] = it; }));
+  const used = new Set();
+  const out = [];
+  layout.groups.forEach(lg => {
+    const items = [];
+    (lg.items || []).forEach(it => {
+      const key = it[0];
+      if (!key || used.has(key) || hidden.has(key)) return;
+      if (!allowed.has(key)) return;
+      const def = defByKey[key] || [key, it[1] || key, it[2] || 'file'];
+      items.push(def);
+      used.add(key);
+    });
+    if (items.length) out.push({ label: lg.label, items });
+  });
+  /* Item baru / belum ada di layout tetap ditambahkan di akhir grup aslinya */
+  (groups || []).forEach(g => {
+    const rest = g.items.filter(it => !used.has(it[0]) && !hidden.has(it[0]));
+    if (!rest.length) return;
+    let target = out.find(x => x.label === g.label);
+    if (!target) { target = { label: g.label, items: [] }; out.push(target); }
+    rest.forEach(it => { target.items.push(it); used.add(it[0]); });
+  });
+  return out;
+}
+
+/* ---------- Draft editor tata letak ---------- */
+function mlDraftRole() {
+  const r = ui.mlRole || 'pusat';
+  return ['pusat', 'admincabang', 'guru', 'wali', 'wakif'].includes(r) ? r : 'pusat';
+}
+function mlDraft() {
+  if (!ui.mlDraft || typeof ui.mlDraft !== 'object') ui.mlDraft = {};
+  const role = mlDraftRole();
+  if (!ui.mlDraft[role]) {
+    const src = (_menuLayout && _menuLayout[role]) ? _menuLayout[role] : menuLayoutDefault(role);
+    ui.mlDraft[role] = menuLayoutClone(src);
+  }
+  return ui.mlDraft[role];
+}
+function mlSetRole(role) { ui.mlRole = role; renderApp(); }
+function mlMoveGroup(idx, dir) {
+  const d = mlDraft();
+  const j = idx + dir;
+  if (j < 0 || j >= d.groups.length) return;
+  const t = d.groups[idx]; d.groups[idx] = d.groups[j]; d.groups[j] = t;
+  renderApp();
+}
+function mlMoveItem(gi, ii, dir) {
+  const d = mlDraft();
+  const g = d.groups[gi]; if (!g) return;
+  const j = ii + dir;
+  if (j < 0 || j >= g.items.length) return;
+  const t = g.items[ii]; g.items[ii] = g.items[j]; g.items[j] = t;
+  renderApp();
+}
+function mlMoveItemToGroup(gi, ii, targetGi) {
+  const d = mlDraft();
+  const g = d.groups[gi]; if (!g) return;
+  const tgi = Number(targetGi);
+  if (!Number.isInteger(tgi) || tgi < 0 || tgi >= d.groups.length || tgi === gi) return;
+  const it = g.items.splice(ii, 1)[0];
+  d.groups[tgi].items.push(it);
+  renderApp();
+  toast(`"${it[1]}" dipindahkan ke grup ${d.groups[tgi].label}.`);
+}
+function mlToggleHidden(key) {
+  const d = mlDraft();
+  if (!Array.isArray(d.hidden)) d.hidden = [];
+  const i = d.hidden.indexOf(key);
+  if (i >= 0) d.hidden.splice(i, 1); else d.hidden.push(key);
+  renderApp();
+}
+function mlRenameGroup(gi, val) {
+  const d = mlDraft();
+  if (!d.groups[gi]) return;
+  const v = String(val || '').trim();
+  if (v) d.groups[gi].label = v;
+}
+function mlAddGroup() {
+  const el = document.getElementById('mlNewGroupName');
+  const name = String(el ? el.value : '').trim();
+  if (!name) { toast('Tulis nama grup baru terlebih dahulu.', 'warn'); return; }
+  const d = mlDraft();
+  if (d.groups.some(g => g.label.toLowerCase() === name.toLowerCase())) { toast('Nama grup sudah ada.', 'warn'); return; }
+  d.groups.push({ label: name, items: [] });
+  if (el) el.value = '';
+  renderApp();
+  toast(`Grup "${name}" ditambahkan.`);
+}
+function mlRemoveGroup(gi) {
+  const d = mlDraft();
+  const g = d.groups[gi]; if (!g) return;
+  if (g.items.length) { toast('Kosongkan / pindahkan sub-menu grup ini terlebih dahulu sebelum menghapus grup.', 'warn'); return; }
+  d.groups.splice(gi, 1);
+  renderApp();
+}
+async function mlSave() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mengatur tata letak menu.', 'error'); return; }
+  const role = mlDraftRole();
+  const d = mlDraft();
+  const ok = await saveMenuLayoutRole(role, d);
+  if (ok) toast(`Tata letak menu ${hakRoleLabel(role)} berhasil disimpan dan langsung berlaku.`);
+  try { catatAudit('menu_layout.disimpan', `Menyimpan tata letak menu peran ${hakRoleLabel(role)} (${d.groups.length} grup, ${d.hidden.length} item tersembunyi).`); } catch (e) { /* abaikan */ }
+  renderNav();
+  renderApp();
+}
+function mlResetDefault() {
+  if (!isPusatSession()) { toast('Hanya Pusat yang dapat mereset tata letak menu.', 'error'); return; }
+  const role = mlDraftRole();
+  confirmModal({
+    title: 'Reset Tata Letak ke Default?',
+    message: `Urutan grup, urutan sub-menu, pemindahan grup, dan item tersembunyi untuk peran <b>${esc(hakRoleLabel(role))}</b> akan dikembalikan ke default.`,
+    confirmLabel: 'Ya, Reset Default', danger: false,
+    onConfirm() {
+      ui.mlDraft[role] = menuLayoutDefault(role);
+      delete _menuLayout[role];
+      const ls = menuLayoutLsRead(); delete ls[role]; menuLayoutLsWrite(ls);
+      if (typeof sbClient !== 'undefined' && sbClient) {
+        sbClient.from('menu_layout').delete().eq('id', role).then(({ error }) => {
+          if (error) toast('Reset lokal berhasil; gagal menghapus di Supabase: ' + error.message, 'warn');
+        }).catch(() => {});
+      }
+      renderNav(); renderApp();
+      toast('Tata letak dikembalikan ke default.');
+    }
+  });
+}
+
+/* ---------- Halaman: Pengaturan Tata Letak Menu ---------- */
+PAGES.menu_layout = {
+  render() {
+    if (!isPusatSession()) {
+      return pageHead('Pengaturan Tata Letak Menu', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Pengaturan tata letak menu hanya dapat diubah oleh Pusat.', '', false)}</div>`;
+    }
+    const role = mlDraftRole();
+    const d = mlDraft();
+    const roleTabs = [['pusat', 'Pusat'], ['admincabang', 'Admin Cabang'], ['guru', 'Guru']].map(r => `<button type="button" class="btn ${role === r[0] ? 'primary' : 'outline'} sm" onclick="mlSetRole('${r[0]}')">${r[1]}</button>`).join('');
+    const hiddenCount = (d.hidden || []).length;
+    const groupOptions = (cur) => d.groups.map((g, gi) => `<option value="${gi}"${gi === cur ? ' selected' : ''}>${esc(g.label)}</option>`).join('');
+    const groupsHtml = d.groups.map((g, gi) => {
+      const itemsHtml = g.items.length ? g.items.map((it, ii) => {
+        const isHidden = (d.hidden || []).includes(it[0]);
+        return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid ${isHidden ? '#f3d9a4' : '#e6efea'};border-radius:11px;background:${isHidden ? '#fffbf2' : '#fbfdfc'};margin-bottom:6px;${isHidden ? 'opacity:.8' : ''}">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#e9f6f0;color:#0f8a6c">${icon(it[2] || 'file', 14)}</span>
+          <span style="flex:1;min-width:150px"><b style="font-size:12.5px">${esc(it[1])}</b><span class="sub" style="display:block;font-size:10px;color:#7b9088">${esc(it[0])}</span></span>
+          ${isHidden ? '<span class="badge amber">Tersembunyi</span>' : ''}
+          <button type="button" class="btn icon soft sm" title="Naik" onclick="mlMoveItem(${gi},${ii},-1)" ${ii === 0 ? 'disabled' : ''}>${icon('arrowUp', 14)}</button>
+          <button type="button" class="btn icon soft sm" title="Turun" onclick="mlMoveItem(${gi},${ii},1)" ${ii === g.items.length - 1 ? 'disabled' : ''}>${icon('arrowDown', 14)}</button>
+          <select class="select" style="width:auto;min-width:150px;padding:5px 26px 5px 9px;font-size:11px" title="Pindah ke grup lain" onchange="mlMoveItemToGroup(${gi},${ii},this.value)">
+            <option value="">Pindah ke grup…</option>
+            ${d.groups.map((gg, ggi) => ggi === gi ? '' : `<option value="${ggi}">${esc(gg.label)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn icon ${isHidden ? 'outline' : 'soft'} sm" title="${isHidden ? 'Tampilkan' : 'Sembunyikan'}" onclick="mlToggleHidden('${esc(it[0])}')">${icon(isHidden ? 'eyeOff' : 'eye', 14)}</button>
+        </div>`;
+      }).join('') : '<div class="text-muted" style="font-size:11.5px;padding:6px 2px">Belum ada sub-menu di grup ini.</div>';
+      return `<div class="card section-gap" style="margin-bottom:12px;box-shadow:none">
+        <div class="card-head" style="align-items:center;padding:13px 15px 0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:220px">
+            <span class="badge dark">${gi + 1}</span>
+            <input class="input" style="max-width:260px;font-weight:800" type="text" value="${esc(g.label)}" onchange="mlRenameGroup(${gi}, this.value)" title="Ganti label grup">
+            <span class="badge outline">${g.items.length} sub-menu</span>
+          </div>
+          <div class="page-actions" style="flex-wrap:wrap">
+            <button type="button" class="btn icon soft sm" title="Naikkan grup" onclick="mlMoveGroup(${gi},-1)" ${gi === 0 ? 'disabled' : ''}>${icon('arrowUp', 14)}</button>
+            <button type="button" class="btn icon soft sm" title="Turunkan grup" onclick="mlMoveGroup(${gi},1)" ${gi === d.groups.length - 1 ? 'disabled' : ''}>${icon('arrowDown', 14)}</button>
+            <button type="button" class="btn icon danger sm" title="Hapus grup kosong" onclick="mlRemoveGroup(${gi})">${icon('trash', 14)}</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 15px 14px">${itemsHtml}</div>
+      </div>`;
+    }).join('');
+    return `${pageHead('Pengaturan Tata Letak Menu', 'Atur urutan grup, urutan sub-menu, pindahkan sub-menu ke grup lain, sembunyikan/tampilkan menu, dan ubah label grup. Berlaku untuk sidebar peran yang dipilih dan tersimpan ke Supabase.', `<span class="portal-readonly">${icon('shield', 12)} Khusus Pusat</span>`)}
+      ${_menuLayoutMissing ? `<div class="form-note warn section-mb" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Tabel menu_layout belum tersedia di Supabase.</b> Tata letak sementara disimpan di localStorage peramban. Jalankan file <code>22-menu-layout.sql</code> agar tersimpan global.</div></div>` : ''}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('layers', 17)} Peran yang Diatur</h3><p class="card-sub">Pilih peran untuk mengatur tata letak menunya. Peran lain tetap memakai tata letak default.</p></div></div>
+        <div class="card-body"><div class="toolbar" style="gap:6px;flex-wrap:wrap;margin-bottom:0">${roleTabs}<span class="spacer"></span><span class="badge outline">${d.groups.length} grup</span>${hiddenCount ? `<span class="badge amber">${hiddenCount} item tersembunyi</span>` : ''}</div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('plus', 17)} Tambah Grup Baru</h3><p class="card-sub">Grup baru akan tampil di sidebar (kosong sampai ada sub-menu yang dipindahkan ke dalamnya).</p></div></div>
+        <div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+          <input class="input" id="mlNewGroupName" type="text" maxlength="60" placeholder="Nama grup baru, mis. Laporan Khusus" style="max-width:300px">
+          <button type="button" class="btn primary sm" onclick="mlAddGroup()">${icon('plus', 14)} Tambah Grup</button>
+        </div></div>
+      </div>
+      ${groupsHtml}
+      <div class="card section-gap"><div class="card-body"><div class="toolbar" style="margin-bottom:0;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn primary" onclick="mlSave()">${icon('save', 15)} Simpan Tata Letak</button>
+        <button type="button" class="btn outline" onclick="mlResetDefault()">${icon('refresh', 15)} Reset ke Default</button>
+        <span class="spacer"></span>
+        <span class="sub" style="font-size:11px;color:#52665d">Perubahan baru berlaku setelah <b>Simpan Tata Letak</b> ditekan.</span>
+      </div></div></div>`;
   }
 };
 

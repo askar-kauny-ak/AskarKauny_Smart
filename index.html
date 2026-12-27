@@ -527,6 +527,7 @@ svg{flex-shrink:0}
 .rp-sign .role{color:#40564c;line-height:1.4}
 .rp-sign .name{font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-top:0;line-height:1.35}
 .rp-sign-space{height:56px}
+.rp-tembusan{font-size:9.5px;color:#40564c;margin-top:6px;text-align:right;line-height:1.4}
 .rp-foot{margin-top:14px;padding-top:6px;border-top:1px solid #d7e2dc;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font);font-size:7.5px;color:#75877f;line-height:1.4}
 #printRoot{display:none}
 
@@ -18826,11 +18827,12 @@ function buildLaporanWakifHTML(periode) {
         <div class="name">${esc((state.pengajar && state.pengajar[0] && state.pengajar[0].nama) || lembaga.kepala || '—')}</div>
       </div>
       <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
+        <div class="role">Diterima oleh,<br>Yayasan Askar Kauny</div>
         <div class="rp-sign-space"></div>
-        <div class="name">${esc(wk ? wk.nama : '—')}</div>
+        <div class="name">Pimpinan Yayasan Askar Kauny</div>
       </div>
     </div>
+    <div class="rp-tembusan">Tembusan: Wakif${wk && wk.nama ? ' (' + esc(wk.nama) + ')' : ''}</div>
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Program untuk Wakif</span>
@@ -22696,6 +22698,38 @@ PAGES.keuangan = {
 
 
 /* ---------- Laporan Keuangan (cetak) ---------- */
+/* Blok pihak ketiga (Diterima oleh) sesuai peran yang mencetak:
+   - Pusat / pengguna semua cabang  -> Diterima oleh Pusat
+   - Portal Wakif                   -> Diterima oleh Yayasan Askar Kauny + Tembusan: Wakif
+   - Admin Cabang / lainnya         -> Diterima oleh Wakif */
+function keuPihakKetigaInfo(wakifNama) {
+  let wn = String(wakifNama || '').trim();
+  if (isWakifSession() && session && session.wakifId) {
+    const wkW = getWakifById(session.wakifId);
+    if (wkW && wkW.nama) wn = String(wkW.nama).trim();
+  }
+  if (isWakifSession()) {
+    return {
+      role: 'Diterima oleh,<br>Yayasan Askar Kauny',
+      name: 'Pimpinan Yayasan Askar Kauny',
+      tembusan: `Tembusan: Wakif${wn ? ' (' + wn + ')' : ''}`
+    };
+  }
+  if (isPusatSession() || (session && session.role === 'custom' && !session.branchId)) {
+    return { role: 'Diterima oleh,<br>Pusat', name: 'Administrator Pusat', tembusan: '' };
+  }
+  return { role: 'Diterima oleh,<br>Wakif', name: wn || '—', tembusan: '' };
+}
+function keuPihakKetigaBlockHTML(wakifNama) {
+  const pk = keuPihakKetigaInfo(wakifNama);
+  return `      <div>
+        <div class="role">${pk.role}</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(pk.name)}</div>
+      </div>
+    </div>${pk.tembusan ? `
+    <div class="rp-tembusan">${esc(pk.tembusan)}</div>` : ''}`;
+}
 function buildLaporanKeuanganHTML(period, branchArg) {
   const branch = branchArg || getActiveBranch();
   const keu = branch ? (branch.data && branch.data.keuangan ? branch.data.keuangan : defaultKeuangan()) : getKeuangan();
@@ -22802,12 +22836,7 @@ function buildLaporanKeuanganHTML(period, branchArg) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(bendahara || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(wakif || '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML(wakif)}
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Keuangan</span>
@@ -22999,12 +23028,7 @@ function buildLaporanKeuanganKonsolidasiHTML(period) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(firstLembaga.kepala || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc((firstWakif && firstWakif.nama) || '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML((firstWakif && firstWakif.nama) || '')}
 
     <div class="rp-foot">
       <span>${APP_NAME} · Semua Cabang · Laporan Keuangan Konsolidasi</span>
@@ -23183,12 +23207,7 @@ function buildRekapKeuanganHTML(period, branchId) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(lembaga.kepala || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diperiksa,<br>Wakif Pusat</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML((((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : ''))}
     <div class="rp-foot">
       <span>${APP_NAME} · Pusat · Rekap Keuangan Cabang</span>
       <span>Dicetak ${esc(dicetak)} · Periode ${esc(perLabel)}</span>

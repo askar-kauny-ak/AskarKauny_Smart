@@ -3837,6 +3837,8 @@ const ui = {
   rekapKeterangan: 'Aktif',
   wakifRaporSantriId: null,
   keuPeriode: 'all',
+  keuLaporanBranch: '',
+  keuRekapBranch: 'all',
   keuTab: 'arus',
   keuFilterJenis: '',
   keuFilterKategori: '',
@@ -18882,8 +18884,8 @@ function kategoriNama(id) {
 function kategoriListByJenis(jenis) {
   return (getKeuangan().kategori || []).filter(c => c.jenis === jenis);
 }
-function keuPeriodOptions(selected) {
-  const k = getKeuangan();
+function keuPeriodOptions(selected, keuArg) {
+  const k = keuArg || getKeuangan();
   const months = new Set();
   const years = new Set();
   (k.transaksi || []).forEach(t => {
@@ -22696,7 +22698,7 @@ PAGES.keuangan = {
 /* ---------- Laporan Keuangan (cetak) ---------- */
 function buildLaporanKeuanganHTML(period, branchArg) {
   const branch = branchArg || getActiveBranch();
-  const keu = branch ? branch.data.keuangan : getKeuangan();
+  const keu = branch ? (branch.data && branch.data.keuangan ? branch.data.keuangan : defaultKeuangan()) : getKeuangan();
   const h = keuHitung(period, keu);
   const lembaga = (branch && branch.data.lembaga && branch.data.lembaga[0]) || getActiveLembaga();
   const kontak = [lembaga.telepon, lembaga.email].filter(Boolean).join(' · ');
@@ -22813,33 +22815,247 @@ function buildLaporanKeuanganHTML(period, branchArg) {
     </div>
   </article>`;
 }
+/* ---------- Cakupan cabang Laporan Keuangan (Pusat / akses semua cabang) ---------- */
+function keuCanPickBranch() {
+  return isPusatSession() || !!(session && session.role === 'custom' && !session.branchId);
+}
+function keuAllBranches() {
+  return (db && Array.isArray(db.branches)) ? db.branches : [];
+}
+function keuBranchOptionsHTML(selected, allLabel) {
+  return `<option value="all"${selected === 'all' ? ' selected' : ''}>${esc(allLabel || 'Semua Cabang (Konsolidasi)')}</option>`
+    + keuAllBranches().map(b => `<option value="${esc(b.id)}"${selected === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ' (' + esc(b.kode) + ')' : ''}</option>`).join('');
+}
+function keuLaporanScope() {
+  if (!keuCanPickBranch()) return { all: false, branch: getActiveBranch() };
+  const sel = ui.keuLaporanBranch || (isAllBranchMode() ? 'all' : (getActiveBranchId() || 'all'));
+  if (sel === 'all') return { all: true, branch: null };
+  const b = getBranchById(sel);
+  if (!b) return { all: true, branch: null };
+  return { all: false, branch: b };
+}
+function onKeuLaporanBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuLaporanBranch = val || 'all';
+  renderApp();
+}
+function kategoriNamaIn(keu, id) {
+  const found = ((keu && keu.kategori) || []).find(c => c.id === id);
+  return found ? found.nama : (id || '—');
+}
+function keuKonsolidasiHitung(period) {
+  const rows = keuAllBranches().map(b => {
+    const keu = (b.data && b.data.keuangan) || {};
+    return { branch: b, keu, h: keuHitung(period, keu) };
+  });
+  const masukKat = {}, keluarKat = {};
+  const asetList = [], kewajibanList = [];
+  rows.forEach(r => {
+    Object.keys(r.h.perKategoriMasuk || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); masukKat[nm] = (masukKat[nm] || 0) + r.h.perKategoriMasuk[k]; });
+    Object.keys(r.h.perKategoriKeluar || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); keluarKat[nm] = (keluarKat[nm] || 0) + r.h.perKategoriKeluar[k]; });
+    (r.keu.aset || []).forEach(a => asetList.push({ nama: `${a.nama || 'Aset'} (${r.branch.kode || r.branch.nama})`, nilai: Number(a.nilai) || 0 }));
+    (r.keu.kewajiban || []).forEach(w => kewajibanList.push({ nama: `${w.nama || 'Kewajiban'} (${r.branch.kode || r.branch.nama})`, jumlah: Number(w.jumlah) || 0 }));
+  });
+  const total = rows.reduce((a, r) => {
+    a.saldoAwal += r.h.saldoAwal; a.masuk += r.h.masuk; a.keluar += r.h.keluar; a.saldoAkhir += r.h.saldoAkhir;
+    a.aset += r.h.aset; a.kewajiban += r.h.kewajiban; a.ekuitas += r.h.ekuitas; a.totalAset += r.h.totalAset;
+    return a;
+  }, { saldoAwal: 0, masuk: 0, keluar: 0, saldoAkhir: 0, aset: 0, kewajiban: 0, ekuitas: 0, totalAset: 0 });
+  return { rows, total, masukKat, keluarKat, asetList, kewajibanList };
+}
+function keuRincianPerCabangTableHtml(rows) {
+  if (!rows || !rows.length) return '<p class="rp-note">Belum ada cabang.</p>';
+  return rows.map(r => {
+    const h = r.h;
+    const trx = h.list.slice().reverse();
+    return `<div class="rp-section" style="page-break-inside:auto">
+      <h4 class="rp-section-title">Cabang: ${esc(r.branch.nama)} (${esc(r.branch.kode)}) — ${esc(h.label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-trx">
+        <thead><tr><th style="width:22px" class="c">No</th><th style="width:58px">Tanggal</th><th style="width:44px" class="c">Jenis</th><th style="width:74px">Kategori</th><th>Uraian</th><th style="width:48px">Metode</th><th style="width:78px" class="r">Masuk</th><th style="width:78px" class="r">Keluar</th><th style="width:82px" class="r">Saldo</th></tr></thead>
+        <tbody>
+          ${trx.length ? trx.map((t, i) => `<tr>
+            <td class="c">${i + 1}</td>
+            <td>${esc(formatDate(t.tanggal))}</td>
+            <td class="c">${t.jenis === 'masuk' ? 'Masuk' : 'Keluar'}</td>
+            <td>${esc(kategoriNamaIn(r.keu, t.kategori))}</td>
+            <td>${esc(t.uraian)}${t.catatan ? ` <span style="color:#61756c;font-size:7pt">(${esc(t.catatan)})</span>` : ''}</td>
+            <td>${esc(t.metode)}</td>
+            <td class="r">${t.jenis === 'masuk' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${t.jenis === 'keluar' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${formatRupiah(h.running[t.id])}</td>
+          </tr>`).join('') : '<tr><td colspan="9" class="c">Tidak ada transaksi pada periode ini.</td></tr>'}
+          <tr class="rp-total-row"><td colspan="6">TOTAL ${esc(String(r.branch.nama || '').toUpperCase())} (${esc(r.branch.kode)})</td><td class="r">${formatRupiah(h.masuk)}</td><td class="r">${formatRupiah(h.keluar)}</td><td class="r">${formatRupiah(h.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+function buildLaporanKeuanganKonsolidasiHTML(period) {
+  const per = period || 'all';
+  const agg = keuKonsolidasiHitung(per);
+  const label = keuPeriodLabel(per);
+  const t = agg.total;
+  const first = keuAllBranches()[0] || null;
+  const firstLembaga = (first && first.data && first.data.lembaga && first.data.lembaga[0]) || getActiveLembaga() || {};
+  const firstWakif = (first && first.data && first.data.wakif && first.data.wakif[0]) || null;
+  const kontak = [firstLembaga.telepon, firstLembaga.email].filter(Boolean).join(' · ');
+  const dicetak = formatDateLong(todayISO());
+  const rowsMasuk = Object.keys(agg.masukKat).map(k => ({ nama: k, jumlah: agg.masukKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const rowsKeluar = Object.keys(agg.keluarKat).map(k => ({ nama: k, jumlah: agg.keluarKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const ekuitas = t.totalAset - t.kewajiban;
+  const totalKewajibanEkuitas = t.kewajiban + ekuitas;
+  const rekapRows = agg.rows.map((r, i) => `<tr>
+    <td class="c">${i + 1}</td>
+    <td>${esc(r.branch.nama)}</td>
+    <td class="c">${esc(r.branch.kode)}</td>
+    <td class="r">${formatRupiah(r.h.saldoAwal)}</td>
+    <td class="r">${formatRupiah(r.h.masuk)}</td>
+    <td class="r">${formatRupiah(r.h.keluar)}</td>
+    <td class="r"><b>${formatRupiah(r.h.saldoAkhir)}</b></td>
+    <td class="r">${formatRupiah(r.h.aset)}</td>
+    <td class="r">${formatRupiah(r.h.kewajiban)}</td>
+    <td class="r"><b>${formatRupiah(r.h.ekuitas)}</b></td>
+  </tr>`).join('');
+  return `<article class="rapor-doc keu-report" aria-label="Laporan Keuangan Konsolidasi">
+    <div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">Semua Cabang — Konsolidasi</div>
+        <div class="rp-addr">${esc(firstLembaga.nama || APP_NAME)}${firstLembaga.alamat ? ' · ' + esc(firstLembaga.alamat) : ''}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">Laporan Keuangan Madrasah</div>
+        <div class="rp-year">${esc(ACADEMIC_YEAR)} · Periode ${esc(label)} · <b>Tahfidz Metode Kauny</b></div>
+      </div>
+    </div>
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Cabang / Lokasi</span><span>:</span><span class="v">Semua Cabang (KONSOLIDASI)</span></div>
+        <div class="rp-id-row"><span class="k">Jumlah Cabang</span><span>:</span><span class="v">${agg.rows.length} cabang</span></div>
+        <div class="rp-id-row"><span class="k">Wakif</span><span>:</span><span class="v">${esc((firstWakif && firstWakif.nama) || '—')}</span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Periode Laporan</span><span>:</span><span class="v">${esc(label)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Dicetak</span><span>:</span><span class="v">${esc(dicetak)}</span></div>
+        <div class="rp-id-row"><span class="k">Mata Uang</span><span>:</span><span class="v">Rupiah (IDR)</span></div>
+      </div>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">A. Laporan Arus Kas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th style="width:28px" class="c">No</th><th>Keterangan</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr class="keu-rp-group"><td colspan="3">PENERIMAAN (KAS MASUK)</td></tr>
+          ${rowsMasuk.length ? rowsMasuk.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada penerimaan pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Penerimaan</td><td class="r">${formatRupiah(t.masuk)}</td></tr>
+          <tr class="keu-rp-group"><td colspan="3">PENGELUARAN (KAS KELUAR)</td></tr>
+          ${rowsKeluar.length ? rowsKeluar.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada pengeluaran pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Pengeluaran</td><td class="r">${formatRupiah(t.keluar)}</td></tr>
+          <tr><td colspan="2">Arus Kas Bersih (Penerimaan − Pengeluaran)</td><td class="r"><b>${formatRupiah(t.masuk - t.keluar)}</b></td></tr>
+          <tr><td colspan="2">Saldo Awal Kas</td><td class="r">${formatRupiah(t.saldoAwal)}</td></tr>
+          <tr class="rp-total-row"><td colspan="2">SALDO AKHIR KAS</td><td class="r">${formatRupiah(t.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Neraca Ringkas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th>ASET</th><th style="width:120px" class="r">Jumlah (Rp)</th><th>KEWAJIBAN &amp; EKUITAS</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Aset Lancar</b></td><td class="r"></td><td><b>Kewajiban</b></td><td class="r"></td></tr>
+          <tr><td>Kas &amp; Setara Kas</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td>${agg.kewajibanList.length ? agg.kewajibanList.map(w => esc(w.nama)).join('<br>') : 'Tidak ada kewajiban'}</td><td class="r">${agg.kewajibanList.length ? agg.kewajibanList.map(w => formatRupiah(w.jumlah)).join('<br>') : formatRupiah(0)}</td></tr>
+          <tr><td><b>Aset Tetap</b></td><td class="r"></td><td>Total Kewajiban</td><td class="r">${formatRupiah(t.kewajiban)}</td></tr>
+          <tr><td>${agg.asetList.length ? agg.asetList.map(a => esc(a.nama)).join('<br>') : 'Tidak ada aset tetap'}</td><td class="r">${agg.asetList.length ? agg.asetList.map(a => formatRupiah(a.nilai)).join('<br>') : formatRupiah(0)}</td><td><b>Ekuitas / Saldo Bersih</b><br><span style="font-size:7.5pt;color:#61756c">Kas + Aset Tetap − Kewajiban</span></td><td class="r"><b>${formatRupiah(ekuitas)}</b></td></tr>
+          <tr class="rp-total-row"><td>TOTAL ASET</td><td class="r">${formatRupiah(t.totalAset)}</td><td>TOTAL KEWAJIBAN &amp; EKUITAS</td><td class="r">${formatRupiah(totalKewajibanEkuitas)}</td></tr>
+        </tbody>
+      </table>
+      <p class="rp-note">${Math.abs(t.totalAset - totalKewajibanEkuitas) < 0.01 ? 'Neraca seimbang' : 'Neraca tidak seimbang'}: Total Aset ${formatRupiah(t.totalAset)} = Total Kewajiban &amp; Ekuitas ${formatRupiah(totalKewajibanEkuitas)}. Total konsolidasi = penjumlahan seluruh cabang.</p>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">C. Rekap per Cabang — ${esc(label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-rekap">
+        <thead><tr><th style="width:20px" class="c">No</th><th>Cabang</th><th style="width:44px" class="c">Kode</th><th class="r">Saldo Awal</th><th class="r">Kas Masuk</th><th class="r">Kas Keluar</th><th class="r">Saldo Akhir</th><th class="r">Aset Tetap</th><th class="r">Kewajiban</th><th class="r">Ekuitas</th></tr></thead>
+        <tbody>
+          ${rekapRows || `<tr><td colspan="10" class="c">Belum ada cabang.</td></tr>`}
+          <tr class="rp-total-row"><td colspan="3">TOTAL ${agg.rows.length} CABANG</td><td class="r">${formatRupiah(t.saldoAwal)}</td><td class="r">${formatRupiah(t.masuk)}</td><td class="r">${formatRupiah(t.keluar)}</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td class="r">${formatRupiah(t.aset)}</td><td class="r">${formatRupiah(t.kewajiban)}</td><td class="r">${formatRupiah(t.ekuitas)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">D. Rincian Transaksi Setiap Cabang — ${esc(label)}</h4>
+      ${keuRincianPerCabangTableHtml(agg.rows)}
+    </div>
+
+    <div class="rp-sign">
+      <div>
+        <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+      <div>
+        <div class="role">Disusun oleh,<br>Administrator Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+      <div>
+        <div class="role">Diterima oleh,<br>Wakif</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc((firstWakif && firstWakif.nama) || '—')}</div>
+      </div>
+    </div>
+
+    <div class="rp-foot">
+      <span>${APP_NAME} · Semua Cabang · Laporan Keuangan Konsolidasi</span>
+      <span>Dicetak ${esc(dicetak)} · Periode ${esc(label)}</span>
+    </div>
+  </article>`;
+}
 function cetakLaporanKeuangan(period) {
   if (!rolePerm('view_keuangan')) { toast('Akses ditolak.', 'error'); return; }
   const per = period !== undefined ? period : ui.keuPeriode;
+  const scope = keuLaporanScope();
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildLaporanKeuanganHTML(per);
+  root.innerHTML = scope.all ? buildLaporanKeuanganKonsolidasiHTML(per) : buildLaporanKeuanganHTML(per, scope.branch);
   const prevTitle = document.title;
-  const branch = getActiveBranch();
-  document.title = `Laporan Keuangan - ${branch ? branch.nama : ''}`;
+  document.title = scope.all ? 'Laporan Keuangan - Semua Cabang' : `Laporan Keuangan - ${scope.branch ? scope.branch.nama : ''}`;
   try { window.print(); } finally { document.title = prevTitle; }
 }
 function keuLaporanPageHTML(printFn, title) {
-  const h = keuHitung(ui.keuPeriode);
-  const branch = getActiveBranch();
-  return `${pageHead(title || 'Laporan Keuangan', `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih periode lalu cetak atau simpan PDF.`, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+  const scope = keuLaporanScope();
+  const branch = scope.branch;
+  const canPick = keuCanPickBranch();
+  const agg = scope.all ? keuKonsolidasiHitung(ui.keuPeriode) : null;
+  const h = scope.all ? null : keuHitung(ui.keuPeriode, branch ? (branch.data && branch.data.keuangan) : undefined);
+  const info = scope.all
+    ? `${agg.rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))} · Total saldo akhir ${formatRupiah(agg.total.saldoAkhir)}`
+    : `${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}`;
+  const optKeu = scope.all
+    ? { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) }
+    : (branch && branch.data ? branch.data.keuangan : null);
+  const branchSel = canPick
+    ? `<label class="label" for="keuLaporanBranch" style="margin:0;white-space:nowrap">Cabang</label><select class="select" id="keuLaporanBranch" onchange="onKeuLaporanBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(scope.all ? 'all' : (branch ? branch.id : 'all'), 'Semua Cabang (Konsolidasi)')}</select>`
+    : '';
+  const judul = scope.all ? 'Laporan Keuangan Konsolidasi' : 'Laporan Keuangan';
+  const sub = scope.all
+    ? `Pratinjau laporan keuangan <b>Semua Cabang (Konsolidasi)</b> — arus kas, neraca ringkas, rekap per cabang, dan rincian transaksi setiap cabang. Pilih cabang atau periode lalu cetak atau simpan PDF.`
+    : `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih cabang atau periode lalu cetak atau simpan PDF.`;
+  return `${pageHead(title || judul, sub, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
     <div class="card section-gap">
       <div class="card-body" style="padding:14px 16px">
-        <div class="toolbar" style="margin-bottom:0">
+        <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+          ${branchSel}
           <label class="label" for="keuPeriode" style="margin:0;white-space:nowrap">Periode Laporan</label>
-          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
-          <span class="result-count">${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}</span>
+          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
+          <span class="result-count">${info}</span>
           <span class="spacer"></span>
           <button type="button" class="btn primary" onclick="${printFn}()">${icon('print', 16)} Cetak / Simpan PDF Laporan Keuangan</button>
         </div>
-        <div class="field-hint" style="margin-top:8px">Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.</div>
+        <div class="field-hint" style="margin-top:8px">${scope.all ? 'Mode <b>Semua Cabang</b> menampilkan laporan konsolidasi lengkap dengan rekap dan <b>rincian transaksi setiap cabang</b>. Pilih satu cabang pada dropdown untuk menampilkan laporan cabang tersebut saja.' : 'Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.'}</div>
       </div>
     </div>
-    <div class="rapor-preview-wrap" id="keuReportPreview">${buildLaporanKeuanganHTML(ui.keuPeriode)}</div>`;
+    <div class="rapor-preview-wrap" id="keuReportPreview">${scope.all ? buildLaporanKeuanganKonsolidasiHTML(ui.keuPeriode) : buildLaporanKeuanganHTML(ui.keuPeriode, branch)}</div>`;
 }
 PAGES.keuangan_laporan = {
   render() {
@@ -22851,11 +23067,18 @@ PAGES.keuangan_laporan = {
 };
 
 /* ---------- Rekap Keuangan Semua Cabang (Pusat) ---------- */
-function keuRekapRows(period) {
-  return db.branches.map(b => {
-    const h = keuHitung(period, b.data.keuangan);
-    return { branch: b, h };
+function keuRekapRows(period, branchId) {
+  let list = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (branchId && branchId !== 'all') list = list.filter(b => b.id === branchId);
+  return list.map(b => {
+    const h = keuHitung(period, b.data && b.data.keuangan);
+    return { branch: b, h, keu: (b.data && b.data.keuangan) || {} };
   });
+}
+function onKeuRekapBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuRekapBranch = val || 'all';
+  renderApp();
 }
 function keuRekapTotals(rows) {
   return rows.reduce((a, r) => {
@@ -22893,7 +23116,12 @@ function onKeuRekapPeriodeChange(val) {
   ui.keuPeriode = val || 'all';
   renderApp();
 }
-function buildRekapKeuanganHTML(period) {
+function buildRekapKeuanganHTML(period, branchId) {
+  const selId = branchId !== undefined ? branchId : (ui.keuRekapBranch || 'all');
+  if (selId && selId !== 'all') {
+    const selBranch = getBranchById(selId);
+    if (selBranch) return buildLaporanKeuanganHTML(period, selBranch);
+  }
   const rows = keuRekapRows(period);
   const totals = keuRekapTotals(rows);
   const dicetak = formatDateLong(todayISO());
@@ -22940,6 +23168,10 @@ function buildRekapKeuanganHTML(period) {
       </table>
       <p class="rp-note">Total konsolidasi = penjumlahan seluruh cabang. Ekuitas = Saldo Akhir Kas + Aset Tetap − Kewajiban. Nilai dalam Rupiah.</p>
     </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Rincian Transaksi Setiap Cabang</h4>
+      ${keuRincianPerCabangTableHtml(rows)}
+    </div>
     <div class="rp-sign">
       <div>
         <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
@@ -22967,7 +23199,7 @@ function cetakRekapKeuangan(period) {
   if (!requireAdmin()) return;
   const per = period !== undefined ? period : ui.keuPeriode;
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildRekapKeuanganHTML(per);
+  root.innerHTML = buildRekapKeuanganHTML(per, ui.keuRekapBranch || 'all');
   const prevTitle = document.title;
   document.title = 'Rekap Keuangan Seluruh Cabang';
   try { window.print(); } finally { document.title = prevTitle; }
@@ -22977,14 +23209,20 @@ PAGES.keuangan_rekap = {
     if (!isPusatSession()) {
       return pageHead('Rekap Keuangan Cabang', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Rekap keuangan seluruh cabang hanya dapat diakses oleh Pusat.', '', true)}</div>`;
     }
-    const rows = keuRekapRows(ui.keuPeriode);
+    const selB = ui.keuRekapBranch || 'all';
+    const rows = keuRekapRows(ui.keuPeriode, selB);
     const totals = keuRekapTotals(rows);
-    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih periode lalu cetak laporan konsolidasi.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
+    const optKeu = selB !== 'all'
+      ? (((getBranchById(selB) || {}).data || {}).keuangan || null)
+      : { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) };
+    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih Semua Cabang untuk konsolidasi lengkap dengan rincian transaksi setiap cabang, atau pilih satu cabang untuk laporan cabang tersebut. Pilih periode lalu cetak.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
       <div class="card section-gap">
         <div class="card-body" style="padding:14px 16px">
-          <div class="toolbar" style="margin-bottom:0">
+          <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+            <label class="label" for="keuRekapBranch" style="margin:0;white-space:nowrap">Cabang</label>
+            <select class="select" id="keuRekapBranch" onchange="onKeuRekapBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(selB, 'Semua Cabang (Konsolidasi)')}</select>
             <label class="label" for="keuRekapPeriode" style="margin:0;white-space:nowrap">Periode Rekap</label>
-            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
+            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
             <span class="result-count">${rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))}</span>
             <span class="spacer"></span>
             <button type="button" class="btn outline sm" onclick="cetakRekapKeuangan()">${icon('print', 14)} Cetak / PDF</button>
@@ -23002,7 +23240,7 @@ PAGES.keuangan_rekap = {
         <div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Rekap Keuangan per Cabang</h3><p class="card-sub">Klik “Buka” untuk membuka modul Keuangan cabang tersebut (cabang aktif akan berpindah).</p></div><span class="badge outline">${rows.length} cabang</span></div>
         <div class="card-body">${keuRekapTableHTML(rows, totals)}</div>
       </div>
-      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode)}</div>`;
+      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode, selB)}</div>`;
   }
 };
 

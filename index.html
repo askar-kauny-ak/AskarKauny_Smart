@@ -527,6 +527,7 @@ svg{flex-shrink:0}
 .rp-sign .role{color:#40564c;line-height:1.4}
 .rp-sign .name{font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-top:0;line-height:1.35}
 .rp-sign-space{height:56px}
+.rp-tembusan{font-size:9.5px;color:#40564c;margin-top:6px;text-align:right;line-height:1.4}
 .rp-foot{margin-top:14px;padding-top:6px;border-top:1px solid #d7e2dc;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font);font-size:7.5px;color:#75877f;line-height:1.4}
 #printRoot{display:none}
 
@@ -1513,6 +1514,172 @@ body{background:
 .sidebar-foot-row{color:#f0fffb;font-weight:600}
 .sidebar-foot .dot{background:#8effd9;box-shadow:0 0 0 3px rgba(142,255,217,.28)}
 
+/* ==========================================================================
+   PORTAL MOBILE — WALI SANTRI & WAKIF (gaya aplikasi mobile modern)
+   Semua aturan di-scope ke body.portal-mobile agar peran lain tidak berubah.
+   ========================================================================== */
+body.portal-mobile{background:#f4f6fb;color:#0f172a}
+body.portal-mobile .sidebar,body.portal-mobile .sidebar-overlay{display:none !important}
+body.portal-mobile .main{margin-left:0;max-width:680px;width:100%;margin-left:auto;margin-right:auto;background:#f4f6fb;position:relative;box-shadow:0 0 0 1px rgba(15,42,34,.04),0 20px 60px rgba(15,42,34,.08)}
+body.portal-mobile .page-footer{display:none !important}
+body.portal-mobile .topbar{display:block;padding:0;min-height:0;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;z-index:60;top:0}
+body.portal-mobile .page-content{padding:14px 12px 104px;max-width:100%}
+body.portal-mobile .card{border-radius:18px;border:1px solid #e8eef7;box-shadow:0 6px 18px rgba(15,42,34,.05)}
+body.portal-mobile .card-head{padding:13px 14px 0}
+body.portal-mobile .card-body{padding:12px 14px 14px}
+body.portal-mobile .card-title{font-size:13px}
+body.portal-mobile .card-sub{font-size:11px}
+body.portal-mobile .page-head{display:block;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;border:1px solid #e8eef7;box-shadow:0 6px 18px rgba(15,42,34,.05)}
+body.portal-mobile .page-head .page-title{font-size:17px;font-weight:800;color:#0f1f3d;margin:0 0 3px}
+body.portal-mobile .page-head .page-sub{font-size:11.5px;color:#64748b;margin:0;line-height:1.5}
+body.portal-mobile .page-head .page-actions{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+body.portal-mobile .hero{background:linear-gradient(135deg,#1e3a8a 0%,#1a56db 45%,#3b82f6 100%);border-radius:20px;padding:18px;box-shadow:0 12px 26px rgba(26,86,219,.24);margin-bottom:14px}
+body.portal-mobile .hero h2{font-size:17px}
+body.portal-mobile .hero p{font-size:12px;opacity:.9}
+body.portal-mobile .btn{border-radius:999px}
+body.portal-mobile .btn.sm{font-size:11px}
+body.portal-mobile .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+body.portal-mobile .stat-card{border-radius:18px;padding:13px}
+body.portal-mobile .mini-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.portal-mobile .mini-stat{border-radius:16px}
+body.portal-mobile .dash-grid,body.portal-mobile .dash-grid.lower{grid-template-columns:minmax(0,1fr);gap:14px}
+body.portal-mobile .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+body.portal-mobile .table th{font-size:10.5px}
+body.portal-mobile .table td{font-size:11.5px}
+body.portal-mobile .form-note{border-radius:14px}
+body.portal-mobile .section-gap{margin-bottom:14px}
+body.portal-mobile .info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.portal-mobile .info-item{padding:9px 10px;border-radius:12px;background:#f8fafd;border:1px solid #eef2f9}
+body.portal-mobile .juz-grid{gap:4px}
+body.portal-mobile .activity-item{padding:9px 10px;border-radius:14px;border:1px solid #eef2f9;background:#fbfcff}
+body.portal-mobile .portal-summary-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.portal-mobile .portal-summary-box{border-radius:14px}
+body.portal-mobile .empty{padding:22px 14px}
+body.portal-mobile .empty h4{font-size:13.5px}
+body.portal-mobile .empty p{font-size:11.5px}
+body.portal-mobile .modal{max-width:calc(100vw - 24px)}
+body.portal-mobile .toast-wrap{bottom:86px}
+
+/* ---------- Header gradasi biru ---------- */
+.mob-head{position:relative;overflow:hidden;background:linear-gradient(155deg,#1e40af 0%,#1a56db 36%,#2563eb 66%,#3b82f6 100%);color:#fff;padding:16px 14px 14px;border-radius:0 0 26px 26px;box-shadow:0 12px 30px rgba(26,86,219,.28)}
+.mob-head::after{content:'';position:absolute;right:-60px;top:-70px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
+.mob-head::before{content:'';position:absolute;left:-50px;bottom:-90px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none}
+.mob-head-top{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.mob-avatar{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:17px;font-weight:800;letter-spacing:.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.15)}
+.mob-head-info{flex:1;min-width:0}
+.mob-kicker{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.78);line-height:1.4}
+.mob-name{font-size:17px;font-weight:800;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.1px}
+.mob-sub{font-size:10.5px;color:rgba(255,255,255,.84);display:flex;align-items:center;gap:4px;flex-wrap:wrap;line-height:1.45;margin-top:1px}
+.mob-sub svg{width:12px;height:12px}
+.mob-head-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.mob-head-btn{position:relative;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.26);color:#fff;display:grid;place-items:center;padding:0;transition:background .15s ease,transform .15s ease}
+.mob-head-btn:hover{background:rgba(255,255,255,.28)}
+.mob-head-btn:active{transform:scale(.94)}
+.mob-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;border:2px solid #1a56db;line-height:1}
+.mob-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px;position:relative;z-index:1}
+.mob-stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 9px;min-width:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mob-stat .k{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.74);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-stat .v{font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.mob-childbar{display:flex;align-items:center;gap:7px;margin-top:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 9px;position:relative;z-index:1}
+.mob-childbar label{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.78);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.mob-childbar select{flex:1;min-width:0;background:rgba(255,255,255,.96);border:0;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:700;color:#0f1f3d;outline:0}
+
+/* ---------- Kartu hero dashboard ---------- */
+.mob-hero{position:relative;overflow:hidden;border-radius:22px;padding:15px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#1e3a8a 0%,#1a56db 42%,#3b82f6 100%);box-shadow:0 14px 30px rgba(26,86,219,.28)}
+.mob-hero::after{content:'';position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,0) 70%);pointer-events:none}
+.mob-hero-top{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.mob-hero-ava{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:#fff;color:#1a56db;font-weight:800;font-size:18px;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.mob-hero-greet{font-size:10.5px;color:rgba(255,255,255,.82);font-weight:600}
+.mob-hero-name{font-size:18px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-hero-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mob-chip{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.mob-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px;position:relative;z-index:1}
+.mob-hero-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 5px;text-align:center;min-width:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mob-hero-stat .k{font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-hero-stat .v{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.mob-hero-cta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;margin-top:12px;background:#fff;color:#1a56db;font-weight:800;font-size:11.5px;padding:8px 15px;border-radius:999px;border:0;box-shadow:0 6px 14px rgba(0,0,0,.12);transition:transform .15s ease}
+.mob-hero-cta:active{transform:scale(.96)}
+
+/* ---------- Kartu bagian + grid tile menu ---------- */
+.mob-section{background:#fff;border-radius:20px;padding:13px 13px 14px;margin-bottom:14px;border:1px solid #e8eef7;box-shadow:0 6px 18px rgba(15,42,34,.05)}
+.mob-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.mob-section-title{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#334155;display:flex;align-items:center;gap:6px;margin:0}
+.mob-section-title svg{color:#1a56db}
+.mob-link{font-size:11px;font-weight:800;color:#1a56db;background:none;border:0;display:inline-flex;align-items:center;gap:1px;padding:2px 0;white-space:nowrap}
+.mob-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media (min-width:520px){body.portal-mobile .mob-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mob-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 3px 8px;background:#fbfcff;border:1px solid #eef2f9;border-radius:16px;cursor:pointer;text-align:center;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;font-family:inherit;min-width:0}
+.mob-tile:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(26,86,219,.13);border-color:#dbe7fb}
+.mob-tile:active{transform:scale(.96)}
+.mob-tile.is-active{border-color:#bfdbfe;background:#f0f7ff;box-shadow:0 6px 14px rgba(26,86,219,.12)}
+.mob-tile-ic{position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 44px}
+.mob-tile-lb{font-size:10px;font-weight:700;color:#334155;line-height:1.22;display:block;max-width:100%;overflow-wrap:anywhere}
+.mob-tile.is-active .mob-tile-lb{color:#1a56db}
+.mob-tile-badge{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;line-height:1}
+.mob-tile-ic.tone-violet{background:#ede9fe;color:#6d28d9}
+.mob-tile-ic.tone-blue{background:#dbeafe;color:#1d4ed8}
+.mob-tile-ic.tone-green{background:#dcfce7;color:#15803d}
+.mob-tile-ic.tone-pink{background:#fce7f3;color:#be185d}
+.mob-tile-ic.tone-orange{background:#ffedd5;color:#c2410c}
+.mob-tile-ic.tone-yellow{background:#fef9c3;color:#a16207}
+.mob-tile-ic.tone-teal{background:#ccfbf1;color:#0f766e}
+.mob-tile-ic.tone-indigo{background:#e0e7ff;color:#4338ca}
+.mob-sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.mob-sum{background:#fff;border-radius:18px;padding:11px 12px;border:1px solid #e8eef7;box-shadow:0 6px 18px rgba(15,42,34,.05);min-width:0}
+.mob-sum-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:9px}
+.mob-sum-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 36px}
+.mob-sum-pill{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.mob-sum-pill.green{background:#dcfce7;color:#15803d}
+.mob-sum-pill.blue{background:#dbeafe;color:#1d4ed8}
+.mob-sum-pill.amber{background:#fef3c7;color:#a16207}
+.mob-sum-k{font-size:10px;color:#64748b;font-weight:600;margin-bottom:1px}
+.mob-sum-v{font-size:14px;font-weight:800;color:#0f172a;line-height:1.3;overflow-wrap:anywhere}
+.mob-sum-v small{font-size:10px;font-weight:700;color:#64748b}
+
+/* ---------- Daftar kartu (list) ---------- */
+.mob-list{display:flex;flex-direction:column;gap:7px}
+.mob-list-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #eef2f9;border-radius:14px;background:#fbfcff;min-width:0}
+.mob-list-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 36px;font-size:12px;font-weight:800}
+.mob-list-main{flex:1;min-width:0}
+.mob-list-t{font-size:12px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-list-s{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-list-side{flex:0 0 auto;text-align:right;font-size:10.5px;font-weight:800;color:#0f172a}
+.mob-list-side .badge{font-size:9px;padding:2px 6px}
+
+/* ---------- Halaman Menu ---------- */
+.mob-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f2;border-radius:14px;padding:10px 12px;margin-bottom:6px;box-shadow:0 4px 12px rgba(15,42,34,.04)}
+.mob-search svg{color:#7c8aa0}
+.mob-search input{flex:1;border:0;outline:0;font-size:12.5px;background:transparent;color:#0f172a;min-width:0}
+.mob-group-label{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7c8aa0;margin:13px 2px 8px}
+
+/* ---------- Bottom navigation ---------- */
+.mob-bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:680px;z-index:65;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;background:rgba(255,255,255,.97);border-top:1px solid #e6ecf5;box-shadow:0 -8px 24px rgba(15,42,34,.09);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mob-nav-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#7c8aa0;font-size:9.5px;font-weight:700;padding:5px 2px 3px;position:relative;font-family:inherit;line-height:1.2}
+.mob-nav-item svg{width:21px;height:21px}
+.mob-nav-item.active{color:#1a56db}
+.mob-nav-item.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:3px;border-radius:99px;background:#1a56db}
+.mob-nav-item .mob-nav-badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#ef4444;color:#fff;font-size:8.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+.mob-nav-center{flex:0 0 70px;margin-top:-24px;padding:0}
+.mob-nav-center .fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#3b82f6,#1a56db);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(26,86,219,.42);border:4px solid #fff;margin:0 auto;transition:transform .15s ease}
+.mob-nav-center:active .fab{transform:scale(.94)}
+.mob-nav-center.active .fab{background:linear-gradient(145deg,#2563eb,#1e40af)}
+.mob-nav-center .mob-nav-cl{font-size:9.5px;font-weight:800;color:#1a56db;margin-top:1px;display:block}
+.mob-nav-center:not(.active) .mob-nav-cl{color:#64748b}
+
+/* ---------- Modal profil portal ---------- */
+.mob-profile-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;margin-bottom:12px}
+.mob-profile-ava{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font-weight:800;font-size:18px;flex:0 0 52px}
+.mob-profile-name{font-size:15px;font-weight:800;line-height:1.25}
+.mob-profile-role{font-size:10.5px;opacity:.85}
+
+@media (max-width:380px){
+  .mob-head{padding:14px 11px 12px}
+  .mob-name{font-size:15.5px}
+  .mob-tile-ic{width:40px;height:40px;flex:0 0 40px;border-radius:12px}
+  .mob-tile-lb{font-size:9.5px}
+  body.portal-mobile .page-content{padding:12px 9px 100px}
+}
+
 </style>
 </head>
 <body>
@@ -1541,6 +1708,7 @@ body{background:
   </div>
 </div>
 
+<nav class="mob-bottomnav" id="portalBottomNav" aria-label="Navigasi portal" style="display:none"></nav>
 <div class="modal-backdrop" id="modalRoot" hidden></div>
 <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
 <div id="printRoot" aria-hidden="true"></div>
@@ -3482,7 +3650,15 @@ const ICONS = {
   child: '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
   eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>',
   arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>',
-  arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>'
+  arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  message: '<path d="M21 12a8 8 0 0 1-8 8H8l-5 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>',
+  graduation: '<path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+  megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
 };
 
 function icon(name, size) {
@@ -3844,12 +4020,15 @@ const ui = {
   rekapKeterangan: 'Aktif',
   wakifRaporSantriId: null,
   keuPeriode: 'all',
+  keuLaporanBranch: '',
+  keuRekapBranch: 'all',
   keuTab: 'arus',
   keuFilterJenis: '',
   keuFilterKategori: '',
   tabRekap: { mode: 'santri', scope: 'all', santriId: '', halaqah: '', level: '', kelas: '', dari: '', sampai: '', q: '' },
   keuMainTab: 'ringkasan',
-  kljSah: { view: 'santri', status: 'all', statusSantri: 'all', bulan: '', halaqah: '', kelas: '', q: '' },
+  kljSah: { view: 'santri', status: 'all', statusSantri: 'all', bulan: '', halaqah: '', kelas: '', q: '', tunggakSort: 'besar' },
+  kljTunggakOpen: '',
   kljRab: { ta: '', kategori: 'all' },
   kljBantuanQ: ''
 };
@@ -4160,7 +4339,7 @@ const PAGE_TITLES = {
   murojaah: 'Murojaah', tasmi: 'Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
   impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang', hak_akses: 'Pengaturan Hak Akses (CRUD) per Role', audit_trail: 'Audit Trail Aktivitas Sensitif',
   keuangan: 'Keuangan', tabungan_santri: 'Rekap Tabungan Santri', keuangan_laporan: 'Laporan Keuangan', keuangan_rekap: 'Rekap Keuangan Cabang',
-  w_dashboard: 'Dashboard Wali', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
+  w_dashboard: 'Dashboard Wali', w_menu: 'Menu Portal Wali', wakif_menu: 'Menu Portal Wakif', w_notifikasi: 'Notifikasi WA', w_hafalan: 'Perkembangan Hafalan', w_setoran: 'Riwayat Setoran', w_tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', w_murojaah: 'Murojaah',
   w_tasmi: 'Tasmi\' & Ujian', w_kehadiran: 'Kehadiran', w_rapor: 'Rapor Digital',
   wakif_dashboard: 'Dashboard Wakif', wakif_laporan: 'Laporan Capaian Program', wakif_rapor: 'Rapor Santri', wakif_cetak: 'Laporan Program (Cetak)',
   wakif_keuangan: 'Keuangan Cabang', wakif_keuangan_laporan: 'Laporan Keuangan',
@@ -4321,8 +4500,8 @@ function allowedPagesFor(role) {
   if (role === 'custom') return customAllowedPages();
   if (role === 'admincabang') return ADMIN_CABANG_PAGES.filter(p => halamanDiizinkanRole('admin_cabang', p));
   if (role === 'guru') return GURU_PAGES.filter(p => halamanDiizinkanRole('guru', p));
-  if (role === 'wali') return WALI_PAGES.filter(p => halamanDiizinkanRole('wali', p));
-  if (role === 'wakif') return WAKIF_PAGES.filter(p => halamanDiizinkanRole('wakif', p));
+  if (role === 'wali') return WALI_PAGES.filter(p => halamanDiizinkanRole('wali', p)).concat(['w_menu']);
+  if (role === 'wakif') return WAKIF_PAGES.filter(p => halamanDiizinkanRole('wakif', p)).concat(['wakif_menu']);
   return [];
 }
 function navGroupsFor(role) {
@@ -4614,6 +4793,13 @@ function renderTopbar() {
   const topbar = document.getElementById('topbar');
   if (!topbar) return;
 
+  if (session && (session.role === 'wali' || session.role === 'wakif')) {
+    document.body.classList.add('portal-mobile');
+    topbar.innerHTML = portalHeaderHTML();
+    return;
+  }
+  document.body.classList.remove('portal-mobile');
+
   if (session && session.role === 'wali') {
     const w = getWaliById(session.waliId);
     const anak = getWaliChildren(session.waliId);
@@ -4821,6 +5007,7 @@ function renderApp() {
     return;
   }
   content.innerHTML = page.render();
+  if (typeof portalEnhancePage === 'function') portalEnhancePage();
   if (_cloudSyncError) {
     content.insertAdjacentHTML('afterbegin', `<div class="form-note warn" style="margin-bottom:12px">${icon('alert', 15)}<div><b>Perubahan terakhir gagal disimpan ke Supabase.</b> ${esc(_cloudSyncError)}<br><span style="font-size:11.5px">Data di layar bisa kembali ke versi lama setelah halaman dimuat ulang. Periksa pesan di atas (mis. kolom/tabel belum ada di database) lalu simpan ulang setelah diperbaiki.</span></div></div>`);
   } else if (_cloudSchemaNotes.length) {
@@ -14021,6 +14208,7 @@ function startSession(sess) {
   }
 }
 function logout() {
+  try { document.body.classList.remove('portal-mobile'); } catch (e) { /* abaikan */ }
   const prevRole = session ? session.role : null;
   clearSession();
   closeModal();
@@ -14831,7 +15019,8 @@ function rekapRata(arr) {
 }
 function rekapHitungBranch(start, end, st, branchId, branchNama) {
   let santriScope = (st.santri || []).slice();
-  if (ketFilter !== 'Semua') santriScope = santriScope.filter(s => (s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar')) === ketFilter);
+  const ketFilterRekap = (typeof ui !== 'undefined' && ui && ui.rekapKeterangan) ? ui.rekapKeterangan : 'Semua';
+  if (ketFilterRekap && ketFilterRekap !== 'Semua') santriScope = santriScope.filter(s => (s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar')) === ketFilterRekap);
   const halaqahScope = (st.halaqah || []);
   const inRange = (tgl) => { const t = String(tgl || '').slice(0, 10); return t >= start && t <= end; };
   const santriById = new Map();
@@ -15284,6 +15473,7 @@ PAGES.rekap_santri = {
     const rows = hasil.rows;
     const tot = rekapTotal(rows);
     const readOnly = isWakifSession();
+    const blRK = rekapBranchList();
     const presetBtn = (k, label) => `<button type="button" class="btn ${info.r.preset === k ? 'primary' : 'outline'} sm" onclick="rekapSetPreset('${k}')">${esc(label)}</button>`;
     const body = rows.length ? rows.map((r, i) => `<tr>
         <td class="col-no">${i + 1}</td>
@@ -15318,7 +15508,6 @@ PAGES.rekap_santri = {
         <td></td>
       </tr>` : '';
     const fRK = rekapFilterState();
-    const blRK = rekapBranchList();
     const isPusatRK = (typeof isPusatSession === 'function' && isPusatSession());
     const cabOptsRK = (db && Array.isArray(db.branches) ? db.branches : []).map(b => `<option value="${esc(b.id)}"${fRK.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('');
     const halaqahOptsRK = (function () {
@@ -17847,11 +18036,12 @@ function buildLaporanWakifHTML(periode) {
         <div class="name">${esc((state.pengajar && state.pengajar[0] && state.pengajar[0].nama) || lembaga.kepala || '—')}</div>
       </div>
       <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
+        <div class="role">Diterima oleh,<br>Yayasan Askar Kauny</div>
         <div class="rp-sign-space"></div>
-        <div class="name">${esc(wk ? wk.nama : '—')}</div>
+        <div class="name">Pimpinan Yayasan Askar Kauny</div>
       </div>
     </div>
+    <div class="rp-tembusan">Tembusan: Wakif${wk && wk.nama ? ' (' + esc(wk.nama) + ')' : ''}</div>
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Program untuk Wakif</span>
@@ -17905,8 +18095,8 @@ function kategoriNama(id) {
 function kategoriListByJenis(jenis) {
   return (getKeuangan().kategori || []).filter(c => c.jenis === jenis);
 }
-function keuPeriodOptions(selected) {
-  const k = getKeuangan();
+function keuPeriodOptions(selected, keuArg) {
+  const k = keuArg || getKeuangan();
   const months = new Set();
   const years = new Set();
   (k.transaksi || []).forEach(t => {
@@ -19853,8 +20043,9 @@ function kljDelete(entityKey, id) {
 function kljSahriyahFilter() {
   if (!ui.kljSah) ui.kljSah = { status: 'all', bulan: '', halaqah: '', kelas: '', q: '' };
   const f = ui.kljSah;
-  if (!f.view) f.view = 'santri';
+  if (!['santri', 'tunggakan', 'tagihan'].includes(f.view)) f.view = 'santri';
   if (!f.statusSantri) f.statusSantri = 'all';
+  if (!f.tunggakSort) f.tunggakSort = 'besar';
   return f;
 }
 function kljSahSet(patch) { Object.assign(kljSahriyahFilter(), patch || {}); renderApp(); }
@@ -20078,7 +20269,7 @@ function kljSahriyahTagihanTableHTML(canWrite) {
 function kljSahriyahTabHTML(canManage) {
   const f = kljSahriyahFilter();
   const canWrite = canManage && kljCanManage();
-  const view = f.view === 'tagihan' ? 'tagihan' : 'santri';
+  const view = ['santri', 'tunggakan', 'tagihan'].includes(f.view) ? f.view : 'santri';
   const all = kljList('sahriyahTagihan');
   const totalTagihan = all.filter(t => t.status !== 'batal').reduce((a, t) => a + kljNetTagihan(t), 0);
   const totalDibayar = all.reduce((a, t) => a + kljDibayar(t.id), 0);
@@ -20092,24 +20283,30 @@ function kljSahriyahTabHTML(canManage) {
     .map(o => `<option value="${o[0]}"${f.status === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('');
   const statusSantriOpts = [['all', 'Semua Status Santri'], ['lunas', 'Lunas'], ['kurang', 'Kurang'], ['lebih', 'Lebih'], ['kosong', 'Belum ada tagihan']]
     .map(o => `<option value="${o[0]}"${f.statusSantri === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('');
+  const tunggakRows = view === 'tunggakan' ? kljTunggakanSantriRows() : [];
+  const sortTunggakOpts = [['besar', 'Urut: Tunggakan Terbesar'], ['lama', 'Urut: Tunggakan Terlama']]
+    .map(o => `<option value="${o[0]}"${f.tunggakSort === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('');
   const statsHtml = view === 'santri'
     ? kljSahriyahSantriStatsHTML()
-    : `<div class="mini-stats">
+    : (view === 'tunggakan' ? kljTunggakanStatsHTML(tunggakRows) : `<div class="mini-stats">
       <div class="mini-stat"><div class="mini-stat-icon blue">${icon('file', 17)}</div><div><div class="k">Total Tagihan</div><div class="v">${kljRupiah(totalTagihan)}</div></div></div>
       <div class="mini-stat"><div class="mini-stat-icon green">${icon('check', 17)}</div><div><div class="k">Total Dibayar</div><div class="v">${kljRupiah(totalDibayar)}</div></div></div>
       <div class="mini-stat"><div class="mini-stat-icon red">${icon('alert', 17)}</div><div><div class="k">Total Tunggakan</div><div class="v">${kljRupiah(totalSisa)}</div></div></div>
       <div class="mini-stat"><div class="mini-stat-icon amber">${icon('chart', 17)}</div><div><div class="k">Persentase Tertagih</div><div class="v">${totalTagihan > 0 ? kljPct(totalDibayar / totalTagihan * 100) : '—'}</div></div></div>
-    </div>`;
+    </div>`);
   const viewToggle = `<div style="display:inline-flex;gap:4px;background:#eef4f0;border:1px solid var(--line);padding:3px;border-radius:10px">
       <button type="button" class="btn ${view === 'santri' ? 'primary' : 'ghost'} sm" onclick="kljSahSet({view:'santri'})">${icon('users', 13)} Per Santri</button>
+      <button type="button" class="btn ${view === 'tunggakan' ? 'primary' : 'ghost'} sm" onclick="kljSahSet({view:'tunggakan'})">${icon('alert', 13)} Tunggakan</button>
       <button type="button" class="btn ${view === 'tagihan' ? 'primary' : 'ghost'} sm" onclick="kljSahSet({view:'tagihan'})">${icon('file', 13)} Per Tagihan</button>
     </div>`;
   const toolbar = `<div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
       ${viewToggle}
       ${view === 'santri'
         ? `<select class="select" style="max-width:180px" onchange="kljSahSet({statusSantri:this.value})">${statusSantriOpts}</select>`
-        : `<select class="select" style="max-width:150px" onchange="kljSahSet({status:this.value})">${statusTagihanOpts}</select>
-          <select class="select" style="max-width:160px" onchange="kljSahSet({bulan:this.value})">${bulanOpts}</select>`}
+        : (view === 'tunggakan'
+          ? `<select class="select" style="max-width:210px" onchange="kljSahSet({tunggakSort:this.value})">${sortTunggakOpts}</select>`
+          : `<select class="select" style="max-width:150px" onchange="kljSahSet({status:this.value})">${statusTagihanOpts}</select>
+          <select class="select" style="max-width:160px" onchange="kljSahSet({bulan:this.value})">${bulanOpts}</select>`)}
       <select class="select" style="max-width:160px" onchange="kljSahSet({halaqah:this.value})">${halOpts}</select>
       <select class="select" style="max-width:140px" onchange="kljSahSet({kelas:this.value})">${kelasOpts}</select>
       <div class="search-box" style="min-width:180px">${icon('search', 15)}<input class="input" type="search" placeholder="Cari santri..." value="${esc(f.q || '')}" onchange="kljSahSet({q:this.value})"></div>
@@ -20130,21 +20327,26 @@ function kljSahriyahTabHTML(canManage) {
       <div class="card-head"><div><h3 class="card-title">${icon('file', 17)} Sahriyah &amp; Tunggakan</h3><p class="card-sub">Daftar santri beserta kesepakatan/standar bulanan, total tagihan, total dibayar, serta sisa atau kelebihan pembayaran. Tampilan Per Tagihan tetap tersedia.</p></div>
         <div class="page-actions" style="flex-wrap:wrap">
           ${canWrite ? `<button type="button" class="btn primary sm" onclick="openKljGenerateModal()">${icon('plus', 14)} Generate Tagihan</button>
+          <button type="button" class="btn outline sm" onclick="openKljCatatTunggakanModal()">${icon('plus', 14)} Catat Tunggakan</button>
           <button type="button" class="btn outline sm" onclick="kljOpenForm('tagihan')">${icon('plus', 14)} Tagihan Manual</button>
           <button type="button" class="btn outline sm" onclick="kljOpenForm('pembayaran')">${icon('wallet', 14)} Catat Pembayaran</button>
           <button type="button" class="btn outline sm" onclick="openKljStandarModal()">${icon('layers', 14)} Standar Umum</button>` : ''}
           <button type="button" class="btn outline sm" onclick="kljCetakRekapSantri()">${icon('print', 14)} Cetak Rekap per Santri</button>
           <button type="button" class="btn soft sm" onclick="kljEksporSantriXLSX()">${icon('download', 14)} Excel Santri</button>
           <button type="button" class="btn ghost sm" onclick="kljEksporSantriCSV()">${icon('download', 13)} CSV Santri</button>
-          <button type="button" class="btn soft sm" onclick="kljEksporSahriyahXLSX()">${icon('download', 14)} Excel Tagihan</button>
-          <button type="button" class="btn ghost sm" onclick="kljEksporSahriyahCSV()">${icon('download', 13)} CSV Tagihan</button>
+          ${view === 'tunggakan'
+            ? `<button type="button" class="btn soft sm" onclick="kljEksporTunggakanXLSX()">${icon('download', 14)} Excel Tunggakan</button>
+          <button type="button" class="btn ghost sm" onclick="kljEksporTunggakanCSV()">${icon('download', 13)} CSV Tunggakan</button>`
+            : `<button type="button" class="btn soft sm" onclick="kljEksporSahriyahXLSX()">${icon('download', 14)} Excel Tagihan</button>
+          <button type="button" class="btn ghost sm" onclick="kljEksporSahriyahCSV()">${icon('download', 13)} CSV Tagihan</button>`}
           <button type="button" class="btn outline sm" onclick="kljCetakRekapTunggakan()">${icon('print', 14)} Cetak Tunggakan</button>
           ${canWrite ? `<button type="button" class="btn soft sm" onclick="kljPengingatWAModal()">${icon('send', 14)} Kirim Pengingat WA</button>` : ''}
         </div>
       </div>
       <div class="card-body">
+        ${view === 'tunggakan' ? kljTunggakanGuidanceHTML() : ''}
         ${toolbar}
-        ${view === 'santri' ? kljSahriyahSantriTableHTML(canWrite) : kljSahriyahTagihanTableHTML(canWrite)}
+        ${view === 'santri' ? kljSahriyahSantriTableHTML(canWrite) : (view === 'tunggakan' ? kljSahriyahTunggakanTableHTML(canWrite) : kljSahriyahTagihanTableHTML(canWrite))}
       </div>
     </div>
     <div class="card section-gap">
@@ -20710,15 +20912,33 @@ function kljCetakRekapSantri() {
 }
 function kljCetakRekapTunggakan() {
   if (!rolePerm('view_keuangan')) return;
-  const rows = kljSahRows().filter(t => kljSisaTagihan(t) > 0);
-  if (!rows.length) { toast('Tidak ada tunggakan pada filter ini.', 'warn'); return; }
-  const total = rows.reduce((a, t) => a + kljSisaTagihan(t), 0);
+  const f = kljTunggakFilter();
+  const santriRows = kljTunggakanSantriRows();
+  const flat = [];
+  santriRows.forEach(g => g.tags.forEach(x => flat.push({ g, x })));
+  if (!flat.length) { toast('Tidak ada tunggakan pada filter ini.', 'warn'); return; }
+  const total = flat.reduce((a, r) => a + r.x.sisa, 0);
+  let t30 = 0, t60 = 0;
+  flat.forEach(r => { if (r.x.umur > 30) t30 += r.x.sisa; if (r.x.umur > 60) t60 += r.x.sisa; });
   const html = `<article class="rapor-doc rekap-report" aria-label="Rekap Tunggakan">
     ${tabunganKopHTML('Rekap Tunggakan Sahriyah', ACADEMIC_YEAR)}
-    <div class="rp-section"><h4 class="rp-section-title">Daftar Tunggakan (${rows.length} tagihan)</h4>
-      <table class="rp-table"><thead><tr><th class="c" style="width:22px">No</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Bulan</th><th class="r">Tagihan</th><th class="r">Dibayar</th><th class="r">Sisa</th></tr></thead>
-      <tbody>${rows.map((t, i) => { const s = (state.santri || []).find(x => x.id === t.santriId) || {}; return `<tr><td class="c">${i + 1}</td><td>${esc(s.nis || '')}</td><td>${esc(s.nama || '—')}</td><td>${esc(s.kelas || '—')}</td><td>${esc(kljBulanLabel(t.bulan))}</td><td class="r">${kljRupiah(t.jumlah)}</td><td class="r">${kljRupiah(kljDibayar(t.id))}</td><td class="r">${kljRupiah(kljSisaTagihan(t))}</td></tr>`; }).join('')}</tbody>
-      <tfoot><tr style="background:#dcece2;font-weight:800"><td colspan="7" class="r">TOTAL TUNGGAKAN</td><td class="r">${kljRupiah(total)}</td></tr></tfoot></table>
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Jumlah Santri</span><span>:</span><span class="v">${santriRows.length} santri menunggak</span></div>
+        <div class="rp-id-row"><span class="k">Jumlah Tagihan</span><span>:</span><span class="v">${flat.length} tagihan belum lunas</span></div>
+        <div class="rp-id-row"><span class="k">Total Tunggakan</span><span>:</span><span class="v"><b>${kljRupiah(total)}</b></span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Tunggakan &gt; 30 Hari</span><span>:</span><span class="v">${kljRupiah(t30)}</span></div>
+        <div class="rp-id-row"><span class="k">Tunggakan &gt; 60 Hari</span><span>:</span><span class="v">${kljRupiah(t60)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Cetak</span><span>:</span><span class="v">${esc(formatDateLong(todayISO()))}</span></div>
+      </div>
+    </div>
+    <div class="rp-section"><h4 class="rp-section-title">Rincian Tunggakan per Santri (${santriRows.length} santri)</h4>
+      <table class="rp-table"><thead><tr><th class="c" style="width:20px">No</th><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Bulan</th><th>Jatuh Tempo</th><th class="c">Umur</th><th class="r">Tagihan</th><th class="r">Potongan</th><th class="r">Dibayar</th><th class="r">Sisa</th><th class="c">Status</th></tr></thead>
+      <tbody>${flat.map((r, i) => { const s = r.g.s; const t = r.x.t; return `<tr><td class="c">${i + 1}</td><td>${esc(s.nis || '')}</td><td>${esc(s.nama || '—')}</td><td>${esc(s.kelas || '—')}</td><td>${esc(kljBulanLabel(t.bulan))}</td><td>${r.x.due ? esc(formatDate(r.x.due)) : '—'}</td><td class="c">${r.x.umur} hr</td><td class="r">${kljRupiah(t.jumlah)}</td><td class="r">${kljRupiah(t.potongan || 0)}</td><td class="r">${kljRupiah(kljDibayar(t.id))}</td><td class="r">${kljRupiah(r.x.sisa)}</td><td class="c">${esc(kljStatusLabel(t.status))}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr style="background:#dcece2;font-weight:800"><td colspan="10" class="r">TOTAL TUNGGAKAN</td><td class="r">${kljRupiah(total)}</td><td></td></tr></tfoot></table>
+      <p class="rp-note">Umur tunggakan dihitung dari tanggal jatuh tempo sampai tanggal cetak. Tunggakan = tagihan non-batal yang belum lunas atau baru dibayar sebagian; tagihan batal dan kelebihan bayar (Lebih) tidak dihitung.</p>
     </div>
     ${tabunganTtdHTML()}
   </article>`;
@@ -20775,6 +20995,283 @@ function kljEksporSantriCSV() {
   if (!data.length) { toast('Belum ada santri untuk diekspor.', 'warn'); return; }
   downloadCSV(`sahriyah-per-santri-${todayISO()}.csv`, headers, data);
   toast(`${data.length} santri berhasil diekspor ke CSV.`);
+}
+
+/* ---------- Tampilan Tunggakan (rincian bulan menunggak per santri) ---------- */
+function kljTunggakFilter() {
+  const f = kljSahriyahFilter();
+  if (!f.tunggakSort) f.tunggakSort = 'besar';
+  if (ui.kljTunggakOpen === undefined) ui.kljTunggakOpen = '';
+  return f;
+}
+function kljHariSejak(tgl) {
+  const d = parseDateAny(tgl);
+  const now = parseDateAny(todayISO());
+  if (!d || !now) return 0;
+  return Math.max(0, Math.round((now.getTime() - d.getTime()) / 86400000));
+}
+function kljTunggakJatuhTempo(t) {
+  if (t && /^\d{4}-\d{2}-\d{2}$/.test(String(t.jatuhTempo || ''))) return String(t.jatuhTempo);
+  const m = /^(\d{4})-(\d{2})$/.exec(String((t && t.bulan) || ''));
+  if (!m) return '';
+  const y = Number(m[1]), mo = Number(m[2]);
+  const akhir = new Date(y, mo, 0).getDate();
+  return `${m[1]}-${m[2]}-${pad2(akhir)}`;
+}
+function kljUmurTunggakan(t) { return kljHariSejak(kljTunggakJatuhTempo(t)); }
+function kljUmurBadge(umur) {
+  const u = Number(umur) || 0;
+  const cls = u > 60 ? 'red' : u > 30 ? 'amber' : 'gray';
+  return `<span class="badge ${cls}">${u} hari</span>`;
+}
+function kljTunggakanSantriRows() {
+  const f = kljTunggakFilter();
+  const q = String(f.q || '').trim().toLowerCase();
+  const map = new Map();
+  kljList('sahriyahTagihan').forEach(t => {
+    if (t.status === 'batal') return;
+    const sisa = kljSisaTagihan(t);
+    if (sisa <= 0.5) return;
+    const s = (state.santri || []).find(x => x.id === t.santriId);
+    if (!s) return;
+    if (f.halaqah && s.halaqahId !== f.halaqah) return;
+    if (f.kelas && String(s.kelas || '') !== f.kelas) return;
+    if (q) {
+      const nm = `${s.nama || ''} ${s.nis || ''} ${s.kelas || ''}`.toLowerCase();
+      if (!nm.includes(q)) return;
+    }
+    if (!map.has(s.id)) map.set(s.id, { s, tags: [], total: 0, dibayar: 0, maxUmur: 0, terlama: null });
+    const g = map.get(s.id);
+    const umur = kljUmurTunggakan(t);
+    g.tags.push({ t, sisa, umur, due: kljTunggakJatuhTempo(t) });
+    g.total += sisa;
+    g.dibayar += kljDibayar(t.id);
+    if (umur > g.maxUmur) g.maxUmur = umur;
+  });
+  const rows = Array.from(map.values()).map(g => {
+    g.tags.sort((a, b) => String(a.t.bulan || '').localeCompare(String(b.t.bulan || '')) || (b.umur - a.umur));
+    g.terlama = g.tags.reduce((best, x) => (!best || x.umur > best.umur ? x : best), null) || g.tags[0];
+    g.bulan = g.tags.length;
+    g.status = g.dibayar > 0.5 ? 'sebagian' : 'belum';
+    g.k = kljKesepakatanSantri(g.s.id);
+    return g;
+  });
+  if (f.tunggakSort === 'lama') rows.sort((a, b) => (b.maxUmur - a.maxUmur) || (b.total - a.total));
+  else rows.sort((a, b) => (b.total - a.total) || (b.maxUmur - a.maxUmur));
+  return rows;
+}
+function kljTunggakanStatsHTML(rows) {
+  let total = 0, totalTagihan = 0, t30 = 0, t60 = 0;
+  const n30 = new Set(), n60 = new Set();
+  rows.forEach(g => {
+    total += g.total;
+    g.tags.forEach(x => {
+      totalTagihan++;
+      if (x.umur > 30) { t30 += x.sisa; n30.add(g.s.id); }
+      if (x.umur > 60) { t60 += x.sisa; n60.add(g.s.id); }
+    });
+  });
+  return `<div class="mini-stats">
+      <div class="mini-stat"><div class="mini-stat-icon red">${icon('users', 17)}</div><div><div class="k">Santri Menunggak</div><div class="v">${rows.length} <small>santri · ${totalTagihan} tagihan</small></div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon amber">${icon('alert', 17)}</div><div><div class="k">Total Tunggakan</div><div class="v">${kljRupiah(total)}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clock', 17)}</div><div><div class="k">Tunggakan &gt; 30 Hari</div><div class="v">${kljRupiah(t30)} <small>${n30.size} santri</small></div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon purple">${icon('clock', 17)}</div><div><div class="k">Tunggakan &gt; 60 Hari</div><div class="v">${kljRupiah(t60)} <small>${n60.size} santri</small></div></div></div>
+    </div>`;
+}
+function kljTunggakToggle(santriId) {
+  const f = kljTunggakFilter();
+  ui.kljTunggakOpen = (String(ui.kljTunggakOpen || '') === String(santriId)) ? '' : String(santriId);
+  renderApp();
+}
+function kljTunggakanRincianHTML(g, canWrite) {
+  const rowsHtml = g.tags.map(x => {
+    const t = x.t;
+    return `<tr>
+      <td class="nowrap"><b>${esc(kljBulanLabel(t.bulan))}</b>${t.jenis === 'lainnya' ? '<span class="sub">Lainnya</span>' : ''}</td>
+      <td class="nowrap">${x.due ? esc(formatDate(x.due)) : '—'}</td>
+      <td class="num">${kljRupiah(t.jumlah)}</td>
+      <td class="num">${kljRupiah(t.potongan || 0)}</td>
+      <td class="num">${kljRupiah(kljDibayar(t.id))}</td>
+      <td class="num"><b style="color:#b91c1c">${kljRupiah(x.sisa)}</b></td>
+      <td class="nowrap">${kljUmurBadge(x.umur)}</td>
+      <td>${kljStatusTagihanBadge(t.status)}</td>
+      <td><div class="row-actions" style="flex-wrap:wrap">
+        ${canWrite ? `<button type="button" class="btn primary sm" onclick="openKljBayarModal('${t.id}')">${icon('wallet', 13)} Bayar</button>` : ''}
+        <button type="button" class="btn soft sm" onclick="kljLihatPembayaran('${t.id}')">${icon('eye', 13)} Riwayat</button>
+        ${canWrite ? `<button type="button" class="btn icon soft" title="Edit tagihan" onclick="kljOpenForm('tagihan','${t.id}')">${icon('edit', 13)}</button>` : ''}
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<div style="border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin:4px 0 6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="font-size:12px"><b>Rincian Tunggakan — ${esc(g.s.nama)}</b> <span class="text-muted">· ${g.bulan} bulan menunggak · total ${kljRupiah(g.total)}</span></div>
+        <div class="row-actions" style="flex-wrap:wrap">
+          ${canWrite ? `<button type="button" class="btn primary sm" onclick="kljBayarSantri('${g.s.id}')">${icon('wallet', 13)} Bayar</button>` : ''}
+          <button type="button" class="btn soft sm" onclick="kljDetailSantri('${g.s.id}')">${icon('eye', 13)} Detail Santri</button>
+          <button type="button" class="btn outline sm" onclick="kljCetakSuratTagihan('${g.s.id}')">${icon('print', 13)} Cetak Surat Tagihan</button>
+          ${canWrite ? `<button type="button" class="btn outline sm" onclick="kljPengingatWASantri('${g.s.id}')">${icon('send', 13)} Pengingat WA</button>` : ''}
+          <button type="button" class="btn ghost sm" onclick="kljTunggakToggle('${g.s.id}')">${icon('x', 13)} Tutup</button>
+        </div>
+      </div>
+      <div class="table-wrap table-scroll"><table class="table compact" style="min-width:940px">
+        <thead><tr><th>Bulan</th><th>Jatuh Tempo</th><th class="num">Tagihan</th><th class="num">Potongan</th><th class="num">Dibayar</th><th class="num">Sisa</th><th>Umur Tunggakan</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot><tr style="background:#eef6f1;font-weight:800"><td colspan="5" class="r">TOTAL TUNGGAKAN (${g.bulan} bulan)</td><td class="r">${kljRupiah(g.total)}</td><td colspan="3"></td></tr></tfoot>
+      </table></div>
+    </div>`;
+}
+function kljSahriyahTunggakanTableHTML(canWrite) {
+  const rows = kljTunggakanSantriRows();
+  if (!rows.length) {
+    return emptyState('check', 'Tidak ada tunggakan pada filter ini', 'Tunggakan hanya memuat tagihan non-batal yang belum lunas atau baru dibayar sebagian. Tagihan batal dan tagihan yang dibayar lebih (Lebih/kredit) tidak dihitung. Ubah filter halaqah, kelas, atau pencarian untuk melihat santri lain.', canWrite ? `<button type="button" class="btn primary sm" onclick="openKljCatatTunggakanModal()">${icon('plus', 14)} Catat Tunggakan</button>` : '', true);
+  }
+  const openId = String(ui.kljTunggakOpen || '');
+  const body = rows.map((g, i) => {
+    const s = g.s;
+    const h = (state.halaqah || []).find(z => z.id === s.halaqahId);
+    const open = openId === s.id;
+    const aktif = isSantriAktif(s);
+    const main = `<tr${open ? ' style="background:#f4faf6"' : ''}>
+      <td class="col-no">${i + 1}</td>
+      <td><b>${esc(s.nama)}</b>${aktif ? '' : ' <span class="badge gray">Nonaktif</span>'}<span class="sub">${esc(s.nis || '—')} · ${esc(s.kelas || '—')} · ${esc(h ? h.nama : '—')}</span></td>
+      <td>${kljKesepakatanCellHTML(s, g.k, g.tags.map(x => x.t))}</td>
+      <td class="num"><b>${g.bulan} bulan</b></td>
+      <td class="num"><b style="color:#b91c1c">${kljRupiah(g.total)}</b></td>
+      <td>${g.terlama ? `${esc(kljBulanLabel(g.terlama.t.bulan))}<span class="sub">${kljUmurBadge(g.terlama.umur)} sejak ${g.terlama.due ? esc(formatDate(g.terlama.due)) : '—'}</span>` : '—'}</td>
+      <td>${kljStatusTagihanBadge(g.status)}</td>
+      <td><div class="row-actions" style="flex-wrap:wrap">
+        <button type="button" class="btn ${open ? 'primary' : 'soft'} sm" onclick="kljTunggakToggle('${s.id}')">${icon(open ? 'chevronDown' : 'eye', 13)} ${open ? 'Tutup' : 'Rincian'}</button>
+        ${canWrite ? `<button type="button" class="btn primary sm" onclick="kljBayarSantri('${s.id}')">${icon('wallet', 13)} Bayar</button>` : ''}
+        <button type="button" class="btn outline sm" onclick="kljDetailSantri('${s.id}')">${icon('eye', 13)} Detail</button>
+        <button type="button" class="btn outline sm" onclick="kljCetakSuratTagihan('${s.id}')">${icon('print', 13)} Surat</button>
+        ${canWrite ? `<button type="button" class="btn ghost sm" onclick="kljPengingatWASantri('${s.id}')">${icon('send', 13)} WA</button>` : ''}
+      </div></td>
+    </tr>`;
+    const detail = open ? `<tr><td colspan="8" style="padding:2px 10px 10px">${kljTunggakanRincianHTML(g, canWrite)}</td></tr>` : '';
+    return main + detail;
+  }).join('');
+  return `<div class="table-wrap table-scroll"><table class="table compact" style="min-width:1180px">
+      <thead><tr><th class="col-no">No</th><th>Santri</th><th>Kesepakatan / Standar per Bulan</th><th class="num">Jumlah Bulan Menunggak</th><th class="num">Total Tunggakan</th><th>Tunggakan Terlama</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+}
+function kljTunggakanExport() {
+  const rows = kljTunggakanSantriRows();
+  const headers = ['No', 'NIS', 'Nama', 'Kelas', 'Halaqah', 'Kesepakatan per Bulan', 'Bulan', 'Jatuh Tempo', 'Umur Tunggakan (Hari)', 'Jumlah Bulan Menunggak', 'Total Tunggakan', 'Tagihan', 'Potongan', 'Dibayar', 'Sisa', 'Status'];
+  const data = [];
+  rows.forEach(g => {
+    const s = g.s;
+    const h = (state.halaqah || []).find(z => z.id === s.halaqahId) || {};
+    g.tags.forEach((x, j) => {
+      const t = x.t;
+      data.push([
+        j === 0 ? data.length + 1 : '', j === 0 ? (s.nis || '') : '', j === 0 ? (s.nama || '') : '', j === 0 ? (s.kelas || '') : '', j === 0 ? (h.nama || '') : '',
+        j === 0 ? (g.k ? Math.round(kljKesepakatanNominal(g.k)) : 0) : '', kljBulanLabel(t.bulan), x.due || '', x.umur,
+        j === 0 ? g.bulan : '', j === 0 ? Math.round(g.total) : '', Math.round(Number(t.jumlah) || 0), Math.round(Number(t.potongan) || 0),
+        Math.round(kljDibayar(t.id)), Math.round(x.sisa), kljStatusLabel(t.status)
+      ]);
+    });
+  });
+  return { headers, data };
+}
+function kljEksporTunggakanXLSX() {
+  if (!rolePerm('view_keuangan')) return;
+  const { headers, data } = kljTunggakanExport();
+  if (!data.length) { toast('Tidak ada tunggakan pada filter ini untuk diekspor.', 'warn'); return; }
+  downloadXLSX(`tunggakan-sahriyah-${todayISO()}.xlsx`, 'Tunggakan', headers, data, [5, 10, 24, 8, 18, 16, 12, 12, 12, 12, 14, 14, 12, 12, 14, 12], []);
+  toast(`${data.length} baris tunggakan berhasil diekspor ke Excel (.xlsx).`);
+}
+function kljEksporTunggakanCSV() {
+  if (!rolePerm('view_keuangan')) return;
+  const { headers, data } = kljTunggakanExport();
+  if (!data.length) { toast('Tidak ada tunggakan pada filter ini untuk diekspor.', 'warn'); return; }
+  downloadCSV(`tunggakan-sahriyah-${todayISO()}.csv`, headers, data);
+  toast(`${data.length} baris tunggakan berhasil diekspor ke CSV.`);
+}
+function kljTunggakanGuidanceHTML() {
+  return `<div class="form-note" style="margin-bottom:10px">${icon('info', 15)}<div><b>Cara mencatat tunggakan:</b> tunggakan = tagihan sahriyah bulanan yang <b>belum lunas</b> atau baru <b>dibayar sebagian</b>. Buat tagihan lewat <b>Generate Tagihan</b> (satu bulan untuk semua santri aktif) atau tombol <b>Catat Tunggakan</b> (per santri, mis. untuk bulan yang terlewat). Pembayaran sebagian dicatat lewat tombol <b>Bayar</b>; sisa, kelebihan (Lebih/kredit), dan status (Belum / Sebagian / Lunas / Lebih) dihitung otomatis. Tagihan berstatus <b>Batal</b> dan tagihan yang <b>dibayar lebih</b> tidak masuk daftar tunggakan.</div></div>`;
+}
+
+/* ---------- Catat Tunggakan Manual (tagihan untuk bulan yang terlewat) ---------- */
+function kljBulanLalu(ym) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+  const d = new Date();
+  const y = m ? Number(m[1]) : d.getFullYear();
+  const mo = m ? Number(m[2]) : (d.getMonth() + 1);
+  const prev = new Date(y, mo - 2, 1);
+  return `${prev.getFullYear()}-${pad2(prev.getMonth() + 1)}`;
+}
+function kljTunggakanSantriChange(santriId) {
+  const s = (state.santri || []).find(x => x.id === santriId);
+  const elN = document.getElementById('tgNominal');
+  const elP = document.getElementById('tgPotongan');
+  const elK = document.getElementById('tgKet');
+  const elB = document.getElementById('tgBulan');
+  if (!s) return;
+  const def = kljSantriNominalDefault(s);
+  if (elN) elN.value = Math.round(def.jumlah);
+  if (elP) elP.value = Math.round(def.potongan);
+  if (elB && elK) {
+    const b = String(elB.value || '').trim();
+    if (b) elK.value = `Tunggakan bulan ${kljBulanLabel(b)}`;
+  }
+}
+function openKljCatatTunggakanModal(santriId) {
+  if (!kljGuardWrite()) return;
+  const ta = kljTahunAjaranDefault();
+  const blnLalu = kljBulanLalu(todayISO().slice(0, 7));
+  const s0 = santriId ? (state.santri || []).find(x => x.id === santriId) : null;
+  const def0 = s0 ? kljSantriNominalDefault(s0) : { jumlah: 350000, potongan: 0 };
+  openModal({
+    title: 'Catat Tunggakan Sahriyah',
+    subtitle: 'Buat tagihan sahriyah untuk bulan yang terlewat. Tagihan berstatus Belum sehingga langsung muncul di daftar tunggakan.',
+    submitLabel: 'Simpan Tunggakan',
+    size: 'lg',
+    body: `<div class="form-note" style="margin-bottom:10px">${icon('info', 15)}<div>Isi santri dan bulan yang belum dibayar. Nominal otomatis memakai <b>kesepakatan santri</b> bila sudah diatur (standar − potongan). Jika tagihan santri pada bulan itu sudah ada, sistem akan membuka tagihan tersebut.</div></div>
+    <div class="form-grid">
+      <div class="full"><label class="label" for="tgSantri">Santri <span class="req">*</span></label><select class="select" id="tgSantri" name="santriId" required onchange="kljTunggakanSantriChange(this.value)">${kljSantriOpts(true).map(o => `<option value="${esc(o.v)}"${o.v === (santriId || '') ? ' selected' : ''}>${esc(o.t)}</option>`).join('')}</select></div>
+      <div><label class="label" for="tgBulan">Bulan (YYYY-MM) <span class="req">*</span></label><input class="input" id="tgBulan" name="bulan" type="text" required value="${esc(blnLalu)}" placeholder="2026-01" onchange="if(this.value)document.getElementById('tgKet').value='Tunggakan bulan '+kljBulanLabel(this.value)"></div>
+      <div><label class="label" for="tgTa">Tahun Ajaran <span class="req">*</span></label><input class="input" id="tgTa" name="tahunAjaran" type="text" required value="${esc(ta)}"></div>
+      <div><label class="label" for="tgNominal">Nominal Tagihan (Rp) <span class="req">*</span></label><input class="input" id="tgNominal" name="jumlah" type="number" min="0" step="1000" required value="${Math.round(def0.jumlah)}"></div>
+      <div><label class="label" for="tgPotongan">Potongan / Keringanan (Rp)</label><input class="input" id="tgPotongan" name="potongan" type="number" min="0" step="1000" value="${Math.round(def0.potongan)}"></div>
+      <div><label class="label" for="tgJatuh">Jatuh Tempo</label><input class="input" id="tgJatuh" name="jatuhTempo" type="date" value="${esc(blnLalu)}-10"></div>
+      <div><label class="label" for="tgStatus">Status</label><select class="select" id="tgStatus" name="status"><option value="belum" selected>Belum</option><option value="sebagian">Sebagian</option></select></div>
+      <div class="full"><label class="label" for="tgKet">Keterangan</label><input class="input" id="tgKet" name="keterangan" type="text" maxlength="160" value="Tunggakan bulan ${esc(kljBulanLabel(blnLalu))}"></div>
+    </div>`,
+    onSubmit(fd) {
+      const sid = String(fd.get('santriId') || '').trim();
+      if (!sid) throw new Error('Pilih santri terlebih dahulu.');
+      const s = (state.santri || []).find(x => x.id === sid);
+      if (!s) throw new Error('Data santri tidak ditemukan.');
+      const bulan = String(fd.get('bulan') || '').trim();
+      if (!/^\d{4}-\d{2}$/.test(bulan)) throw new Error('Format bulan harus YYYY-MM, mis. 2026-01.');
+      const tahunAjaran = String(fd.get('tahunAjaran') || '').trim() || ta;
+      const jumlah = Math.max(0, Math.round(Number(fd.get('jumlah')) || 0));
+      const potongan = Math.max(0, Math.round(Number(fd.get('potongan')) || 0));
+      if (jumlah <= 0) throw new Error('Nominal tagihan harus lebih dari 0.');
+      if (potongan > jumlah) throw new Error('Potongan tidak boleh lebih besar dari nominal tagihan.');
+      let jt = String(fd.get('jatuhTempo') || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jt)) jt = `${bulan}-10`;
+      const ket = String(fd.get('keterangan') || '').trim() || `Tunggakan bulan ${kljBulanLabel(bulan)}`;
+      const list = kljList('sahriyahTagihan');
+      const ada = list.find(t => t.santriId === sid && String(t.bulan || '') === bulan && t.status !== 'batal');
+      if (ada) {
+        toast(`Tagihan ${kljBulanLabel(bulan)} untuk ${s.nama} sudah ada. Membuka tagihan tersebut.`, 'info');
+        setTimeout(() => { try { openKljBayarModal(ada.id); } catch (e) { /* abaikan */ } }, 80);
+        return true;
+      }
+      const status = String(fd.get('status') || 'belum') === 'sebagian' ? 'sebagian' : 'belum';
+      const obj = { id: uid('sht'), santriId: sid, tahunAjaran, bulan, jenis: 'sahriyah', keterangan: ket, jumlah, potongan, jatuhTempo: jt, status, dibuatOleh: (session && session.role === 'pusat') ? 'Pusat' : 'Admin Cabang' };
+      list.push(obj);
+      kljCatatRiwayat('sahriyahTagihan', obj.id, 'tambah', null, obj);
+      if (status !== 'batal') kljSyncTagihanStatus(obj.id);
+      saveState();
+      catatAudit('keuangan.tagihan', `Mencatat tunggakan sahriyah ${s.nama} ${kljBulanLabel(bulan)} ${kljRupiah(jumlah)}${potongan ? ` (pot. ${kljRupiah(potongan)})` : ''}.`);
+      renderApp();
+      toast(`Tunggakan ${kljBulanLabel(bulan)} untuk ${s.nama} dicatat (${kljRupiah(kljNetTagihan(obj))}).`);
+      return true;
+    }
+  });
 }
 
 /* ---------- Tab Beasiswa & Subsidi ---------- */
@@ -22373,6 +22870,34 @@ PAGES.keuangan = {
 
 
 /* ---------- Laporan Keuangan (cetak) ---------- */
+/* Blok pihak ketiga (Diterima oleh) sesuai peran yang mencetak:
+   - Pusat / pengguna semua cabang  -> Diterima oleh Pusat
+   - Portal Wakif                   -> Diterima oleh Yayasan Askar Kauny + Tembusan: Wakif
+   - Admin Cabang / lainnya         -> Diterima oleh Wakif */
+function keuPihakKetigaInfo(wakifNama) {
+  const wn = String(wakifNama || '').trim();
+  if (isWakifSession()) {
+    return {
+      role: 'Diterima oleh,<br>Yayasan Askar Kauny',
+      name: 'Pimpinan Yayasan Askar Kauny',
+      tembusan: `Tembusan: Wakif${wn ? ' (' + wn + ')' : ''}`
+    };
+  }
+  if (isPusatSession() || (session && session.role === 'custom' && !session.branchId)) {
+    return { role: 'Diterima oleh,<br>Pusat', name: 'Administrator Pusat', tembusan: '' };
+  }
+  return { role: 'Diterima oleh,<br>Wakif', name: wn || '—', tembusan: '' };
+}
+function keuPihakKetigaBlockHTML(wakifNama) {
+  const pk = keuPihakKetigaInfo(wakifNama);
+  return `      <div>
+        <div class="role">${pk.role}</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(pk.name)}</div>
+      </div>
+    </div>${pk.tembusan ? `
+    <div class="rp-tembusan">${esc(pk.tembusan)}</div>` : ''}`;
+}
 function buildLaporanKeuanganHTML(period, branchArg) {
   const branch = branchArg || getActiveBranch();
   const keu = branch ? branch.data.keuangan : getKeuangan();
@@ -22479,12 +23004,7 @@ function buildLaporanKeuanganHTML(period, branchArg) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(bendahara || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(wakif || '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML(wakif)}
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Keuangan</span>
@@ -22492,33 +23012,242 @@ function buildLaporanKeuanganHTML(period, branchArg) {
     </div>
   </article>`;
 }
+/* ---------- Cakupan cabang Laporan Keuangan (Pusat / akses semua cabang) ---------- */
+function keuCanPickBranch() {
+  return isPusatSession() || !!(session && session.role === 'custom' && !session.branchId);
+}
+function keuAllBranches() {
+  return (db && Array.isArray(db.branches)) ? db.branches : [];
+}
+function keuBranchOptionsHTML(selected, allLabel) {
+  return `<option value="all"${selected === 'all' ? ' selected' : ''}>${esc(allLabel || 'Semua Cabang (Konsolidasi)')}</option>`
+    + keuAllBranches().map(b => `<option value="${esc(b.id)}"${selected === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ' (' + esc(b.kode) + ')' : ''}</option>`).join('');
+}
+function keuLaporanScope() {
+  if (!keuCanPickBranch()) return { all: false, branch: getActiveBranch() };
+  const sel = ui.keuLaporanBranch || (isAllBranchMode() ? 'all' : (getActiveBranchId() || 'all'));
+  if (sel === 'all') return { all: true, branch: null };
+  const b = getBranchById(sel);
+  if (!b) return { all: true, branch: null };
+  return { all: false, branch: b };
+}
+function onKeuLaporanBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuLaporanBranch = val || 'all';
+  renderApp();
+}
+function kategoriNamaIn(keu, id) {
+  const found = ((keu && keu.kategori) || []).find(c => c.id === id);
+  return found ? found.nama : (id || '—');
+}
+function keuKonsolidasiHitung(period) {
+  const rows = keuAllBranches().map(b => {
+    const keu = (b.data && b.data.keuangan) || {};
+    return { branch: b, keu, h: keuHitung(period, keu) };
+  });
+  const masukKat = {}, keluarKat = {};
+  const asetList = [], kewajibanList = [];
+  rows.forEach(r => {
+    Object.keys(r.h.perKategoriMasuk || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); masukKat[nm] = (masukKat[nm] || 0) + r.h.perKategoriMasuk[k]; });
+    Object.keys(r.h.perKategoriKeluar || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); keluarKat[nm] = (keluarKat[nm] || 0) + r.h.perKategoriKeluar[k]; });
+    (r.keu.aset || []).forEach(a => asetList.push({ nama: `${a.nama || 'Aset'} (${r.branch.kode || r.branch.nama})`, nilai: Number(a.nilai) || 0 }));
+    (r.keu.kewajiban || []).forEach(w => kewajibanList.push({ nama: `${w.nama || 'Kewajiban'} (${r.branch.kode || r.branch.nama})`, jumlah: Number(w.jumlah) || 0 }));
+  });
+  const total = rows.reduce((a, r) => {
+    a.saldoAwal += r.h.saldoAwal; a.masuk += r.h.masuk; a.keluar += r.h.keluar; a.saldoAkhir += r.h.saldoAkhir;
+    a.aset += r.h.aset; a.kewajiban += r.h.kewajiban; a.ekuitas += r.h.ekuitas; a.totalAset += r.h.totalAset;
+    return a;
+  }, { saldoAwal: 0, masuk: 0, keluar: 0, saldoAkhir: 0, aset: 0, kewajiban: 0, ekuitas: 0, totalAset: 0 });
+  return { rows, total, masukKat, keluarKat, asetList, kewajibanList };
+}
+function keuRincianPerCabangTableHtml(rows) {
+  if (!rows || !rows.length) return '<p class="rp-note">Belum ada cabang.</p>';
+  return rows.map(r => {
+    const h = r.h;
+    const trx = h.list.slice().reverse();
+    return `<div class="rp-section" style="page-break-inside:auto">
+      <h4 class="rp-section-title">Cabang: ${esc(r.branch.nama)} (${esc(r.branch.kode)}) — ${esc(h.label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-trx">
+        <thead><tr><th style="width:22px" class="c">No</th><th style="width:58px">Tanggal</th><th style="width:44px" class="c">Jenis</th><th style="width:74px">Kategori</th><th>Uraian</th><th style="width:48px">Metode</th><th style="width:78px" class="r">Masuk</th><th style="width:78px" class="r">Keluar</th><th style="width:82px" class="r">Saldo</th></tr></thead>
+        <tbody>
+          ${trx.length ? trx.map((t, i) => `<tr>
+            <td class="c">${i + 1}</td>
+            <td>${esc(formatDate(t.tanggal))}</td>
+            <td class="c">${t.jenis === 'masuk' ? 'Masuk' : 'Keluar'}</td>
+            <td>${esc(kategoriNamaIn(r.keu, t.kategori))}</td>
+            <td>${esc(t.uraian)}${t.catatan ? ` <span style="color:#61756c;font-size:7pt">(${esc(t.catatan)})</span>` : ''}</td>
+            <td>${esc(t.metode)}</td>
+            <td class="r">${t.jenis === 'masuk' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${t.jenis === 'keluar' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${formatRupiah(h.running[t.id])}</td>
+          </tr>`).join('') : '<tr><td colspan="9" class="c">Tidak ada transaksi pada periode ini.</td></tr>'}
+          <tr class="rp-total-row"><td colspan="6">TOTAL ${esc(String(r.branch.nama || '').toUpperCase())} (${esc(r.branch.kode)})</td><td class="r">${formatRupiah(h.masuk)}</td><td class="r">${formatRupiah(h.keluar)}</td><td class="r">${formatRupiah(h.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+function buildLaporanKeuanganKonsolidasiHTML(period) {
+  const per = period || 'all';
+  const agg = keuKonsolidasiHitung(per);
+  const label = keuPeriodLabel(per);
+  const t = agg.total;
+  const first = keuAllBranches()[0] || null;
+  const firstLembaga = (first && first.data && first.data.lembaga && first.data.lembaga[0]) || getActiveLembaga() || {};
+  const firstWakif = (first && first.data && first.data.wakif && first.data.wakif[0]) || null;
+  const kontak = [firstLembaga.telepon, firstLembaga.email].filter(Boolean).join(' · ');
+  const dicetak = formatDateLong(todayISO());
+  const rowsMasuk = Object.keys(agg.masukKat).map(k => ({ nama: k, jumlah: agg.masukKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const rowsKeluar = Object.keys(agg.keluarKat).map(k => ({ nama: k, jumlah: agg.keluarKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const ekuitas = t.totalAset - t.kewajiban;
+  const totalKewajibanEkuitas = t.kewajiban + ekuitas;
+  const rekapRows = agg.rows.map((r, i) => `<tr>
+    <td class="c">${i + 1}</td>
+    <td>${esc(r.branch.nama)}</td>
+    <td class="c">${esc(r.branch.kode)}</td>
+    <td class="r">${formatRupiah(r.h.saldoAwal)}</td>
+    <td class="r">${formatRupiah(r.h.masuk)}</td>
+    <td class="r">${formatRupiah(r.h.keluar)}</td>
+    <td class="r"><b>${formatRupiah(r.h.saldoAkhir)}</b></td>
+    <td class="r">${formatRupiah(r.h.aset)}</td>
+    <td class="r">${formatRupiah(r.h.kewajiban)}</td>
+    <td class="r"><b>${formatRupiah(r.h.ekuitas)}</b></td>
+  </tr>`).join('');
+  return `<article class="rapor-doc keu-report" aria-label="Laporan Keuangan Konsolidasi">
+    <div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">Semua Cabang — Konsolidasi</div>
+        <div class="rp-addr">${esc(firstLembaga.nama || APP_NAME)}${firstLembaga.alamat ? ' · ' + esc(firstLembaga.alamat) : ''}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">Laporan Keuangan Madrasah</div>
+        <div class="rp-year">${esc(ACADEMIC_YEAR)} · Periode ${esc(label)} · <b>Tahfidz Metode Kauny</b></div>
+      </div>
+    </div>
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Cabang / Lokasi</span><span>:</span><span class="v">Semua Cabang (KONSOLIDASI)</span></div>
+        <div class="rp-id-row"><span class="k">Jumlah Cabang</span><span>:</span><span class="v">${agg.rows.length} cabang</span></div>
+        <div class="rp-id-row"><span class="k">Wakif</span><span>:</span><span class="v">${esc((firstWakif && firstWakif.nama) || '—')}</span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Periode Laporan</span><span>:</span><span class="v">${esc(label)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Dicetak</span><span>:</span><span class="v">${esc(dicetak)}</span></div>
+        <div class="rp-id-row"><span class="k">Mata Uang</span><span>:</span><span class="v">Rupiah (IDR)</span></div>
+      </div>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">A. Laporan Arus Kas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th style="width:28px" class="c">No</th><th>Keterangan</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr class="keu-rp-group"><td colspan="3">PENERIMAAN (KAS MASUK)</td></tr>
+          ${rowsMasuk.length ? rowsMasuk.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada penerimaan pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Penerimaan</td><td class="r">${formatRupiah(t.masuk)}</td></tr>
+          <tr class="keu-rp-group"><td colspan="3">PENGELUARAN (KAS KELUAR)</td></tr>
+          ${rowsKeluar.length ? rowsKeluar.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada pengeluaran pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Pengeluaran</td><td class="r">${formatRupiah(t.keluar)}</td></tr>
+          <tr><td colspan="2">Arus Kas Bersih (Penerimaan − Pengeluaran)</td><td class="r"><b>${formatRupiah(t.masuk - t.keluar)}</b></td></tr>
+          <tr><td colspan="2">Saldo Awal Kas</td><td class="r">${formatRupiah(t.saldoAwal)}</td></tr>
+          <tr class="rp-total-row"><td colspan="2">SALDO AKHIR KAS</td><td class="r">${formatRupiah(t.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Neraca Ringkas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th>ASET</th><th style="width:120px" class="r">Jumlah (Rp)</th><th>KEWAJIBAN &amp; EKUITAS</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Aset Lancar</b></td><td class="r"></td><td><b>Kewajiban</b></td><td class="r"></td></tr>
+          <tr><td>Kas &amp; Setara Kas</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td>${agg.kewajibanList.length ? agg.kewajibanList.map(w => esc(w.nama)).join('<br>') : 'Tidak ada kewajiban'}</td><td class="r">${agg.kewajibanList.length ? agg.kewajibanList.map(w => formatRupiah(w.jumlah)).join('<br>') : formatRupiah(0)}</td></tr>
+          <tr><td><b>Aset Tetap</b></td><td class="r"></td><td>Total Kewajiban</td><td class="r">${formatRupiah(t.kewajiban)}</td></tr>
+          <tr><td>${agg.asetList.length ? agg.asetList.map(a => esc(a.nama)).join('<br>') : 'Tidak ada aset tetap'}</td><td class="r">${agg.asetList.length ? agg.asetList.map(a => formatRupiah(a.nilai)).join('<br>') : formatRupiah(0)}</td><td><b>Ekuitas / Saldo Bersih</b><br><span style="font-size:7.5pt;color:#61756c">Kas + Aset Tetap − Kewajiban</span></td><td class="r"><b>${formatRupiah(ekuitas)}</b></td></tr>
+          <tr class="rp-total-row"><td>TOTAL ASET</td><td class="r">${formatRupiah(t.totalAset)}</td><td>TOTAL KEWAJIBAN &amp; EKUITAS</td><td class="r">${formatRupiah(totalKewajibanEkuitas)}</td></tr>
+        </tbody>
+      </table>
+      <p class="rp-note">${Math.abs(t.totalAset - totalKewajibanEkuitas) < 0.01 ? 'Neraca seimbang' : 'Neraca tidak seimbang'}: Total Aset ${formatRupiah(t.totalAset)} = Total Kewajiban &amp; Ekuitas ${formatRupiah(totalKewajibanEkuitas)}. Total konsolidasi = penjumlahan seluruh cabang.</p>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">C. Rekap per Cabang — ${esc(label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-rekap">
+        <thead><tr><th style="width:20px" class="c">No</th><th>Cabang</th><th style="width:44px" class="c">Kode</th><th class="r">Saldo Awal</th><th class="r">Kas Masuk</th><th class="r">Kas Keluar</th><th class="r">Saldo Akhir</th><th class="r">Aset Tetap</th><th class="r">Kewajiban</th><th class="r">Ekuitas</th></tr></thead>
+        <tbody>
+          ${rekapRows || `<tr><td colspan="10" class="c">Belum ada cabang.</td></tr>`}
+          <tr class="rp-total-row"><td colspan="3">TOTAL ${agg.rows.length} CABANG</td><td class="r">${formatRupiah(t.saldoAwal)}</td><td class="r">${formatRupiah(t.masuk)}</td><td class="r">${formatRupiah(t.keluar)}</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td class="r">${formatRupiah(t.aset)}</td><td class="r">${formatRupiah(t.kewajiban)}</td><td class="r">${formatRupiah(t.ekuitas)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">D. Rincian Transaksi Setiap Cabang — ${esc(label)}</h4>
+      ${keuRincianPerCabangTableHtml(agg.rows)}
+    </div>
+
+    <div class="rp-sign">
+      <div>
+        <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+      <div>
+        <div class="role">Disusun oleh,<br>Administrator Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+${keuPihakKetigaBlockHTML((firstWakif && firstWakif.nama) || '')}
+
+    <div class="rp-foot">
+      <span>${APP_NAME} · Semua Cabang · Laporan Keuangan Konsolidasi</span>
+      <span>Dicetak ${esc(dicetak)} · Periode ${esc(label)}</span>
+    </div>
+  </article>`;
+}
 function cetakLaporanKeuangan(period) {
   if (!rolePerm('view_keuangan')) { toast('Akses ditolak.', 'error'); return; }
   const per = period !== undefined ? period : ui.keuPeriode;
+  const scope = keuLaporanScope();
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildLaporanKeuanganHTML(per);
+  root.innerHTML = scope.all ? buildLaporanKeuanganKonsolidasiHTML(per) : buildLaporanKeuanganHTML(per, scope.branch);
   const prevTitle = document.title;
-  const branch = getActiveBranch();
-  document.title = `Laporan Keuangan - ${branch ? branch.nama : ''}`;
+  document.title = scope.all ? 'Laporan Keuangan - Semua Cabang' : `Laporan Keuangan - ${scope.branch ? scope.branch.nama : ''}`;
   try { window.print(); } finally { document.title = prevTitle; }
 }
 function keuLaporanPageHTML(printFn, title) {
-  const h = keuHitung(ui.keuPeriode);
-  const branch = getActiveBranch();
-  return `${pageHead(title || 'Laporan Keuangan', `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih periode lalu cetak atau simpan PDF.`, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+  const scope = keuLaporanScope();
+  const branch = scope.branch;
+  const canPick = keuCanPickBranch();
+  const agg = scope.all ? keuKonsolidasiHitung(ui.keuPeriode) : null;
+  const h = scope.all ? null : keuHitung(ui.keuPeriode, branch ? (branch.data && branch.data.keuangan) : undefined);
+  const info = scope.all
+    ? `${agg.rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))} · Total saldo akhir ${formatRupiah(agg.total.saldoAkhir)}`
+    : `${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}`;
+  const optKeu = scope.all
+    ? { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) }
+    : (branch && branch.data ? branch.data.keuangan : null);
+  const branchSel = canPick
+    ? `<label class="label" for="keuLaporanBranch" style="margin:0;white-space:nowrap">Cabang</label><select class="select" id="keuLaporanBranch" onchange="onKeuLaporanBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(scope.all ? 'all' : (branch ? branch.id : 'all'), 'Semua Cabang (Konsolidasi)')}</select>`
+    : '';
+  const judul = scope.all ? 'Laporan Keuangan Konsolidasi' : 'Laporan Keuangan';
+  const sub = scope.all
+    ? `Pratinjau laporan keuangan <b>Semua Cabang (Konsolidasi)</b> — arus kas, neraca ringkas, rekap per cabang, dan rincian transaksi setiap cabang. Pilih cabang atau periode lalu cetak atau simpan PDF.`
+    : `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih cabang atau periode lalu cetak atau simpan PDF.`;
+  return `${pageHead(title || judul, sub, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
     <div class="card section-gap">
       <div class="card-body" style="padding:14px 16px">
-        <div class="toolbar" style="margin-bottom:0">
+        <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+          ${branchSel}
           <label class="label" for="keuPeriode" style="margin:0;white-space:nowrap">Periode Laporan</label>
-          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
-          <span class="result-count">${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}</span>
+          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
+          <span class="result-count">${info}</span>
           <span class="spacer"></span>
           <button type="button" class="btn primary" onclick="${printFn}()">${icon('print', 16)} Cetak / Simpan PDF Laporan Keuangan</button>
         </div>
-        <div class="field-hint" style="margin-top:8px">Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.</div>
+        <div class="field-hint" style="margin-top:8px">${scope.all ? 'Mode <b>Semua Cabang</b> menampilkan laporan konsolidasi lengkap dengan rekap dan <b>rincian transaksi setiap cabang</b>. Pilih satu cabang pada dropdown untuk menampilkan laporan cabang tersebut saja.' : 'Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.'}</div>
       </div>
     </div>
-    <div class="rapor-preview-wrap" id="keuReportPreview">${buildLaporanKeuanganHTML(ui.keuPeriode)}</div>`;
+    <div class="rapor-preview-wrap" id="keuReportPreview">${scope.all ? buildLaporanKeuanganKonsolidasiHTML(ui.keuPeriode) : buildLaporanKeuanganHTML(ui.keuPeriode, branch)}</div>`;
 }
 PAGES.keuangan_laporan = {
   render() {
@@ -22530,11 +23259,18 @@ PAGES.keuangan_laporan = {
 };
 
 /* ---------- Rekap Keuangan Semua Cabang (Pusat) ---------- */
-function keuRekapRows(period) {
-  return db.branches.map(b => {
-    const h = keuHitung(period, b.data.keuangan);
-    return { branch: b, h };
+function keuRekapRows(period, branchId) {
+  let list = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (branchId && branchId !== 'all') list = list.filter(b => b.id === branchId);
+  return list.map(b => {
+    const h = keuHitung(period, b.data && b.data.keuangan);
+    return { branch: b, h, keu: (b.data && b.data.keuangan) || {} };
   });
+}
+function onKeuRekapBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuRekapBranch = val || 'all';
+  renderApp();
 }
 function keuRekapTotals(rows) {
   return rows.reduce((a, r) => {
@@ -22572,7 +23308,12 @@ function onKeuRekapPeriodeChange(val) {
   ui.keuPeriode = val || 'all';
   renderApp();
 }
-function buildRekapKeuanganHTML(period) {
+function buildRekapKeuanganHTML(period, branchId) {
+  const selId = branchId !== undefined ? branchId : (ui.keuRekapBranch || 'all');
+  if (selId && selId !== 'all') {
+    const selBranch = getBranchById(selId);
+    if (selBranch) return buildLaporanKeuanganHTML(period, selBranch);
+  }
   const rows = keuRekapRows(period);
   const totals = keuRekapTotals(rows);
   const dicetak = formatDateLong(todayISO());
@@ -22619,6 +23360,10 @@ function buildRekapKeuanganHTML(period) {
       </table>
       <p class="rp-note">Total konsolidasi = penjumlahan seluruh cabang. Ekuitas = Saldo Akhir Kas + Aset Tetap − Kewajiban. Nilai dalam Rupiah.</p>
     </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Rincian Transaksi Setiap Cabang</h4>
+      ${keuRincianPerCabangTableHtml(rows)}
+    </div>
     <div class="rp-sign">
       <div>
         <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
@@ -22630,12 +23375,7 @@ function buildRekapKeuanganHTML(period) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(lembaga.kepala || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diperiksa,<br>Wakif Pusat</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML((((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : ''))}
     <div class="rp-foot">
       <span>${APP_NAME} · Pusat · Rekap Keuangan Cabang</span>
       <span>Dicetak ${esc(dicetak)} · Periode ${esc(perLabel)}</span>
@@ -22646,7 +23386,7 @@ function cetakRekapKeuangan(period) {
   if (!requireAdmin()) return;
   const per = period !== undefined ? period : ui.keuPeriode;
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildRekapKeuanganHTML(per);
+  root.innerHTML = buildRekapKeuanganHTML(per, ui.keuRekapBranch || 'all');
   const prevTitle = document.title;
   document.title = 'Rekap Keuangan Seluruh Cabang';
   try { window.print(); } finally { document.title = prevTitle; }
@@ -22656,14 +23396,20 @@ PAGES.keuangan_rekap = {
     if (!isPusatSession()) {
       return pageHead('Rekap Keuangan Cabang', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Rekap keuangan seluruh cabang hanya dapat diakses oleh Pusat.', '', true)}</div>`;
     }
-    const rows = keuRekapRows(ui.keuPeriode);
+    const selB = ui.keuRekapBranch || 'all';
+    const rows = keuRekapRows(ui.keuPeriode, selB);
     const totals = keuRekapTotals(rows);
-    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih periode lalu cetak laporan konsolidasi.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
+    const optKeu = selB !== 'all'
+      ? (((getBranchById(selB) || {}).data || {}).keuangan || null)
+      : { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) };
+    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih Semua Cabang untuk konsolidasi lengkap dengan rincian transaksi setiap cabang, atau pilih satu cabang untuk laporan cabang tersebut. Pilih periode lalu cetak.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
       <div class="card section-gap">
         <div class="card-body" style="padding:14px 16px">
-          <div class="toolbar" style="margin-bottom:0">
+          <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+            <label class="label" for="keuRekapBranch" style="margin:0;white-space:nowrap">Cabang</label>
+            <select class="select" id="keuRekapBranch" onchange="onKeuRekapBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(selB, 'Semua Cabang (Konsolidasi)')}</select>
             <label class="label" for="keuRekapPeriode" style="margin:0;white-space:nowrap">Periode Rekap</label>
-            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
+            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
             <span class="result-count">${rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))}</span>
             <span class="spacer"></span>
             <button type="button" class="btn outline sm" onclick="cetakRekapKeuangan()">${icon('print', 14)} Cetak / PDF</button>
@@ -22681,7 +23427,7 @@ PAGES.keuangan_rekap = {
         <div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Rekap Keuangan per Cabang</h3><p class="card-sub">Klik “Buka” untuk membuka modul Keuangan cabang tersebut (cabang aktif akan berpindah).</p></div><span class="badge outline">${rows.length} cabang</span></div>
         <div class="card-body">${keuRekapTableHTML(rows, totals)}</div>
       </div>
-      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode)}</div>`;
+      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode, selB)}</div>`;
   }
 };
 
@@ -29861,6 +30607,15 @@ function ppExportRekapLaporan(fmt) {
   const base = `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`;
   ppExportSave(base, fmt, (print) => ppRekapLaporanDocHtml(entries, meta, print));
 }
+function ppRekapSantriListTableHtml(entries) {
+  const rows = (entries || []).map((e, i) => {
+    const s = e.santri || {};
+    const cells = [i + 1, s.nama || '—', s.nis || '—', s.kelas || '—', ppHalaqahNameIn(e.data, s.halaqahId)];
+    return `<tr>${cells.map((c, ci) => `<td${ci === 0 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<h2>Daftar Santri</h2>
+    <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table pp-santri-list"><thead><tr>${['No', 'Nama Santri', 'NIS', 'Kelas', 'Halaqah'].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5" style="text-align:center;font-style:italic">Tidak ada santri.</td></tr>`}</tbody></table>`;
+}
 function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
   const _periode = (ui.ppRekapFilter && ui.ppRekapFilter.periode) ? ui.ppRekapFilter.periode : '';
   const cover = `<div class="inv-export-head">
@@ -29871,10 +30626,10 @@ function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
       <tr><td><b>Jumlah Santri</b></td><td>: ${entries.length} santri</td><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td></tr>
     </table>
   </div>
-  <div class="inv-export-summary"><b>Daftar Santri:</b> ${entries.map((e, i) => `${i + 1}. ${esc(e.santri.nama || '—')} (${esc(e.santri.nis || '—')})`).join(' · ')}</div>`;
+  ${ppRekapSantriListTableHtml(entries)}`;
   const pages = entries.map((e, idx) => `<div class="pp-santri-page" style="${idx === 0 ? '' : 'page-break-before:always;break-before:page;'}">${ppRekapDetailCardHtml(e, idx, _periode)}</div>`).join('');
   const body = `${cover}${pages}<div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
-  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
+  if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}.pp-santri-list{font-size:9pt;width:100%}.pp-santri-list th,.pp-santri-list td{padding:3px 6px;border:1px solid #9fb3a8}.pp-santri-list tr{page-break-inside:avoid;break-inside:avoid}table.inv-export-table tr{page-break-inside:avoid;break-inside:avoid}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
   return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}@page WordSection1{size:29.7cm 21cm;margin:1.4cm}div.WordSection1{page:WordSection1}.pp-santri-page{page-break-before:always}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
 }
 let _ppRekapSel = null;
@@ -32795,6 +33550,503 @@ PAGES.mg_kesejahteraan = {
         <div class="card-body">${bayarRows ? `<div class="table-wrap"><table class="table" style="min-width:850px"><thead><tr><th>Tanggal</th><th>Guru</th><th>Jumlah</th><th>Metode</th><th>Referensi</th><th>Petugas</th></tr></thead><tbody>${bayarRows}</tbody></table></div>` : emptyState('save', 'Belum ada pembayaran honor', 'Riwayat pembayaran akan muncul setelah honor dibayar di modul Keuangan.', '', true)}</div></div>
       <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('heart', 17)} Tunjangan, Insentif & Hak Guru</h3><p class="card-sub">Data kesejahteraan tambahan per guru per periode.</p></div></div>
         <div class="card-body">${kesejRows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Guru</th><th>Periode</th><th>Tunjangan Tetap</th><th>Tunjangan Keluarga</th><th>Insentif Prestasi</th><th>Hak Cuti</th><th>Hak Kesehatan</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${kesejRows}</tbody></table></div>` : emptyState('heart', 'Belum ada data tunjangan / hak guru', mgCanManage() ? 'Tambahkan tunjangan, insentif, dan hak guru.' : '', mgCanManage() ? `<button type="button" class="btn primary sm" onclick="mgOpenKesejahteraan()">${icon('plus', 14)} Tambah Tunjangan / Hak</button>` : '', true)}</div></div>`;
+  }
+};
+
+
+/* ===== 99_portal_mobile.js ===== */
+/* ==========================================================================
+   PORTAL MOBILE — WALI SANTRI & WAKIF
+   Shell mobile (header gradasi biru + bottom nav + grid tile) untuk peran
+   wali & wakif. Peran lain (pusat/admincabang/guru/custom) tidak tersentuh.
+   ========================================================================== */
+function portalIsMobileRole() {
+  return !!(session && (session.role === 'wali' || session.role === 'wakif'));
+}
+const PORTAL_TONES = {
+  dashboard: 'violet', chart: 'violet', bookOpen: 'blue', book: 'green', refresh: 'teal', award: 'orange',
+  calendar: 'pink', file: 'indigo', bell: 'violet', grid: 'blue', wallet: 'green', users: 'blue',
+  building: 'orange', eye: 'teal', print: 'pink', save: 'green', star: 'yellow', heart: 'pink',
+  target: 'orange', clock: 'blue', shield: 'teal', send: 'blue', clipboard: 'blue', userCheck: 'green',
+  inbox: 'violet', megaphone: 'orange', graduation: 'indigo', message: 'green', home: 'blue', user: 'violet'
+};
+function portalTone(iconKey) { return PORTAL_TONES[iconKey] || 'blue'; }
+function portalRpShort(n) {
+  const v = Number(n) || 0;
+  const abs = Math.abs(v);
+  const s = v < 0 ? '-' : '';
+  if (abs >= 1e9) return `${s}Rp ${(abs / 1e9).toFixed(1).replace('.', ',')} M`;
+  if (abs >= 1e6) return `${s}Rp ${(abs / 1e6).toFixed(1).replace('.', ',')} jt`;
+  if (abs >= 1e4) return `${s}Rp ${Math.round(abs / 1e3)} rb`;
+  return formatRupiah(Math.round(v));
+}
+function portalSalam() {
+  const h = new Date().getHours();
+  return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+function portalWaliBadges() {
+  const out = {};
+  try {
+    const unread = notifListForWali().filter(n => !n.dibaca_at).length;
+    if (unread > 0) out.w_notifikasi = unread;
+  } catch (e) { /* abaikan */ }
+  try {
+    const { child } = waliContext();
+    if (child) {
+      const c = waliChildSummary(child);
+      if (c.tasmi.length) out.w_tasmi = c.tasmi.length;
+    }
+  } catch (e) { /* abaikan */ }
+  return out;
+}
+function portalWakifBadges() { return {}; }
+function portalTileHTML(it, badges, activeKey) {
+  const key = it[0], label = it[1], ic = it[2] || 'file';
+  const b = badges && badges[key] ? Number(badges[key]) : 0;
+  const active = (activeKey || ui.page) === key ? ' is-active' : '';
+  return `<button type="button" class="mob-tile${active}" onclick="navigate('${esc(key)}')">
+    <span class="mob-tile-ic tone-${portalTone(ic)}">${icon(ic, 21)}${b > 0 ? `<span class="mob-tile-badge">${b > 99 ? '99+' : b}</span>` : ''}</span>
+    <span class="mob-tile-lb">${esc(label)}</span>
+  </button>`;
+}
+function portalMenuTilesHTML(role, opts) {
+  const o = opts || {};
+  const groups = navGroupsFor(role);
+  const badges = role === 'wali' ? portalWaliBadges() : portalWakifBadges();
+  const dashKey = role === 'wali' ? 'w_dashboard' : 'wakif_dashboard';
+  const menuKey = role === 'wali' ? 'w_menu' : 'wakif_menu';
+  const q = String(o.q || '').trim().toLowerCase();
+  if (o.grouped) {
+    const parts = [];
+    groups.forEach(g => {
+      const items = (g.items || []).filter(it => !q || String(it[1] || '').toLowerCase().includes(q) || String(it[0]).toLowerCase().includes(q));
+      if (!items.length) return;
+      parts.push(`<div class="mob-group-label">${esc(g.label || 'Menu')} <span style="font-weight:700;letter-spacing:0;text-transform:none;color:#9aa8bd">· ${items.length} menu</span></div>
+        <div class="mob-grid">${items.map(it => portalTileHTML(it, badges, o.activeKey || '')).join('')}</div>`);
+    });
+    if (!parts.length) return emptyState('search', 'Menu tidak ditemukan', 'Coba kata kunci lain, mis. "rapor", "setoran", atau "keuangan".', '', true);
+    return parts.join('');
+  }
+  let items = [];
+  groups.forEach(g => (g.items || []).forEach(it => { if (it[0] !== dashKey && it[0] !== menuKey) items.push(it); }));
+  const limit = o.limit || 7;
+  const shown = items.slice(0, limit);
+  const grid = shown.map(it => portalTileHTML(it, badges, o.activeKey || '')).join('') +
+    `<button type="button" class="mob-tile${ui.page === menuKey ? ' is-active' : ''}" onclick="navigate('${menuKey}')"><span class="mob-tile-ic tone-blue">${icon('grid', 21)}</span><span class="mob-tile-lb">Semua Menu</span></button>`;
+  return `<div class="mob-grid">${grid}</div>`;
+}
+
+/* ---------- Header portal ---------- */
+function portalHeaderHTML() {
+  if (!session) return '';
+  if (session.role === 'wali') {
+    const ctx = waliContext();
+    const w = ctx.w, children = ctx.children, child = ctx.child;
+    const h = child ? getHalaqah(child.halaqahId) : null;
+    const c = child ? waliChildSummary(child) : null;
+    let saldo = 0;
+    try { if (child) saldo = Number(keuTabRekapSantri(child.id).saldo) || 0; } catch (e) { saldo = 0; }
+    let unread = 0;
+    try { unread = notifListForWali().filter(n => !n.dibaca_at).length; } catch (e) { unread = 0; }
+    const namaWali = w ? (w.nama || 'Wali Santri') : 'Wali Santri';
+    const childOpts = children.map(s => `<option value="${esc(s.id)}"${child && s.id === child.id ? ' selected' : ''}>${esc(s.nama)}${s.nis ? ` · ${esc(s.nis)}` : ''} — ${esc(s.kelas || '')}</option>`).join('');
+    return `<div class="mob-head">
+      <div class="mob-head-top">
+        <div class="mob-avatar">${esc(initials(namaWali))}</div>
+        <div class="mob-head-info">
+          <div class="mob-kicker">Portal Wali Santri</div>
+          <div class="mob-name">${esc(namaWali)}</div>
+          <div class="mob-sub">${icon('child', 12)} ${child ? `${esc(child.nama)} · ${esc(child.kelas || '—')} · ${esc(h ? h.nama : '—')}` : 'Belum ada santri terhubung'}</div>
+        </div>
+        <div class="mob-head-actions">
+          <button type="button" class="mob-head-btn" onclick="navigate('w_notifikasi')" aria-label="Notifikasi" title="Notifikasi">${icon('bell', 18)}${unread ? `<span class="mob-badge">${unread > 99 ? '99+' : unread}</span>` : ''}</button>
+          <button type="button" class="mob-head-btn" onclick="portalLogoutConfirm()" aria-label="Keluar" title="Keluar">${icon('logout', 18)}</button>
+        </div>
+      </div>
+      ${children.length > 1 ? `<div class="mob-childbar"><label for="mobChildSelect">${icon('child', 12)} Anak</label><select id="mobChildSelect" onchange="onWaliChildChange(this.value)" aria-label="Pilih santri">${childOpts}</select></div>` : ''}
+      <div class="mob-stats">
+        <div class="mob-stat"><div class="k">NIS</div><div class="v">${esc(child ? (child.nis || '—') : '—')}</div></div>
+        <div class="mob-stat"><div class="k">Kehadiran</div><div class="v">${c ? c.stat.persen + '%' : '—'}</div></div>
+        <div class="mob-stat"><div class="k">Tabungan</div><div class="v">${portalRpShort(saldo)}</div></div>
+      </div>
+    </div>`;
+  }
+  if (session.role === 'wakif') {
+    const wk = getWakifById(session.wakifId);
+    const branch = getActiveBranch();
+    const nama = wk ? (wk.nama || 'Wakif') : 'Wakif';
+    const jmlCabang = (db && Array.isArray(db.branches)) ? db.branches.length : 1;
+    const santri = santriAktifList().length;
+    let saldo = 0;
+    try { saldo = Number(keuHitung(wakifPeriodeValue()).saldoAkhir) || 0; } catch (e) { saldo = 0; }
+    return `<div class="mob-head">
+      <div class="mob-head-top">
+        <div class="mob-avatar">${esc(initials(nama))}</div>
+        <div class="mob-head-info">
+          <div class="mob-kicker">Portal Wakif · Baca-Saja</div>
+          <div class="mob-name">${esc(nama)}</div>
+          <div class="mob-sub">${icon('building', 12)} ${esc(branch ? branch.nama : '—')} · ${esc(branch ? branch.kode : '—')}</div>
+        </div>
+        <div class="mob-head-actions">
+          <button type="button" class="mob-head-btn" onclick="portalWakifNotifModal()" aria-label="Pemberitahuan" title="Pemberitahuan">${icon('bell', 18)}</button>
+          <button type="button" class="mob-head-btn" onclick="portalLogoutConfirm()" aria-label="Keluar" title="Keluar">${icon('logout', 18)}</button>
+        </div>
+      </div>
+      <div class="mob-stats">
+        <div class="mob-stat"><div class="k">Cabang</div><div class="v">${jmlCabang} cabang</div></div>
+        <div class="mob-stat"><div class="k">Santri Aktif</div><div class="v">${santri} santri</div></div>
+        <div class="mob-stat"><div class="k">Saldo Kas</div><div class="v">${portalRpShort(saldo)}</div></div>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+/* ---------- Bottom navigation ---------- */
+function portalBottomNavHTML() {
+  if (!session) return '';
+  const unread = session.role === 'wali' ? (() => { try { return notifListForWali().filter(n => !n.dibaca_at).length; } catch (e) { return 0; } })() : 0;
+  const items = session.role === 'wali'
+    ? [
+        { key: 'w_dashboard', label: 'Beranda', icon: 'home' },
+        { key: 'w_menu', label: 'Menu', icon: 'grid' },
+        { key: 'w_setoran', label: 'Setoran', icon: 'bookOpen', center: true },
+        { key: 'w_notifikasi', label: 'Notifikasi', icon: 'bell', badge: unread },
+        { key: 'profil', label: 'Profil', icon: 'user', action: 'portalProfilModal()' }
+      ]
+    : [
+        { key: 'wakif_dashboard', label: 'Beranda', icon: 'home' },
+        { key: 'wakif_menu', label: 'Menu', icon: 'grid' },
+        { key: 'wakif_laporan', label: 'Laporan', icon: 'chart', center: true },
+        { key: 'monitoring', label: 'Monitoring', icon: 'eye' },
+        { key: 'profil', label: 'Profil', icon: 'user', action: 'portalProfilModal()' }
+      ];
+  return items.map(it => {
+    const active = it.action ? '' : (ui.page === it.key ? ' active' : '');
+    const click = it.action ? it.action : `navigate('${it.key}')`;
+    if (it.center) {
+      return `<button type="button" class="mob-nav-item mob-nav-center${active}" onclick="${click}" aria-label="${esc(it.label)}"><span class="fab">${icon(it.icon, 24)}</span><span class="mob-nav-cl">${esc(it.label)}</span></button>`;
+    }
+    return `<button type="button" class="mob-nav-item${active}" onclick="${click}">${icon(it.icon, 21)}${it.badge ? `<span class="mob-nav-badge">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}<span>${esc(it.label)}</span></button>`;
+  }).join('');
+}
+function portalEnhancePage() {
+  const mobile = portalIsMobileRole();
+  try { document.body.classList.toggle('portal-mobile', mobile); } catch (e) { /* abaikan */ }
+  const bn = document.getElementById('portalBottomNav');
+  if (!bn) return;
+  if (!mobile) { bn.innerHTML = ''; bn.style.display = 'none'; return; }
+  bn.style.display = '';
+  bn.innerHTML = portalBottomNavHTML();
+}
+
+
+/* Modal ringan khusus portal (wali/wakif bukan sesi staf, jadi tidak memakai openModal). */
+function portalModalOpen(opts) {
+  const o = opts || {};
+  const root = document.getElementById('modalRoot');
+  if (!root) return;
+  root.innerHTML = `<div class="modal ${o.size || 'sm'}" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div><h3 id="modalTitle">${esc(o.title || '')}</h3>${o.subtitle ? `<p>${esc(o.subtitle)}</p>` : ''}</div>
+        <button type="button" class="icon-btn" data-modal-close aria-label="Tutup">${icon('x', 18)}</button>
+      </div>
+      <div class="modal-body">${o.body || ''}</div>
+      ${o.footer ? `<div class="modal-foot">${o.footer}</div>` : ''}
+    </div>`;
+  root.hidden = false;
+  document.body.classList.add('modal-open');
+  root.querySelectorAll('[data-modal-close]').forEach(btn => btn.addEventListener('click', closeModal));
+}
+
+/* ---------- Aksi profil / notifikasi / logout ---------- */
+function portalLogoutConfirm() {
+  const isWali = session && session.role === 'wali';
+  portalModalOpen({
+    title: 'Keluar dari Portal?',
+    body: `<p class="confirm-text">${isWali ? 'Anda akan keluar dari Portal Wali Santri. Masuk kembali memerlukan kode akses/kredensial wali.' : 'Anda akan keluar dari Portal Wakif. Masuk kembali memerlukan kredensial wakif.'}</p>`,
+    footer: `<button type="button" class="btn outline" data-modal-close>Batal</button><button type="button" class="btn danger" onclick="logout()">${icon('logout', 15)} Keluar</button>`
+  });
+}
+function portalProfilModal() {
+  if (!session) return;
+  const branch = getActiveBranch();
+  if (session.role === 'wali') {
+    const { w, child } = waliContext();
+    const c = child ? waliChildSummary(child) : null;
+    const h = child ? getHalaqah(child.halaqahId) : null;
+    portalModalOpen({
+      title: 'Profil Wali Santri', size: 'sm',
+      footer: `<button type="button" class="btn outline" data-modal-close>Tutup</button>`,
+      body: `<div class="mob-profile-card"><div class="mob-profile-ava">${esc(initials(w ? w.nama : 'Wali'))}</div><div><div class="mob-profile-name">${esc(w ? w.nama : 'Wali Santri')}</div><div class="mob-profile-role">${esc(w ? (w.hubungan || 'Wali') : 'Wali')} · Portal Wali Santri</div></div></div>
+        <div class="info-grid">
+          <div class="info-item"><div class="k">Santri</div><div class="v">${esc(child ? child.nama : '—')}</div></div>
+          <div class="info-item"><div class="k">NIS</div><div class="v">${esc(child ? (child.nis || '—') : '—')}</div></div>
+          <div class="info-item"><div class="k">Kelas</div><div class="v">${esc(child ? (child.kelas || '—') : '—')}</div></div>
+          <div class="info-item"><div class="k">Halaqah</div><div class="v">${esc(h ? h.nama : '—')}</div></div>
+          <div class="info-item"><div class="k">Cabang</div><div class="v">${esc(branch ? branch.nama : '—')}</div></div>
+          <div class="info-item"><div class="k">Kontak Wali</div><div class="v">${esc(w ? (w.telepon || '—') : '—')}</div></div>
+          <div class="info-item"><div class="k">Kehadiran</div><div class="v">${c ? c.stat.persen + '%' : '—'}</div></div>
+          <div class="info-item"><div class="k">Juz Lulus</div><div class="v">${c ? c.lulus.length + ' juz' : '—'}</div></div>
+        </div>
+        <div class="form-note" style="margin-top:12px">${icon('lock', 15)}<div>Portal Wali bersifat <b>baca-saja</b>. Perubahan data hanya dapat dilakukan oleh admin atau pembimbing.</div></div>
+        <div style="margin-top:12px"><button type="button" class="btn outline" style="width:100%" onclick="closeModal();portalLogoutConfirm()">${icon('logout', 15)} Keluar dari Portal</button></div>`
+    });
+    return;
+  }
+  const wk = getWakifById(session.wakifId);
+  let saldo = 0;
+  try { saldo = Number(keuHitung(wakifPeriodeValue()).saldoAkhir) || 0; } catch (e) { saldo = 0; }
+  portalModalOpen({
+    title: 'Profil Wakif', size: 'sm',
+    footer: `<button type="button" class="btn outline" data-modal-close>Tutup</button>`,
+    body: `<div class="mob-profile-card"><div class="mob-profile-ava">${esc(initials(wk ? wk.nama : 'Wakif'))}</div><div><div class="mob-profile-name">${esc(wk ? wk.nama : 'Wakif')}</div><div class="mob-profile-role">Wakif Cabang · Baca-Saja</div></div></div>
+      <div class="info-grid">
+        <div class="info-item"><div class="k">Cabang</div><div class="v">${esc(branch ? branch.nama : '—')}</div></div>
+        <div class="info-item"><div class="k">Kode Cabang</div><div class="v">${esc(branch ? branch.kode : '—')}</div></div>
+        <div class="info-item"><div class="k">Santri Aktif</div><div class="v">${santriAktifList().length} santri</div></div>
+        <div class="info-item"><div class="k">Saldo Kas</div><div class="v">${formatRupiah(Math.round(saldo))}</div></div>
+        <div class="info-item"><div class="k">Periode Laporan</div><div class="v">${esc(wakifPeriodeLabel())}</div></div>
+        <div class="info-item"><div class="k">Kontak</div><div class="v">${esc(wk ? (wk.telepon || '—') : '—')}</div></div>
+      </div>
+      <div class="form-note" style="margin-top:12px">${icon('lock', 15)}<div>Akses Wakif bersifat <b>baca-saja</b>: laporan, monitoring, dan rekap program cabang.</div></div>
+      <div style="margin-top:12px"><button type="button" class="btn outline" style="width:100%" onclick="closeModal();portalLogoutConfirm()">${icon('logout', 15)} Keluar dari Portal</button></div>`
+  });
+}
+function portalWakifNotifModal() {
+  if (!isWakifSession()) return;
+  const branch = getActiveBranch();
+  const st = wakifProgramStats();
+  let saldo = 0;
+  try { saldo = Number(keuHitung(wakifPeriodeValue()).saldoAkhir) || 0; } catch (e) { saldo = 0; }
+  const items = [
+    { ic: 'chart', tone: 'violet', t: `Laporan Capaian Program · ${wakifPeriodeLabel()}`, s: `${st.santri} santri · ${st.totalJuz}/${st.totalTarget} juz · kehadiran ${fmtAngka(st.kehadiranRata)}%`, act: `closeModal();navigate('wakif_laporan')` },
+    { ic: 'wallet', tone: 'green', t: `Ringkasan Keuangan ${branch ? branch.nama : ''}`, s: `Saldo kas ${wakifPeriodeLabel()}: ${formatRupiah(Math.round(saldo))}`, act: `closeModal();navigate('wakif_keuangan')` },
+    { ic: 'file', tone: 'indigo', t: 'Laporan Program (Cetak/PDF)', s: 'Unduh laporan program untuk arsip wakif.', act: `closeModal();navigate('wakif_cetak')` }
+  ];
+  portalModalOpen({
+    title: 'Pemberitahuan Wakif', subtitle: `Periode ${esc(wakifPeriodeLabel())}`, size: 'sm',
+    footer: `<button type="button" class="btn outline" data-modal-close>Tutup</button>`,
+    body: `<div class="mob-list">${items.map(x => `<button type="button" class="mob-list-item" style="width:100%;text-align:left;font-family:inherit;cursor:pointer" onclick="${x.act}"><span class="mob-list-ic tone-${x.tone}">${icon(x.ic, 18)}</span><span class="mob-list-main"><span class="mob-list-t">${esc(x.t)}</span><span class="mob-list-s">${esc(x.s)}</span></span>${icon('chevronRight', 15)}</button>`).join('')}</div>`
+  });
+}
+
+/* ---------- Halaman Menu lengkap ---------- */
+function portalMenuPageHTML(role) {
+  const isWali = role === 'wali';
+  const groups = navGroupsFor(role);
+  const total = groups.reduce((a, g) => a + (g.items || []).length, 0);
+  const q = String(ui.portalMenuQ || '');
+  return `<div class="mob-page">
+    <div class="page-head">
+      <h1 class="page-title">${isWali ? 'Menu Portal Wali' : 'Menu Portal Wakif'}</h1>
+      <p class="page-sub">${isWali ? 'Semua layanan portal wali santri dalam satu tempat.' : 'Semua laporan dan monitoring untuk wakif dalam satu tempat.'} <b>${total} menu</b> tersedia.</p>
+    </div>
+    <div class="mob-search">${icon('search', 17)}<input id="portalMenuSearch" type="search" placeholder="Cari menu, mis. rapor, setoran, keuangan..." value="${esc(q)}" oninput="portalMenuSearch(this.value)" aria-label="Cari menu"></div>
+    <div id="portalMenuGroups">${portalMenuTilesHTML(role, { grouped: true, q })}</div>
+  </div>`;
+}
+function portalMenuSearch(val) {
+  ui.portalMenuQ = String(val || '');
+  const el = document.getElementById('portalMenuGroups');
+  if (!el || !session) return;
+  el.innerHTML = portalMenuTilesHTML(session.role, { grouped: true, q: ui.portalMenuQ });
+}
+PAGES.w_menu = { render() { return portalMenuPageHTML('wali'); } };
+PAGES.wakif_menu = { render() { return portalMenuPageHTML('wakif'); } };
+
+/* ---------- Dashboard Wali (mobile) ---------- */
+PAGES.w_dashboard = {
+  render() {
+    const { w, child } = waliContext();
+    if (!child) return pageHead('Dashboard Wali', 'Ringkasan perkembangan tahfidz ananda.', '') + waliNoChildState();
+    const h = getHalaqah(child.halaqahId);
+    const p = h ? getPengajar(h.pengajarId) : null;
+    const c = waliChildSummary(child);
+    const recent = c.setoran.slice(0, 4);
+    let saldo = 0;
+    try { saldo = Number(keuTabRekapSantri(child.id).saldo) || 0; } catch (e) { saldo = 0; }
+    const badges = portalWaliBadges();
+    const nilaiTxt = c.nilaiAkhir !== null ? fmtAngka(c.nilaiAkhir) : '—';
+    return `<div class="mob-page">
+      <section class="mob-hero">
+        <div class="mob-hero-top">
+          <div class="mob-hero-ava">${esc(initials(child.nama))}</div>
+          <div style="min-width:0;flex:1">
+            <div class="mob-hero-greet">${esc(portalSalam())}, ${esc(waliSalam(w))}</div>
+            <div class="mob-hero-name">${esc(child.nama)}</div>
+            <div class="mob-hero-chips">
+              <span class="mob-chip">${icon('users', 11)} ${esc(child.kelas || '—')}</span>
+              <span class="mob-chip">${icon('layers', 11)} ${esc(h ? h.nama : 'Belum ada halaqah')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mob-hero-stats">
+          <div class="mob-hero-stat"><div class="k">NIS</div><div class="v">${esc(child.nis || '—')}</div></div>
+          <div class="mob-hero-stat"><div class="k">Kehadiran</div><div class="v">${c.stat.persen}%</div></div>
+          <div class="mob-hero-stat"><div class="k">Tabungan</div><div class="v">${portalRpShort(saldo)}</div></div>
+        </div>
+        <button type="button" class="mob-hero-cta" onclick="navigate('w_rapor')">${icon('file', 14)} Lihat Rapor Digital ${icon('chevronRight', 13)}</button>
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('grid', 15)} Menu Portal</h3>
+          <button type="button" class="mob-link" onclick="navigate('w_menu')">Lihat Semua ${icon('chevronRight', 13)}</button>
+        </div>
+        ${portalMenuTilesHTML('wali', { limit: 7, activeKey: 'w_dashboard' })}
+      </section>
+
+      <section class="mob-sum-grid">
+        <div class="mob-sum">
+          <div class="mob-sum-top"><span class="mob-sum-ic tone-violet">${icon('chart', 18)}</span><span class="mob-sum-pill ${c.nilaiAkhir !== null && c.pkt.lulus ? 'green' : 'amber'}">${c.nilaiAkhir !== null ? esc(c.pkt.label) : 'Belum dinilai'}</span></div>
+          <div class="mob-sum-k">Nilai Akhir</div>
+          <div class="mob-sum-v">${nilaiTxt} <small>/ KKM ${fmtAngka(getKkm())}</small></div>
+        </div>
+        <div class="mob-sum">
+          <div class="mob-sum-top"><span class="mob-sum-ic tone-yellow">${icon('bookOpen', 18)}</span><span class="mob-sum-pill blue">${c.prog.persen}%</span></div>
+          <div class="mob-sum-k">Capaian Hafalan</div>
+          <div class="mob-sum-v">${c.lulus.length} <small>/ ${c.prog.target} Juz</small></div>
+        </div>
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('clock', 15)} Setoran Terbaru</h3>
+          <button type="button" class="mob-link" onclick="navigate('w_setoran')">Semua ${icon('chevronRight', 13)}</button>
+        </div>
+        ${recent.length ? `<div class="mob-list">${recent.map(r => {
+          const pr = predikat(r.nilai);
+          return `<div class="mob-list-item">
+            <span class="mob-list-ic tone-${r.status === 'Lulus' ? 'green' : 'orange'}">${Number(r.juz)}</span>
+            <div class="mob-list-main">
+              <div class="mob-list-t">Juz ${Number(r.juz)} · ${esc(r.surah)} ${Number(r.ayatStart)}–${Number(r.ayatEnd)}</div>
+              <div class="mob-list-s">${esc(r.metode)} · ${esc(formatDate(r.tanggal))} · ${esc(r.status)}</div>
+            </div>
+            <div class="mob-list-side">${fmtAngka(r.nilai)}<br><span class="badge ${pr.kelas}">${esc(pr.label)}</span></div>
+          </div>`;
+        }).join('')}</div>` : emptyState('bookOpen', 'Belum ada setoran', 'Setoran hafalan ananda akan tampil di sini setelah dicatat pembimbing.', '', true)}
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('child', 15)} Profil Anak</h3>
+          <span class="badge ${c.prog.persen >= 100 ? 'green' : 'outline'}">Target ${c.prog.target} Juz</span>
+        </div>
+        <div class="lembaga-hero">
+          ${avatarHTML(child.nama, 'lg')}
+          <div style="min-width:0;flex:1">
+            <div class="lembaga-name">${esc(child.nama)}</div>
+            <div class="lembaga-meta">NIS ${esc(child.nis)} · Kelas ${esc(child.kelas)} · ${child.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'}</div>
+          </div>
+          ${predikatBadge(c.nilaiAkhir)}
+        </div>
+        <div class="info-grid">
+          <div class="info-item"><div class="k">Halaqah</div><div class="v">${h ? esc(h.nama) : '—'}${h && h.jadwal ? ` · ${esc(h.jadwal)}` : ''}</div></div>
+          <div class="info-item"><div class="k">Pembimbing Tahfidz</div><div class="v">${p ? esc(p.nama) : '—'}</div></div>
+          <div class="info-item"><div class="k">Wali Santri</div><div class="v">${w ? `${esc(w.nama)} (${esc(w.hubungan || 'Wali')})` : '—'}</div></div>
+          <div class="info-item"><div class="k">Kontak Wali</div><div class="v">${w ? esc(w.telepon || '—') : '—'}</div></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="portal-progress-label" style="color:#476158;margin-bottom:6px"><span style="font-size:11px;font-weight:800">Capaian target hafalan</span><b style="color:#15803d;font-size:12px">${c.lulus.length} / ${c.prog.target} Juz · ${c.prog.persen}%</b></div>
+          <div class="progress" role="progressbar" aria-valuenow="${c.prog.persen}" aria-valuemin="0" aria-valuemax="100"><span style="width:${c.prog.persen}%"></span></div>
+          <div class="juz-legend" style="margin-top:9px">
+            <span><i class="sw l4"></i>Lulus</span>
+            <span><i class="sw pr"></i>Sedang berproses</span>
+            <span><i class="sw l0"></i>Belum ada setoran</span>
+          </div>
+          <div class="juz-grid" style="margin-top:9px">${waliJuzGridHTML(child)}</div>
+        </div>
+      </section>
+    </div>`;
+  }
+};
+
+/* ---------- Dashboard Wakif (mobile) ---------- */
+PAGES.wakif_dashboard = {
+  render() {
+    const { wk, branch } = wakifContext();
+    const st = wakifProgramStats();
+    const halaqahRows = wakifHalaqahRows();
+    let saldo = 0;
+    try { saldo = Number(keuHitung(wakifPeriodeValue()).saldoAkhir) || 0; } catch (e) { saldo = 0; }
+    const kh = keuHitung(wakifPeriodeValue());
+    return `<div class="mob-page">
+      <section class="mob-hero">
+        <div class="mob-hero-top">
+          <div class="mob-hero-ava">${esc(initials(branch ? branch.nama : (wk ? wk.nama : 'Wakif')))}</div>
+          <div style="min-width:0;flex:1">
+            <div class="mob-hero-greet">${esc(portalSalam())}, ${esc(wk ? wk.nama : 'Wakif')}</div>
+            <div class="mob-hero-name">${esc(branch ? branch.nama : 'Cabang')}</div>
+            <div class="mob-hero-chips">
+              <span class="mob-chip">${icon('building', 11)} ${esc(branch ? branch.kode : '—')}</span>
+              <span class="mob-chip">${icon('calendar', 11)} ${esc(wakifPeriodeLabel())}</span>
+              <span class="mob-chip">${icon('lock', 11)} Baca-Saja</span>
+            </div>
+          </div>
+        </div>
+        <div class="mob-hero-stats">
+          <div class="mob-hero-stat"><div class="k">Santri</div><div class="v">${st.santri} santri</div></div>
+          <div class="mob-hero-stat"><div class="k">Capaian Juz</div><div class="v">${st.capaianPersen}%</div></div>
+          <div class="mob-hero-stat"><div class="k">Saldo Kas</div><div class="v">${portalRpShort(saldo)}</div></div>
+        </div>
+        <button type="button" class="mob-hero-cta" onclick="navigate('wakif_laporan')">${icon('chart', 14)} Laporan Capaian Program ${icon('chevronRight', 13)}</button>
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('grid', 15)} Menu Portal Wakif</h3>
+          <button type="button" class="mob-link" onclick="navigate('wakif_menu')">Lihat Semua ${icon('chevronRight', 13)}</button>
+        </div>
+        ${portalMenuTilesHTML('wakif', { limit: 7, activeKey: 'wakif_dashboard' })}
+      </section>
+
+      <section class="mob-sum-grid">
+        <div class="mob-sum">
+          <div class="mob-sum-top"><span class="mob-sum-ic tone-violet">${icon('bookOpen', 18)}</span><span class="mob-sum-pill blue">${st.capaianPersen}%</span></div>
+          <div class="mob-sum-k">Capaian Hafalan</div>
+          <div class="mob-sum-v">${st.totalJuz} <small>/ ${st.totalTarget} Juz</small></div>
+        </div>
+        <div class="mob-sum">
+          <div class="mob-sum-top"><span class="mob-sum-ic tone-green">${icon('userCheck', 18)}</span><span class="mob-sum-pill green">${fmtAngka(st.kehadiranRata)}%</span></div>
+          <div class="mob-sum-k">Kehadiran Rata-rata</div>
+          <div class="mob-sum-v">${st.setoranLulus} <small>/ ${st.setoranTotal} setoran lulus</small></div>
+        </div>
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('layers', 15)} Ringkasan per Halaqah</h3>
+          <button type="button" class="mob-link" onclick="navigate('wakif_laporan')">Detail ${icon('chevronRight', 13)}</button>
+        </div>
+        ${halaqahRows.length ? `<div class="table-wrap"><table class="table compact" style="min-width:360px">
+          <thead><tr><th>Halaqah</th><th class="num">Santri</th><th class="num">Juz</th><th class="num">Nilai</th><th class="num">Hadir</th></tr></thead>
+          <tbody>${halaqahRows.map(r => `<tr>
+            <td><b>${esc(r.halaqah.nama)}</b><span class="sub">${esc(r.halaqah.tingkat || '')}${r.pengajar ? ` · ${esc(r.pengajar.nama)}` : ''}</span></td>
+            <td class="num">${r.santri}</td>
+            <td class="num">${r.juz}/${r.target}</td>
+            <td class="num">${r.nilaiRata !== null ? fmtAngka(r.nilaiRata) : '—'}</td>
+            <td class="num">${fmtAngka(r.kehadiran)}%</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : emptyState('layers', 'Belum ada halaqah', 'Data halaqah cabang ini belum tersedia.', '', true)}
+      </section>
+
+      <section class="mob-section">
+        <div class="mob-section-head">
+          <h3 class="mob-section-title">${icon('book', 15)} Tilawah &amp; Kelulusan</h3>
+          <span class="badge outline">KKM ${fmtAngka(getKkm())}</span>
+        </div>
+        <div class="portal-summary-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="portal-summary-box"><div class="k">Tilawah Tercatat</div><div class="v">${st.tilawah}</div></div>
+          <div class="portal-summary-box"><div class="k">Santri Iqro'</div><div class="v">${st.santriIqro}</div></div>
+          <div class="portal-summary-box"><div class="k">Santri Al-Qur'an</div><div class="v">${st.santriQuran}</div></div>
+          <div class="portal-summary-box"><div class="k">Nilai Akhir Rata-rata</div><div class="v">${st.nilaiRata !== null ? fmtAngka(st.nilaiRata) : '—'}</div></div>
+          <div class="portal-summary-box"><div class="k">Santri Lulus (KKM)</div><div class="v" style="color:#15803d">${st.lulusCount}</div></div>
+          <div class="portal-summary-box"><div class="k">Belum Lulus</div><div class="v" style="color:#b91c1c">${st.tidakLulusCount}</div></div>
+        </div>
+        <div class="form-note" style="margin-top:11px">${icon('wallet', 15)}<div><b>Keuangan cabang (${esc(kh.label)}):</b> saldo akhir kas <b>${formatRupiah(Math.round(kh.saldoAkhir))}</b> · masuk ${formatRupiah(Math.round(kh.masuk))} · keluar ${formatRupiah(Math.round(kh.keluar))}.</div></div>
+      </section>
+    </div>`;
   }
 };
 

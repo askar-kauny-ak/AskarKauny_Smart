@@ -527,6 +527,7 @@ svg{flex-shrink:0}
 .rp-sign .role{color:#40564c;line-height:1.4}
 .rp-sign .name{font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-top:0;line-height:1.35}
 .rp-sign-space{height:56px}
+.rp-tembusan{font-size:9.5px;color:#40564c;margin-top:6px;text-align:right;line-height:1.4}
 .rp-foot{margin-top:14px;padding-top:6px;border-top:1px solid #d7e2dc;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font);font-size:7.5px;color:#75877f;line-height:1.4}
 #printRoot{display:none}
 
@@ -3837,6 +3838,8 @@ const ui = {
   rekapKeterangan: 'Aktif',
   wakifRaporSantriId: null,
   keuPeriode: 'all',
+  keuLaporanBranch: '',
+  keuRekapBranch: 'all',
   keuTab: 'arus',
   keuFilterJenis: '',
   keuFilterKategori: '',
@@ -4032,7 +4035,7 @@ const NAV_GROUPS = [
   { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
   { label: 'PPDB', items: [['ppdb_dashboard', 'Dashboard PPDB', 'chart'], ['ppdb_pendaftar', 'Pendaftar PPDB', 'users'], ['ppdb_seleksi', 'Seleksi & Tes', 'clipboard'], ['ppdb_daftarulang', 'Daftar Ulang', 'userCheck']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' Hafalan', 'award'], ['ujian', 'Ujian Tahfidz', 'clipboard'], ['rekap_tasmi', 'Rekap Tasmi\' & Ujian', 'file'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
+  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['absensi_guru', 'Absensi Guru', 'clipboard'], ['rekap_absensi_guru', 'Rekap Absensi Guru', 'chart'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file'], ['keuangan_rekap', 'Rekap Keuangan Cabang', 'chart']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
@@ -4049,7 +4052,7 @@ const GURU_NAV_GROUPS = [
   { label: 'Utama', items: [['dashboard', 'Dashboard', 'dashboard']] },
   { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' Hafalan', 'award'], ['ujian', 'Ujian Tahfidz', 'clipboard'], ['rekap_tasmi', 'Rekap Tasmi\' & Ujian', 'file'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
+  { label: 'Kelas & Santri', items: [['santri', 'Data Santri', 'users'], ['alumni', 'Alumni & Santri Nonaktif', 'userCheck'], ['halaqah', 'Halaqah / Kelas', 'layers'], ['absensi', 'Absensi', 'calendar'], ['absensi_guru', 'Absensi Guru', 'clipboard'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Keuangan', items: [['tabungan_santri', 'Rekap Tabungan Santri', 'save']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil Guru', 'teacher'], ['mg_jadwal', 'Jadwal Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_kpi', 'KPI Saya', 'target'], ['mg_pelatihan', 'Riwayat Pelatihan', 'star']] },
   { label: 'Inventaris', items: [['inv_dashboard', 'Dashboard Inventaris', 'chart'], ['inv_barang', 'Data Barang Inventaris', 'layers'], ['inv_kategori', 'Kategori & Lokasi', 'building'], ['inv_pengadaan', 'Pengadaan Barang', 'clipboard'], ['inv_laporan', 'Laporan Inventaris', 'file']] },
@@ -4066,7 +4069,7 @@ const ADMIN_CABANG_NAV_GROUPS = [
   { label: 'Kesiswaan', items: [['ks_dashboard', 'Dashboard Kesiswaan & BK', 'chart'], ['ks_pelanggaran', 'Pelanggaran Santri', 'alert'], ['ks_konseling', 'Bimbingan Konseling (BK)', 'heart'], ['ks_izin', 'Izin Santri', 'calendar'], ['ks_mutasi', 'Mutasi Santri', 'refresh']] },
   { label: 'PPDB', items: [['ppdb_dashboard', 'Dashboard PPDB', 'chart'], ['ppdb_pendaftar', 'Pendaftar PPDB', 'users'], ['ppdb_seleksi', 'Seleksi & Tes', 'clipboard'], ['ppdb_daftarulang', 'Daftar Ulang', 'userCheck']] },
   { label: 'Tahfidz', items: [['target', 'Target Hafalan', 'target'], ['setoran', 'Setoran Hafalan', 'bookOpen'], ['murojaah', 'Murojaah', 'refresh'], ['tasmi', 'Tasmi\' Hafalan', 'award'], ['ujian', 'Ujian Tahfidz', 'clipboard'], ['rekap_tasmi', 'Rekap Tasmi\' & Ujian', 'file'], ['tilawah', 'Tilawah (Iqro\' & Al-Qur\'an)', 'book']] },
-  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
+  { label: 'Administrasi', items: [['absensi', 'Absensi', 'calendar'], ['absensi_guru', 'Absensi Guru', 'clipboard'], ['rekap_absensi_guru', 'Rekap Absensi Guru', 'chart'], ['penilaian', 'Penilaian', 'clipboard'], ['rapor', 'Rapor Digital', 'file'], ['rekap_santri', 'Rekap Keseluruhan Santri', 'chart'], ['portal', 'Portal Wali Santri', 'eye']] },
   { label: 'Keuangan', items: [['keuangan', 'Keuangan', 'wallet'], ['tabungan_santri', 'Rekap Tabungan Santri', 'save'], ['keuangan_laporan', 'Laporan Keuangan', 'file']] },
   { label: 'Monitoring', items: [['monitoring', 'Monitoring Progres', 'eye'], ['mon_peringatan', 'Peringatan Dini', 'alert']] },
   { label: 'Manajemen Guru', items: [['mg_dashboard', 'Dashboard Kinerja Guru', 'chart'], ['mg_profil', 'Profil & Data Guru', 'teacher'], ['mg_kompetensi', 'Kompetensi Guru', 'award'], ['mg_jadwal', 'Jadwal & Beban Mengajar', 'calendar'], ['mg_jurnal', 'Jurnal Mengajar', 'bookOpen'], ['mg_supervisi', 'Supervisi & Evaluasi', 'clipboard'], ['mg_kpi', 'KPI & Kinerja Guru', 'target'], ['mg_pelatihan', 'Pelatihan & Pengembangan', 'star'], ['mg_sertifikasi', 'Sertifikasi & Kualifikasi', 'shield'], ['mg_kesejahteraan', 'Kesejahteraan & Honor', 'wallet']] },
@@ -4116,14 +4119,14 @@ const ROLE_PERMS = {
   },
   admincabang: {
     label: 'Admin Cabang',
-    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'ujian', 'rekap_tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ppdb_dashboard', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftarulang', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen', 'wa_pusat'],
+    pages: ['dashboard', 'lembaga', 'santri', 'alumni', 'kenaikan_level', 'pengajar', 'wali', 'wakif', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'ujian', 'rekap_tasmi', 'tilawah', 'absensi', 'absensi_guru', 'rekap_absensi_guru', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'audit_trail', 'portal', 'keuangan', 'tabungan_santri', 'keuangan_laporan', 'impor', 'mg_dashboard', 'mg_profil', 'mg_kompetensi', 'mg_jadwal', 'mg_jurnal', 'mg_supervisi', 'mg_kpi', 'mg_pelatihan', 'mg_sertifikasi', 'mg_kesejahteraan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_mutasi', 'inv_pemeliharaan', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_biaya', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ppdb_dashboard', 'ppdb_pendaftar', 'ppdb_seleksi', 'ppdb_daftarulang', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen', 'wa_pusat'],
     manage_branches: false, manage_lembaga: true, manage_pengajar: true, manage_wali: true, manage_codes: true,
     manage_weights: true, import_export: true, reset: true, publish_rapor: true, portal_preview: true,
     manage_santri: true, manage_halaqah: true, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
     manage_keuangan: true, view_keuangan: true, rekap_keuangan: false, manage_wakif: true, manage_admincabang: false, manage_inventaris: true, manage_kegiatan: true, manage_mutu_cabang: true, manage_pengembangan_santri: true, manage_ppdb: true, manage_kesiswaan: true, manage_perpustakaan: true, manage_persuratan: true, manage_whatsapp: true
   },
   guru: {
-    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'ujian', 'rekap_tasmi', 'tilawah', 'absensi', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
+    label: 'Guru', pages: ['dashboard', 'santri', 'alumni', 'halaqah', 'kurikulum', 'target', 'setoran', 'murojaah', 'tasmi', 'ujian', 'rekap_tasmi', 'tilawah', 'absensi', 'absensi_guru', 'penilaian', 'rapor', 'rekap_santri', 'monitoring', 'tabungan_santri', 'mg_dashboard', 'mg_profil', 'mg_jadwal', 'mg_jurnal', 'mg_kpi', 'mg_pelatihan', 'inv_dashboard', 'inv_barang', 'inv_kategori', 'inv_pengadaan', 'inv_laporan', 'kp_dashboard', 'kp_kegiatan', 'kp_peserta', 'kp_panitia', 'kp_laporan', 'mq_dashboard', 'mq_kpi', 'mq_mutu', 'mq_sop', 'mq_kepala', 'mq_audit', 'mq_rtl', 'mq_benchmark', 'pp_dashboard', 'pp_kurikulum', 'pp_karakter', 'pp_quran', 'pp_pembinaan', 'pp_portofolio', 'pp_prestasi', 'pp_profil', 'pp_rekap', 'ks_dashboard', 'ks_pelanggaran', 'ks_konseling', 'ks_izin', 'ks_mutasi', 'mon_peringatan', 'lib_katalog', 'lib_peminjaman', 'ars_surat', 'ars_dokumen'],
     manage_branches: false, manage_lembaga: false, manage_pengajar: false, manage_wali: false, manage_codes: false,
     manage_weights: false, import_export: false, reset: false, publish_rapor: false, portal_preview: false,
     manage_santri: false, manage_halaqah: false, manage_tahfidz: true, manage_absensi: true, manage_penilaian: true,
@@ -4151,6 +4154,7 @@ const WALI_PAGES = WALI_NAV_GROUPS.reduce((acc, g) => acc.concat(g.items.map(i =
 const WAKIF_PAGES = WAKIF_NAV_GROUPS.reduce((acc, g) => acc.concat(g.items.map(i => i[0])), []);
 const PAGE_TITLES = {
   dashboard: 'Dashboard', lembaga: 'Data Lembaga', santri: 'Data Santri', pengajar: 'Data Pengajar', wali: 'Data Wali Santri', wakif: 'Data Wakif',
+  absensi_guru: 'Absensi Guru', rekap_absensi_guru: 'Rekap Absensi Guru',
   halaqah: 'Halaqah / Kelas', kurikulum: 'Kurikulum & Master Al-Qur\'an', target: 'Target Hafalan', setoran: 'Setoran Hafalan',
   murojaah: 'Murojaah', tasmi: 'Tasmi\' Hafalan', ujian: 'Ujian Tahfidz', rekap_tasmi: 'Rekap Tasmi\' & Ujian', tilawah: 'Tilawah (Iqro\' & Al-Qur\'an)', absensi: 'Absensi / Kehadiran', penilaian: 'Penilaian', rapor: 'Rapor Digital', portal: 'Portal Wali Santri',
   impor: 'Import / Ekspor Data', cabang: 'Manajemen Cabang', rekap_santri: 'Rekap Keseluruhan Santri', alumni: 'Alumni & Santri Nonaktif', kenaikan_level: 'Kenaikan Level & Tahun Ajaran Baru', monitoring: 'Monitoring Progres Cabang', hak_akses: 'Pengaturan Hak Akses (CRUD) per Role', audit_trail: 'Audit Trail Aktivitas Sensitif',
@@ -4193,6 +4197,7 @@ const MODUL_HAK_AKSES = [
   { key: 'tasmi', label: 'Tasmi\' & Ujian', grup: 'Tahfidz', halaman: ['tasmi', 'ujian', 'rekap_tasmi'], perm: ['manage_tahfidz'] },
   { key: 'tilawah', label: 'Tilawah (Iqro\' & Al-Qur\'an)', grup: 'Tahfidz', halaman: ['tilawah'], perm: ['manage_tahfidz'] },
   { key: 'absensi', label: 'Absensi / Kehadiran', grup: 'Administrasi', halaman: ['absensi'], perm: ['manage_absensi'] },
+  { key: 'absensi_guru', label: 'Absensi Guru & Rekap', grup: 'Administrasi', halaman: ['absensi_guru', 'rekap_absensi_guru'], perm: ['manage_absensi'] },
   { key: 'penilaian', label: 'Penilaian', grup: 'Administrasi', halaman: ['penilaian'], perm: ['manage_penilaian'] },
   { key: 'rapor', label: 'Rapor Digital & Arsip', grup: 'Administrasi', halaman: ['rapor'], perm: ['publish_rapor'] },
   { key: 'rekap_santri', label: 'Rekap Keseluruhan Santri', grup: 'Administrasi', halaman: ['rekap_santri'], perm: [] },
@@ -19050,11 +19055,12 @@ function buildLaporanWakifHTML(periode) {
         <div class="name">${esc((state.pengajar && state.pengajar[0] && state.pengajar[0].nama) || lembaga.kepala || '—')}</div>
       </div>
       <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
+        <div class="role">Diterima oleh,<br>Yayasan Askar Kauny</div>
         <div class="rp-sign-space"></div>
-        <div class="name">${esc(wk ? wk.nama : '—')}</div>
+        <div class="name">Pimpinan Yayasan Askar Kauny</div>
       </div>
     </div>
+    <div class="rp-tembusan">Tembusan: Wakif${wk && wk.nama ? ' (' + esc(wk.nama) + ')' : ''}</div>
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Program untuk Wakif</span>
@@ -19108,8 +19114,8 @@ function kategoriNama(id) {
 function kategoriListByJenis(jenis) {
   return (getKeuangan().kategori || []).filter(c => c.jenis === jenis);
 }
-function keuPeriodOptions(selected) {
-  const k = getKeuangan();
+function keuPeriodOptions(selected, keuArg) {
+  const k = keuArg || getKeuangan();
   const months = new Set();
   const years = new Set();
   (k.transaksi || []).forEach(t => {
@@ -22920,6 +22926,34 @@ PAGES.keuangan = {
 
 
 /* ---------- Laporan Keuangan (cetak) ---------- */
+/* Blok pihak ketiga (Diterima oleh) sesuai peran yang mencetak:
+   - Pusat / pengguna semua cabang  -> Diterima oleh Pusat
+   - Portal Wakif                   -> Diterima oleh Yayasan Askar Kauny + Tembusan: Wakif
+   - Admin Cabang / lainnya         -> Diterima oleh Wakif */
+function keuPihakKetigaInfo(wakifNama) {
+  const wn = String(wakifNama || '').trim();
+  if (isWakifSession()) {
+    return {
+      role: 'Diterima oleh,<br>Yayasan Askar Kauny',
+      name: 'Pimpinan Yayasan Askar Kauny',
+      tembusan: `Tembusan: Wakif${wn ? ' (' + wn + ')' : ''}`
+    };
+  }
+  if (isPusatSession() || (session && session.role === 'custom' && !session.branchId)) {
+    return { role: 'Diterima oleh,<br>Pusat', name: 'Administrator Pusat', tembusan: '' };
+  }
+  return { role: 'Diterima oleh,<br>Wakif', name: wn || '—', tembusan: '' };
+}
+function keuPihakKetigaBlockHTML(wakifNama) {
+  const pk = keuPihakKetigaInfo(wakifNama);
+  return `      <div>
+        <div class="role">${pk.role}</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(pk.name)}</div>
+      </div>
+    </div>${pk.tembusan ? `
+    <div class="rp-tembusan">${esc(pk.tembusan)}</div>` : ''}`;
+}
 function buildLaporanKeuanganHTML(period, branchArg) {
   const branch = branchArg || getActiveBranch();
   const keu = branch ? branch.data.keuangan : getKeuangan();
@@ -23026,12 +23060,7 @@ function buildLaporanKeuanganHTML(period, branchArg) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(bendahara || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diterima oleh,<br>Wakif</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(wakif || '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML(wakif)}
 
     <div class="rp-foot">
       <span>${APP_NAME} · ${esc(branch ? branch.nama : '')} · Laporan Keuangan</span>
@@ -23039,33 +23068,242 @@ function buildLaporanKeuanganHTML(period, branchArg) {
     </div>
   </article>`;
 }
+/* ---------- Cakupan cabang Laporan Keuangan (Pusat / akses semua cabang) ---------- */
+function keuCanPickBranch() {
+  return isPusatSession() || !!(session && session.role === 'custom' && !session.branchId);
+}
+function keuAllBranches() {
+  return (db && Array.isArray(db.branches)) ? db.branches : [];
+}
+function keuBranchOptionsHTML(selected, allLabel) {
+  return `<option value="all"${selected === 'all' ? ' selected' : ''}>${esc(allLabel || 'Semua Cabang (Konsolidasi)')}</option>`
+    + keuAllBranches().map(b => `<option value="${esc(b.id)}"${selected === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ' (' + esc(b.kode) + ')' : ''}</option>`).join('');
+}
+function keuLaporanScope() {
+  if (!keuCanPickBranch()) return { all: false, branch: getActiveBranch() };
+  const sel = ui.keuLaporanBranch || (isAllBranchMode() ? 'all' : (getActiveBranchId() || 'all'));
+  if (sel === 'all') return { all: true, branch: null };
+  const b = getBranchById(sel);
+  if (!b) return { all: true, branch: null };
+  return { all: false, branch: b };
+}
+function onKeuLaporanBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuLaporanBranch = val || 'all';
+  renderApp();
+}
+function kategoriNamaIn(keu, id) {
+  const found = ((keu && keu.kategori) || []).find(c => c.id === id);
+  return found ? found.nama : (id || '—');
+}
+function keuKonsolidasiHitung(period) {
+  const rows = keuAllBranches().map(b => {
+    const keu = (b.data && b.data.keuangan) || {};
+    return { branch: b, keu, h: keuHitung(period, keu) };
+  });
+  const masukKat = {}, keluarKat = {};
+  const asetList = [], kewajibanList = [];
+  rows.forEach(r => {
+    Object.keys(r.h.perKategoriMasuk || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); masukKat[nm] = (masukKat[nm] || 0) + r.h.perKategoriMasuk[k]; });
+    Object.keys(r.h.perKategoriKeluar || {}).forEach(k => { const nm = kategoriNamaIn(r.keu, k); keluarKat[nm] = (keluarKat[nm] || 0) + r.h.perKategoriKeluar[k]; });
+    (r.keu.aset || []).forEach(a => asetList.push({ nama: `${a.nama || 'Aset'} (${r.branch.kode || r.branch.nama})`, nilai: Number(a.nilai) || 0 }));
+    (r.keu.kewajiban || []).forEach(w => kewajibanList.push({ nama: `${w.nama || 'Kewajiban'} (${r.branch.kode || r.branch.nama})`, jumlah: Number(w.jumlah) || 0 }));
+  });
+  const total = rows.reduce((a, r) => {
+    a.saldoAwal += r.h.saldoAwal; a.masuk += r.h.masuk; a.keluar += r.h.keluar; a.saldoAkhir += r.h.saldoAkhir;
+    a.aset += r.h.aset; a.kewajiban += r.h.kewajiban; a.ekuitas += r.h.ekuitas; a.totalAset += r.h.totalAset;
+    return a;
+  }, { saldoAwal: 0, masuk: 0, keluar: 0, saldoAkhir: 0, aset: 0, kewajiban: 0, ekuitas: 0, totalAset: 0 });
+  return { rows, total, masukKat, keluarKat, asetList, kewajibanList };
+}
+function keuRincianPerCabangTableHtml(rows) {
+  if (!rows || !rows.length) return '<p class="rp-note">Belum ada cabang.</p>';
+  return rows.map(r => {
+    const h = r.h;
+    const trx = h.list.slice().reverse();
+    return `<div class="rp-section" style="page-break-inside:auto">
+      <h4 class="rp-section-title">Cabang: ${esc(r.branch.nama)} (${esc(r.branch.kode)}) — ${esc(h.label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-trx">
+        <thead><tr><th style="width:22px" class="c">No</th><th style="width:58px">Tanggal</th><th style="width:44px" class="c">Jenis</th><th style="width:74px">Kategori</th><th>Uraian</th><th style="width:48px">Metode</th><th style="width:78px" class="r">Masuk</th><th style="width:78px" class="r">Keluar</th><th style="width:82px" class="r">Saldo</th></tr></thead>
+        <tbody>
+          ${trx.length ? trx.map((t, i) => `<tr>
+            <td class="c">${i + 1}</td>
+            <td>${esc(formatDate(t.tanggal))}</td>
+            <td class="c">${t.jenis === 'masuk' ? 'Masuk' : 'Keluar'}</td>
+            <td>${esc(kategoriNamaIn(r.keu, t.kategori))}</td>
+            <td>${esc(t.uraian)}${t.catatan ? ` <span style="color:#61756c;font-size:7pt">(${esc(t.catatan)})</span>` : ''}</td>
+            <td>${esc(t.metode)}</td>
+            <td class="r">${t.jenis === 'masuk' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${t.jenis === 'keluar' ? formatRupiah(t.jumlah) : '—'}</td>
+            <td class="r">${formatRupiah(h.running[t.id])}</td>
+          </tr>`).join('') : '<tr><td colspan="9" class="c">Tidak ada transaksi pada periode ini.</td></tr>'}
+          <tr class="rp-total-row"><td colspan="6">TOTAL ${esc(String(r.branch.nama || '').toUpperCase())} (${esc(r.branch.kode)})</td><td class="r">${formatRupiah(h.masuk)}</td><td class="r">${formatRupiah(h.keluar)}</td><td class="r">${formatRupiah(h.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+function buildLaporanKeuanganKonsolidasiHTML(period) {
+  const per = period || 'all';
+  const agg = keuKonsolidasiHitung(per);
+  const label = keuPeriodLabel(per);
+  const t = agg.total;
+  const first = keuAllBranches()[0] || null;
+  const firstLembaga = (first && first.data && first.data.lembaga && first.data.lembaga[0]) || getActiveLembaga() || {};
+  const firstWakif = (first && first.data && first.data.wakif && first.data.wakif[0]) || null;
+  const kontak = [firstLembaga.telepon, firstLembaga.email].filter(Boolean).join(' · ');
+  const dicetak = formatDateLong(todayISO());
+  const rowsMasuk = Object.keys(agg.masukKat).map(k => ({ nama: k, jumlah: agg.masukKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const rowsKeluar = Object.keys(agg.keluarKat).map(k => ({ nama: k, jumlah: agg.keluarKat[k] })).sort((a, b) => b.jumlah - a.jumlah);
+  const ekuitas = t.totalAset - t.kewajiban;
+  const totalKewajibanEkuitas = t.kewajiban + ekuitas;
+  const rekapRows = agg.rows.map((r, i) => `<tr>
+    <td class="c">${i + 1}</td>
+    <td>${esc(r.branch.nama)}</td>
+    <td class="c">${esc(r.branch.kode)}</td>
+    <td class="r">${formatRupiah(r.h.saldoAwal)}</td>
+    <td class="r">${formatRupiah(r.h.masuk)}</td>
+    <td class="r">${formatRupiah(r.h.keluar)}</td>
+    <td class="r"><b>${formatRupiah(r.h.saldoAkhir)}</b></td>
+    <td class="r">${formatRupiah(r.h.aset)}</td>
+    <td class="r">${formatRupiah(r.h.kewajiban)}</td>
+    <td class="r"><b>${formatRupiah(r.h.ekuitas)}</b></td>
+  </tr>`).join('');
+  return `<article class="rapor-doc keu-report" aria-label="Laporan Keuangan Konsolidasi">
+    <div class="rp-kop">
+      <div class="rp-logo"><img src="${LOGO_DATA_URI}" alt="Logo Askar Kauny"></div>
+      <div class="rp-kop-text">
+        <div class="rp-inst">Semua Cabang — Konsolidasi</div>
+        <div class="rp-addr">${esc(firstLembaga.nama || APP_NAME)}${firstLembaga.alamat ? ' · ' + esc(firstLembaga.alamat) : ''}${kontak ? ` · ${esc(kontak)}` : ''}</div>
+        <div class="rp-title">Laporan Keuangan Madrasah</div>
+        <div class="rp-year">${esc(ACADEMIC_YEAR)} · Periode ${esc(label)} · <b>Tahfidz Metode Kauny</b></div>
+      </div>
+    </div>
+    <div class="rp-ident">
+      <div>
+        <div class="rp-id-row"><span class="k">Cabang / Lokasi</span><span>:</span><span class="v">Semua Cabang (KONSOLIDASI)</span></div>
+        <div class="rp-id-row"><span class="k">Jumlah Cabang</span><span>:</span><span class="v">${agg.rows.length} cabang</span></div>
+        <div class="rp-id-row"><span class="k">Wakif</span><span>:</span><span class="v">${esc((firstWakif && firstWakif.nama) || '—')}</span></div>
+      </div>
+      <div>
+        <div class="rp-id-row"><span class="k">Periode Laporan</span><span>:</span><span class="v">${esc(label)}</span></div>
+        <div class="rp-id-row"><span class="k">Tanggal Dicetak</span><span>:</span><span class="v">${esc(dicetak)}</span></div>
+        <div class="rp-id-row"><span class="k">Mata Uang</span><span>:</span><span class="v">Rupiah (IDR)</span></div>
+      </div>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">A. Laporan Arus Kas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th style="width:28px" class="c">No</th><th>Keterangan</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr class="keu-rp-group"><td colspan="3">PENERIMAAN (KAS MASUK)</td></tr>
+          ${rowsMasuk.length ? rowsMasuk.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada penerimaan pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Penerimaan</td><td class="r">${formatRupiah(t.masuk)}</td></tr>
+          <tr class="keu-rp-group"><td colspan="3">PENGELUARAN (KAS KELUAR)</td></tr>
+          ${rowsKeluar.length ? rowsKeluar.map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.nama)}</td><td class="r">${formatRupiah(r.jumlah)}</td></tr>`).join('') : '<tr><td class="c">—</td><td colspan="2">Tidak ada pengeluaran pada periode ini</td></tr>'}
+          <tr class="keu-rp-sub"><td colspan="2">Total Pengeluaran</td><td class="r">${formatRupiah(t.keluar)}</td></tr>
+          <tr><td colspan="2">Arus Kas Bersih (Penerimaan − Pengeluaran)</td><td class="r"><b>${formatRupiah(t.masuk - t.keluar)}</b></td></tr>
+          <tr><td colspan="2">Saldo Awal Kas</td><td class="r">${formatRupiah(t.saldoAwal)}</td></tr>
+          <tr class="rp-total-row"><td colspan="2">SALDO AKHIR KAS</td><td class="r">${formatRupiah(t.saldoAkhir)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Neraca Ringkas — Konsolidasi</h4>
+      <table class="rp-table keu-rp-table">
+        <thead><tr><th>ASET</th><th style="width:120px" class="r">Jumlah (Rp)</th><th>KEWAJIBAN &amp; EKUITAS</th><th style="width:120px" class="r">Jumlah (Rp)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Aset Lancar</b></td><td class="r"></td><td><b>Kewajiban</b></td><td class="r"></td></tr>
+          <tr><td>Kas &amp; Setara Kas</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td>${agg.kewajibanList.length ? agg.kewajibanList.map(w => esc(w.nama)).join('<br>') : 'Tidak ada kewajiban'}</td><td class="r">${agg.kewajibanList.length ? agg.kewajibanList.map(w => formatRupiah(w.jumlah)).join('<br>') : formatRupiah(0)}</td></tr>
+          <tr><td><b>Aset Tetap</b></td><td class="r"></td><td>Total Kewajiban</td><td class="r">${formatRupiah(t.kewajiban)}</td></tr>
+          <tr><td>${agg.asetList.length ? agg.asetList.map(a => esc(a.nama)).join('<br>') : 'Tidak ada aset tetap'}</td><td class="r">${agg.asetList.length ? agg.asetList.map(a => formatRupiah(a.nilai)).join('<br>') : formatRupiah(0)}</td><td><b>Ekuitas / Saldo Bersih</b><br><span style="font-size:7.5pt;color:#61756c">Kas + Aset Tetap − Kewajiban</span></td><td class="r"><b>${formatRupiah(ekuitas)}</b></td></tr>
+          <tr class="rp-total-row"><td>TOTAL ASET</td><td class="r">${formatRupiah(t.totalAset)}</td><td>TOTAL KEWAJIBAN &amp; EKUITAS</td><td class="r">${formatRupiah(totalKewajibanEkuitas)}</td></tr>
+        </tbody>
+      </table>
+      <p class="rp-note">${Math.abs(t.totalAset - totalKewajibanEkuitas) < 0.01 ? 'Neraca seimbang' : 'Neraca tidak seimbang'}: Total Aset ${formatRupiah(t.totalAset)} = Total Kewajiban &amp; Ekuitas ${formatRupiah(totalKewajibanEkuitas)}. Total konsolidasi = penjumlahan seluruh cabang.</p>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">C. Rekap per Cabang — ${esc(label)}</h4>
+      <table class="rp-table keu-rp-table keu-rp-rekap">
+        <thead><tr><th style="width:20px" class="c">No</th><th>Cabang</th><th style="width:44px" class="c">Kode</th><th class="r">Saldo Awal</th><th class="r">Kas Masuk</th><th class="r">Kas Keluar</th><th class="r">Saldo Akhir</th><th class="r">Aset Tetap</th><th class="r">Kewajiban</th><th class="r">Ekuitas</th></tr></thead>
+        <tbody>
+          ${rekapRows || `<tr><td colspan="10" class="c">Belum ada cabang.</td></tr>`}
+          <tr class="rp-total-row"><td colspan="3">TOTAL ${agg.rows.length} CABANG</td><td class="r">${formatRupiah(t.saldoAwal)}</td><td class="r">${formatRupiah(t.masuk)}</td><td class="r">${formatRupiah(t.keluar)}</td><td class="r">${formatRupiah(t.saldoAkhir)}</td><td class="r">${formatRupiah(t.aset)}</td><td class="r">${formatRupiah(t.kewajiban)}</td><td class="r">${formatRupiah(t.ekuitas)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rp-section">
+      <h4 class="rp-section-title">D. Rincian Transaksi Setiap Cabang — ${esc(label)}</h4>
+      ${keuRincianPerCabangTableHtml(agg.rows)}
+    </div>
+
+    <div class="rp-sign">
+      <div>
+        <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+      <div>
+        <div class="role">Disusun oleh,<br>Administrator Pusat</div>
+        <div class="rp-sign-space"></div>
+        <div class="name">${esc(firstLembaga.kepala || '—')}</div>
+      </div>
+${keuPihakKetigaBlockHTML((firstWakif && firstWakif.nama) || '')}
+
+    <div class="rp-foot">
+      <span>${APP_NAME} · Semua Cabang · Laporan Keuangan Konsolidasi</span>
+      <span>Dicetak ${esc(dicetak)} · Periode ${esc(label)}</span>
+    </div>
+  </article>`;
+}
 function cetakLaporanKeuangan(period) {
   if (!rolePerm('view_keuangan')) { toast('Akses ditolak.', 'error'); return; }
   const per = period !== undefined ? period : ui.keuPeriode;
+  const scope = keuLaporanScope();
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildLaporanKeuanganHTML(per);
+  root.innerHTML = scope.all ? buildLaporanKeuanganKonsolidasiHTML(per) : buildLaporanKeuanganHTML(per, scope.branch);
   const prevTitle = document.title;
-  const branch = getActiveBranch();
-  document.title = `Laporan Keuangan - ${branch ? branch.nama : ''}`;
+  document.title = scope.all ? 'Laporan Keuangan - Semua Cabang' : `Laporan Keuangan - ${scope.branch ? scope.branch.nama : ''}`;
   try { window.print(); } finally { document.title = prevTitle; }
 }
 function keuLaporanPageHTML(printFn, title) {
-  const h = keuHitung(ui.keuPeriode);
-  const branch = getActiveBranch();
-  return `${pageHead(title || 'Laporan Keuangan', `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih periode lalu cetak atau simpan PDF.`, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
+  const scope = keuLaporanScope();
+  const branch = scope.branch;
+  const canPick = keuCanPickBranch();
+  const agg = scope.all ? keuKonsolidasiHitung(ui.keuPeriode) : null;
+  const h = scope.all ? null : keuHitung(ui.keuPeriode, branch ? (branch.data && branch.data.keuangan) : undefined);
+  const info = scope.all
+    ? `${agg.rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))} · Total saldo akhir ${formatRupiah(agg.total.saldoAkhir)}`
+    : `${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}`;
+  const optKeu = scope.all
+    ? { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) }
+    : (branch && branch.data ? branch.data.keuangan : null);
+  const branchSel = canPick
+    ? `<label class="label" for="keuLaporanBranch" style="margin:0;white-space:nowrap">Cabang</label><select class="select" id="keuLaporanBranch" onchange="onKeuLaporanBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(scope.all ? 'all' : (branch ? branch.id : 'all'), 'Semua Cabang (Konsolidasi)')}</select>`
+    : '';
+  const judul = scope.all ? 'Laporan Keuangan Konsolidasi' : 'Laporan Keuangan';
+  const sub = scope.all
+    ? `Pratinjau laporan keuangan <b>Semua Cabang (Konsolidasi)</b> — arus kas, neraca ringkas, rekap per cabang, dan rincian transaksi setiap cabang. Pilih cabang atau periode lalu cetak atau simpan PDF.`
+    : `Pratinjau laporan keuangan cabang <b>${esc(branch ? branch.nama : '—')}</b> (${esc(branch ? branch.kode : '—')}) — arus kas, neraca ringkas, dan rincian transaksi. Pilih cabang atau periode lalu cetak atau simpan PDF.`;
+  return `${pageHead(title || judul, sub, `<span class="portal-readonly">${icon('lock', 12)} Baca-Saja</span>`)}
     <div class="card section-gap">
       <div class="card-body" style="padding:14px 16px">
-        <div class="toolbar" style="margin-bottom:0">
+        <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+          ${branchSel}
           <label class="label" for="keuPeriode" style="margin:0;white-space:nowrap">Periode Laporan</label>
-          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
-          <span class="result-count">${esc(h.label)} · Saldo akhir ${formatRupiah(h.saldoAkhir)}</span>
+          <select class="select" id="keuPeriode" onchange="onKeuPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
+          <span class="result-count">${info}</span>
           <span class="spacer"></span>
           <button type="button" class="btn primary" onclick="${printFn}()">${icon('print', 16)} Cetak / Simpan PDF Laporan Keuangan</button>
         </div>
-        <div class="field-hint" style="margin-top:8px">Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.</div>
+        <div class="field-hint" style="margin-top:8px">${scope.all ? 'Mode <b>Semua Cabang</b> menampilkan laporan konsolidasi lengkap dengan rekap dan <b>rincian transaksi setiap cabang</b>. Pilih satu cabang pada dropdown untuk menampilkan laporan cabang tersebut saja.' : 'Laporan memuat kop cabang &amp; logo, identitas, periode, Laporan Arus Kas per kategori, Neraca Ringkas (Aset = Kewajiban + Ekuitas), rincian transaksi dengan saldo berjalan, serta blok tanda tangan Kepala Cabang, Bendahara, dan Wakif.'}</div>
       </div>
     </div>
-    <div class="rapor-preview-wrap" id="keuReportPreview">${buildLaporanKeuanganHTML(ui.keuPeriode)}</div>`;
+    <div class="rapor-preview-wrap" id="keuReportPreview">${scope.all ? buildLaporanKeuanganKonsolidasiHTML(ui.keuPeriode) : buildLaporanKeuanganHTML(ui.keuPeriode, branch)}</div>`;
 }
 PAGES.keuangan_laporan = {
   render() {
@@ -23077,11 +23315,18 @@ PAGES.keuangan_laporan = {
 };
 
 /* ---------- Rekap Keuangan Semua Cabang (Pusat) ---------- */
-function keuRekapRows(period) {
-  return db.branches.map(b => {
-    const h = keuHitung(period, b.data.keuangan);
-    return { branch: b, h };
+function keuRekapRows(period, branchId) {
+  let list = (db && Array.isArray(db.branches)) ? db.branches : [];
+  if (branchId && branchId !== 'all') list = list.filter(b => b.id === branchId);
+  return list.map(b => {
+    const h = keuHitung(period, b.data && b.data.keuangan);
+    return { branch: b, h, keu: (b.data && b.data.keuangan) || {} };
   });
+}
+function onKeuRekapBranchChange(val) {
+  if (!rolePerm('view_keuangan')) return;
+  ui.keuRekapBranch = val || 'all';
+  renderApp();
 }
 function keuRekapTotals(rows) {
   return rows.reduce((a, r) => {
@@ -23119,7 +23364,12 @@ function onKeuRekapPeriodeChange(val) {
   ui.keuPeriode = val || 'all';
   renderApp();
 }
-function buildRekapKeuanganHTML(period) {
+function buildRekapKeuanganHTML(period, branchId) {
+  const selId = branchId !== undefined ? branchId : (ui.keuRekapBranch || 'all');
+  if (selId && selId !== 'all') {
+    const selBranch = getBranchById(selId);
+    if (selBranch) return buildLaporanKeuanganHTML(period, selBranch);
+  }
   const rows = keuRekapRows(period);
   const totals = keuRekapTotals(rows);
   const dicetak = formatDateLong(todayISO());
@@ -23166,6 +23416,10 @@ function buildRekapKeuanganHTML(period) {
       </table>
       <p class="rp-note">Total konsolidasi = penjumlahan seluruh cabang. Ekuitas = Saldo Akhir Kas + Aset Tetap − Kewajiban. Nilai dalam Rupiah.</p>
     </div>
+    <div class="rp-section">
+      <h4 class="rp-section-title">B. Rincian Transaksi Setiap Cabang</h4>
+      ${keuRincianPerCabangTableHtml(rows)}
+    </div>
     <div class="rp-sign">
       <div>
         <div class="role">Mengetahui,<br>Kepala Madrasah Pusat</div>
@@ -23177,12 +23431,7 @@ function buildRekapKeuanganHTML(period) {
         <div class="rp-sign-space"></div>
         <div class="name">${esc(lembaga.kepala || '—')}</div>
       </div>
-      <div>
-        <div class="role">Diperiksa,<br>Wakif Pusat</div>
-        <div class="rp-sign-space"></div>
-        <div class="name">${esc(((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : '—')}</div>
-      </div>
-    </div>
+${keuPihakKetigaBlockHTML((((db.branches[0] && db.branches[0].data.wakif) || [])[0] ? db.branches[0].data.wakif[0].nama : ''))}
     <div class="rp-foot">
       <span>${APP_NAME} · Pusat · Rekap Keuangan Cabang</span>
       <span>Dicetak ${esc(dicetak)} · Periode ${esc(perLabel)}</span>
@@ -23193,7 +23442,7 @@ function cetakRekapKeuangan(period) {
   if (!requireAdmin()) return;
   const per = period !== undefined ? period : ui.keuPeriode;
   const root = document.getElementById('printRoot');
-  root.innerHTML = buildRekapKeuanganHTML(per);
+  root.innerHTML = buildRekapKeuanganHTML(per, ui.keuRekapBranch || 'all');
   const prevTitle = document.title;
   document.title = 'Rekap Keuangan Seluruh Cabang';
   try { window.print(); } finally { document.title = prevTitle; }
@@ -23203,14 +23452,20 @@ PAGES.keuangan_rekap = {
     if (!isPusatSession()) {
       return pageHead('Rekap Keuangan Cabang', 'Halaman ini hanya untuk Pusat.', '') + `<div class="card">${emptyState('lock', 'Akses ditolak', 'Rekap keuangan seluruh cabang hanya dapat diakses oleh Pusat.', '', true)}</div>`;
     }
-    const rows = keuRekapRows(ui.keuPeriode);
+    const selB = ui.keuRekapBranch || 'all';
+    const rows = keuRekapRows(ui.keuPeriode, selB);
     const totals = keuRekapTotals(rows);
-    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih periode lalu cetak laporan konsolidasi.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
+    const optKeu = selB !== 'all'
+      ? (((getBranchById(selB) || {}).data || {}).keuangan || null)
+      : { transaksi: keuAllBranches().reduce((a, b) => a.concat(((b.data && b.data.keuangan && b.data.keuangan.transaksi) || [])), []) };
+    return `${pageHead('Rekap Keuangan Cabang', 'Konsolidasi keuangan seluruh cabang: saldo awal, kas masuk, kas keluar, saldo akhir, aset tetap, kewajiban, dan ekuitas. Pilih Semua Cabang untuk konsolidasi lengkap dengan rincian transaksi setiap cabang, atau pilih satu cabang untuk laporan cabang tersebut. Pilih periode lalu cetak.', `<button type="button" class="btn primary" onclick="cetakRekapKeuangan()">${icon('print', 16)} Cetak Rekap Konsolidasi</button>`)}
       <div class="card section-gap">
         <div class="card-body" style="padding:14px 16px">
-          <div class="toolbar" style="margin-bottom:0">
+          <div class="toolbar" style="margin-bottom:0;flex-wrap:wrap">
+            <label class="label" for="keuRekapBranch" style="margin:0;white-space:nowrap">Cabang</label>
+            <select class="select" id="keuRekapBranch" onchange="onKeuRekapBranchChange(this.value)" style="max-width:260px">${keuBranchOptionsHTML(selB, 'Semua Cabang (Konsolidasi)')}</select>
             <label class="label" for="keuRekapPeriode" style="margin:0;white-space:nowrap">Periode Rekap</label>
-            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode)}</select>
+            <select class="select" id="keuRekapPeriode" onchange="onKeuRekapPeriodeChange(this.value)" style="max-width:220px">${keuPeriodOptions(ui.keuPeriode, optKeu)}</select>
             <span class="result-count">${rows.length} cabang · ${esc(keuPeriodLabel(ui.keuPeriode))}</span>
             <span class="spacer"></span>
             <button type="button" class="btn outline sm" onclick="cetakRekapKeuangan()">${icon('print', 14)} Cetak / PDF</button>
@@ -23228,7 +23483,7 @@ PAGES.keuangan_rekap = {
         <div class="card-head"><div><h3 class="card-title">${icon('building', 17)} Rekap Keuangan per Cabang</h3><p class="card-sub">Klik “Buka” untuk membuka modul Keuangan cabang tersebut (cabang aktif akan berpindah).</p></div><span class="badge outline">${rows.length} cabang</span></div>
         <div class="card-body">${keuRekapTableHTML(rows, totals)}</div>
       </div>
-      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode)}</div>`;
+      <div class="rapor-preview-wrap" id="keuRekapPreview" style="margin-top:16px">${buildRekapKeuanganHTML(ui.keuPeriode, selB)}</div>`;
   }
 };
 
@@ -30410,6 +30665,15 @@ function ppExportRekapLaporan(fmt) {
   const base = `Rekap-Perkembangan-Santri-${ppSlug(meta.cakupan)}-${String(todayISO()).slice(0, 4)}`;
   ppExportSave(base, fmt, (print) => ppRekapLaporanDocHtml(entries, meta, print));
 }
+function ppRekapSantriListTableHtml(entries) {
+  const rows = (entries || []).map((e, i) => {
+    const s = e.santri || {};
+    const cells = [i + 1, s.nama || '—', s.nis || '—', s.kelas || '—', (e.records || []).length];
+    return `<tr>${cells.map((c, ci) => `<td${ci === 0 || ci === 4 ? ' style="text-align:center"' : ''}>${esc(c)}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<h2>Daftar Santri</h2>
+    <table border="1" cellpadding="4" cellspacing="0" class="inv-export-table"><thead><tr>${['No', 'Nama Santri', 'NIS', 'Kelas', 'Jml Catatan'].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="5" style="text-align:center;font-style:italic">Tidak ada santri.</td></tr>`}</tbody></table>`;
+}
 function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
   const _periode = (ui.ppRekapFilter && ui.ppRekapFilter.periode) ? ui.ppRekapFilter.periode : '';
   const cover = `<div class="inv-export-head">
@@ -30420,7 +30684,7 @@ function ppRekapPerSantriDocHtml(entries, meta, forPrint) {
       <tr><td><b>Jumlah Santri</b></td><td>: ${entries.length} santri</td><td><b>Tanggal Cetak</b></td><td>: ${esc(formatDateFull(todayISO()))}</td></tr>
     </table>
   </div>
-  <div class="inv-export-summary"><b>Daftar Santri:</b> ${entries.map((e, i) => `${i + 1}. ${esc(e.santri.nama || '—')} (${esc(e.santri.nis || '—')})`).join(' · ')}</div>`;
+  ${ppRekapSantriListTableHtml(entries)}`;
   const pages = entries.map((e, idx) => `<div class="pp-santri-page" style="${idx === 0 ? '' : 'page-break-before:always;break-before:page;'}">${ppRekapDetailCardHtml(e, idx, _periode)}</div>`).join('');
   const body = `${cover}${pages}<div class="inv-export-foot">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(new Date().toISOString()))}.</div>`;
   if (forPrint) return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Perkembangan Santri</title><style>${ppExportCss()}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script></body></html>`;
@@ -31516,6 +31780,1047 @@ PAGES.ars_dokumen = {
         ${rows ? `<div class="table-wrap"><table class="table" style="min-width:1000px"><thead><tr><th>Nama Dokumen</th><th>Kategori</th><th>Nomor</th><th>Tanggal</th><th>Pihak</th><th>File</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('file', 'Belum ada arsip dokumen', 'Tambahkan arsip dokumen lembaga.', canManage ? `<button type="button" class="btn primary sm" onclick="arsOpenDokumen()">${icon('plus', 14)} Tambah Dokumen</button>` : '', true)}</div></div>`;
   }
 };
+
+/* ==========================================================================
+   ABSENSI GURU & REKAP ABSENSI GURU
+   - Absen masuk/pulang harian dengan jam, GPS, foto terkompresi (maks 50 KB)
+   - Pengaturan per cabang (jam, toleransi, wajib foto/lokasi, radius, hari aktif)
+   - Rekap dengan filter + unduh PDF / Excel / CSV
+   ========================================================================== */
+const AG_LS_REC = 'askar_absensi_guru_records';
+const AG_LS_SET = 'askar_absensi_guru_pengaturan';
+const AG_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const AG_HARI_PEND = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const AG_STATUS_ALL = ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Cuti'];
+const AG_FOTO_MAX_BYTES = 50 * 1024;
+let _agRecords = null;
+let _agSet = null;
+let _agLoaded = false, _agLoading = false, _agSetLoaded = false;
+let _agMissing = false, _agSetMissing = false;
+let _agPending = null;
+let _agDetailId = null;
+let _agSetBranch = '';
+
+function agUuid() {
+  try { if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch (e) { /* abaikan */ }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; const v = c === 'x' ? r : (r & 0x3 | 0x8); return v.toString(16); });
+}
+function agPad(n) { return String(n).padStart(2, '0'); }
+function agToday() { return todayISO(); }
+function agNowTime() { const d = new Date(); return `${agPad(d.getHours())}:${agPad(d.getMinutes())}:${agPad(d.getSeconds())}`; }
+function agTimeToMin(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? (Number(m[1]) * 60 + Number(m[2])) : null; }
+function agMinToTime(min) { if (min === null || !Number.isFinite(min)) return '—'; const m = Math.round(min); return `${agPad(Math.floor(m / 60) % 24)}:${agPad(m % 60)}`; }
+function agDurasi(masuk, pulang) {
+  const a = agTimeToMin(masuk), b = agTimeToMin(pulang);
+  if (a === null || b === null || b < a) return '—';
+  const d = b - a;
+  return `${Math.floor(d / 60)}j ${d % 60}m`;
+}
+function agHariIni() { return new Date().getDay(); }
+
+/* ---------- Pengaturan per cabang ---------- */
+function agDefaultSet() {
+  return { jam_masuk: '07:00', jam_pulang: '14:00', toleransi_menit: 15, wajib_foto: true, wajib_lokasi: false, radius_meter: 200, lat: null, lng: null, nama_lokasi: '', hari_aktif: [1, 2, 3, 4, 5, 6] };
+}
+function agNormSet(raw) {
+  const d = agDefaultSet();
+  if (!raw || typeof raw !== 'object') return d;
+  let h = raw.hari_aktif;
+  if (typeof h === 'string') { try { h = JSON.parse(h); } catch (e) { h = null; } }
+  const hari = Array.isArray(h) ? Array.from(new Set(h.map(x => Number(x)).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))).sort() : d.hari_aktif.slice();
+  const num = (v, fb) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
+  const lat = raw.lat === null || raw.lat === undefined || raw.lat === '' ? null : num(raw.lat, null);
+  const lng = raw.lng === null || raw.lng === undefined || raw.lng === '' ? null : num(raw.lng, null);
+  const jm = /^\d{1,2}:\d{2}/.test(String(raw.jam_masuk || '')) ? String(raw.jam_masuk).slice(0, 5) : d.jam_masuk;
+  const jp = /^\d{1,2}:\d{2}/.test(String(raw.jam_pulang || '')) ? String(raw.jam_pulang).slice(0, 5) : d.jam_pulang;
+  return {
+    jam_masuk: jm.padStart(5, '0'), jam_pulang: jp.padStart(5, '0'),
+    toleransi_menit: Math.max(0, Math.round(num(raw.toleransi_menit, d.toleransi_menit))),
+    wajib_foto: raw.wajib_foto === undefined ? d.wajib_foto : (raw.wajib_foto === true || raw.wajib_foto === 'true' || raw.wajib_foto === 1 || raw.wajib_foto === '1'),
+    wajib_lokasi: raw.wajib_lokasi === undefined ? d.wajib_lokasi : (raw.wajib_lokasi === true || raw.wajib_lokasi === 'true' || raw.wajib_lokasi === 1 || raw.wajib_lokasi === '1'),
+    radius_meter: Math.max(0, Math.round(num(raw.radius_meter, d.radius_meter))),
+    lat, lng,
+    nama_lokasi: String(raw.nama_lokasi || ''),
+    hari_aktif: hari.length ? hari : d.hari_aktif.slice()
+  };
+}
+function agSetLsRead() { try { const raw = localStorage.getItem(AG_LS_SET); const o = raw ? JSON.parse(raw) : {}; return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+function agSetLsWrite() { try { localStorage.setItem(AG_LS_SET, JSON.stringify(_agSet || {})); } catch (e) { /* abaikan */ } }
+function agRecLsRead() { try { const raw = localStorage.getItem(AG_LS_REC); const o = raw ? JSON.parse(raw) : []; return Array.isArray(o) ? o : []; } catch (e) { return []; } }
+function agRecLsWrite() { try { localStorage.setItem(AG_LS_REC, JSON.stringify(_agRecords || [])); } catch (e) { /* kuota penuh: abaikan */ } }
+
+async function agEnsureSets() {
+  if (_agSet === null) { const ls = agSetLsRead(); _agSet = {}; Object.keys(ls).forEach(k => { _agSet[k] = agNormSet(ls[k]); }); }
+  if (_agSetLoaded) return;
+  _agSetLoaded = true;
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session && isStaffSession()) {
+    try {
+      const res = await sbSelectAllRows('absensi_guru_pengaturan');
+      if (!res.error) {
+        _agSetMissing = false;
+        (res.data || []).forEach(r => { if (r && r.branch_id) _agSet[r.branch_id] = agNormSet(r); });
+        agSetLsWrite();
+      } else { _agSetMissing = true; }
+    } catch (e) { _agSetMissing = true; }
+    if (typeof ui !== 'undefined' && ui && ['absensi_guru', 'rekap_absensi_guru'].includes(ui.page)) { try { renderApp(); } catch (e) { /* abaikan */ } }
+  }
+}
+async function agEnsureRecords() {
+  if (_agRecords === null) _agRecords = agRecLsRead();
+  if (_agLoaded || _agLoading) return;
+  _agLoading = true;
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session && isStaffSession()) {
+    try {
+      const res = await sbSelectAllRows('absensi_guru');
+      if (!res.error) { _agRecords = res.data || []; _agMissing = false; agRecLsWrite(); }
+      else { _agMissing = true; }
+    } catch (e) { _agMissing = true; }
+  }
+  _agLoaded = true; _agLoading = false;
+  if (typeof ui !== 'undefined' && ui && ['absensi_guru', 'rekap_absensi_guru'].includes(ui.page)) { try { renderApp(); } catch (e) { /* abaikan */ } }
+}
+function agSetFor(branchId) {
+  if (_agSet === null) { const ls = agSetLsRead(); _agSet = {}; Object.keys(ls).forEach(k => { _agSet[k] = agNormSet(ls[k]); }); }
+  return agNormSet(_agSet[branchId]);
+}
+function agSaveSet(branchId, cfg) {
+  if (!agCanManage()) { toast('Akses ditolak. Pengaturan absensi hanya untuk Pusat atau Admin Cabang.', 'error'); return; }
+  if (_agSet === null) _agSet = {};
+  const norm = agNormSet(cfg);
+  _agSet[branchId] = norm;
+  agSetLsWrite();
+  const row = {
+    branch_id: branchId, jam_masuk: norm.jam_masuk, jam_pulang: norm.jam_pulang, toleransi_menit: norm.toleransi_menit,
+    wajib_foto: norm.wajib_foto, wajib_lokasi: norm.wajib_lokasi, radius_meter: norm.radius_meter,
+    lat: norm.lat, lng: norm.lng, nama_lokasi: norm.nama_lokasi, hari_aktif: norm.hari_aktif, updated_at: new Date().toISOString()
+  };
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session && isStaffSession()) {
+    try {
+      sbClient.from('absensi_guru_pengaturan').upsert(row, { onConflict: 'branch_id' }).then(res => {
+        if (res && res.error) { _agSetMissing = true; toast('Pengaturan tersimpan di perangkat (tabel absensi_guru_pengaturan belum tersedia).', 'warn'); }
+        else { _agSetMissing = false; toast('Pengaturan absensi tersimpan.', 'success'); }
+      }).catch(() => { _agSetMissing = true; toast('Pengaturan tersimpan di perangkat.', 'warn'); });
+    } catch (e) { _agSetMissing = true; toast('Pengaturan tersimpan di perangkat.', 'warn'); }
+  } else { toast('Pengaturan absensi tersimpan.', 'success'); }
+  renderApp();
+}
+
+/* ---------- Cakupan, guru, dan pengguna ---------- */
+function agCanManage() { return isPusatSession() || isAdminCabangSession(); }
+function agUiState() {
+  const ownBid = (session && session.branchId) || ((getActiveBranch() && getActiveBranch().id) || '');
+  if (isGuruSession()) {
+    ui.agBranch = ownBid;
+    ui.agGuru = ownBid + '::' + (session.pengajarId || '');
+  } else if (isPusatSession()) {
+    if (!ui.agBranch) ui.agBranch = '__all__';
+    if (ui.agGuru === undefined || ui.agGuru === null) ui.agGuru = '';
+  } else {
+    ui.agBranch = ownBid;
+    if (ui.agGuru === undefined || ui.agGuru === null) ui.agGuru = '';
+  }
+  if (!ui.agHist) ui.agHist = 30;
+  return ui;
+}
+function agParseKey(key) {
+  const k = String(key || '');
+  const i = k.indexOf('::');
+  if (i < 0) return { branchId: '', guruId: '' };
+  return { branchId: k.slice(0, i), guruId: k.slice(i + 2) };
+}
+function agBranchName(id) {
+  const b = ((db && db.branches) || []).find(x => x.id === id);
+  return b ? (b.nama || b.kode || '—') : (id || '—');
+}
+function agGuruList(branchId) {
+  const out = [];
+  const all = (db && Array.isArray(db.branches)) ? db.branches : [];
+  const list = (!branchId || branchId === '__all__') ? all : all.filter(b => b.id === branchId);
+  list.forEach(b => {
+    (((b.data && b.data.pengajar) || [])).forEach(p => {
+      if (!p || !p.id) return;
+      out.push({ id: p.id, nama: p.nama || '—', nip: p.nip || '', kode: p.kodeGuru || '', jabatan: p.jabatan || '', status: p.status || '', branchId: b.id, branchNama: b.nama || b.kode || '—' });
+    });
+  });
+  return out;
+}
+function agGuruMeta(branchId, guruId) {
+  const b = ((db && db.branches) || []).find(x => x.id === branchId);
+  const p = b && b.data ? ((b.data.pengajar || []).find(x => x.id === guruId) || null) : null;
+  let halaqah = '';
+  if (b && b.data) {
+    const hs = (b.data.halaqah || []).filter(h => h && h.pengajarId === guruId).map(h => h.nama).filter(Boolean);
+    halaqah = hs.join(', ');
+  }
+  return { nama: p ? (p.nama || '—') : '', nip: p ? (p.nip || '') : '', kode: p ? (p.kodeGuru || '') : '', jabatan: p ? (p.jabatan || '') : '', halaqah, branchNama: b ? (b.nama || b.kode || '—') : '—', ada: !!p };
+}
+function agKeyOf(branchId, guruId) { return branchId + '::' + guruId; }
+function agFindToday(branchId, guruId, tanggal) {
+  const t = tanggal || agToday();
+  return (_agRecords || []).find(r => r && r.branch_id === branchId && r.guru_id === guruId && String(r.tanggal || '').slice(0, 10) === t) || null;
+}
+function agScopedRecords() {
+  agUiState();
+  const recs = _agRecords || [];
+  const bId = isPusatSession() ? ui.agBranch : ((session && session.branchId) || ui.agBranch);
+  const gk = agParseKey(ui.agGuru);
+  return recs.filter(r => {
+    if (!r) return false;
+    if (bId && bId !== '__all__' && r.branch_id !== bId) return false;
+    if (gk.guruId) { if (r.branch_id !== gk.branchId || r.guru_id !== gk.guruId) return false; }
+    return true;
+  });
+}
+function agStatusBadge(rec) {
+  const st = String((rec && rec.status) || '');
+  const cls = st === 'Hadir' ? 'green' : st === 'Terlambat' ? 'amber' : st === 'Izin' ? 'blue' : st === 'Sakit' ? 'purple' : st === 'Cuti' ? 'gray' : 'gray';
+  let html = `<span class="badge ${cls}">${esc(st || '—')}</span>`;
+  if (rec && rec.luar_area) html += ` <span class="badge red">Di Luar Area</span>`;
+  return html;
+}
+function agMapsUrl(lat, lng) {
+  if (lat === null || lat === undefined || lng === null || lng === undefined) return '';
+  const a = Number(lat), b = Number(lng);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+  return `https://www.google.com/maps?q=${a.toFixed(6)},${b.toFixed(6)}`;
+}
+function agLokasiHTML(rec, small) {
+  if (!rec || rec.lat === null || rec.lat === undefined || rec.lng === null || rec.lng === undefined) {
+    return `<span class="sub">${esc(rec && rec.lokasi_teks ? rec.lokasi_teks : 'Tidak tersedia')}</span>`;
+  }
+  const url = agMapsUrl(rec.lat, rec.lng);
+  const coords = `${Number(rec.lat).toFixed(6)}, ${Number(rec.lng).toFixed(6)}`;
+  const teks = rec.lokasi_teks && rec.lokasi_teks !== 'Lokasi tidak tersedia' ? `<span class="sub" style="display:block;max-width:220px">${esc(String(rec.lokasi_teks).slice(0, 90))}</span>` : '';
+  return `<a href="${esc(url)}" target="_blank" rel="noopener" style="font-weight:600">${esc(coords)}</a>${teks}${rec.akurasi !== null && rec.akurasi !== undefined && !small ? `<span class="sub">± ${Math.round(Number(rec.akurasi))} m</span>` : ''}`;
+}
+/* ---------- Geologi: GPS, jarak, reverse geocode ---------- */
+function agGeoNow(cb) {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) { cb({ ok: false, error: 'Perangkat tidak mendukung lokasi (GPS).' }); return; }
+  try {
+    navigator.geolocation.getCurrentPosition(
+      p => cb({ ok: true, lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy }),
+      e => {
+        const msg = e && e.code === 1 ? 'Izin lokasi ditolak pengguna' : e && e.code === 2 ? 'Posisi lokasi tidak tersedia' : e && e.code === 3 ? 'Waktu permintaan lokasi habis' : 'Gagal membaca lokasi';
+        cb({ ok: false, error: msg });
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  } catch (e) { cb({ ok: false, error: 'Gagal membaca lokasi.' }); }
+}
+function agHaversine(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function agReverseGeocode(lat, lng, cb) {
+  try {
+    if (typeof fetch !== 'function') { cb(''); return; }
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const to = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) { /* abaikan */ } }, 5000);
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`, { signal: ctrl ? ctrl.signal : undefined })
+      .then(r => r.json()).then(j => { clearTimeout(to); cb(j && j.display_name ? String(j.display_name).slice(0, 200) : ''); })
+      .catch(() => { clearTimeout(to); cb(''); });
+  } catch (e) { cb(''); }
+}
+
+/* ---------- Kompresi foto (canvas) maks 50 KB ---------- */
+function agCompressImage(file) {
+  return new Promise(resolve => {
+    if (!file) { resolve({ ok: false, msg: 'Tidak ada file foto.' }); return; }
+    if (!/^image\//i.test(String(file.type || ''))) { resolve({ ok: false, msg: 'File harus berupa gambar (JPG/PNG/WebP).' }); return; }
+    if (file.size > 20 * 1024 * 1024) { resolve({ ok: false, msg: 'Ukuran foto terlalu besar (maksimal 20 MB sebelum kompresi).' }); return; }
+    const reader = new FileReader();
+    reader.onerror = () => resolve({ ok: false, msg: 'Gagal membaca file foto.' });
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve({ ok: false, msg: 'Gambar tidak dapat dibaca.' });
+      img.onload = () => {
+        try {
+          const MAXB = AG_FOTO_MAX_BYTES;
+          const dims = [360, 320, 280, 240, 200, 160, 128, 96, 72];
+          const quals = [0.82, 0.72, 0.62, 0.52, 0.44, 0.36, 0.28];
+          const iw = img.naturalWidth || img.width || 1;
+          const ih = img.naturalHeight || img.height || 1;
+          let best = null;
+          for (let di = 0; di < dims.length; di++) {
+            const dim = dims[di];
+            const scale = Math.min(1, dim / Math.max(iw, ih));
+            const w = Math.max(1, Math.round(iw * scale));
+            const h = Math.max(1, Math.round(ih * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            for (let qi = 0; qi < quals.length; qi++) {
+              const q = quals[qi];
+              const dataUrl = cv.toDataURL('image/jpeg', q);
+              const bytes = Math.round((dataUrl.length - dataUrl.indexOf(',') - 1) * 3 / 4);
+              best = { dataUrl, bytes, w, h, q };
+              if (bytes <= MAXB) { resolve({ ok: true, dataUrl, bytes, before: file.size, w, h, q }); return; }
+            }
+          }
+          resolve({ ok: false, dataUrl: best ? best.dataUrl : '', bytes: best ? best.bytes : 0, before: file.size, msg: `Foto tetap ${best ? Math.round(best.bytes / 1024) : '>50'} KB setelah kompresi maksimal (batas 50 KB). Gunakan foto lain atau perkecil resolusi kamera.` });
+        } catch (e) { resolve({ ok: false, msg: 'Gagal mengompres foto.' }); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Simpan / hapus record ---------- */
+function agRecRow(rec, includeId) {
+  const row = {
+    branch_id: rec.branch_id, guru_id: rec.guru_id, guru_nama: rec.guru_nama || '', tanggal: rec.tanggal,
+    jam_masuk: rec.jam_masuk || null, jam_pulang: rec.jam_pulang || null, status: rec.status || '',
+    lat: (rec.lat === null || rec.lat === undefined) ? null : Number(rec.lat),
+    lng: (rec.lng === null || rec.lng === undefined) ? null : Number(rec.lng),
+    akurasi: (rec.akurasi === null || rec.akurasi === undefined) ? null : Number(rec.akurasi),
+    lokasi_teks: rec.lokasi_teks || '', foto_masuk: rec.foto_masuk || null, foto_pulang: rec.foto_pulang || null,
+    catatan: rec.catatan || '', luar_area: !!rec.luar_area, updated_at: new Date().toISOString()
+  };
+  if (includeId && rec.id) row.id = rec.id;
+  return row;
+}
+async function agSaveRecord(rec) {
+  rec.updated_at = new Date().toISOString();
+  if (!rec.created_at) rec.created_at = rec.updated_at;
+  if (!_agRecords) _agRecords = [];
+  const idx = _agRecords.findIndex(r => r && (r.id === rec.id || (r.branch_id === rec.branch_id && r.guru_id === rec.guru_id && String(r.tanggal || '').slice(0, 10) === rec.tanggal)));
+  const existed = idx >= 0;
+  if (existed) { _agRecords[idx] = Object.assign({}, _agRecords[idx], rec); rec = _agRecords[idx]; }
+  else { _agRecords.push(rec); }
+  agRecLsWrite();
+  let cloud = false, err = '';
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session && isStaffSession()) {
+    try {
+      const row = agRecRow(rec, !existed);
+      const res = await sbClient.from('absensi_guru').upsert(row, { onConflict: 'branch_id,guru_id,tanggal' }).select();
+      if (res && res.error) { err = res.error.message || 'Gagal menyimpan ke Supabase.'; _agMissing = true; }
+      else {
+        cloud = true; _agMissing = false;
+        const data = res && res.data;
+        if (Array.isArray(data) && data[0] && data[0].id && data[0].id !== rec.id) {
+          const j = _agRecords.findIndex(r => r && r.id === rec.id);
+          if (j >= 0) { _agRecords[j].id = data[0].id; agRecLsWrite(); }
+        }
+      }
+    } catch (e) { err = (e && e.message) || 'Gagal menghubungi Supabase.'; _agMissing = true; }
+  }
+  return { ok: true, cloud, err };
+}
+async function agDeleteRecord(id) {
+  if (!agCanManage()) { toast('Akses ditolak. Hapus absensi hanya untuk Pusat atau Admin Cabang.', 'error'); return; }
+  const rec = (_agRecords || []).find(r => r && r.id === id);
+  if (!rec) { toast('Data absensi tidak ditemukan.', 'warn'); return; }
+  _agRecords = (_agRecords || []).filter(r => !(r && r.id === id));
+  agRecLsWrite();
+  let cloud = false;
+  if (typeof sbClient !== 'undefined' && sbClient && typeof session !== 'undefined' && session && isStaffSession() && /^[0-9a-f-]{20,}$/i.test(String(id))) {
+    try { const res = await sbClient.from('absensi_guru').delete().eq('id', id); if (!(res && res.error)) cloud = true; } catch (e) { /* abaikan */ }
+  }
+  toast(cloud ? 'Absensi dihapus.' : 'Absensi dihapus dari perangkat (sinkron server gagal / belum tersedia).', cloud ? 'success' : 'warn');
+  if (typeof renderApp === 'function') renderApp();
+}
+
+/* ---------- Modal: pengaturan absensi ---------- */
+function agOpenSettingsModal(branchArg) {
+  if (!agCanManage()) { toast('Akses ditolak. Pengaturan absensi hanya untuk Pusat atau Admin Cabang.', 'error'); return; }
+  const branches = isPusatSession() ? ((db && db.branches) || []) : ((db && db.branches) || []).filter(b => b.id === ((session && session.branchId) || ''));
+  if (!branches.length) { toast('Belum ada cabang.', 'warn'); return; }
+  let bid = branchArg || _agSetBranch;
+  if (!bid || !branches.some(b => b.id === bid)) bid = (ui.agBranch && ui.agBranch !== '__all__' && branches.some(b => b.id === ui.agBranch)) ? ui.agBranch : branches[0].id;
+  _agSetBranch = bid;
+  const cfg = agSetFor(bid);
+  const bOpts = branches.map(b => `<option value="${esc(b.id)}"${b.id === bid ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ` (${esc(b.kode)})` : ''}</option>`).join('');
+  const hariBox = AG_HARI_PEND.map((nm, i) => `<label style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12.5px"><input type="checkbox" name="hari_${i}" ${cfg.hari_aktif.includes(i) ? 'checked' : ''}> ${esc(nm)}</label>`).join('');
+  const body = `
+    <div class="form-grid">
+      <div><label class="label" for="agSetBranchSel">Cabang <span class="req">*</span></label>
+        <select class="select" id="agSetBranchSel" onchange="_agSetBranch=this.value;agOpenSettingsModal(this.value)">${bOpts}</select></div>
+      <div><label class="label">Lokasi Sekolah</label><input class="input" id="agSetNama" type="text" name="nama_lokasi" placeholder="Nama lokasi / sekolah" value="${esc(cfg.nama_lokasi)}"></div>
+      <div><label class="label" for="agSetJamMasuk">Jam Masuk</label><input class="input" id="agSetJamMasuk" type="time" name="jam_masuk" value="${esc(cfg.jam_masuk)}" required></div>
+      <div><label class="label" for="agSetJamPulang">Jam Pulang</label><input class="input" id="agSetJamPulang" type="time" name="jam_pulang" value="${esc(cfg.jam_pulang)}" required></div>
+      <div><label class="label">Toleransi Terlambat (menit)</label><input class="input" type="number" min="0" max="240" name="toleransi_menit" value="${Number(cfg.toleransi_menit) || 0}"></div>
+      <div><label class="label">Radius Maksimal (meter, 0 = tanpa batas)</label><input class="input" type="number" min="0" max="100000" name="radius_meter" value="${Number(cfg.radius_meter) || 0}"></div>
+      <div><label class="label">Latitude Titik Lokasi</label><input class="input" id="agSetLat" type="number" step="0.000001" name="lat" value="${cfg.lat === null ? '' : cfg.lat}" placeholder="-6.200000"></div>
+      <div><label class="label">Longitude Titik Lokasi</label><input class="input" id="agSetLng" type="number" step="0.000001" name="lng" value="${cfg.lng === null ? '' : cfg.lng}" placeholder="106.816666"></div>
+      <div style="grid-column:1/-1"><button type="button" class="btn soft sm" onclick="agSetAmbilLokasi()">${icon('check', 14)} Ambil Lokasi Saat Ini</button>
+        <span class="sub" id="agSetGeoInfo" style="margin-left:8px">${cfg.lat !== null && cfg.lng !== null ? `Titik: ${esc(String(cfg.lat))}, ${esc(String(cfg.lng))}` : 'Belum ada titik lokasi.'}</span></div>
+      <div style="grid-column:1/-1"><label class="label">Hari Aktif Absensi</label><div>${hariBox}</div></div>
+      <div><label class="label">Wajib Foto</label><select class="select" name="wajib_foto"><option value="1"${cfg.wajib_foto ? ' selected' : ''}>Ya — foto wajib saat absen masuk/pulang</option><option value="0"${!cfg.wajib_foto ? ' selected' : ''}>Tidak — foto opsional</option></select></div>
+      <div><label class="label">Wajib Lokasi</label><select class="select" name="wajib_lokasi"><option value="1"${cfg.wajib_lokasi ? ' selected' : ''}>Ya — utamakan GPS (tetap boleh absen bila lokasi tak tersedia)</option><option value="0"${!cfg.wajib_lokasi ? ' selected' : ''}>Tidak</option></select></div>
+    </div>
+    <div class="form-note" style="margin-top:10px">${icon('info', 14)}<div>Absensi di luar radius ditandai <b>Di Luar Area</b> dan tetap tercatat. Pengaturan disimpan per cabang ke tabel <b>absensi_guru_pengaturan</b> (fallback perangkat).</div></div>`;
+  openModal({
+    title: 'Pengaturan Absensi Guru', subtitle: `Cabang: ${agBranchName(bid)}`, size: 'lg', body, submitLabel: 'Simpan Pengaturan',
+    onSubmit: (fd) => {
+      const hari = [];
+      for (let i = 0; i < 7; i++) { if (fd.get('hari_' + i)) hari.push(i); }
+      const latRaw = String(fd.get('lat') || '').trim();
+      const lngRaw = String(fd.get('lng') || '').trim();
+      agSaveSet(bid, {
+        jam_masuk: fd.get('jam_masuk') || '07:00', jam_pulang: fd.get('jam_pulang') || '14:00',
+        toleransi_menit: fd.get('toleransi_menit'), radius_meter: fd.get('radius_meter'),
+        lat: latRaw === '' ? null : Number(latRaw), lng: lngRaw === '' ? null : Number(lngRaw),
+        nama_lokasi: fd.get('nama_lokasi') || '',
+        wajib_foto: String(fd.get('wajib_foto')) === '1', wajib_lokasi: String(fd.get('wajib_lokasi')) === '1',
+        hari_aktif: hari.length ? hari : agDefaultSet().hari_aktif
+      });
+      return true;
+    }
+  });
+}
+function agSetAmbilLokasi() {
+  const info = document.getElementById('agSetGeoInfo');
+  if (info) info.textContent = 'Mengambil lokasi... izinkan akses lokasi bila diminta.';
+  agGeoNow(res => {
+    if (!res.ok) { if (info) info.textContent = 'Gagal: ' + res.error; toast(res.error, 'warn'); return; }
+    const latEl = document.getElementById('agSetLat'), lngEl = document.getElementById('agSetLng');
+    if (latEl) latEl.value = Number(res.lat).toFixed(6);
+    if (lngEl) lngEl.value = Number(res.lng).toFixed(6);
+    if (info) info.textContent = `Lokasi diambil: ${Number(res.lat).toFixed(6)}, ${Number(res.lng).toFixed(6)} (akurasi ± ${Math.round(res.akurasi || 0)} m)`;
+    toast('Lokasi berhasil diambil.', 'success');
+  });
+}
+
+/* ---------- Modal: absen masuk / pulang / izin / sakit / cuti ---------- */
+function agUpdateGeoBox() {
+  const box = document.getElementById('agGeoBox');
+  if (!box || !_agPending) return;
+  const geo = _agPending.geo;
+  if (!geo) { box.innerHTML = `${icon('clock', 14)}<div>Mengambil posisi GPS... izinkan akses lokasi bila diminta.</div>`; return; }
+  if (!geo.ok) {
+    box.innerHTML = `${icon('alert', 14)}<div><b>Lokasi tidak tersedia.</b> ${esc(geo.error || '')}. Absen tetap dapat disimpan dan akan ditandai "Lokasi tidak tersedia".</div>`;
+    return;
+  }
+  const cfg = _agPending.cfg || agDefaultSet();
+  const url = agMapsUrl(geo.lat, geo.lng);
+  let dist = '';
+  if (cfg.lat !== null && cfg.lng !== null && cfg.radius_meter > 0) {
+    const d = Math.round(agHaversine(Number(cfg.lat), Number(cfg.lng), geo.lat, geo.lng));
+    const inside = d <= cfg.radius_meter;
+    dist = ` · Jarak dari titik sekolah: <b>${d} m</b> ${inside ? `<span class="badge green">Dalam radius</span>` : `<span class="badge red">Di Luar Area (radius ${cfg.radius_meter} m)</span>`}`;
+  }
+  box.innerHTML = `${icon('check', 14)}<div>GPS: <a href="${esc(url)}" target="_blank" rel="noopener"><b>${Number(geo.lat).toFixed(6)}, ${Number(geo.lng).toFixed(6)}</b></a> (akurasi ± ${Math.round(geo.akurasi || 0)} m)${dist}${geo.teks ? `<br><span class="sub">${esc(geo.teks)}</span>` : ''}</div>`;
+}
+function agOpenAbsenModal(mode, branchId, guruId) {
+  if (!requireStaff()) return;
+  agEnsureSets(); agEnsureRecords();
+  const m = ['masuk', 'pulang', 'izin', 'sakit', 'cuti'].includes(mode) ? mode : 'masuk';
+  const cfg = agSetFor(branchId);
+  const meta = agGuruMeta(branchId, guruId);
+  if (!meta.ada) { toast('Data guru tidak ditemukan di cabang ini.', 'error'); return; }
+  const today = agToday();
+  const rec = agFindToday(branchId, guruId, today);
+  if (m === 'masuk' || m === 'izin' || m === 'sakit' || m === 'cuti') {
+    if (rec) { toast('Sudah ada absensi tercatat hari ini untuk guru ini.', 'warn'); return; }
+  }
+  if (m === 'pulang') {
+    if (!rec || !rec.jam_masuk) { toast('Belum ada absen masuk hari ini.', 'warn'); return; }
+    if (rec.jam_pulang) { toast('Absen pulang hari ini sudah tercatat.', 'warn'); return; }
+  }
+  const hariAktif = cfg.hari_aktif.includes(agHariIni());
+  if (!hariAktif && (m === 'masuk' || m === 'pulang')) {
+    toast(`Hari ini (${AG_HARI[agHariIni()]}) tidak termasuk hari aktif absensi. Atur "Hari Aktif" di Pengaturan Absensi bila perlu.`, 'warn');
+    return;
+  }
+  _agPending = { mode: m, branchId, guruId, cfg, foto: null, fotoInfo: null, geo: null, meta, recId: rec ? rec.id : null };
+  const titles = { masuk: 'Absen Masuk', pulang: 'Absen Pulang', izin: 'Ajukan Izin', sakit: 'Catat Sakit', cuti: 'Catat Cuti' };
+  const needFoto = (m === 'masuk' || m === 'pulang') && cfg.wajib_foto;
+  const body = `
+    <div class="form-grid">
+      <div><label class="label">Guru</label><input class="input" type="text" value="${esc(meta.nama)}${meta.nip ? ' — ' + esc(meta.nip) : ''}" disabled></div>
+      <div><label class="label">Cabang</label><input class="input" type="text" value="${esc(meta.branchNama)}" disabled></div>
+      <div><label class="label">Tanggal</label><input class="input" type="text" value="${esc(formatDateFull(today))}" disabled></div>
+      <div><label class="label">Jam (waktu perangkat)</label><input class="input" type="text" value="${esc(agNowTime())}" disabled></div>
+    </div>
+    <div class="form-note" id="agGeoBox" style="margin-top:10px">${icon('clock', 14)}<div>Mengambil posisi GPS... izinkan akses lokasi bila diminta.</div></div>
+    ${(m === 'masuk' || m === 'pulang') ? `
+    <div style="margin-top:12px">
+      <label class="label">Foto ${needFoto ? '<span class="req">*</span>' : '(opsional)'} — otomatis dikompres maks 50 KB</label>
+      <input class="input" type="file" accept="image/*" capture="user" onchange="agOnPhotoChange(this)">
+      <div id="agFotoPreview" style="margin-top:8px"></div>
+      <div class="sub" id="agFotoInfo" style="margin-top:4px">Belum ada foto. Ambil foto langsung dari kamera atau pilih dari galeri.</div>
+    </div>` : ''}
+    <div style="margin-top:12px"><label class="label" for="agCatatan">Catatan ${m === 'izin' || m === 'sakit' || m === 'cuti' ? '<span class="req">*</span>' : '(opsional)'}</label>
+      <textarea class="textarea" id="agCatatan" name="catatan" rows="2" placeholder="${m === 'izin' || m === 'sakit' || m === 'cuti' ? 'Alasan izin/sakit/cuti...' : 'Catatan tambahan (opsional)'}"></textarea></div>
+    ${m === 'pulang' ? `<div class="sub" style="margin-top:8px">Jam masuk: <b>${esc(rec && rec.jam_masuk ? rec.jam_masuk : '—')}</b> · Status: <b>${esc(rec && rec.status ? rec.status : '—')}</b></div>` : ''}
+    ${m === 'masuk' ? `<div class="sub" style="margin-top:8px">Jam masuk kantor: <b>${esc(cfg.jam_masuk)}</b> · Toleransi: <b>${esc(String(cfg.toleransi_menit))} menit</b> · Setelah batas waktu otomatis berstatus <b>Terlambat</b>.</div>` : ''}`;
+  openModal({
+    title: titles[m], subtitle: `${meta.nama} · ${meta.branchNama}`, size: 'lg', body, submitLabel: (m === 'masuk' ? 'Simpan Absen Masuk' : m === 'pulang' ? 'Simpan Absen Pulang' : 'Simpan ' + titles[m]),
+    onSubmit: (fd) => {
+      const catatan = String(fd.get('catatan') || '').trim();
+      if ((m === 'izin' || m === 'sakit' || m === 'cuti') && !catatan) { showModalError('Catatan/alasan wajib diisi untuk izin, sakit, atau cuti.'); return false; }
+      if (needFoto && !_agPending.foto) { showModalError('Foto wajib diisi. Ambil foto terlebih dahulu (maks 50 KB setelah kompresi).'); return false; }
+      if (_agPending.fotoInfo && _agPending.fotoInfo.ok === false && _agPending.fotoInfo.msg) { showModalError(_agPending.fotoInfo.msg); return false; }
+      agSubmitAbsen(m, branchId, guruId, catatan);
+      return true;
+    }
+  });
+  agUpdateGeoBox();
+  agGeoNow(res => {
+    if (!_agPending) return;
+    if (res.ok) {
+      _agPending.geo = { ok: true, lat: res.lat, lng: res.lng, akurasi: res.akurasi, teks: '', error: '' };
+      agUpdateGeoBox();
+      agReverseGeocode(res.lat, res.lng, teks => { if (_agPending && _agPending.geo && _agPending.geo.ok) { _agPending.geo.teks = teks || ''; agUpdateGeoBox(); } });
+    } else {
+      _agPending.geo = { ok: false, error: res.error || 'Lokasi tidak tersedia' };
+      agUpdateGeoBox();
+    }
+  });
+}
+async function agOnPhotoChange(input) {
+  const f = input && input.files && input.files[0];
+  if (!f || !_agPending) return;
+  const info = document.getElementById('agFotoInfo');
+  const prev = document.getElementById('agFotoPreview');
+  if (info) info.textContent = 'Mengompres foto...';
+  const res = await agCompressImage(f);
+  if (!_agPending) return;
+  if (res.ok) {
+    _agPending.foto = res.dataUrl;
+    _agPending.fotoInfo = res;
+    if (prev) prev.innerHTML = `<img src="${res.dataUrl}" alt="Pratinjau foto" style="max-width:160px;max-height:160px;border-radius:10px;border:1px solid #cbd5e1">`;
+    if (info) info.innerHTML = `<span style="color:#15803d;font-weight:600">Foto siap.</span> Ukuran: ${Math.round(res.before / 1024)} KB → <b>${Math.round(res.bytes / 1024)} KB</b> (${res.w}×${res.h} px, kualitas ${Math.round(res.q * 100)}%). Batas 50 KB terpenuhi.`;
+    hideModalError();
+  } else {
+    _agPending.foto = null;
+    _agPending.fotoInfo = res;
+    if (prev) prev.innerHTML = '';
+    if (info) info.innerHTML = `<span style="color:#b91c1c;font-weight:600">${esc(res.msg || 'Foto melebihi 50 KB.')}</span>`;
+    toast(res.msg || 'Foto melebihi 50 KB.', 'error');
+  }
+  try { input.value = ''; } catch (e) { /* abaikan */ }
+}
+async function agSubmitAbsen(mode, branchId, guruId, catatan) {
+  const p = _agPending || {};
+  const cfg = agSetFor(branchId);
+  const meta = agGuruMeta(branchId, guruId);
+  const today = agToday();
+  const nowT = agNowTime();
+  const geo = p.geo || { ok: false, error: 'Lokasi belum diambil' };
+  let luar = false;
+  let jarak = null;
+  let lokasiTeks = '';
+  let catatanFinal = String(catatan || '').trim();
+  if (geo.ok) {
+    if (cfg.lat !== null && cfg.lng !== null && cfg.radius_meter > 0) {
+      jarak = Math.round(agHaversine(Number(cfg.lat), Number(cfg.lng), geo.lat, geo.lng));
+      if (jarak > cfg.radius_meter) {
+        luar = true;
+        catatanFinal = (catatanFinal ? catatanFinal + ' ' : '') + `[Di Luar Area: ${jarak} m dari titik lokasi, radius ${cfg.radius_meter} m]`;
+        toast(`Peringatan: lokasi ${jarak} m dari titik sekolah (di luar radius ${cfg.radius_meter} m). Absensi tetap dicatat dan ditandai Di Luar Area.`, 'warn');
+      }
+    }
+    lokasiTeks = geo.teks || cfg.nama_lokasi || '';
+  } else {
+    lokasiTeks = 'Lokasi tidak tersedia';
+    catatanFinal = (catatanFinal ? catatanFinal + ' ' : '') + `[Lokasi tidak tersedia: ${geo.error || 'tidak diketahui'}]`;
+  }
+  let rec;
+  if (mode === 'masuk') {
+    const status = (() => { const m = agTimeToMin(nowT); const limit = agTimeToMin(cfg.jam_masuk) + (Number(cfg.toleransi_menit) || 0); return (m !== null && m > limit) ? 'Terlambat' : 'Hadir'; })();
+    rec = {
+      id: agUuid(), branch_id: branchId, guru_id: guruId, guru_nama: meta.nama || '', tanggal: today,
+      jam_masuk: nowT, jam_pulang: '', status, lat: geo.ok ? geo.lat : null, lng: geo.ok ? geo.lng : null,
+      akurasi: geo.ok ? geo.akurasi : null, lokasi_teks: lokasiTeks,
+      foto_masuk: p.foto || null, foto_pulang: null, catatan: catatanFinal, luar_area: luar,
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+    };
+    const res = await agSaveRecord(rec);
+    toast(res.cloud ? `Absen masuk tersimpan (${status}).` : `Absen masuk tersimpan di perangkat (${status}). Sinkron server belum tersedia.`, res.cloud ? 'success' : 'warn');
+  } else if (mode === 'pulang') {
+    const ex = agFindToday(branchId, guruId, today);
+    if (!ex || !ex.jam_masuk) { toast('Belum ada absen masuk hari ini.', 'warn'); return; }
+    rec = Object.assign({}, ex, {
+      jam_pulang: nowT, foto_pulang: p.foto || ex.foto_pulang || null,
+      lat: (ex.lat === null || ex.lat === undefined) && geo.ok ? geo.lat : ex.lat,
+      lng: (ex.lng === null || ex.lng === undefined) && geo.ok ? geo.lng : ex.lng,
+      akurasi: (ex.akurasi === null || ex.akurasi === undefined) && geo.ok ? geo.akurasi : ex.akurasi,
+      lokasi_teks: ex.lokasi_teks || lokasiTeks,
+      catatan: [ex.catatan, catatanFinal].filter(Boolean).join(' '),
+      luar_area: !!ex.luar_area || luar
+    });
+    const res = await agSaveRecord(rec);
+    toast(res.cloud ? 'Absen pulang tersimpan.' : 'Absen pulang tersimpan di perangkat. Sinkron server belum tersedia.', res.cloud ? 'success' : 'warn');
+  } else {
+    const st = mode === 'izin' ? 'Izin' : mode === 'sakit' ? 'Sakit' : 'Cuti';
+    rec = {
+      id: agUuid(), branch_id: branchId, guru_id: guruId, guru_nama: meta.nama || '', tanggal: today,
+      jam_masuk: '', jam_pulang: '', status: st, lat: geo.ok ? geo.lat : null, lng: geo.ok ? geo.lng : null,
+      akurasi: geo.ok ? geo.akurasi : null, lokasi_teks: lokasiTeks,
+      foto_masuk: p.foto || null, foto_pulang: null, catatan: catatanFinal, luar_area: false,
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+    };
+    const res = await agSaveRecord(rec);
+    toast(res.cloud ? `${st} tercatat.` : `${st} tercatat di perangkat. Sinkron server belum tersedia.`, res.cloud ? 'success' : 'warn');
+  }
+  _agPending = null;
+  if (typeof renderApp === 'function') renderApp();
+}
+
+/* ---------- Modal detail, edit catatan, hapus ---------- */
+function agOpenDetail(id) {
+  const rec = (_agRecords || []).find(r => r && r.id === id);
+  if (!rec) { toast('Data absensi tidak ditemukan.', 'warn'); return; }
+  _agDetailId = id;
+  const meta = agGuruMeta(rec.branch_id, rec.guru_id);
+  const cfg = agSetFor(rec.branch_id);
+  const foto = (src, label) => src ? `<div style="flex:1;min-width:150px"><div class="sub" style="margin-bottom:4px">${esc(label)}</div><img src="${src}" alt="${esc(label)}" style="max-width:100%;max-height:280px;border-radius:10px;border:1px solid #cbd5e1"></div>` : '';
+  const body = `
+    <div class="form-grid">
+      <div><label class="label">Guru</label><div><b>${esc(rec.guru_nama || meta.nama || '—')}</b>${meta.nip ? ` <span class="sub">NIP ${esc(meta.nip)}</span>` : ''}</div></div>
+      <div><label class="label">Cabang</label><div>${esc(agBranchName(rec.branch_id))}</div></div>
+      <div><label class="label">Tanggal</label><div>${esc(formatDateFull(rec.tanggal))}</div></div>
+      <div><label class="label">Status</label><div>${agStatusBadge(rec)}</div></div>
+      <div><label class="label">Jam Masuk</label><div>${esc(rec.jam_masuk || '—')}</div></div>
+      <div><label class="label">Jam Pulang</label><div>${esc(rec.jam_pulang || '—')}</div></div>
+      <div><label class="label">Durasi Kerja</label><div>${esc(agDurasi(rec.jam_masuk, rec.jam_pulang))}</div></div>
+      <div><label class="label">Halaqah / Jabatan</label><div>${esc(meta.halaqah || meta.jabatan || '—')}</div></div>
+      <div style="grid-column:1/-1"><label class="label">Lokasi</label><div>${agLokasiHTML(rec)}</div></div>
+      <div style="grid-column:1/-1"><label class="label">Catatan</label><div>${esc(rec.catatan || '—')}</div></div>
+    </div>
+    ${(rec.foto_masuk || rec.foto_pulang) ? `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">${foto(rec.foto_masuk, 'Foto Masuk')}${foto(rec.foto_pulang, 'Foto Pulang')}</div>` : '<div class="sub" style="margin-top:10px">Tidak ada foto.</div>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      ${agCanManage() ? `<button type="button" class="btn soft sm" onclick="agOpenEditCatatan('${esc(id)}')">${icon('edit', 14)} Edit Catatan</button><button type="button" class="btn danger sm" onclick="agConfirmDelete('${esc(id)}')">${icon('trash', 14)} Hapus</button>` : ''}
+    </div>`;
+  openModal({ title: 'Detail Absensi Guru', subtitle: `${rec.guru_nama || meta.nama || ''} · ${formatDate(rec.tanggal)}`, size: 'lg', body, hideSubmit: true, cancelLabel: 'Tutup' });
+}
+function agOpenEditCatatan(id) {
+  const rec = (_agRecords || []).find(r => r && r.id === id);
+  if (!rec) { toast('Data absensi tidak ditemukan.', 'warn'); return; }
+  if (!agCanManage()) { toast('Akses ditolak.', 'error'); return; }
+  openModal({
+    title: 'Edit Catatan Absensi', size: '', submitLabel: 'Simpan Catatan',
+    body: `<div><label class="label" for="agEditCatatan">Catatan</label><textarea class="textarea" id="agEditCatatan" name="catatan" rows="3">${esc(rec.catatan || '')}</textarea></div>
+      <div class="form-note" style="margin-top:8px">${icon('info', 14)}<div>Hanya catatan yang diubah. Jam, foto, dan lokasi tetap.</div></div>`,
+    onSubmit: (fd) => {
+      const val = String(fd.get('catatan') || '').trim();
+      const target = (_agRecords || []).find(r => r && r.id === id);
+      if (target) {
+        target.catatan = val;
+        agSaveRecord(target).then(res => {
+          toast(res.cloud ? 'Catatan diperbarui.' : 'Catatan diperbarui di perangkat.', res.cloud ? 'success' : 'warn');
+          if (typeof renderApp === 'function') renderApp();
+        });
+      }
+      return true;
+    }
+  });
+}
+function agConfirmDelete(id) {
+  const rec = (_agRecords || []).find(r => r && r.id === id);
+  if (!rec) return;
+  confirmModal({
+    title: 'Hapus Absensi', message: `Hapus absensi <b>${esc(rec.guru_nama || '—')}</b> tanggal <b>${esc(formatDate(rec.tanggal))}</b>? Tindakan ini tidak dapat dibatalkan.`,
+    confirmLabel: 'Hapus', danger: true, onConfirm: () => { agDeleteRecord(id); }
+  });
+}
+
+/* ---------- Halaman: Absensi Guru ---------- */
+function agTodayCardHTML(branchId, guruId, meta) {
+  const cfg = agSetFor(branchId);
+  const today = agToday();
+  const rec = agFindToday(branchId, guruId, today);
+  const hariAktif = cfg.hari_aktif.includes(agHariIni());
+  const sudahMasuk = !!(rec && (rec.jam_masuk || ['Izin', 'Sakit', 'Cuti'].includes(rec.status)));
+  const sudahPulang = !!(rec && rec.jam_pulang);
+  const btnMasuk = `<button type="button" class="btn primary" onclick="agOpenAbsenModal('masuk','${esc(branchId)}','${esc(guruId)}')" ${sudahMasuk ? 'disabled' : ''}>${icon('check', 15)} Absen Masuk</button>`;
+  const btnPulang = `<button type="button" class="btn soft" onclick="agOpenAbsenModal('pulang','${esc(branchId)}','${esc(guruId)}')" ${(!rec || !rec.jam_masuk || sudahPulang) ? 'disabled' : ''}>${icon('logout', 15)} Absen Pulang</button>`;
+  const btnIzin = ['izin', 'sakit', 'cuti'].map(m => `<button type="button" class="btn ghost sm" onclick="agOpenAbsenModal('${m}','${esc(branchId)}','${esc(guruId)}')" ${sudahMasuk ? 'disabled' : ''}>${m === 'izin' ? 'Izin' : m === 'sakit' ? 'Sakit' : 'Cuti'}</button>`).join('');
+  const fotoThumb = (src, label) => src ? `<img src="${src}" alt="${esc(label)}" title="${esc(label)}" style="width:46px;height:46px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(rec.id)}')">` : '<span class="sub">—</span>';
+  return `<div class="card section-gap">
+    <div class="card-head"><div><h3 class="card-title">${icon('userCheck', 17)} Absensi Hari Ini — ${esc(meta.nama)}</h3><p class="card-sub">${esc(formatDateFull(today))} · ${esc(meta.branchNama)} · ${esc(meta.halaqah || meta.jabatan || 'Guru')}</p></div>
+      <div>${rec ? agStatusBadge(rec) : `<span class="badge gray">Belum Absen</span>`}</div></div>
+    <div class="card-body">
+      ${!hariAktif ? `<div class="form-note warn" style="margin-bottom:10px">${icon('alert', 14)}<div>Hari ini (${esc(AG_HARI[agHariIni()])}) tidak termasuk hari aktif absensi pada pengaturan cabang. Absen masuk/pulang dinonaktifkan; izin/sakit/cuti tetap dapat dicatat.</div></div>` : ''}
+      <div class="mini-stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
+        <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clock', 17)}</div><div><div class="k">Jam Masuk</div><div class="v">${esc(rec && rec.jam_masuk ? rec.jam_masuk : '—')}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon purple">${icon('clock', 17)}</div><div><div class="k">Jam Pulang</div><div class="v">${esc(rec && rec.jam_pulang ? rec.jam_pulang : '—')}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Durasi Kerja</div><div class="v">${esc(rec ? agDurasi(rec.jam_masuk, rec.jam_pulang) : '—')}</div></div></div>
+        <div class="mini-stat"><div class="mini-stat-icon amber">${icon('calendar', 17)}</div><div><div class="k">Status</div><div class="v" style="font-size:15px">${rec ? esc(rec.status || '—') : 'Belum Absen'}</div></div></div>
+      </div>
+      <div class="form-note" style="margin-bottom:10px">${icon('info', 14)}<div><b>Lokasi:</b> ${rec ? agLokasiHTML(rec) : '<span class="sub">Belum ada data lokasi hari ini.</span>'}<br><span class="sub">Jam kerja ${esc(cfg.jam_masuk)}–${esc(cfg.jam_pulang)} · toleransi ${esc(String(cfg.toleransi_menit))} menit · ${cfg.wajib_foto ? 'foto wajib' : 'foto opsional'} · ${cfg.radius_meter > 0 ? `radius ${cfg.radius_meter} m` : 'tanpa batas radius'}${cfg.nama_lokasi ? ' · ' + esc(cfg.nama_lokasi) : ''}</span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btnMasuk}${btnPulang}${btnIzin}
+        ${rec ? `<button type="button" class="btn outline sm" onclick="agOpenDetail('${esc(rec.id)}')">${icon('eye', 14)} Detail</button>` : ''}
+        ${rec && agCanManage() ? `<button type="button" class="btn ghost sm" onclick="agConfirmDelete('${esc(rec.id)}')">${icon('trash', 14)} Hapus</button>` : ''}
+      </div>
+      ${rec ? `<div style="display:flex;gap:14px;margin-top:10px;align-items:center"><span class="sub">Foto masuk:</span>${fotoThumb(rec.foto_masuk, 'Foto masuk')}<span class="sub" style="margin-left:10px">Foto pulang:</span>${fotoThumb(rec.foto_pulang, 'Foto pulang')}</div>` : ''}
+    </div></div>`;
+}
+function agRiwayatTableHTML(rows, opts) {
+  const o = opts || {};
+  if (!rows.length) return emptyState('calendar', 'Belum ada riwayat absensi', 'Belum ada catatan absensi pada rentang ini.', '', true);
+  const showGuru = !!o.showGuru;
+  const canDel = agCanManage();
+  const trs = rows.map((r, i) => {
+    const meta = agGuruMeta(r.branch_id, r.guru_id);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(formatDate(r.tanggal))}</td>
+      ${showGuru ? `<td><b>${esc(r.guru_nama || meta.nama || '—')}</b>${meta.nip ? `<span class="sub">${esc(meta.nip)}</span>` : ''}</td><td>${esc(agBranchName(r.branch_id))}</td>` : ''}
+      <td class="mono">${esc(r.jam_masuk || '—')}</td>
+      <td class="mono">${esc(r.jam_pulang || '—')}</td>
+      <td>${esc(agDurasi(r.jam_masuk, r.jam_pulang))}</td>
+      <td>${agStatusBadge(r)}</td>
+      <td>${(r.foto_masuk || r.foto_pulang) ? `<div style="display:flex;gap:4px">${r.foto_masuk ? `<img src="${r.foto_masuk}" alt="Foto masuk" style="width:36px;height:36px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}${r.foto_pulang ? `<img src="${r.foto_pulang}" alt="Foto pulang" style="width:36px;height:36px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}</div>` : '<span class="sub">—</span>'}</td>
+      <td>${agLokasiHTML(r, true)}</td>
+      <td>${esc(r.catatan || '—')}</td>
+      <td><div class="row-actions"><button type="button" class="btn icon soft" title="Detail" onclick="agOpenDetail('${esc(r.id)}')">${icon('eye', 14)}</button>${canDel ? `<button type="button" class="btn icon danger" title="Hapus" onclick="agConfirmDelete('${esc(r.id)}')">${icon('trash', 14)}</button>` : ''}</div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table class="table" style="min-width:${showGuru ? 1250 : 1050}px"><thead><tr>
+    <th>No</th><th>Tanggal</th>${showGuru ? '<th>Nama Guru</th><th>Cabang</th>' : ''}<th>Jam Masuk</th><th>Jam Pulang</th><th>Durasi</th><th>Status</th><th>Foto</th><th>Lokasi</th><th>Keterangan</th><th style="text-align:right">Aksi</th>
+  </tr></thead><tbody>${trs}</tbody></table></div>`;
+}
+PAGES.absensi_guru = {
+  render() {
+    agEnsureRecords(); agEnsureSets(); agUiState();
+    const isPusat = isPusatSession();
+    const branches = isPusat ? ((db && db.branches) || []) : ((db && db.branches) || []).filter(b => b.id === ((session && session.branchId) || ''));
+    const gurus = agGuruList(isPusat ? ui.agBranch : ((session && session.branchId) || ui.agBranch));
+    const keys = new Set(gurus.map(g => agKeyOf(g.branchId, g.id)));
+    if (ui.agGuru && !keys.has(ui.agGuru)) ui.agGuru = '';
+    if (isGuruSession()) ui.agGuru = agKeyOf((session && session.branchId) || '', (session && session.pengajarId) || '');
+    const bOpts = branches.map(b => `<option value="${esc(b.id)}"${ui.agBranch === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ` (${esc(b.kode)})` : ''}</option>`).join('');
+    const gOpts = gurus.map(g => `<option value="${esc(agKeyOf(g.branchId, g.id))}"${ui.agGuru === agKeyOf(g.branchId, g.id) ? ' selected' : ''}>${esc(g.nama)}${g.nip ? ` — ${esc(g.nip)}` : ''}${isPusat && ui.agBranch === '__all__' ? ` (${esc(g.branchNama)})` : ''}</option>`).join('');
+    const sel = agParseKey(ui.agGuru);
+    const recs = agScopedRecords();
+    const today = agToday();
+    const histStart = dateOffset(-((Number(ui.agHist) || 30) - 1));
+    const histRows = recs.filter(r => String(r.tanggal || '').slice(0, 10) >= histStart).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || String(b.jam_masuk || '').localeCompare(String(a.jam_masuk || '')));
+    const histShown = histRows.slice(0, 400);
+
+    let main = '';
+    if (!gurus.length) {
+      main = `<div class="card"><div class="card-body">${emptyState('teacher', 'Belum ada data guru', 'Tambahkan data pengajar terlebih dahulu di menu Data Pengajar.', `<button type="button" class="btn primary sm" onclick="navigate('pengajar')">${icon('teacher', 14)} Data Pengajar</button>`)}</div></div>`;
+    } else if (sel.guruId) {
+      const meta = agGuruMeta(sel.branchId, sel.guruId);
+      main = agTodayCardHTML(sel.branchId, sel.guruId, meta);
+    } else {
+      const tgl = today;
+      const rowsToday = gurus.map(g => {
+        const rec = agFindToday(g.branchId, g.id, tgl);
+        return { g, rec };
+      });
+      const sudah = rowsToday.filter(x => x.rec && (x.rec.jam_masuk || ['Izin', 'Sakit', 'Cuti'].includes(x.rec.status))).length;
+      const terlambat = rowsToday.filter(x => x.rec && x.rec.status === 'Terlambat').length;
+      const izin = rowsToday.filter(x => x.rec && ['Izin', 'Sakit', 'Cuti'].includes(x.rec.status)).length;
+      const luar = rowsToday.filter(x => x.rec && x.rec.luar_area).length;
+      const belum = gurus.length - sudah;
+      const trs = rowsToday.map((x, i) => {
+        const r = x.rec;
+        return `<tr>
+          <td>${i + 1}</td><td><b>${esc(x.g.nama)}</b><span class="sub">${esc(x.g.nip || x.g.kode || '')}</span></td><td>${esc(x.g.branchNama)}</td>
+          <td class="mono">${esc(r && r.jam_masuk ? r.jam_masuk : '—')}</td><td class="mono">${esc(r && r.jam_pulang ? r.jam_pulang : '—')}</td>
+          <td>${r ? esc(agDurasi(r.jam_masuk, r.jam_pulang)) : '—'}</td>
+          <td>${r ? agStatusBadge(r) : `<span class="badge gray">Belum Absen</span>`}</td>
+          <td>${r ? (r.foto_masuk ? `<img src="${r.foto_masuk}" alt="Foto" style="width:36px;height:36px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : '<span class="sub">—</span>') : '<span class="sub">—</span>'}</td>
+          <td>${r ? agLokasiHTML(r, true) : '<span class="sub">—</span>'}</td>
+          <td>${r ? `<button type="button" class="btn icon soft" title="Detail" onclick="agOpenDetail('${esc(r.id)}')">${icon('eye', 14)}</button>` : `<button type="button" class="btn soft sm" onclick="ui.agGuru='${esc(agKeyOf(x.g.branchId, x.g.id))}';renderApp()">${icon('check', 13)} Pilih</button>`}</td>
+        </tr>`;
+      }).join('');
+      main = `<div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('eye', 17)} Pantau Absensi Guru — ${esc(formatDateFull(today))}</h3><p class="card-sub">${isPusat && ui.agBranch === '__all__' ? 'Semua Cabang' : esc(agBranchName(ui.agBranch))} · ${gurus.length} guru</p></div>
+          <span class="badge ${belum ? 'amber' : 'green'}">${sudah} / ${gurus.length} sudah absen</span></div>
+        <div class="card-body">
+          <div class="mini-stats" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px">
+            <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 17)}</div><div><div class="k">Jumlah Guru</div><div class="v">${gurus.length}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Sudah Absen</div><div class="v">${sudah}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon amber">${icon('clock', 17)}</div><div><div class="k">Terlambat</div><div class="v">${terlambat}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon purple">${icon('file', 17)}</div><div><div class="k">Izin / Sakit / Cuti</div><div class="v">${izin}</div></div></div>
+            <div class="mini-stat"><div class="mini-stat-icon red">${icon('alert', 17)}</div><div><div class="k">Di Luar Area</div><div class="v">${luar}</div></div></div>
+          </div>
+          <div class="table-wrap"><table class="table" style="min-width:1150px"><thead><tr><th>No</th><th>Nama Guru</th><th>Cabang</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Durasi</th><th>Status</th><th>Foto</th><th>Lokasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${trs}</tbody></table></div>
+        </div></div>`;
+    }
+    const histHead = sel.guruId ? `Riwayat Absensi — ${esc(agGuruMeta(sel.branchId, sel.guruId).nama)}` : 'Riwayat Absensi Guru';
+    const hariOpts = [7, 30, 90].map(n => `<option value="${n}"${Number(ui.agHist) === n ? ' selected' : ''}>${n} hari terakhir</option>`).join('');
+    return `${pageHead('Absensi Guru', 'Catat absen masuk/pulang harian guru dengan jam, posisi GPS, dan foto terkompresi maks 50 KB. Pengaturan jam, lokasi, dan radius diatur per cabang.', `${agCanManage() ? `<button type="button" class="btn soft" onclick="agOpenSettingsModal()">${icon('shield', 15)} Pengaturan Absensi</button>` : ''}${(isPusatSession() || isAdminCabangSession()) ? `<button type="button" class="btn primary" onclick="navigate('rekap_absensi_guru')">${icon('chart', 15)} Rekap Absensi Guru</button>` : ''}`)}
+      ${_agMissing ? `<div class="form-note warn" style="margin-bottom:10px">${icon('alert', 14)}<div><b>Tabel <code>absensi_guru</code> belum tersedia di Supabase.</b> Data absensi disimpan sementara di perangkat ini (localStorage). Jalankan SQL <code>27-absensi-guru.sql</code> agar tersimpan ke server dan dapat dipantau Pusat.</div></div>` : ''}
+      <div class="card section-gap"><div class="card-body">
+        <div class="toolbar" style="flex-wrap:wrap;gap:10px;margin-bottom:0">
+          ${isPusat ? `<div style="min-width:230px"><label class="label" for="agBranchSel">Cabang</label><select class="select" id="agBranchSel" onchange="ui.agBranch=this.value;ui.agGuru='';renderApp()"><option value="__all__"${ui.agBranch === '__all__' ? ' selected' : ''}>Semua Cabang</option>${bOpts}</select></div>` : ''}
+          ${!isGuruSession() ? `<div style="min-width:280px;flex:1"><label class="label" for="agGuruSel">Guru</label><select class="select" id="agGuruSel" onchange="ui.agGuru=this.value;renderApp()"><option value=""${!ui.agGuru ? ' selected' : ''}>Semua Guru (pantau)</option>${gOpts}</select></div>` : `<div><label class="label">Identitas Guru</label><input class="input" type="text" value="${esc(agGuruMeta(sel.branchId, sel.guruId).nama)} — ${esc(agBranchName(sel.branchId))}" disabled></div>`}
+          ${!isGuruSession() && ui.agGuru ? `<div style="align-self:flex-end"><button type="button" class="btn ghost sm" onclick="ui.agGuru='';renderApp()">${icon('users', 14)} Lihat Semua</button></div>` : ''}
+        </div>
+      </div></div>
+      ${main}
+      <div class="card section-gap">
+        <div class="card-head"><div><h3 class="card-title">${icon('clock', 17)} ${histHead}</h3><p class="card-sub">${histShown.length} catatan ditampilkan${histRows.length > histShown.length ? ` dari ${histRows.length}` : ''} · sejak ${esc(formatDate(histStart))}</p></div>
+          <div class="page-actions"><select class="select" style="width:auto" onchange="ui.agHist=Number(this.value)||30;renderApp()">${hariOpts}</select></div></div>
+        <div class="card-body">${agRiwayatTableHTML(histShown, { showGuru: !sel.guruId })}</div>
+      </div>`;
+  }
+};
+
+/* ---------- Halaman: Rekap Absensi Guru ---------- */
+function agRekapFilter() {
+  const now = new Date();
+  const first = `${now.getFullYear()}-${agPad(now.getMonth() + 1)}-01`;
+  if (!ui.agRekap || typeof ui.agRekap !== 'object') ui.agRekap = { dari: first, sampai: agToday(), cabang: '', guru: '', status: '', q: '' };
+  const f = ui.agRekap;
+  ['dari', 'sampai', 'cabang', 'guru', 'status', 'q'].forEach(k => { if (f[k] === undefined || f[k] === null) f[k] = ''; });
+  if (!f.dari) f.dari = first;
+  if (!f.sampai) f.sampai = agToday();
+  return f;
+}
+function agRekapRows() {
+  const f = agRekapFilter();
+  const isPusat = isPusatSession();
+  const bId = isPusat ? f.cabang : ((session && session.branchId) || '');
+  const gk = agParseKey(f.guru);
+  const q = String(f.q || '').trim().toLowerCase();
+  return (_agRecords || []).filter(r => {
+    if (!r) return false;
+    const t = String(r.tanggal || '').slice(0, 10);
+    if (f.dari && t < f.dari) return false;
+    if (f.sampai && t > f.sampai) return false;
+    if (bId && r.branch_id !== bId) return false;
+    if (gk.guruId && (r.branch_id !== gk.branchId || r.guru_id !== gk.guruId)) return false;
+    if (f.status === '__luar__') { if (!r.luar_area) return false; }
+    else if (f.status) { if (String(r.status || '') !== f.status) return false; }
+    if (q) {
+      const meta = agGuruMeta(r.branch_id, r.guru_id);
+      const hay = [r.guru_nama, meta.nama, meta.nip, meta.kode, r.catatan, r.lokasi_teks, r.tanggal, r.status, agBranchName(r.branch_id)].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).slice().sort((a, b) => String(a.tanggal || '').localeCompare(String(b.tanggal || '')) || String(a.guru_nama || '').localeCompare(String(b.guru_nama || '')));
+}
+function agRekapStats(rows) {
+  const guruSet = new Set(rows.map(r => r.branch_id + '::' + r.guru_id));
+  let hadir = 0, terlambat = 0, izin = 0, luar = 0, masukMin = 0, masukN = 0;
+  rows.forEach(r => {
+    const st = String(r.status || '');
+    if (st === 'Hadir') hadir++;
+    else if (st === 'Terlambat') terlambat++;
+    else if (['Izin', 'Sakit', 'Cuti'].includes(st)) izin++;
+    if (r.luar_area) luar++;
+    const m = agTimeToMin(r.jam_masuk);
+    if (m !== null) { masukMin += m; masukN++; }
+  });
+  const total = rows.length;
+  const persen = total ? Math.round(((hadir + terlambat) / total) * 100) : 0;
+  return { jumlahGuru: guruSet.size, total, hadir, terlambat, izin, luar, avgMasuk: masukN ? agMinToTime(masukMin / masukN) : '—', persen };
+}
+function agRekapPeriodeLabel(f) {
+  const a = f.dari || 'awal', b = f.sampai || 'akhir';
+  return `${a}_sd_${b}`;
+}
+function agRekapScopeLabel(f) {
+  if (isPusatSession()) return f.cabang ? agBranchName(f.cabang) : 'Semua Cabang';
+  return agBranchName((session && session.branchId) || '');
+}
+function agRekapHeaders() {
+  return ['No', 'Tanggal', 'Nama Guru', 'NIP/Kode', 'Cabang', 'Halaqah/Jabatan', 'Jam Masuk', 'Jam Pulang', 'Durasi', 'Status', 'Di Luar Area', 'Koordinat', 'Akurasi (m)', 'Lokasi Teks', 'Foto Masuk', 'Foto Pulang', 'Catatan'];
+}
+function agRekapMatrix(rows) {
+  return rows.map((r, i) => {
+    const meta = agGuruMeta(r.branch_id, r.guru_id);
+    const adaFoto = r.foto_masuk || r.foto_pulang;
+    const koord = (r.lat === null || r.lat === undefined || r.lng === null || r.lng === undefined) ? 'Tidak tersedia' : `${Number(r.lat).toFixed(6)}, ${Number(r.lng).toFixed(6)}`;
+    return [i + 1, String(r.tanggal || ''), r.guru_nama || meta.nama || '—', meta.nip || meta.kode || '—', agBranchName(r.branch_id), [meta.halaqah, meta.jabatan].filter(Boolean).join(' / ') || '—',
+      r.jam_masuk || '—', r.jam_pulang || '—', agDurasi(r.jam_masuk, r.jam_pulang), r.status || '—', r.luar_area ? 'Ya' : 'Tidak', koord,
+      (r.akurasi === null || r.akurasi === undefined) ? '—' : Math.round(Number(r.akurasi)), r.lokasi_teks || '—',
+      r.foto_masuk ? 'Ada' : 'Tidak', r.foto_pulang ? 'Ada' : 'Tidak', r.catatan || '—'];
+  });
+}
+function agRekapExport(format) {
+  const f = agRekapFilter();
+  const rows = agRekapRows();
+  if (!rows.length) { toast('Tidak ada data pada filter ini untuk diunduh.', 'warn'); return; }
+  const periode = agRekapPeriodeLabel(f);
+  const headers = agRekapHeaders();
+  const matrix = agRekapMatrix(rows);
+  if (format === 'xlsx') {
+    downloadXLSX(`Rekap-Absensi-Guru-${periode}.xlsx`, 'Rekap Absensi Guru', headers, matrix, [5, 12, 24, 16, 20, 24, 10, 10, 10, 11, 12, 22, 11, 30, 11, 12, 32], []);
+    toast('Rekap Excel diunduh.', 'success');
+    closeModal();
+    return;
+  }
+  if (format === 'csv') {
+    downloadCSV(`Rekap-Absensi-Guru-${periode}.csv`, headers, matrix);
+    toast('Rekap CSV diunduh.', 'success');
+    closeModal();
+    return;
+  }
+  agRekapPrint(rows, f);
+  closeModal();
+}
+function agRekapPrint(rows, f) {
+  const st = agRekapStats(rows);
+  const root = document.getElementById('printRoot');
+  if (!root) { toast('Area cetak tidak tersedia.', 'error'); return; }
+  const branchLabel = agRekapScopeLabel(f);
+  const branch = getActiveBranch();
+  const inst = (state && state.lembaga && state.lembaga[0]) || {};
+  const logo = (typeof LOGO_DATA_URI !== 'undefined' && LOGO_DATA_URI) ? `<img src="${LOGO_DATA_URI}" alt="Logo" style="width:54px;height:54px;object-fit:contain">` : '';
+  const guruKey = agParseKey(f.guru);
+  const guruLabel = guruKey.guruId ? (agGuruMeta(guruKey.branchId, guruKey.guruId).nama || '—') : 'Semua Guru';
+  const trs = rows.map((r, i) => {
+    const meta = agGuruMeta(r.branch_id, r.guru_id);
+    const koord = (r.lat === null || r.lat === undefined || r.lng === null || r.lng === undefined) ? 'Tidak tersedia' : `${Number(r.lat).toFixed(6)}, ${Number(r.lng).toFixed(6)}`;
+    return `<tr>
+      <td style="text-align:center">${i + 1}</td><td>${esc(formatDate(r.tanggal))}</td><td>${esc(r.guru_nama || meta.nama || '—')}</td>
+      <td>${esc(meta.nip || meta.kode || '—')}</td><td>${esc(agBranchName(r.branch_id))}</td>
+      <td class="mono">${esc(r.jam_masuk || '—')}</td><td class="mono">${esc(r.jam_pulang || '—')}</td><td>${esc(agDurasi(r.jam_masuk, r.jam_pulang))}</td>
+      <td>${esc(r.status || '—')}${r.luar_area ? ' (Di Luar Area)' : ''}</td>
+      <td>${esc(koord)}</td><td style="text-align:center">${r.foto_masuk ? '✓' : '—'} / ${r.foto_pulang ? '✓' : '—'}</td><td>${esc(r.catatan || '—')}</td>
+    </tr>`;
+  }).join('');
+  const now = new Date();
+  const html = `<div class="rapor-doc" style="font-family:Arial,Helvetica,sans-serif;color:#111">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #14532d;padding-bottom:8px;margin-bottom:10px">
+      ${logo}
+      <div style="flex:1;text-align:center">
+        <div style="font-size:15px;font-weight:800;letter-spacing:.5px">${esc((inst.nama || 'YAYASAN ASKAR KAUNY').toUpperCase())}</div>
+        <div style="font-size:12px;font-weight:700;margin-top:2px">REKAP ABSENSI GURU</div>
+        <div style="font-size:10px;color:#333;margin-top:2px">${esc(APP_NAME || 'Askar Kauny Smart')} · ${esc(branchLabel)}</div>
+      </div>
+      <div style="width:54px"></div>
+    </div>
+    <table style="width:100%;font-size:10.5px;border-collapse:collapse;margin-bottom:8px">
+      <tr><td style="width:120px;padding:2px 0"><b>Cabang</b></td><td>: ${esc(branchLabel)}</td><td style="width:110px"><b>Periode</b></td><td>: ${esc(formatDate(f.dari))} s.d. ${esc(formatDate(f.sampai))}</td></tr>
+      <tr><td style="padding:2px 0"><b>Guru</b></td><td>: ${esc(guruLabel)}</td><td><b>Status</b></td><td>: ${esc(f.status === '__luar__' ? 'Di Luar Area' : (f.status || 'Semua Status'))}</td></tr>
+      <tr><td style="padding:2px 0"><b>Tanggal Cetak</b></td><td>: ${esc(formatDateTime(now.toISOString()))}</td><td><b>Oleh</b></td><td>: ${esc(session && session.nama ? session.nama : (isPusatSession() ? 'Pusat' : 'Admin Cabang'))}</td></tr>
+    </table>
+    <table style="width:100%;font-size:10.5px;border-collapse:collapse;margin-bottom:8px;background:#f0fdf4">
+      <tr>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Jumlah Guru</b><br><span style="font-size:14px;font-weight:800">${st.jumlahGuru}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Total Record</b><br><span style="font-size:14px;font-weight:800">${st.total}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Hadir</b><br><span style="font-size:14px;font-weight:800">${st.hadir}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Terlambat</b><br><span style="font-size:14px;font-weight:800">${st.terlambat}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Izin/Sakit/Cuti</b><br><span style="font-size:14px;font-weight:800">${st.izin}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Di Luar Area</b><br><span style="font-size:14px;font-weight:800">${st.luar}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Rata² Jam Masuk</b><br><span style="font-size:14px;font-weight:800">${esc(st.avgMasuk)}</span></td>
+        <td style="border:1px solid #bbf7d0;padding:5px 8px"><b>Kehadiran</b><br><span style="font-size:14px;font-weight:800">${st.persen}%</span></td>
+      </tr>
+    </table>
+    <table style="width:100%;font-size:8.6px;border-collapse:collapse">
+      <thead><tr style="background:#14532d;color:#fff">
+        ${['No', 'Tanggal', 'Nama Guru', 'NIP/Kode', 'Cabang', 'Jam Masuk', 'Jam Pulang', 'Durasi', 'Status', 'Koordinat', 'Foto M/P', 'Keterangan'].map(h => `<th style="border:1px solid #14532d;padding:4px 3px;text-align:left">${esc(h)}</th>`).join('')}
+      </tr></thead>
+      <tbody>${trs || `<tr><td colspan="12" style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-style:italic">Tidak ada data.</td></tr>`}</tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;margin-top:26px;font-size:10.5px;text-align:center">
+      <div style="width:200px"><div>Mengetahui,</div><div style="font-weight:700">Kepala Cabang / Pimpinan</div><div style="height:52px"></div><div style="border-top:1px solid #333;padding-top:3px">( ................................ )</div></div>
+      <div style="width:220px"><div>Dicetak pada ${esc(formatDate(now))}</div><div style="font-weight:700">${isPusatSession() ? 'Administrator Pusat' : 'Admin Cabang'}</div><div style="height:52px"></div><div style="border-top:1px solid #333;padding-top:3px">${esc(session && session.nama ? session.nama : (isPusatSession() ? 'Pusat' : 'Admin Cabang'))}</div></div>
+    </div>
+    <div style="margin-top:10px;font-size:8px;color:#555;text-align:center">Dicetak dari ${esc(APP_NAME || 'Askar Kauny Smart')} pada ${esc(formatDateTime(now.toISOString()))}. Foto bukti tersimpan pada aplikasi.</div>
+  </div>`;
+  root.innerHTML = html;
+  const prevTitle = document.title;
+  document.title = `Rekap Absensi Guru ${periodeSafe(f)}`;
+  try { window.print(); } finally { document.title = prevTitle; }
+}
+function periodeSafe(f) { return `${f.dari || ''}_${f.sampai || ''}`; }
+function agRekapOpenExportModal() {
+  const f = agRekapFilter();
+  const rows = agRekapRows();
+  const st = agRekapStats(rows);
+  const body = `<div class="form-note" style="margin-bottom:10px">${icon('info', 14)}<div>Rekap <b>${rows.length}</b> baris (${st.jumlahGuru} guru) pada periode <b>${esc(formatDate(f.dari))} – ${esc(formatDate(f.sampai))}</b> · ${esc(agRekapScopeLabel(f))}. Seluruh baris terfilter ikut diunduh, bukan hanya yang tampil di layar.</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn primary" onclick="agRekapExport('pdf')">${icon('print', 15)} Unduh PDF</button>
+      <button type="button" class="btn soft" onclick="agRekapExport('xlsx')">${icon('download', 15)} Unduh Excel (.xlsx)</button>
+      <button type="button" class="btn outline" onclick="agRekapExport('csv')">${icon('download', 15)} Unduh CSV</button>
+    </div>
+    <div class="sub" style="margin-top:10px">Nama file: Rekap-Absensi-Guru-${esc(agRekapPeriodeLabel(f))}.pdf / .xlsx / .csv</div>`;
+  openModal({ title: 'Unduh Rekap Absensi Guru', subtitle: `${rows.length} baris data`, size: '', body, hideSubmit: true, cancelLabel: 'Tutup' });
+}
+PAGES.rekap_absensi_guru = {
+  render() {
+    if (!(isPusatSession() || isAdminCabangSession())) {
+      return `<div class="card">${emptyState('lock', 'Akses ditolak', 'Rekap Absensi Guru hanya untuk Pusat dan Admin Cabang.', '', true)}</div>`;
+    }
+    agEnsureRecords(); agEnsureSets();
+    const f = agRekapFilter();
+    const isPusat = isPusatSession();
+    const branches = isPusat ? ((db && db.branches) || []) : ((db && db.branches) || []).filter(b => b.id === ((session && session.branchId) || ''));
+    const bOpts = branches.map(b => `<option value="${esc(b.id)}"${f.cabang === b.id ? ' selected' : ''}>${esc(b.nama)}${b.kode ? ` (${esc(b.kode)})` : ''}</option>`).join('');
+    const gurus = agGuruList(isPusat ? f.cabang : ((session && session.branchId) || ''));
+    const gOpts = gurus.map(g => `<option value="${esc(agKeyOf(g.branchId, g.id))}"${f.guru === agKeyOf(g.branchId, g.id) ? ' selected' : ''}>${esc(g.nama)}${g.nip ? ` — ${esc(g.nip)}` : ''}${isPusat && !f.cabang ? ` (${esc(g.branchNama)})` : ''}</option>`).join('');
+    const rows = agRekapRows();
+    const st = agRekapStats(rows);
+    const shown = rows.slice().reverse().slice(0, 300);
+    const statusOpts = ['', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Cuti', '__luar__'].map(v => `<option value="${v}"${f.status === v ? ' selected' : ''}>${v === '' ? 'Semua Status' : v === '__luar__' ? 'Di Luar Area' : v}</option>`).join('');
+    const trs = shown.map((r, i) => {
+      const meta = agGuruMeta(r.branch_id, r.guru_id);
+      return `<tr>
+        <td>${i + 1}</td><td>${esc(formatDate(r.tanggal))}</td>
+        <td><b>${esc(r.guru_nama || meta.nama || '—')}</b></td>
+        <td>${esc(meta.nip || meta.kode || '—')}</td><td>${esc(agBranchName(r.branch_id))}</td>
+        <td>${esc([meta.halaqah, meta.jabatan].filter(Boolean).join(' / ') || '—')}</td>
+        <td class="mono">${esc(r.jam_masuk || '—')}</td><td class="mono">${esc(r.jam_pulang || '—')}</td><td>${esc(agDurasi(r.jam_masuk, r.jam_pulang))}</td>
+        <td>${agStatusBadge(r)}</td>
+        <td>${agLokasiHTML(r, true)}</td>
+        <td>${(r.akurasi === null || r.akurasi === undefined) ? '—' : `± ${Math.round(Number(r.akurasi))} m`}</td>
+        <td>${(r.foto_masuk || r.foto_pulang) ? `<div style="display:flex;gap:4px">${r.foto_masuk ? `<img src="${r.foto_masuk}" alt="Foto masuk" style="width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}${r.foto_pulang ? `<img src="${r.foto_pulang}" alt="Foto pulang" style="width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}</div>` : '<span class="sub">—</span>'}</td>
+        <td>${esc(r.catatan || '—')}</td>
+        <td><div class="row-actions"><button type="button" class="btn icon soft" title="Detail" onclick="agOpenDetail('${esc(r.id)}')">${icon('eye', 14)}</button>${agCanManage() ? `<button type="button" class="btn icon danger" title="Hapus" onclick="agConfirmDelete('${esc(r.id)}')">${icon('trash', 14)}</button>` : ''}</div></td>
+      </tr>`;
+    }).join('');
+    return `${pageHead('Rekap Absensi Guru', 'Rekap kehadiran guru dengan filter rentang tanggal, cabang, guru, status, dan pencarian. Ringkasan kehadiran dan unduh PDF/Excel/CSV.', `<button type="button" class="btn soft" onclick="navigate('absensi_guru')">${icon('clipboard', 15)} Absensi Guru</button><button type="button" class="btn primary" onclick="agRekapOpenExportModal()">${icon('download', 15)} Unduh Rekap</button>`)}
+      ${_agMissing ? `<div class="form-note warn" style="margin-bottom:10px">${icon('alert', 14)}<div><b>Tabel <code>absensi_guru</code> belum tersedia di Supabase.</b> Rekap memakai data lokal perangkat. Jalankan SQL <code>27-absensi-guru.sql</code>.</div></div>` : ''}
+      <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('search', 17)} Filter Rekap</h3><p class="card-sub">Rentang tanggal default bulan berjalan. Filter berlaku untuk tampilan dan unduhan.</p></div>
+        <div class="page-actions"><button type="button" class="btn ghost sm" onclick="ui.agRekap=null;renderApp()">${icon('refresh', 14)} Reset Filter</button></div></div>
+        <div class="card-body"><div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:0">
+          <div style="min-width:150px"><label class="label" for="agRDari">Dari Tanggal</label><input class="input" id="agRDari" type="date" value="${esc(f.dari)}" onchange="ui.agRekap.dari=this.value;renderApp()"></div>
+          <div style="min-width:150px"><label class="label" for="agRSampai">Sampai Tanggal</label><input class="input" id="agRSampai" type="date" value="${esc(f.sampai)}" onchange="ui.agRekap.sampai=this.value;renderApp()"></div>
+          ${isPusat ? `<div style="min-width:210px"><label class="label" for="agRCabang">Cabang</label><select class="select" id="agRCabang" onchange="ui.agRekap.cabang=this.value;ui.agRekap.guru='';renderApp()"><option value=""${!f.cabang ? ' selected' : ''}>Semua Cabang</option>${bOpts}</select></div>` : ''}
+          <div style="min-width:240px"><label class="label" for="agRGuru">Guru</label><select class="select" id="agRGuru" onchange="ui.agRekap.guru=this.value;renderApp()"><option value=""${!f.guru ? ' selected' : ''}>Semua Guru</option>${gOpts}</select></div>
+          <div style="min-width:160px"><label class="label" for="agRStatus">Status</label><select class="select" id="agRStatus" onchange="ui.agRekap.status=this.value;renderApp()">${statusOpts}</select></div>
+          <div style="min-width:220px;flex:1"><label class="label" for="agRQ">Cari</label><div class="search-box" style="max-width:none;margin:0">${icon('search', 15)}<input class="input" id="agRQ" type="search" placeholder="Cari guru, NIP, catatan, lokasi..." value="${esc(f.q)}" oninput="ui.agRekap.q=this.value;agRekapRefreshTable()" aria-label="Cari rekap"></div></div>
+        </div></div></div>
+      <div id="agRekapArea">${agRekapAreaHTML(rows, st, shown, trs, f)}</div>`;
+  }
+};
+function agRekapAreaHTML(rows, st, shown, trs, f) {
+  return `<section class="mini-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="mini-stat"><div class="mini-stat-icon blue">${icon('users', 17)}</div><div><div class="k">Jumlah Guru</div><div class="v">${st.jumlahGuru}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon">${icon('file', 17)}</div><div><div class="k">Total Record</div><div class="v">${st.total}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon">${icon('check', 17)}</div><div><div class="k">Hadir</div><div class="v">${st.hadir}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon amber">${icon('clock', 17)}</div><div><div class="k">Terlambat</div><div class="v">${st.terlambat}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon purple">${icon('calendar', 17)}</div><div><div class="k">Izin / Sakit / Cuti</div><div class="v">${st.izin}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon red">${icon('alert', 17)}</div><div><div class="k">Di Luar Area</div><div class="v">${st.luar}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon blue">${icon('clock', 17)}</div><div><div class="k">Rata² Jam Masuk</div><div class="v">${esc(st.avgMasuk)}</div></div></div>
+      <div class="mini-stat"><div class="mini-stat-icon">${icon('chart', 17)}</div><div><div class="k">Persentase Kehadiran</div><div class="v">${st.persen}%</div></div></div>
+    </section>
+    <div class="card section-gap"><div class="card-head"><div><h3 class="card-title">${icon('file', 17)} Rincian Absensi Guru</h3><p class="card-sub">${esc(formatDate(f.dari))} – ${esc(formatDate(f.sampai))} · ${esc(agRekapScopeLabel(f))} · ${rows.length} record</p></div>
+      <span class="badge outline">${rows.length > shown.length ? `Menampilkan ${shown.length} terbaru dari ${rows.length}` : `${rows.length} record`}</span></div>
+      <div class="card-body">${trs ? `<div class="table-wrap"><table class="table" style="min-width:1500px"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Guru</th><th>NIP/Kode</th><th>Cabang</th><th>Halaqah/Jabatan</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Durasi</th><th>Status</th><th>Lokasi</th><th>Akurasi</th><th>Foto</th><th>Keterangan</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${trs}</tbody></table></div>` : emptyState('calendar', 'Tidak ada data absensi', 'Tidak ada catatan absensi guru yang cocok dengan filter yang dipilih.', '', true)}</div></div>`;
+}
+function agRekapRefreshTable() {
+  const wrap = document.getElementById('agRekapArea');
+  if (!wrap) { renderApp(); return; }
+  const f = agRekapFilter();
+  const rows = agRekapRows();
+  const st = agRekapStats(rows);
+  const shown = rows.slice().reverse().slice(0, 300);
+  const trs = shown.map((r, i) => {
+    const meta = agGuruMeta(r.branch_id, r.guru_id);
+    return `<tr>
+      <td>${i + 1}</td><td>${esc(formatDate(r.tanggal))}</td>
+      <td><b>${esc(r.guru_nama || meta.nama || '—')}</b></td>
+      <td>${esc(meta.nip || meta.kode || '—')}</td><td>${esc(agBranchName(r.branch_id))}</td>
+      <td>${esc([meta.halaqah, meta.jabatan].filter(Boolean).join(' / ') || '—')}</td>
+      <td class="mono">${esc(r.jam_masuk || '—')}</td><td class="mono">${esc(r.jam_pulang || '—')}</td><td>${esc(agDurasi(r.jam_masuk, r.jam_pulang))}</td>
+      <td>${agStatusBadge(r)}</td>
+      <td>${agLokasiHTML(r, true)}</td>
+      <td>${(r.akurasi === null || r.akurasi === undefined) ? '—' : `± ${Math.round(Number(r.akurasi))} m`}</td>
+      <td>${(r.foto_masuk || r.foto_pulang) ? `<div style="display:flex;gap:4px">${r.foto_masuk ? `<img src="${r.foto_masuk}" alt="Foto masuk" style="width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}${r.foto_pulang ? `<img src="${r.foto_pulang}" alt="Foto pulang" style="width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;cursor:zoom-in" onclick="agOpenDetail('${esc(r.id)}')">` : ''}</div>` : '<span class="sub">—</span>'}</td>
+      <td>${esc(r.catatan || '—')}</td>
+      <td><div class="row-actions"><button type="button" class="btn icon soft" title="Detail" onclick="agOpenDetail('${esc(r.id)}')">${icon('eye', 14)}</button>${agCanManage() ? `<button type="button" class="btn icon danger" title="Hapus" onclick="agConfirmDelete('${esc(r.id)}')">${icon('trash', 14)}</button>` : ''}</div></td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = agRekapAreaHTML(rows, st, shown, trs, f);
+}
 
 /* ==========================================================================
    PENGATURAN TATA LETAK MENU SIDEBAR (khusus Pusat)

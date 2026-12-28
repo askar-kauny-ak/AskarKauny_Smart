@@ -4793,7 +4793,8 @@ function renderFooter() {
   const role = currentRole();
   const allMode = isAllBranchMode();
   const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? `Mode Guru · ${guruScopeLabel()}` : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : role === 'custom' ? `Pengguna Custom · ${customRoleName(session && session.roleKey)}${allMode ? ' · Semua Cabang (Konsolidasi · Baca-saja)' : ''}` : (allMode ? 'Mode Pusat · Semua Cabang (Konsolidasi · Baca-saja)' : 'Mode Pusat · Semua Cabang');
-  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase</span>`;
+  const syncInfo = _lastSyncAt ? ` · Tersinkron ${esc(String(_lastSyncAt.getHours()).padStart(2, '0') + ':' + String(_lastSyncAt.getMinutes()).padStart(2, '0'))}` : '';
+  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase${syncInfo}</span>`;
 }
 function renderApp() {
   if (!session) return;
@@ -23338,6 +23339,9 @@ let _publicBranchRows = [];
 let _publicBranchesError = '';
 let _cloudBusy = false;
 let _cloudSyncError = '';
+let _rowVersions = {};
+let _syncConflicts = [];
+let _lastSyncAt = null;
 let _cloudSchemaNotes = [];
 
 const CLOUD_TABLES_ORDER = [
@@ -24444,6 +24448,70 @@ async function cloudUpsertTolerant(table, rows, pk) {
   return { error: { message: 'Gagal menyimpan setelah beberapa percobaan.' }, dropped: Array.from(dropped) };
 }
 
+async function mgFetchServerVersions(table, pk, keys) {
+  const out = new Map();
+  try {
+    for (const chunk of chunkArray(keys, 200)) {
+      const { data, error } = await sbClient.from(table).select(pk + ',updated_at').in(pk, chunk);
+      if (error) return null;
+      (data || []).forEach(r => out.set(String(r[pk]), r.updated_at || ''));
+    }
+    return out;
+  } catch (e) { return null; }
+}
+function mgTabelLabel(t) {
+  const map = {
+    santri: 'Data Santri', pengajar: 'Data Pengajar', halaqah: 'Halaqah', setoran: 'Setoran', murojaah: 'Murojaah',
+    tasmi: 'Tasmi/Ujian', tilawah: 'Tilawah', absensi: 'Absensi', penilaian: 'Penilaian', rapor_snapshots: 'Rapor',
+    guru_profil: 'Profil Guru', guru_kompetensi: 'Kompetensi Guru', guru_jadwal: 'Jadwal Guru', guru_jurnal: 'Jurnal Guru',
+    guru_supervisi: 'Supervisi Guru', guru_kpi: 'KPI Guru', guru_pelatihan: 'Pelatihan Guru', guru_sertifikasi: 'Sertifikasi Guru',
+    guru_kesejahteraan: 'Kesejahteraan Guru', keuangan_profil: 'Keuangan', keuangan_transaksi: 'Transaksi Keuangan',
+    keuangan_kategori: 'Kategori Keuangan', keuangan_aset: 'Aset Keuangan', keuangan_kewajiban: 'Kewajiban Keuangan'
+  };
+  return map[t] || t;
+}
+async function muatUlangDataServer() {
+  if (!sbClient || !session) return;
+  try {
+    const activeId = getActiveBranchId();
+    const childId = (session.role === 'wali') ? session.santriId : null;
+    await loadDataForSession(session);
+    if (session.role === 'pusat' && activeId === ALL_BRANCH_ID) {
+      _allBranchView = buildAllBranchView();
+      db.activeBranchId = ALL_BRANCH_ID;
+      state = _allBranchView ? _allBranchView.data : getActiveBranch().data;
+    } else if ((session.role === 'pusat' || (session.role === 'custom' && !session.branchId)) && activeId && getBranchById(activeId)) {
+      db.activeBranchId = activeId;
+      state = getActiveBranch().data;
+    }
+    if (session.role === 'guru') enforceGuruScope();
+    if (session.role === 'wali' && childId) session.santriId = childId;
+    renderNav();
+    renderDatalists();
+    ensureUiSelections();
+    renderApp();
+    toast('Data terbaru berhasil dimuat ulang dari server.', 'info');
+  } catch (err) {
+    toast('Gagal memuat ulang data: ' + (err && err.message ? err.message : err), 'error');
+  }
+}
+function mgTampilkanKonflikSync() {
+  if (!_syncConflicts.length) return;
+  const list = _syncConflicts.slice();
+  _syncConflicts = [];
+  const counts = {};
+  list.forEach(c => { const lb = mgTabelLabel(c.table); counts[lb] = (counts[lb] || 0) + 1; });
+  const ringkas = Object.keys(counts).map(k => `<li><b>${esc(k)}</b>: ${counts[k]} data</li>`).join('');
+  const html = `<p class="confirm-text">Ada <b>${list.length} data</b> yang sudah diubah pengguna lain di perangkat lain sejak Anda membuka halaman ini. Perubahan Anda pada data tersebut <b>tidak ditimpa</b> agar data mereka aman.</p><ul style="margin:6px 0 10px 18px;font-size:12px;line-height:1.6">${ringkas}</ul><p class="confirm-text">Muat ulang data terbaru dari server, lalu ulangi perubahan Anda bila masih perlu.</p>`;
+  openModal({
+    title: 'Data Diubah Pengguna Lain',
+    size: 'sm',
+    body: html,
+    submitLabel: 'Muat Ulang Data',
+    cancelLabel: 'Nanti',
+    onSubmit() { muatUlangDataServer(); return true; }
+  });
+}
 async function syncBranch(branchId) {
   if (!sbClient || !session || !isStaffSession()) return [];
   if (!branchId || branchId === ALL_BRANCH_ID) return [];
@@ -24487,7 +24555,7 @@ async function syncBranch(branchId) {
     const pk = (table === 'lembaga' || table === 'keuangan_profil') ? 'branch_id' : 'id';
     const prev = prevSnap[table] || new Map();
     const after = new Map(prev);
-    const toUpsert = [];
+    let toUpsert = [];
     const curIds = new Set();
     rows.forEach(r => {
       const key = String(r[pk]);
@@ -24495,8 +24563,38 @@ async function syncBranch(branchId) {
       const js = JSON.stringify(r);
       if (prev.get(key) !== js) toUpsert.push(r);
     });
-    const toDelete = [];
+    let toDelete = [];
     prev.forEach((_v, key) => { if (!curIds.has(key)) toDelete.push(key); });
+
+    /* --- Pengaman bentrok: cek apakah baris di server sudah berubah sejak kita muat --- */
+    let vers = null;
+    let serverVers = null;
+    try {
+      if (!_rowVersions[branchId]) _rowVersions[branchId] = {};
+      if (!_rowVersions[branchId][table]) _rowVersions[branchId][table] = new Map();
+      vers = _rowVersions[branchId][table];
+      const cekKeys = toUpsert.filter(r => prev.has(String(r[pk]))).map(r => String(r[pk]))
+        .concat(pk === 'id' ? toDelete.map(String) : []);
+      if (cekKeys.length) {
+        serverVers = await mgFetchServerVersions(table, pk, cekKeys);
+        if (serverVers) {
+          cekKeys.forEach(k => { if (!vers.has(k) && serverVers.has(k)) vers.set(k, serverVers.get(k)); });
+          const bentrok = (k) => { const key = String(k); return vers.has(key) && serverVers.has(key) && serverVers.get(key) !== vers.get(key); };
+          const upConf = toUpsert.filter(r => prev.has(String(r[pk])) && bentrok(r[pk]));
+          if (upConf.length) {
+            toUpsert = toUpsert.filter(r => !upConf.includes(r));
+            upConf.forEach(r => _syncConflicts.push({ table, key: String(r[pk]) }));
+          }
+          if (pk === 'id' && toDelete.length) {
+            const delConf = toDelete.filter(k => bentrok(k));
+            if (delConf.length) {
+              toDelete = toDelete.filter(k => !delConf.includes(k));
+              delConf.forEach(k => _syncConflicts.push({ table, key: String(k) }));
+            }
+          }
+        }
+      }
+    } catch (e) { /* pemeriksaan versi gagal: lanjutkan simpan biasa */ }
 
     try {
       for (const chunk of chunkArray(toUpsert, 200)) {
@@ -24524,6 +24622,14 @@ async function syncBranch(branchId) {
           if (error) throw error;
         }
         toDelete.forEach(k => after.delete(k));
+      }
+      /* Simpan penanda versi (updated_at server) untuk baris yang baru ditulis. */
+      if (vers && serverVers !== null) {
+        if (toUpsert.length) {
+          const afterVers = await mgFetchServerVersions(table, pk, toUpsert.map(r => String(r[pk])));
+          if (afterVers) toUpsert.forEach(r => vers.set(String(r[pk]), afterVers.get(String(r[pk])) || ''));
+        }
+        if (pk === 'id' && toDelete.length) toDelete.forEach(k => vers.delete(String(k)));
       }
       merged[table] = after;
     } catch (err) {
@@ -24575,6 +24681,13 @@ async function flushCloudSync() {
   } finally {
     _syncRunning = false;
     if (_syncAgain) { _syncAgain = false; scheduleCloudSync(Array.from(_pendingBranchIds)); }
+  }
+  if (!errors.length) {
+    _lastSyncAt = new Date();
+    try { renderFooter(); } catch (e) { /* abaikan */ }
+  }
+  if (_syncConflicts.length) {
+    try { mgTampilkanKonflikSync(); } catch (e) { /* abaikan */ }
   }
   if (errors.length) {
     const first = errors[0];

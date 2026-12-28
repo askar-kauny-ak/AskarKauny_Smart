@@ -2285,6 +2285,10 @@ function buatIdKomponen(nama) {
 function normalizeState(s) {
   const arrays = ['lembaga', 'pengajar', 'halaqah', 'wali', 'wakif', 'santri', 'setoran', 'murojaah', 'tasmi', 'tilawah', 'absensi', 'penilaian', 'raporSnapshots', 'riwayatLevel', 'hakAkses', 'auditLog', 'guruProfil', 'guruKompetensi', 'guruJadwal', 'guruJurnal', 'guruSupervisi', 'guruKpi', 'guruPelatihan', 'guruSertifikasi', 'guruKesejahteraan', 'invKategori', 'invLokasi', 'invBarang', 'invMutasi', 'invPemeliharaan', 'invPengadaan', 'invPengadaanItem', 'kpJenis', 'kpKegiatan', 'kpPeserta', 'kpPanitia', 'kpRundown', 'kpBiaya', 'mqKpiIndikator', 'mqKpiCapaian', 'mqStandarMutu', 'mqEvaluasiMutu', 'mqSop', 'mqSopKepatuhan', 'mqEvaluasiKepala', 'mqAudit', 'mqAuditTemuan', 'mqRtl', 'ppKalender', 'ppSilabus', 'ppRpp', 'ppMateri', 'ppJadwal', 'ppKarakter', 'ppQuran', 'ppSosial', 'ppPengetahuan', 'ppPembinaan', 'ppPortofolio', 'ppPrestasi', 'ppKaldikFile', 'ppdbPendaftar', 'ppdbSeleksi', 'ppdbDaftarUlang', 'ksPelanggaran', 'ksKonseling', 'ksIzin', 'ksMutasi', 'libBuku', 'libPeminjaman', 'arsSurat', 'arsDokumen'];
   arrays.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  /* Semester otomatis untuk catatan tahfidz lama (Ganjil Jul–Des, Genap Jan–Jun). */
+  ['setoran', 'murojaah', 'tasmi', 'tilawah'].forEach(k => {
+    s[k].forEach(r => { if (r && typeof r === 'object') r.semester = normalizeSemester(r.semester, r.tanggal); });
+  });
   if (!s.invKategori.length) s.invKategori = INV_KATEGORI_DEFAULT.map(k => ({ ...k }));
   if (!s.invLokasi.length) s.invLokasi = INV_LOKASI_DEFAULT.map(l => ({ ...l }));
   if (!s.kpJenis.length) s.kpJenis = KP_JENIS_DEFAULT.map(j => ({ ...j }));
@@ -3648,10 +3652,10 @@ function inTanggalRange(tgl, start, end) {
   if (end && t > end) return false;
   return true;
 }
-function lulusJuz(santriId, start, end) {
+function lulusJuz(santriId, start, end, semester) {
   const set = new Set();
   state.setoran.forEach(r => {
-    if (r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, start, end)) set.add(Number(r.juz));
+    if (r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, start, end) && (!semester || semester === 'all' || semesterOf(r) === semester)) set.add(Number(r.juz));
   });
   return [...set].filter(j => j >= 1 && j <= 30).sort((a, b) => a - b);
 }
@@ -3806,8 +3810,15 @@ const ui = {
   raporArsip: { ta: 'all', jenis: 'all', status: 'all', cabang: '__all__', kelas: '', halaqah: '', q: '' },
   raporMassal: { cabang: '__all__', kelas: '', halaqah: '', q: '', selected: {}, statusPublish: 'Diterbitkan' },
   setoranSearch: '',
+  setoranFilterSemester: '',
   murojaahSearch: '',
+  murojaahFilterSemester: '',
   tasmiSearch: '',
+  tasmiFilterSemester: '',
+  ujianFilterSemester: '',
+  tilawahFilterSemester: '',
+  raporSemesterFilter: 'all',
+  rekapSemester: 'all',
   penilaianSearch: '',
   penilaianSantriId: null,
   raporSantriId: null,
@@ -3867,9 +3878,13 @@ function resetUiAfterSeed() {
   ui.santriSearch = '';
   ui.santriHalaqah = '';
   ui.setoranSearch = '';
+  ui.setoranFilterSemester = '';
   ui.murojaahSearch = '';
+  ui.murojaahFilterSemester = '';
   ui.tasmiSearch = '';
   ui.ujianSearch = '';
+  ui.tasmiFilterSemester = '';
+  ui.ujianFilterSemester = '';
   ui.tasmiRekapFilter = null;
   ui.penilaianSearch = '';
   ui.penilaianSantriId = null;
@@ -3886,6 +3901,7 @@ function resetUiAfterSeed() {
   ui.tilawahSearch = '';
   ui.tilawahFilterJenis = '';
   ui.tilawahFilterHalaqah = '';
+  ui.tilawahFilterSemester = '';
   ui.tilawahEditId = null;
   ui.predikatDraft = null;
   ui.predikatDraftBranch = null;
@@ -4793,8 +4809,7 @@ function renderFooter() {
   const role = currentRole();
   const allMode = isAllBranchMode();
   const roleText = role === 'wali' ? 'Portal Wali Santri · Mode baca-saja' : role === 'guru' ? `Mode Guru · ${guruScopeLabel()}` : role === 'admincabang' ? 'Mode Admin Cabang · Operasional cabang' : role === 'wakif' ? 'Portal Wakif · Laporan cabang · Baca-saja' : role === 'custom' ? `Pengguna Custom · ${customRoleName(session && session.roleKey)}${allMode ? ' · Semua Cabang (Konsolidasi · Baca-saja)' : ''}` : (allMode ? 'Mode Pusat · Semua Cabang (Konsolidasi · Baca-saja)' : 'Mode Pusat · Semua Cabang');
-  const syncInfo = _lastSyncAt ? ` · Tersinkron ${esc(String(_lastSyncAt.getHours()).padStart(2, '0') + ':' + String(_lastSyncAt.getMinutes()).padStart(2, '0'))}` : '';
-  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase${syncInfo}</span>`;
+  el.innerHTML = `<span>&copy; ${new Date().getFullYear()} ${APP_NAME} · ${esc(branch ? branch.nama : '—')} (${esc(branch ? branch.kode : '—')})</span><span>${roleText} · Tahfidz Metode Kauny · Data tersimpan di Supabase</span>`;
 }
 function renderApp() {
   if (!session) return;
@@ -6892,6 +6907,33 @@ function openTargetModal(id) {
 
 
 /* ===== 07_setoran_muro_tasmi.js ===== */
+/* ---------- Helper semester (Ganjil: Jul–Des, Genap: Jan–Jun) ---------- */
+function semesterDariTanggal(tanggal) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(tanggal || ''));
+  if (!m) return 'Genap';
+  return Number(m[2]) >= 7 ? 'Ganjil' : 'Genap';
+}
+function normalizeSemester(value, tanggal) {
+  const s = String(value || '').trim();
+  return (s === 'Ganjil' || s === 'Genap') ? s : semesterDariTanggal(tanggal);
+}
+function semesterOf(r) {
+  return normalizeSemester(r && r.semester, r && r.tanggal);
+}
+function semesterSelectOptions(selected) {
+  const val = (selected === 'Ganjil' || selected === 'Genap') ? selected : 'Genap';
+  return ['Ganjil', 'Genap'].map(s => `<option value="${s}"${s === val ? ' selected' : ''}>${s}</option>`).join('');
+}
+function semesterBadge(r) {
+  const sem = semesterOf(r);
+  return `<span class="badge ${sem === 'Ganjil' ? 'amber' : 'teal'}">${sem}</span>`;
+}
+function bindSemesterAuto(tanggalId, semesterId) {
+  const tglEl = document.getElementById(tanggalId);
+  const semEl = document.getElementById(semesterId);
+  if (!tglEl || !semEl) return;
+  tglEl.addEventListener('change', () => { if (!semEl.dataset.manual) semEl.value = semesterDariTanggal(tglEl.value); });
+}
 /* ==========================================================================
    SETORAN HAFALAN
    ========================================================================== */
@@ -6911,10 +6953,11 @@ function setoranPredikatHTML(nilai) {
 function filteredSetoran() {
   const q = ui.setoranSearch.trim().toLowerCase();
   return [...state.setoran].sort(sortByDateDesc).filter(r => {
+    if (ui.setoranFilterSemester && semesterOf(r) !== ui.setoranFilterSemester) return false;
     if (!q) return true;
     const s = getSantri(r.santriId);
     const p = predikat(r.nilai);
-    return [s ? s.nama : '', s ? s.nis : '', r.surah, 'juz ' + r.juz, r.metode, r.status, p.label, r.catatan || ''].join(' ').toLowerCase().includes(q);
+    return [s ? s.nama : '', s ? s.nis : '', r.surah, 'juz ' + r.juz, r.metode, r.status, p.label, semesterOf(r), r.catatan || ''].join(' ').toLowerCase().includes(q);
   });
 }
 function setoranHistoryHTML() {
@@ -6925,12 +6968,13 @@ function setoranHistoryHTML() {
   if (!rows.length) {
     return emptyState('search', 'Data setoran tidak ditemukan', 'Coba kata kunci lain atau hapus filter pencarian.', `<button type="button" class="btn soft sm" onclick="resetSetoranSearch()">Reset Pencarian</button>`, true);
   }
-  return `<table class="table compact" style="min-width:660px">
-    <thead><tr><th>Tanggal</th><th>Santri</th><th>Setoran</th><th>Nilai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+  return `<table class="table compact" style="min-width:720px">
+    <thead><tr><th>Tanggal</th><th>Semester</th><th>Santri</th><th>Setoran</th><th>Nilai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
     <tbody>${rows.map(r => {
       const s = getSantri(r.santriId);
       return `<tr>
         <td class="nowrap">${esc(formatDate(r.tanggal))}</td>
+        <td>${semesterBadge(r)}</td>
         <td><div class="person">${avatarHTML(s ? s.nama : '?', 'sm')}<div class="person-text"><div class="person-name" style="max-width:150px">${esc(s ? s.nama : 'Santri dihapus')}</div><div class="person-sub" style="max-width:150px">${esc(s ? s.kelas : '—')}${r.catatan ? ` · ${esc(r.catatan)}` : ''}</div></div></div></td>
         <td><b>Juz ${Number(r.juz)}</b><span class="sub">${esc(r.surah)} ${Number(r.ayatStart)}–${Number(r.ayatEnd)}</span><span class="sub"><span class="badge ${r.metode === 'Ziyadah' ? 'blue' : 'purple'}">${esc(r.metode)}</span>${r.kauny ? ` <span class="kauny-mini" title="Penilaian cepat Metode Kauny">AK ${fmtAngka(r.kauny.artikata)} · SA ${fmtAngka(r.kauny.sambungayat)} · G ${fmtAngka(r.kauny.gerakan)}</span>` : ''}</span></td>
         <td><div class="nilai-cell"><b>${fmtAngka(r.nilai)}</b>${predikatBadge(r.nilai)}</div></td>
@@ -6947,7 +6991,8 @@ function refreshSetoranHistory() {
   if (c) c.textContent = `${filteredSetoran().length} dari ${state.setoran.length} catatan`;
 }
 function onSetoranSearch(value) { ui.setoranSearch = value; refreshSetoranHistory(); }
-function resetSetoranSearch() { ui.setoranSearch = ''; renderApp(); }
+function onSetoranFilterSemester(value) { ui.setoranFilterSemester = ['Ganjil', 'Genap'].includes(value) ? value : ''; refreshSetoranHistory(); }
+function resetSetoranSearch() { ui.setoranSearch = ''; ui.setoranFilterSemester = ''; renderApp(); }
 function onSetoranSantriChange(santriId) {
   const sel = document.getElementById('setoranPengajar');
   if (sel) sel.value = defaultPengajarForSantri(santriId);
@@ -6985,6 +7030,10 @@ PAGES.setoran = {
             <div class="form-grid">
               <div><label class="label" for="setoranTanggal">Tanggal <span class="req">*</span></label><input class="input" id="setoranTanggal" name="tanggal" type="date" required value="${todayISO()}"></div>
               <div><label class="label" for="setoranPengajar">Pembimbing <span class="req">*</span></label><select class="select" id="setoranPengajar" name="pengajarId" required>${pengajarOptions(defPengajar)}</select></div>
+            </div>
+            <div class="form-grid">
+              <div><label class="label" for="setoranSemester">Semester <span class="req">*</span></label><select class="select" id="setoranSemester" name="semester" required onchange="this.dataset.manual='1'">${semesterSelectOptions(semesterDariTanggal(todayISO()))}</select></div>
+              <div class="field-hint" style="align-self:end;padding-bottom:8px">Semester otomatis dari tanggal: <b>Ganjil</b> (Jul–Des), <b>Genap</b> (Jan–Jun). Bisa diubah manual.</div>
             </div>
             <div class="form-grid">
               <div><label class="label" for="setoranJuz">Juz <span class="req">*</span></label><select class="select" id="setoranJuz" name="juz" required onchange="onSetoranJuzChange(this.value)">${JUZ_DATA.map(j => `<option value="${j.juz}"${j.juz === 30 ? ' selected' : ''}>Juz ${j.juz}</option>`).join('')}</select><div class="field-hint" id="setoranJuzHint">Rentang Juz 30: ${esc(juzRentang(30))}.</div></div>
@@ -7026,7 +7075,14 @@ PAGES.setoran = {
             <div class="card-head" style="padding:0 0 11px">
               <div><h3 class="card-title">${icon('bookOpen', 17)} Riwayat Setoran <span class="history-count" id="setoranHistoryCount">${filteredSetoran().length} dari ${state.setoran.length} catatan</span></h3><p class="card-sub">Semua setoran tersimpan di peramban ini.</p></div>
             </div>
-            <div class="search-box" style="max-width:none;margin-bottom:11px">${icon('search', 15)}<input class="input" id="setoranSearch" type="search" placeholder="Cari santri, surah, juz, metode, atau predikat..." value="${esc(ui.setoranSearch)}" oninput="onSetoranSearch(this.value)" aria-label="Cari riwayat setoran"></div>
+            <div class="toolbar" style="margin-bottom:11px">
+              <div class="search-box" style="max-width:none;flex:1">${icon('search', 15)}<input class="input" id="setoranSearch" type="search" placeholder="Cari santri, surah, juz, metode, atau predikat..." value="${esc(ui.setoranSearch)}" oninput="onSetoranSearch(this.value)" aria-label="Cari riwayat setoran"></div>
+              <select class="select" id="setoranFilterSemester" onchange="onSetoranFilterSemester(this.value)" aria-label="Filter semester setoran" style="min-width:140px">
+                <option value="">Semua Semester</option>
+                <option value="Ganjil"${ui.setoranFilterSemester === 'Ganjil' ? ' selected' : ''}>Ganjil</option>
+                <option value="Genap"${ui.setoranFilterSemester === 'Genap' ? ' selected' : ''}>Genap</option>
+              </select>
+            </div>
           </div>
           <div class="history-body">
             <div class="table-wrap table-scroll" id="setoranHistoryWrap">${setoranHistoryHTML()}</div>
@@ -7042,6 +7098,7 @@ PAGES.setoran = {
       const box = document.getElementById('setoranPredikat');
       if (box) box.innerHTML = setoranPredikatHTML(nilaiInput.value);
     });
+    bindSemesterAuto('setoranTanggal', 'setoranSemester');
     form.addEventListener('submit', ev => {
       ev.preventDefault();
       if (!requireStaff()) return;
@@ -7058,6 +7115,7 @@ PAGES.setoran = {
         const nilai = Number(fd.get('nilai'));
         const metode = String(fd.get('metode') || 'Ziyadah');
         const status = String(fd.get('status') || 'Lulus');
+        const semester = normalizeSemester(fd.get('semester'), tanggal);
         if (!getSantri(santriId)) throw new Error('Pilih santri yang tersedia.');
         if (!getPengajar(pengajarId)) throw new Error('Pilih pembimbing yang tersedia.');
         if (!tanggal) throw new Error('Tanggal setoran wajib diisi.');
@@ -7076,7 +7134,7 @@ PAGES.setoran = {
           kauny[k] = Math.round(v);
         });
         const rec = {
-          id: uid('set'), santriId, tanggal, pengajarId, juz, surah, ayatStart, ayatEnd, metode, nilai, status,
+          id: uid('set'), santriId, tanggal, pengajarId, juz, surah, ayatStart, ayatEnd, metode, nilai, status, semester,
           catatan: String(fd.get('catatan') || '').trim()
         };
         if (Object.keys(kauny).length) rec.kauny = kauny;
@@ -7107,21 +7165,23 @@ function muroPreviewHTML(kelancaran, kesalahan) {
 function filteredMurojaah() {
   const q = ui.murojaahSearch.trim().toLowerCase();
   return [...state.murojaah].sort(sortByDateDesc).filter(r => {
+    if (ui.murojaahFilterSemester && semesterOf(r) !== ui.murojaahFilterSemester) return false;
     if (!q) return true;
     const s = getSantri(r.santriId);
-    return [s ? s.nama : '', s ? s.nis : '', r.surah, 'juz ' + r.juz, r.status].join(' ').toLowerCase().includes(q);
+    return [s ? s.nama : '', s ? s.nis : '', r.surah, 'juz ' + r.juz, r.status, semesterOf(r)].join(' ').toLowerCase().includes(q);
   });
 }
 function murojaahHistoryHTML() {
   const rows = filteredMurojaah();
   if (!state.murojaah.length) return emptyState('refresh', 'Belum ada riwayat murojaah', 'Catatan murojaah yang disimpan akan tampil di sini.', '', true);
   if (!rows.length) return emptyState('search', 'Data murojaah tidak ditemukan', 'Coba kata kunci lain atau reset pencarian.', `<button type="button" class="btn soft sm" onclick="resetMurojaahSearch()">Reset Pencarian</button>`, true);
-  return `<table class="table compact" style="min-width:640px">
-    <thead><tr><th>Tanggal</th><th>Santri</th><th>Juz &amp; Materi</th><th>Nilai Akhir</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+  return `<table class="table compact" style="min-width:700px">
+    <thead><tr><th>Tanggal</th><th>Semester</th><th>Santri</th><th>Juz &amp; Materi</th><th>Nilai Akhir</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
     <tbody>${rows.map(r => {
       const s = getSantri(r.santriId);
       return `<tr>
         <td class="nowrap">${esc(formatDate(r.tanggal))}</td>
+        <td>${semesterBadge(r)}</td>
         <td><div class="person">${avatarHTML(s ? s.nama : '?', 'sm')}<div class="person-text"><div class="person-name" style="max-width:150px">${esc(s ? s.nama : 'Santri dihapus')}</div><div class="person-sub" style="max-width:150px">${esc(s ? s.kelas : '—')}${r.catatan ? ` · ${esc(r.catatan)}` : ''}</div></div></div></td>
         <td><b>Juz ${Number(r.juz)} · Hal. ${Number(r.halaman)}</b><span class="sub">${esc(r.surah)} ${Number(r.ayatStart)}–${Number(r.ayatEnd)}</span></td>
         <td><div class="nilai-cell"><b>${fmtAngka(r.nilaiAkhir)}</b>${predikatBadge(r.nilaiAkhir)}</div><span class="sub">L ${fmtAngka(r.kelancaran)} · S ${fmtAngka(r.kesalahan)}</span></td>
@@ -7138,7 +7198,8 @@ function refreshMurojaahHistory() {
   if (c) c.textContent = `${filteredMurojaah().length} dari ${state.murojaah.length} catatan`;
 }
 function onMurojaahSearch(value) { ui.murojaahSearch = value; refreshMurojaahHistory(); }
-function resetMurojaahSearch() { ui.murojaahSearch = ''; renderApp(); }
+function onMurojaahFilterSemester(value) { ui.murojaahFilterSemester = ['Ganjil', 'Genap'].includes(value) ? value : ''; refreshMurojaahHistory(); }
+function resetMurojaahSearch() { ui.murojaahSearch = ''; ui.murojaahFilterSemester = ''; renderApp(); }
 function onMuroSantriChange(santriId) {
   const sel = document.getElementById('muroPengajar');
   if (sel) sel.value = defaultPengajarForSantri(santriId);
@@ -7174,6 +7235,10 @@ PAGES.murojaah = {
               <div><label class="label" for="muroPengajar">Pembimbing <span class="req">*</span></label><select class="select" id="muroPengajar" name="pengajarId" required>${pengajarOptions(defPengajar)}</select></div>
             </div>
             <div class="form-grid">
+              <div><label class="label" for="muroSemester">Semester <span class="req">*</span></label><select class="select" id="muroSemester" name="semester" required onchange="this.dataset.manual='1'">${semesterSelectOptions(semesterDariTanggal(todayISO()))}</select></div>
+              <div class="field-hint" style="align-self:end;padding-bottom:8px">Semester otomatis dari tanggal: <b>Ganjil</b> (Jul–Des), <b>Genap</b> (Jan–Jun). Bisa diubah manual.</div>
+            </div>
+            <div class="form-grid">
               <div><label class="label" for="muroJuz">Juz <span class="req">*</span></label><select class="select" id="muroJuz" name="juz" required>${JUZ_DATA.map(j => `<option value="${j.juz}"${j.juz === 30 ? ' selected' : ''}>Juz ${j.juz}</option>`).join('')}</select></div>
               <div><label class="label" for="muroHalaman">Halaman (1–604) <span class="req">*</span></label><input class="input" id="muroHalaman" name="halaman" type="number" required min="1" max="604" step="1" value="582"></div>
             </div>
@@ -7204,7 +7269,14 @@ PAGES.murojaah = {
             <div class="card-head" style="padding:0 0 11px">
               <div><h3 class="card-title">${icon('refresh', 17)} Riwayat Murojaah <span class="history-count" id="muroHistoryCount">${filteredMurojaah().length} dari ${state.murojaah.length} catatan</span></h3><p class="card-sub">Pantau kelancaran dan kesalahan murojaah santri.</p></div>
             </div>
-            <div class="search-box" style="max-width:none;margin-bottom:11px">${icon('search', 15)}<input class="input" id="muroSearch" type="search" placeholder="Cari santri, surah, juz, atau status..." value="${esc(ui.murojaahSearch)}" oninput="onMurojaahSearch(this.value)" aria-label="Cari riwayat murojaah"></div>
+            <div class="toolbar" style="margin-bottom:11px">
+              <div class="search-box" style="max-width:none;flex:1">${icon('search', 15)}<input class="input" id="muroSearch" type="search" placeholder="Cari santri, surah, juz, atau status..." value="${esc(ui.murojaahSearch)}" oninput="onMurojaahSearch(this.value)" aria-label="Cari riwayat murojaah"></div>
+              <select class="select" id="muroFilterSemester" onchange="onMurojaahFilterSemester(this.value)" aria-label="Filter semester murojaah" style="min-width:140px">
+                <option value="">Semua Semester</option>
+                <option value="Ganjil"${ui.murojaahFilterSemester === 'Ganjil' ? ' selected' : ''}>Ganjil</option>
+                <option value="Genap"${ui.murojaahFilterSemester === 'Genap' ? ' selected' : ''}>Genap</option>
+              </select>
+            </div>
           </div>
           <div class="history-body">
             <div class="table-wrap table-scroll" id="muroHistoryWrap">${murojaahHistoryHTML()}</div>
@@ -7223,6 +7295,7 @@ PAGES.murojaah = {
     };
     if (k) k.addEventListener('input', update);
     if (e) e.addEventListener('input', update);
+    bindSemesterAuto('muroTanggal', 'muroSemester');
     form.addEventListener('submit', ev => {
       ev.preventDefault();
       if (!requireStaff()) return;
@@ -7239,6 +7312,7 @@ PAGES.murojaah = {
         const ayatEnd = Number(fd.get('ayatEnd'));
         const kelancaran = Number(fd.get('kelancaran'));
         const kesalahan = Number(fd.get('kesalahan'));
+        const semester = normalizeSemester(fd.get('semester'), tanggal);
         if (!getSantri(santriId)) throw new Error('Pilih santri yang tersedia.');
         if (!getPengajar(pengajarId)) throw new Error('Pilih pembimbing yang tersedia.');
         if (!tanggal) throw new Error('Tanggal murojaah wajib diisi.');
@@ -7252,7 +7326,7 @@ PAGES.murojaah = {
         const status = nilaiAkhir >= 70 ? 'Lulus' : 'Ulang';
         state.murojaah.push({
           id: uid('mur'), santriId, tanggal, pengajarId, juz, halaman, surah, ayatStart, ayatEnd,
-          kelancaran, kesalahan, nilaiAkhir, status, catatan: String(fd.get('catatan') || '').trim()
+          kelancaran, kesalahan, nilaiAkhir, status, semester, catatan: String(fd.get('catatan') || '').trim()
         });
         saveState();
         const s = getSantri(santriId);
@@ -7655,12 +7729,15 @@ function tasmiRecordsOf(tipe) {
 }
 function tasmiFilteredRecords(tipe) {
   const key = tipe === 'ujian' ? 'ujianSearch' : 'tasmiSearch';
+  const semKey = tipe === 'ujian' ? 'ujianFilterSemester' : 'tasmiFilterSemester';
   const q = String(ui[key] || '').trim().toLowerCase();
+  const sem = ['Ganjil', 'Genap'].includes(ui[semKey]) ? ui[semKey] : '';
   return tasmiRecordsOf(tipe).slice().sort(sortByDateDesc).filter(r => {
+    if (sem && semesterOf(r) !== sem) return false;
     if (!q) return true;
     const s = getSantri(r.santriId);
     const p = getPengajar(r.pengujiId);
-    return [s ? s.nama : '', s ? s.nis : '', r.jenis, r.surah, 'juz ' + r.juz, r.status, r.catatan || '', p ? p.nama : '', tasmiAspekSummaryText(r)].join(' ').toLowerCase().includes(q);
+    return [s ? s.nama : '', s ? s.nis : '', r.jenis, r.surah, 'juz ' + r.juz, r.status, semesterOf(r), r.catatan || '', p ? p.nama : '', tasmiAspekSummaryText(r)].join(' ').toLowerCase().includes(q);
   });
 }
 function tasmiHistoryHTML(tipe) {
@@ -7670,8 +7747,8 @@ function tasmiHistoryHTML(tipe) {
   const title = tasmiKategoriTitle(tipe);
   if (!all.length) return emptyState(iconName, `Belum ada riwayat ${title}`, `Catatan ${title} yang disimpan akan tampil di sini.`, '', true);
   if (!rows.length) return emptyState('search', 'Data tidak ditemukan', 'Coba kata kunci lain atau reset pencarian.', `<button type="button" class="btn soft sm" onclick="resetTasmiSearch('${tipe}')">Reset Pencarian</button>`, true);
-  return `<table class="table compact" style="min-width:720px">
-    <thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis &amp; Materi</th><th>Nilai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
+  return `<table class="table compact" style="min-width:780px">
+    <thead><tr><th>Tanggal</th><th>Semester</th><th>Santri</th><th>Jenis &amp; Materi</th><th>Nilai</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead>
     <tbody>${rows.map(r => {
       const s = getSantri(r.santriId);
       const p = getPengajar(r.pengujiId);
@@ -7679,6 +7756,7 @@ function tasmiHistoryHTML(tipe) {
       const ay2 = (r.ayatEnd === null || r.ayatEnd === undefined) ? '' : Number(r.ayatEnd);
       return `<tr>
         <td class="nowrap">${esc(formatDate(r.tanggal))}</td>
+        <td>${semesterBadge(r)}</td>
         <td><div class="person">${avatarHTML(s ? s.nama : '?', 'sm')}<div class="person-text"><div class="person-name" style="max-width:150px">${esc(s ? s.nama : 'Santri dihapus')}</div><div class="person-sub" style="max-width:150px">${esc(s ? s.kelas : '—')}${p ? ' · ' + esc(p.nama) : ''}</div></div></div></td>
         <td><span class="badge blue">${esc(r.jenis || '—')}</span><span class="sub">Juz ${Number(r.juz) || '—'} · ${esc(r.surah || '—')} ${ay1}${ay2 !== '' && ay2 !== ay1 ? '–' + ay2 : ''}${r.catatan ? ' · ' + esc(r.catatan) : ''}</span></td>
         <td><div class="nilai-cell"><b>${fmtAngka(r.nilaiAkhir)}</b>${predikatBadge(r.nilaiAkhir)}</div><span class="sub">${esc(tasmiAspekSummaryText(r))}</span></td>
@@ -7698,8 +7776,13 @@ function onTasmiSearch(tipe, value) {
   ui[tipe === 'ujian' ? 'ujianSearch' : 'tasmiSearch'] = String(value || '');
   refreshTasmiHistory(tipe);
 }
+function onTasmiFilterSemester(tipe, value) {
+  ui[tipe === 'ujian' ? 'ujianFilterSemester' : 'tasmiFilterSemester'] = ['Ganjil', 'Genap'].includes(value) ? value : '';
+  refreshTasmiHistory(tipe);
+}
 function resetTasmiSearch(tipe) {
   ui[tipe === 'ujian' ? 'ujianSearch' : 'tasmiSearch'] = '';
+  ui[tipe === 'ujian' ? 'ujianFilterSemester' : 'tasmiFilterSemester'] = '';
   renderApp();
 }
 function onTasmiSantriChange(santriId) {
@@ -7755,6 +7838,10 @@ function tasmiFormHTML(tipe, cfg) {
         <div><label class="label" for="tasmiPenguji">Penguji / Pembimbing <span class="req">*</span></label><select class="select" id="tasmiPenguji" name="pengujiId" required>${pengajarOptions(defPenguji)}</select></div>
       </div>
       <div class="form-grid">
+        <div><label class="label" for="tasmiSemester">Semester <span class="req">*</span></label><select class="select" id="tasmiSemester" name="semester" required onchange="this.dataset.manual='1'">${semesterSelectOptions(semesterDariTanggal(todayISO()))}</select></div>
+        <div class="field-hint" style="align-self:end;padding-bottom:8px">Semester otomatis dari tanggal: <b>Ganjil</b> (Jul–Des), <b>Genap</b> (Jan–Jun). Bisa diubah manual.</div>
+      </div>
+      <div class="form-grid">
         <div><label class="label" for="tasmiJenis">Jenis / Materi <span class="req">*</span></label><select class="select" id="tasmiJenis" name="jenis" required onchange="onTasmiJenisChange('${tipe}', this.value)">${jenisOpts}</select></div>
         <div><label class="label" for="tasmiJuz">Juz <span class="req">*</span></label><select class="select" id="tasmiJuz" name="juz" required>${JUZ_DATA.map(j => `<option value="${j.juz}"${j.juz === 30 ? ' selected' : ''}>Juz ${j.juz}</option>`).join('')}</select></div>
       </div>
@@ -7795,6 +7882,8 @@ function tasmiPageRender(tipe) {
   const avg = vals.length ? Math.round((vals.reduce((a, v) => a + v, 0) / vals.length) * 10) / 10 : null;
   const searchKey = tipe === 'ujian' ? 'ujianSearch' : 'tasmiSearch';
   const searchVal = String(ui[searchKey] || '');
+  const semKey = tipe === 'ujian' ? 'ujianFilterSemester' : 'tasmiFilterSemester';
+  const semVal = String(ui[semKey] || '');
   const unduhLabel = tipe === 'ujian' ? 'Unduh Rekap Ujian' : "Unduh Rekap Tasmi'";
   return `${pageHead(title, subtitle, `<button type="button" class="btn soft" onclick="navigate('rekap_tasmi')">${icon('file', 15)} Rekap</button><button type="button" class="btn soft" onclick="tasmiOpenUnduhPage('${tipe}')">${icon('download', 15)} ${unduhLabel}</button><button type="button" class="btn primary" onclick="tasmiOpenPengaturanModal('${tipe}')">${icon('edit', 15)} Pengaturan Penilaian</button>`)}
     <div class="split wide-left">
@@ -7814,7 +7903,14 @@ function tasmiPageRender(tipe) {
               <div><h3 class="card-title">${icon(iconName, 17)} Riwayat ${esc(title)} <span class="history-count" id="tasmiHistoryCount">${tasmiFilteredRecords(tipe).length} dari ${total} catatan</span></h3><p class="card-sub">${tipe === 'ujian' ? 'Evaluasi ujian hafalan di hadapan penguji.' : 'Evaluasi hafalan di hadapan penguji atau pembimbing.'}</p></div>
               <button type="button" class="btn soft sm" onclick="tasmiOpenUnduhPage('${tipe}')">${icon('download', 14)} ${unduhLabel}</button>
             </div>
-            <div class="search-box" style="max-width:none;margin-bottom:11px">${icon('search', 15)}<input class="input" id="tasmiSearch" type="search" placeholder="Cari santri, jenis, surah, juz, atau status..." value="${esc(searchVal)}" oninput="onTasmiSearch('${tipe}', this.value)" aria-label="Cari riwayat"></div>
+            <div class="toolbar" style="margin-bottom:11px">
+              <div class="search-box" style="max-width:none;flex:1">${icon('search', 15)}<input class="input" id="tasmiSearch" type="search" placeholder="Cari santri, jenis, surah, juz, atau status..." value="${esc(searchVal)}" oninput="onTasmiSearch('${tipe}', this.value)" aria-label="Cari riwayat"></div>
+              <select class="select" id="tasmiFilterSemester" onchange="onTasmiFilterSemester('${tipe}', this.value)" aria-label="Filter semester" style="min-width:140px">
+                <option value="">Semua Semester</option>
+                <option value="Ganjil"${semVal === 'Ganjil' ? ' selected' : ''}>Ganjil</option>
+                <option value="Genap"${semVal === 'Genap' ? ' selected' : ''}>Genap</option>
+              </select>
+            </div>
           </div>
           <div class="history-body">
             <div class="table-wrap table-scroll" id="tasmiHistoryWrap">${tasmiHistoryHTML(tipe)}</div>
@@ -7845,6 +7941,7 @@ function tasmiPageBind(tipe) {
     if (statusSel && res.nilai !== null) statusSel.value = res.nilai >= (Number(cfg.nilaiLulus) || 70) ? 'Lulus' : 'Ulang';
   };
   form.querySelectorAll('.tasmi-aspek-input').forEach(inp => inp.addEventListener('input', update));
+  bindSemesterAuto('tasmiTanggal', 'tasmiSemester');
   update();
   form.addEventListener('submit', ev => {
     ev.preventDefault();
@@ -7862,6 +7959,7 @@ function tasmiPageBind(tipe) {
       const ayatEnd = Number(fd.get('ayatEnd'));
       const status = String(fd.get('status') || 'Lulus');
       const catatan = String(fd.get('catatan') || '').trim();
+      const semester = normalizeSemester(fd.get('semester'), tanggal);
       if (!getSantri(santriId)) throw new Error('Pilih santri yang tersedia.');
       if (!getPengajar(pengujiId)) throw new Error('Pilih penguji yang tersedia.');
       if (!tanggal) throw new Error('Tanggal wajib diisi.');
@@ -7884,7 +7982,7 @@ function tasmiPageBind(tipe) {
       const kelancaran = (firstAspect && Number.isFinite(Number(nilaiMap[firstAspect.id]))) ? Number(nilaiMap[firstAspect.id]) : res.nilai;
       state.tasmi.push({
         id: uid('tas'), santriId, tanggal, pengujiId, jenis, juz, surah, ayatStart, ayatEnd,
-        kelancaran, kesalahan: 0, nilaiAkhir: res.nilai, status, catatan,
+        kelancaran, kesalahan: 0, nilaiAkhir: res.nilai, status, catatan, semester,
         kategori: tipe, aspek: nilaiMap, kriteria: tasmiKriteriaSnapshot(cfg.aspekList, nilaiMap)
       });
       saveState();
@@ -8707,8 +8805,9 @@ function tilawahLastProgressText(r) {
   return `Al-Qur'an: ${r.surah || '—'}${r.ayat ? ` ayat ${r.ayat}` : ''}${hal}`;
 }
 /* Ringkasan level tilawah per santri. */
-function tilawahSummary(santriId, start, end) {
-  const records = tilawahSorted(santriId, start, end);
+function tilawahSummary(santriId, start, end, semester) {
+  let records = tilawahSorted(santriId, start, end);
+  if (semester && semester !== 'all') records = records.filter(r => semesterOf(r) === semester);
   const latest = records[0] || null;
   const jenis = latest ? latest.jenis : 'iqro';
   const jilid = jenis === 'iqro' ? (latest ? latest.jilid : 1) : null;
@@ -8742,8 +8841,8 @@ function tilawahJilidProgressHTML(jilid) {
     return `<span class="jilid-step ${cls}" title="Jilid ${j}${j < cur ? ' — selesai' : j === cur ? ' — sedang berjalan' : ''}">${j}</span>`;
   }).join('')}</div>`;
 }
-function tilawahRaporData(santriId, start, end) {
-  const sum = tilawahSummary(santriId, start, end);
+function tilawahRaporData(santriId, start, end, semester) {
+  const sum = tilawahSummary(santriId, start, end, semester);
   const latest = sum.latest;
   return {
     jenis: sum.jenis,
@@ -8773,6 +8872,7 @@ function filteredTilawah() {
   const q = String(ui.tilawahSearch || '').trim().toLowerCase();
   return tilawahAllSorted().filter(r => {
     if (ui.tilawahFilterJenis && r.jenis !== ui.tilawahFilterJenis) return false;
+    if (ui.tilawahFilterSemester && semesterOf(r) !== ui.tilawahFilterSemester) return false;
     const s = getSantri(r.santriId);
     if (ui.tilawahFilterHalaqah) {
       if (!s || s.halaqahId !== ui.tilawahFilterHalaqah) return false;
@@ -8790,8 +8890,8 @@ function tilawahHistoryHTML() {
   if (!rows.length) {
     return emptyState('search', 'Catatan tilawah tidak ditemukan', 'Coba ubah filter jenis/halaqah atau kata kunci pencarian.', `<button type="button" class="btn soft sm" onclick="resetTilawahFilter()">Reset Filter</button>`, true);
   }
-  return `<table class="table compact" style="min-width:720px">
-    <thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis &amp; Materi</th><th>Nilai</th><th>Pengajar</th><th style="text-align:right">Aksi</th></tr></thead>
+  return `<table class="table compact" style="min-width:780px">
+    <thead><tr><th>Tanggal</th><th>Semester</th><th>Santri</th><th>Jenis &amp; Materi</th><th>Nilai</th><th>Pengajar</th><th style="text-align:right">Aksi</th></tr></thead>
     <tbody>${rows.map(r => {
       const s = getSantri(r.santriId);
       const p = getPengajar(r.pengajarId);
@@ -8801,6 +8901,7 @@ function tilawahHistoryHTML() {
       const nilai = r.kelancaran !== null && r.kelancaran !== undefined && r.kelancaran !== '' && !Number.isNaN(Number(r.kelancaran)) ? Number(r.kelancaran) : null;
       return `<tr>
         <td class="nowrap">${esc(formatDate(r.tanggal))}</td>
+        <td>${semesterBadge(r)}</td>
         <td><div class="person">${avatarHTML(s ? s.nama : '?', 'sm')}<div class="person-text"><div class="person-name" style="max-width:150px">${esc(s ? s.nama : 'Santri dihapus')}</div><div class="person-sub" style="max-width:150px">${esc(s ? s.kelas : '—')}${r.catatan ? ` · ${esc(r.catatan)}` : ''}</div></div></div></td>
         <td>${tilawahJenisBadge(r.jenis)}<div style="margin-top:3px">${materi}</div></td>
         <td><div class="nilai-cell"><b>${nilai !== null ? fmtAngka(nilai) : '—'}</b>${predikatBadge(nilai)}${lulusBadge(nilai)}</div>${r.tajwid !== null && r.tajwid !== undefined && r.tajwid !== '' && !Number.isNaN(Number(r.tajwid)) ? `<span class="sub">Tajwid ${fmtAngka(r.tajwid)}</span>` : ''}</td>
@@ -8822,9 +8923,11 @@ function refreshTilawahHistory() {
 function onTilawahSearch(value) { ui.tilawahSearch = value; refreshTilawahHistory(); }
 function onTilawahFilterJenis(value) { ui.tilawahFilterJenis = value; refreshTilawahHistory(); }
 function onTilawahFilterHalaqah(value) { ui.tilawahFilterHalaqah = value; refreshTilawahHistory(); }
+function onTilawahFilterSemester(value) { ui.tilawahFilterSemester = ['Ganjil', 'Genap'].includes(value) ? value : ''; refreshTilawahHistory(); }
 function resetTilawahFilter() {
   ui.tilawahFilterJenis = '';
   ui.tilawahFilterHalaqah = '';
+  ui.tilawahFilterSemester = '';
   ui.tilawahSearch = '';
   renderApp();
 }
@@ -8965,8 +9068,9 @@ function simpanTilawah() {
     }
     let pengajarId = isGuruSession() ? (session.pengajarId || '') : String(fd.get('pengajarId') || '');
     if (!getPengajar(pengajarId)) pengajarId = isGuruSession() ? '' : (state.pengajar[0] ? state.pengajar[0].id : '');
+    const semester = normalizeSemester(fd.get('semester'), tanggal);
     const payload = {
-      santriId, tanggal, jenis, jilid, halamanAwal, halamanAkhir,
+      santriId, tanggal, jenis, jilid, halamanAwal, halamanAkhir, semester,
       surah: jenis === 'quran' ? surah : '', ayat: jenis === 'quran' ? ayat : '',
       kelancaran: Math.round(kelancaran * 10) / 10, tajwid: tajwid === null ? null : Math.round(tajwid * 10) / 10,
       catatan: String(fd.get('catatan') || '').trim(), pengajarId
@@ -9015,6 +9119,10 @@ PAGES.tilawah = {
               <option value="iqro"${jenisVal === 'iqro' ? ' selected' : ''}>Iqro' (Jilid 1–6)</option>
               <option value="quran"${jenisVal === 'quran' ? ' selected' : ''}>Al-Qur'an</option>
             </select></div>
+          </div>
+          <div class="form-grid">
+            <div><label class="label" for="tilawahSemester">Semester <span class="req">*</span></label><select class="select" id="tilawahSemester" name="semester" required onchange="this.dataset.manual='1'">${semesterSelectOptions(editing ? semesterOf(editing) : semesterDariTanggal(todayISO()))}</select></div>
+            <div class="field-hint" style="align-self:end;padding-bottom:8px">Semester otomatis dari tanggal: <b>Ganjil</b> (Jul–Des), <b>Genap</b> (Jan–Jun). Bisa diubah manual.</div>
           </div>
           <div id="tilawahIqroFields" class="tilawah-fields ${jenisVal === 'iqro' ? '' : 'hidden'}">
             <div class="form-grid">
@@ -9085,6 +9193,11 @@ PAGES.tilawah = {
               <select class="select" id="tilawahFilterHalaqah" onchange="onTilawahFilterHalaqah(this.value)" aria-label="Filter halaqah" style="min-width:150px">
                 <option value="">Semua Halaqah</option>${halaqahOpts}
               </select>
+              <select class="select" id="tilawahFilterSemester" onchange="onTilawahFilterSemester(this.value)" aria-label="Filter semester tilawah" style="min-width:140px">
+                <option value="">Semua Semester</option>
+                <option value="Ganjil"${ui.tilawahFilterSemester === 'Ganjil' ? ' selected' : ''}>Ganjil</option>
+                <option value="Genap"${ui.tilawahFilterSemester === 'Genap' ? ' selected' : ''}>Genap</option>
+              </select>
             </div>
           </div>
           <div class="history-body">
@@ -9098,6 +9211,7 @@ PAGES.tilawah = {
       const sel = document.getElementById('tilawahJenis');
       if (sel) toggleTilawahJenisFields(sel.value);
     }
+    bindSemesterAuto('tilawahTanggal', 'tilawahSemester');
   }
 };
 
@@ -13302,11 +13416,66 @@ function raporHitungPeriode(cfg) {
   }
   const sem = c.semester === 'Ganjil' ? 'Ganjil' : 'Genap';
   if (sem === 'Ganjil') {
-    return { kode: `semester-ganjil-${y1}-${y2}`, label: `Semester Ganjil TA ${ta}`, jenis: 'semester', mulai: `${y1}-07-01`, selesai: `${y1}-12-31`, tahunAjaran: ta };
+    return { kode: `semester-ganjil-${y1}-${y2}`, label: `Semester Ganjil TA ${ta}`, jenis: 'semester', semester: sem, mulai: `${y1}-07-01`, selesai: `${y1}-12-31`, tahunAjaran: ta };
   }
-  return { kode: `semester-genap-${y1}-${y2}`, label: `Semester Genap TA ${ta}`, jenis: 'semester', mulai: `${y2}-01-01`, selesai: `${y2}-06-30`, tahunAjaran: ta };
+  return { kode: `semester-genap-${y1}-${y2}`, label: `Semester Genap TA ${ta}`, jenis: 'semester', semester: sem, mulai: `${y2}-01-01`, selesai: `${y2}-06-30`, tahunAjaran: ta };
 }
 function raporPeriodeAktif() { return raporHitungPeriode(raporPeriodeCfg()); }
+function raporSetSemesterFilter(value) {
+  if (!requireStaff()) return;
+  ui.raporSemesterFilter = ['Ganjil', 'Genap'].includes(value) ? value : 'all';
+  renderApp();
+}
+/* Filter semester efektif: periode jenis 'semester' mengikuti semesternya; jenis lain memakai filter manual. */
+function raporSemesterEfektif(per) {
+  if (per && per.jenis === 'semester') return per.semester === 'Ganjil' ? 'Ganjil' : 'Genap';
+  const v = ui.raporSemesterFilter;
+  return (v === 'Ganjil' || v === 'Genap') ? v : 'all';
+}
+/* Ringkasan nilai tiap komponen tahfidz per semester (seluruh catatan santri). */
+function raporNilaiPerSemester(santriId) {
+  const rowsDef = [
+    ['setoran', 'Setoran', (state.setoran || []).filter(r => r && r.santriId === santriId), r => r.nilai],
+    ['murojaah', 'Murojaah', (state.murojaah || []).filter(r => r && r.santriId === santriId), r => (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran],
+    ['tasmi', "Tasmi'", (state.tasmi || []).filter(r => r && r.santriId === santriId && tasmiKategoriOf(r) === 'tasmi'), r => (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran],
+    ['ujian', 'Ujian', (state.tasmi || []).filter(r => r && r.santriId === santriId && tasmiKategoriOf(r) === 'ujian'), r => (r.nilaiAkhir !== null && r.nilaiAkhir !== undefined && r.nilaiAkhir !== '') ? r.nilaiAkhir : r.kelancaran],
+    ['tilawah', 'Tilawah', (state.tilawah || []).filter(r => r && r.santriId === santriId), r => r.kelancaran]
+  ];
+  const calc = (recs, valFn) => {
+    const vals = recs.map(valFn).filter(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))).map(Number);
+    return { count: recs.length, avg: vals.length ? Math.round(vals.reduce((a, v) => a + v, 0) / vals.length * 10) / 10 : null };
+  };
+  const out = { Ganjil: {}, Genap: {}, total: {}, rows: [] };
+  rowsDef.forEach(([key, label, recs, valFn]) => {
+    const gj = recs.filter(r => semesterOf(r) === 'Ganjil');
+    const gn = recs.filter(r => semesterOf(r) === 'Genap');
+    out.Ganjil[key] = calc(gj, valFn);
+    out.Genap[key] = calc(gn, valFn);
+    out.total[key] = calc(recs, valFn);
+    out.rows.push({ key, label });
+  });
+  return out;
+}
+function raporSemesterTableHTML(data) {
+  const nps = data && data.nilaiPerSemester;
+  if (!nps) return '';
+  const cell = (c) => (c && c.count) ? `<b>${c.avg !== null ? fmtAngka(c.avg) : '—'}</b><div style="font-size:7.5pt;color:#61756c">${c.count} catatan</div>` : '—';
+  const rows = (nps.rows || []).map(r => `<tr>
+      <td>${esc(r.label)}</td>
+      <td class="c">${cell(nps.Ganjil[r.key])}</td>
+      <td class="c">${cell(nps.Genap[r.key])}</td>
+      <td class="c">${cell(nps.total[r.key])}</td>
+    </tr>`).join('');
+  const active = data.semesterFilter && data.semesterFilter !== 'all' ? data.semesterFilter : 'Semua Semester';
+  return `<div class="rp-section">
+      <h4 class="rp-section-title">Rekap Nilai Tahfidz per Semester</h4>
+      <table class="rp-table">
+        <thead><tr><th>Komponen</th><th class="c" style="width:110px">Semester Ganjil<br><span style="font-weight:400;font-size:8pt">Jul–Des</span></th><th class="c" style="width:110px">Semester Genap<br><span style="font-weight:400;font-size:8pt">Jan–Jun</span></th><th class="c" style="width:110px">Total / Rata-rata</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="rp-note">Semester dihitung otomatis dari tanggal catatan (Ganjil: Juli–Desember, Genap: Januari–Juni) dan dapat diubah manual. Nilai rapor yang ditampilkan pada periode ini memakai filter semester: <b>${esc(active)}</b>.</p>
+    </div>`;
+}
 function raporSetPeriode(patch) {
   if (!requireStaff()) return;
   const c = raporPeriodeCfg();
@@ -13328,8 +13497,10 @@ function buildLiveRapor(santriId, periode) {
   const per = periode ? raporHitungPeriode(periode) : null;
   const pStart = per ? per.mulai : '';
   const pEnd = per ? per.selesai : '';
+  const semFilter = raporSemesterEfektif(per);
+  const semOk = (r) => semFilter === 'all' || semesterOf(r) === semFilter;
   const pen = findPenilaian(santriId);
-  const lulus = lulusJuz(santriId, pStart, pEnd);
+  const lulus = lulusJuz(santriId, pStart, pEnd, semFilter);
   const komponen = activeKomponen().map(b => {
     const raw = pen && pen.nilai ? pen.nilai[b.id] : null;
     const has = raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(Number(raw));
@@ -13355,11 +13526,13 @@ function buildLiveRapor(santriId, periode) {
     targetJuz: Number(s.targetJuz) || 0,
     totalJuz: lulus.length,
     lulusJuz: lulus,
-    setoranLulus: state.setoran.filter(r => r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, pStart, pEnd)).length,
-    murojaahCount: state.murojaah.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd)).length,
-    tasmiCount: state.tasmi.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd)).length,
+    setoranLulus: state.setoran.filter(r => r.santriId === santriId && r.status === 'Lulus' && inTanggalRange(r.tanggal, pStart, pEnd) && semOk(r)).length,
+    murojaahCount: state.murojaah.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd) && semOk(r)).length,
+    tasmiCount: state.tasmi.filter(r => r.santriId === santriId && inTanggalRange(r.tanggal, pStart, pEnd) && semOk(r)).length,
     kehadiran: hadir,
-    tilawah: tilawahRaporData(santriId, pStart, pEnd),
+    tilawah: tilawahRaporData(santriId, pStart, pEnd, semFilter),
+    semesterFilter: semFilter,
+    nilaiPerSemester: raporNilaiPerSemester(santriId),
     komponen,
     nilaiAkhir,
     predikat: pkt.label,
@@ -13472,6 +13645,8 @@ function buildRaporHTML(data, meta) {
       <p class="rp-note">Nilai akhir = Σ (nilai komponen × bobot) ÷ 100. Total bobot penilaian: ${fmtAngka(totalBobotRapor)}%. Komponen Arti Kata, Sambung Ayat, dan Gerakan merupakan penilaian khas Tahfidz Metode Kauny. Kelulusan ditentukan oleh predikat yang dicapai berdasarkan KKM (batas kelulusan) ${kkmRapor === null ? '—' : fmtAngka(kkmRapor)}.</p>
       <div class="rp-pred-legend"><span class="rp-pred-title">Skala Predikat &amp; Kelulusan:</span>${predikatLegend}</div>
     </div>
+
+    ${raporSemesterTableHTML(data)}
 
     <div class="rp-section">
       <h4 class="rp-section-title">B. Tilawah (Iqro' &amp; Al-Qur'an)</h4>
@@ -14227,6 +14402,15 @@ PAGES.rapor = {
             <label class="label" for="raporSantri">Pilih Santri</label>
             <select class="select" id="raporSantri" onchange="onRaporSantriChange(this.value)" ${state.santri.length ? '' : 'disabled'}>${state.santri.length ? santriOptions(selectedId) : '<option value="">Belum ada santri</option>'}</select>
           </div>
+          ${isStaffSession() ? `<div class="field">
+            <label class="label" for="raporSemesterFilter">Filter Semester Nilai</label>
+            <select class="select" id="raporSemesterFilter" onchange="raporSetSemesterFilter(this.value)" ${perCfg.jenis === 'semester' ? 'disabled' : ''}>
+              <option value="all"${raporSemesterEfektif(per) === 'all' ? ' selected' : ''}>Semua Semester</option>
+              <option value="Ganjil"${raporSemesterEfektif(per) === 'Ganjil' ? ' selected' : ''}>Ganjil (Jul–Des)</option>
+              <option value="Genap"${raporSemesterEfektif(per) === 'Genap' ? ' selected' : ''}>Genap (Jan–Jun)</option>
+            </select>
+            <div class="field-hint">${perCfg.jenis === 'semester' ? 'Mengikuti periode semester aktif.' : 'Menyaring nilai setoran, murojaah, tasmi, ujian, dan tilawah. Semester otomatis dari tanggal; bisa diubah manual.'}</div>
+          </div>` : ''}
           <div class="page-actions" style="flex-wrap:wrap">
             <button type="button" class="btn outline" onclick="cetakRapor()" ${data ? '' : 'disabled'}>${icon('print', 16)} Cetak / PDF</button>
             ${canCatatan ? `<button type="button" class="btn soft" onclick="simpanDraftRapor()" ${selectedId ? '' : 'disabled'}>${icon('save', 15)} Simpan Draft</button>` : ''}
@@ -15321,9 +15505,13 @@ function switchBranch(branchId) {
   ui.santriSearch = '';
   ui.santriHalaqah = '';
   ui.setoranSearch = '';
+  ui.setoranFilterSemester = '';
   ui.murojaahSearch = '';
+  ui.murojaahFilterSemester = '';
   ui.tasmiSearch = '';
   ui.ujianSearch = '';
+  ui.tasmiFilterSemester = '';
+  ui.ujianFilterSemester = '';
   ui.tasmiRekapFilter = null;
   ui.penilaianSearch = '';
   ui.targetSearch = '';
@@ -15335,6 +15523,7 @@ function switchBranch(branchId) {
   ui.tilawahSearch = '';
   ui.tilawahFilterJenis = '';
   ui.tilawahFilterHalaqah = '';
+  ui.tilawahFilterSemester = '';
   ui.tilawahEditId = null;
   ui.predikatDraft = null;
   ui.predikatDraftBranch = null;
@@ -15963,7 +16152,8 @@ function rekapState() {
   if (ui.rekapHalaqah === undefined) ui.rekapHalaqah = '';
   if (ui.rekapSearch === undefined) ui.rekapSearch = '';
   if (ui.rekapAktif === undefined) ui.rekapAktif = true;
-  return { preset: ui.rekapPreset, start: ui.rekapStart, end: ui.rekapEnd };
+  if (!['all', 'Ganjil', 'Genap'].includes(ui.rekapSemester)) ui.rekapSemester = 'all';
+  return { preset: ui.rekapPreset, start: ui.rekapStart, end: ui.rekapEnd, semester: ui.rekapSemester };
 }
 function rekapFormatTanggal(iso) {
   const d = rekapIsoToDate(iso);
@@ -15997,6 +16187,7 @@ function rekapSetHalaqah(value) { ui.rekapHalaqah = String(value || ''); renderA
 function rekapSetSearch(value) { ui.rekapSearch = String(value || ''); renderApp(); }
 function rekapSetAktif(checked) { ui.rekapAktif = !!checked; renderApp(); }
 function rekapSetKeterangan(value) { ui.rekapKeterangan = ['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].includes(value) ? value : 'Aktif'; renderApp(); }
+function rekapSetSemester(value) { ui.rekapSemester = ['Ganjil','Genap'].includes(value) ? value : 'all'; renderApp(); }
 
 /* Bobot akademik: proporsi bobot komponen penilaian cabang (jika ada), total 90%;
    kehadiran 10%. Jika komponen kosong, dipakai default Setoran 40, Murojaah 20, Tasmi 20, Tilawah 10. */
@@ -16038,6 +16229,8 @@ function rekapHitungBranch(start, end, st, branchId, branchNama) {
   if (ketFilter !== 'Semua') santriScope = santriScope.filter(s => (s.keterangan || (isSantriAktif(s) ? 'Aktif' : 'Keluar')) === ketFilter);
   const halaqahScope = (st.halaqah || []);
   const inRange = (tgl) => { const t = String(tgl || '').slice(0, 10); return t >= start && t <= end; };
+  const semFilter = (ui && ['Ganjil', 'Genap'].includes(ui.rekapSemester)) ? ui.rekapSemester : 'all';
+  const semOk = (r) => semFilter === 'all' || semesterOf(r) === semFilter;
   const santriById = new Map();
   santriScope.forEach(s => santriById.set(s.id, s));
 
@@ -16058,7 +16251,7 @@ function rekapHitungBranch(start, end, st, branchId, branchNama) {
   const onlyScope = (sid) => !santriById.has(sid) ? null : ensure(sid);
 
   (st.setoran || []).forEach(r => {
-    if (!r) return;
+    if (!r || !semOk(r)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
     const t = String(r.tanggal || '').slice(0, 10);
@@ -16072,7 +16265,7 @@ function rekapHitungBranch(start, end, st, branchId, branchNama) {
     if (r.nilai !== null && r.nilai !== undefined && r.nilai !== '') a.setoranNilai.push(Number(r.nilai));
   });
   (st.murojaah || []).forEach(r => {
-    if (!r || !inRange(r.tanggal)) return;
+    if (!r || !inRange(r.tanggal) || !semOk(r)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
     a.murojaah++;
@@ -16080,7 +16273,7 @@ function rekapHitungBranch(start, end, st, branchId, branchNama) {
     if (v !== null && v !== undefined && v !== '') a.muroNilai.push(Number(v));
   });
   (st.tasmi || []).forEach(r => {
-    if (!r || !inRange(r.tanggal)) return;
+    if (!r || !inRange(r.tanggal) || !semOk(r)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
     a.tasmi++;
@@ -16089,7 +16282,7 @@ function rekapHitungBranch(start, end, st, branchId, branchNama) {
     if (v !== null && v !== undefined && v !== '') a.tasmiNilai.push(Number(v));
   });
   (st.tilawah || []).forEach(r => {
-    if (!r || !inRange(r.tanggal)) return;
+    if (!r || !inRange(r.tanggal) || !semOk(r)) return;
     const a = onlyScope(r.santriId);
     if (!a) return;
     a.tilawah++;
@@ -16565,9 +16758,15 @@ PAGES.rekap_santri = {
             <div style="min-width:190px"><label class="label" for="rekapHalaqah">Filter Halaqah</label><select class="select" id="rekapHalaqah" onchange="rekapSetHalaqah(this.value)">${rekapHalaqahOptions(ui.rekapHalaqah)}</select></div>
             <div style="min-width:200px"><label class="label" for="rekapSearch">Cari Nama / NIS</label><input class="input" id="rekapSearch" type="search" value="${esc(ui.rekapSearch || '')}" placeholder="Ketik nama atau NIS" onchange="rekapSetSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();rekapSetSearch(this.value);}"></div>
             <div style="min-width:150px"><label class="label" for="rekapKeterangan">Status Santri</label><select class="select" id="rekapKeterangan" onchange="rekapSetKeterangan(this.value)">${['Aktif','Lulus','Keluar','Pindah','Dikeluarkan','Semua'].map(k => `<option value="${k}"${(ui.rekapKeterangan || 'Aktif') === k ? ' selected' : ''}>${k === 'Semua' ? 'Semua Status' : k}</option>`).join('')}</select></div>
+            <div style="min-width:160px"><label class="label" for="rekapSemester">Semester Nilai</label><select class="select" id="rekapSemester" onchange="rekapSetSemester(this.value)">
+              <option value="all"${ui.rekapSemester === 'all' ? ' selected' : ''}>Semua Semester</option>
+              <option value="Ganjil"${ui.rekapSemester === 'Ganjil' ? ' selected' : ''}>Ganjil (Jul–Des)</option>
+              <option value="Genap"${ui.rekapSemester === 'Genap' ? ' selected' : ''}>Genap (Jan–Jun)</option>
+            </select></div>
             <label style="display:flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;white-space:nowrap"><input type="checkbox" ${ui.rekapAktif ? 'checked' : ''} onchange="rekapSetAktif(this.checked)"> Hanya santri aktif</label>
           </div>
           <div class="field-hint">Rentang terbaca: <b>${esc(rekapRangeLabel(info.r.start, info.r.end))}</b> (${esc(info.h)}) · Cakupan: <b>${esc(rekapCakupanLabel())}</b> · ${rows.length} santri ditampilkan. ${readOnly ? 'Mode baca-saja untuk Wakif.' : (isGuruScopedSession() ? 'Data dibatasi pada halaqah yang Anda bimbing.' : '')}</div>
+          <div class="field-hint" style="margin-top:4px">Semester nilai: <b>${ui.rekapSemester === 'all' ? 'Semua Semester' : esc(ui.rekapSemester)}</b> — menyaring setoran, murojaah, tasmi', ujian, dan tilawah. Semester dihitung otomatis dari tanggal (Ganjil Jul–Des, Genap Jan–Jun) dan bisa diubah manual.</div>
           <div class="field-hint" style="margin-top:4px"><b>Bobot nilai akhir akumulasi:</b> ${esc(bobotText)}. Komponen tanpa data pada rentang diabaikan dan bobot sisanya dinormalisasi ulang. Predikat &amp; kelulusan mengikuti KKM cabang (${fmtAngka(getKkm())}).</div>
         </div>
       </div>
@@ -23339,9 +23538,6 @@ let _publicBranchRows = [];
 let _publicBranchesError = '';
 let _cloudBusy = false;
 let _cloudSyncError = '';
-let _rowVersions = {};
-let _syncConflicts = [];
-let _lastSyncAt = null;
 let _cloudSchemaNotes = [];
 
 const CLOUD_TABLES_ORDER = [
@@ -23468,6 +23664,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
       ayatStart: r.ayat_start !== null && r.ayat_start !== undefined ? Number(r.ayat_start) : parsed.start,
       ayatEnd: r.ayat_end !== null && r.ayat_end !== undefined ? Number(r.ayat_end) : parsed.end,
       metode: r.metode || 'Ziyadah', nilai: cloudNum(r.nilai), status: r.status || 'Lulus',
+      semester: normalizeSemester(r.semester, r.tanggal),
       catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
     };
     if (Object.keys(kauny).length) rec.kauny = kauny;
@@ -23482,6 +23679,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
       ayatEnd: r.ayat_end !== null && r.ayat_end !== undefined ? Number(r.ayat_end) : parsed.end,
       halaman: r.halaman || '', kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan),
       nilaiAkhir, status: nilaiAkhir !== null ? (nilaiAkhir >= 70 ? 'Lulus' : 'Ulang') : '',
+      semester: normalizeSemester(r.semester, r.tanggal),
       catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
     };
   });
@@ -23493,6 +23691,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
       surah: r.surah || '', ayatStart: cloudNum(r.ayat_start), ayatEnd: cloudNum(r.ayat_end),
       kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilaiAkhir: cloudNum(r.nilai_akhir),
       status: r.status || 'Lulus', catatan: r.catatan || '', pengujiId: r.penguji_id || '',
+      semester: normalizeSemester(r.semester, r.tanggal),
       kategori,
       aspek: (r.aspek && typeof r.aspek === 'object') ? r.aspek : null,
       kriteria: (r.kriteria && typeof r.kriteria === 'object') ? r.kriteria : null
@@ -23500,6 +23699,7 @@ function mapRowsToState(branchRow, rows, adminRow) {
   });
   const tilawah = (rows.tilawah || []).map(r => ({
     id: r.id, santriId: r.santri_id, tanggal: r.tanggal, jenis: r.jenis === 'quran' ? 'quran' : 'iqro',
+    semester: normalizeSemester(r.semester, r.tanggal),
     jilid: cloudNum(r.jilid), halamanAwal: cloudNum(r.halaman_awal), halamanAkhir: cloudNum(r.halaman_akhir),
     surah: r.surah || '', ayat: r.ayat || '', kelancaran: cloudNum(r.kelancaran), tajwid: cloudNum(r.tajwid),
     catatan: r.catatan || '', pengajarId: r.pengajar_id || ''
@@ -23988,6 +24188,7 @@ function buildRowsForBranch(branch) {
       ayat: (r.ayatStart !== null && r.ayatStart !== undefined ? `${r.ayatStart}${r.ayatEnd ? '-' + r.ayatEnd : ''}` : String(r.ayat || '')),
       ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
       metode: r.metode || 'Ziyadah', nilai: cloudNum(r.nilai), status: r.status || 'Lulus',
+      semester: normalizeSemester(r.semester, r.tanggal || todayISO()),
       catatan: r.catatan || '', pengajar_id: r.pengajarId || null,
       kauny_arti_kata: cloudNum(k.artikata), kauny_sambung_ayat: cloudNum(k.sambungayat), kauny_gerakan: cloudNum(k.gerakan)
     };
@@ -23999,6 +24200,7 @@ function buildRowsForBranch(branch) {
     ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
     halaman: r.halaman === null || r.halaman === undefined ? '' : String(r.halaman),
     kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilai_akhir: cloudNum(r.nilaiAkhir),
+    semester: normalizeSemester(r.semester, r.tanggal || todayISO()),
     catatan: r.catatan || '', pengajar_id: r.pengajarId || null
   }));
   rows.tasmi = (data.tasmi || []).map(r => {
@@ -24011,7 +24213,7 @@ function buildRowsForBranch(branch) {
       jenis: r.jenis || '', juz: cloudNum(r.juz), surah: r.surah || '',
       ayat_start: cloudNum(r.ayatStart), ayat_end: cloudNum(r.ayatEnd),
       kelancaran: cloudNum(r.kelancaran), kesalahan: cloudNum(r.kesalahan), nilai_akhir: cloudNum(r.nilaiAkhir),
-      status: r.status || 'Lulus', catatan: r.catatan || '', penguji_id: r.pengujiId || null,
+      status: r.status || 'Lulus', semester: normalizeSemester(r.semester, r.tanggal || todayISO()), catatan: r.catatan || '', penguji_id: r.pengujiId || null,
       kategori, aspek, kriteria
     };
   });
@@ -24020,6 +24222,7 @@ function buildRowsForBranch(branch) {
     jenis: r.jenis === 'quran' ? 'quran' : 'iqro', jilid: r.jenis === 'iqro' ? cloudNum(r.jilid) : null,
     halaman_awal: cloudNum(r.halamanAwal), halaman_akhir: cloudNum(r.halamanAkhir),
     surah: r.surah || '', ayat: r.ayat || '', kelancaran: cloudNum(r.kelancaran), tajwid: cloudNum(r.tajwid),
+    semester: normalizeSemester(r.semester, r.tanggal || todayISO()),
     catatan: r.catatan || '', pengajar_id: r.pengajarId || null
   }));
   rows.absensi = (data.absensi || []).map(r => ({
@@ -24448,70 +24651,6 @@ async function cloudUpsertTolerant(table, rows, pk) {
   return { error: { message: 'Gagal menyimpan setelah beberapa percobaan.' }, dropped: Array.from(dropped) };
 }
 
-async function mgFetchServerVersions(table, pk, keys) {
-  const out = new Map();
-  try {
-    for (const chunk of chunkArray(keys, 200)) {
-      const { data, error } = await sbClient.from(table).select(pk + ',updated_at').in(pk, chunk);
-      if (error) return null;
-      (data || []).forEach(r => out.set(String(r[pk]), r.updated_at || ''));
-    }
-    return out;
-  } catch (e) { return null; }
-}
-function mgTabelLabel(t) {
-  const map = {
-    santri: 'Data Santri', pengajar: 'Data Pengajar', halaqah: 'Halaqah', setoran: 'Setoran', murojaah: 'Murojaah',
-    tasmi: 'Tasmi/Ujian', tilawah: 'Tilawah', absensi: 'Absensi', penilaian: 'Penilaian', rapor_snapshots: 'Rapor',
-    guru_profil: 'Profil Guru', guru_kompetensi: 'Kompetensi Guru', guru_jadwal: 'Jadwal Guru', guru_jurnal: 'Jurnal Guru',
-    guru_supervisi: 'Supervisi Guru', guru_kpi: 'KPI Guru', guru_pelatihan: 'Pelatihan Guru', guru_sertifikasi: 'Sertifikasi Guru',
-    guru_kesejahteraan: 'Kesejahteraan Guru', keuangan_profil: 'Keuangan', keuangan_transaksi: 'Transaksi Keuangan',
-    keuangan_kategori: 'Kategori Keuangan', keuangan_aset: 'Aset Keuangan', keuangan_kewajiban: 'Kewajiban Keuangan'
-  };
-  return map[t] || t;
-}
-async function muatUlangDataServer() {
-  if (!sbClient || !session) return;
-  try {
-    const activeId = getActiveBranchId();
-    const childId = (session.role === 'wali') ? session.santriId : null;
-    await loadDataForSession(session);
-    if (session.role === 'pusat' && activeId === ALL_BRANCH_ID) {
-      _allBranchView = buildAllBranchView();
-      db.activeBranchId = ALL_BRANCH_ID;
-      state = _allBranchView ? _allBranchView.data : getActiveBranch().data;
-    } else if ((session.role === 'pusat' || (session.role === 'custom' && !session.branchId)) && activeId && getBranchById(activeId)) {
-      db.activeBranchId = activeId;
-      state = getActiveBranch().data;
-    }
-    if (session.role === 'guru') enforceGuruScope();
-    if (session.role === 'wali' && childId) session.santriId = childId;
-    renderNav();
-    renderDatalists();
-    ensureUiSelections();
-    renderApp();
-    toast('Data terbaru berhasil dimuat ulang dari server.', 'info');
-  } catch (err) {
-    toast('Gagal memuat ulang data: ' + (err && err.message ? err.message : err), 'error');
-  }
-}
-function mgTampilkanKonflikSync() {
-  if (!_syncConflicts.length) return;
-  const list = _syncConflicts.slice();
-  _syncConflicts = [];
-  const counts = {};
-  list.forEach(c => { const lb = mgTabelLabel(c.table); counts[lb] = (counts[lb] || 0) + 1; });
-  const ringkas = Object.keys(counts).map(k => `<li><b>${esc(k)}</b>: ${counts[k]} data</li>`).join('');
-  const html = `<p class="confirm-text">Ada <b>${list.length} data</b> yang sudah diubah pengguna lain di perangkat lain sejak Anda membuka halaman ini. Perubahan Anda pada data tersebut <b>tidak ditimpa</b> agar data mereka aman.</p><ul style="margin:6px 0 10px 18px;font-size:12px;line-height:1.6">${ringkas}</ul><p class="confirm-text">Muat ulang data terbaru dari server, lalu ulangi perubahan Anda bila masih perlu.</p>`;
-  openModal({
-    title: 'Data Diubah Pengguna Lain',
-    size: 'sm',
-    body: html,
-    submitLabel: 'Muat Ulang Data',
-    cancelLabel: 'Nanti',
-    onSubmit() { muatUlangDataServer(); return true; }
-  });
-}
 async function syncBranch(branchId) {
   if (!sbClient || !session || !isStaffSession()) return [];
   if (!branchId || branchId === ALL_BRANCH_ID) return [];
@@ -24555,7 +24694,7 @@ async function syncBranch(branchId) {
     const pk = (table === 'lembaga' || table === 'keuangan_profil') ? 'branch_id' : 'id';
     const prev = prevSnap[table] || new Map();
     const after = new Map(prev);
-    let toUpsert = [];
+    const toUpsert = [];
     const curIds = new Set();
     rows.forEach(r => {
       const key = String(r[pk]);
@@ -24563,38 +24702,8 @@ async function syncBranch(branchId) {
       const js = JSON.stringify(r);
       if (prev.get(key) !== js) toUpsert.push(r);
     });
-    let toDelete = [];
+    const toDelete = [];
     prev.forEach((_v, key) => { if (!curIds.has(key)) toDelete.push(key); });
-
-    /* --- Pengaman bentrok: cek apakah baris di server sudah berubah sejak kita muat --- */
-    let vers = null;
-    let serverVers = null;
-    try {
-      if (!_rowVersions[branchId]) _rowVersions[branchId] = {};
-      if (!_rowVersions[branchId][table]) _rowVersions[branchId][table] = new Map();
-      vers = _rowVersions[branchId][table];
-      const cekKeys = toUpsert.filter(r => prev.has(String(r[pk]))).map(r => String(r[pk]))
-        .concat(pk === 'id' ? toDelete.map(String) : []);
-      if (cekKeys.length) {
-        serverVers = await mgFetchServerVersions(table, pk, cekKeys);
-        if (serverVers) {
-          cekKeys.forEach(k => { if (!vers.has(k) && serverVers.has(k)) vers.set(k, serverVers.get(k)); });
-          const bentrok = (k) => { const key = String(k); return vers.has(key) && serverVers.has(key) && serverVers.get(key) !== vers.get(key); };
-          const upConf = toUpsert.filter(r => prev.has(String(r[pk])) && bentrok(r[pk]));
-          if (upConf.length) {
-            toUpsert = toUpsert.filter(r => !upConf.includes(r));
-            upConf.forEach(r => _syncConflicts.push({ table, key: String(r[pk]) }));
-          }
-          if (pk === 'id' && toDelete.length) {
-            const delConf = toDelete.filter(k => bentrok(k));
-            if (delConf.length) {
-              toDelete = toDelete.filter(k => !delConf.includes(k));
-              delConf.forEach(k => _syncConflicts.push({ table, key: String(k) }));
-            }
-          }
-        }
-      }
-    } catch (e) { /* pemeriksaan versi gagal: lanjutkan simpan biasa */ }
 
     try {
       for (const chunk of chunkArray(toUpsert, 200)) {
@@ -24622,14 +24731,6 @@ async function syncBranch(branchId) {
           if (error) throw error;
         }
         toDelete.forEach(k => after.delete(k));
-      }
-      /* Simpan penanda versi (updated_at server) untuk baris yang baru ditulis. */
-      if (vers && serverVers !== null) {
-        if (toUpsert.length) {
-          const afterVers = await mgFetchServerVersions(table, pk, toUpsert.map(r => String(r[pk])));
-          if (afterVers) toUpsert.forEach(r => vers.set(String(r[pk]), afterVers.get(String(r[pk])) || ''));
-        }
-        if (pk === 'id' && toDelete.length) toDelete.forEach(k => vers.delete(String(k)));
       }
       merged[table] = after;
     } catch (err) {
@@ -24681,13 +24782,6 @@ async function flushCloudSync() {
   } finally {
     _syncRunning = false;
     if (_syncAgain) { _syncAgain = false; scheduleCloudSync(Array.from(_pendingBranchIds)); }
-  }
-  if (!errors.length) {
-    _lastSyncAt = new Date();
-    try { renderFooter(); } catch (e) { /* abaikan */ }
-  }
-  if (_syncConflicts.length) {
-    try { mgTampilkanKonflikSync(); } catch (e) { /* abaikan */ }
   }
   if (errors.length) {
     const first = errors[0];
@@ -32282,17 +32376,6 @@ function mgCanManage() {
 }
 function mgMyPengajarId() { return resolveGuruPengajarId(state, session && session.pengajarId); }
 function mgList(key) { if (!Array.isArray(state[key])) state[key] = []; return state[key]; }
-function mgSaveState() {
-  const ok = saveState();
-  if (ok && typeof sbClient !== 'undefined' && sbClient && session && isStaffSession()) {
-    try {
-      const bid = getActiveBranchId();
-      if (bid && bid !== ALL_BRANCH_ID) _pendingBranchIds.add(bid);
-      if (typeof flushCloudSync === 'function') flushCloudSync();
-    } catch (e) { /* sinkronisasi latar tetap jalan lewat saveState */ }
-  }
-  return ok;
-}
 function mgPengajarName(id) {
   const p = (state.pengajar || []).find(x => x.id === id || x.kodeGuru === id);
   return p ? p.nama : '—';
@@ -32402,7 +32485,7 @@ function mgDelete(key, id, label) {
       const arr = mgList(key);
       const i = arr.findIndex(x => x.id === id);
       if (i >= 0) arr.splice(i, 1);
-      mgSaveState();
+      saveState();
       renderApp();
       toast('Data berhasil dihapus.');
     }
@@ -32468,7 +32551,7 @@ function mgOpenProfil(id) {
       };
       if (existing) Object.assign(existing, data);
       else mgList('guruProfil').push({ id: uid('gpr'), ...data });
-      mgSaveState(); renderApp(); toast(existing ? 'Profil guru diperbarui.' : 'Profil guru ditambahkan.'); return true;
+      saveState(); renderApp(); toast(existing ? 'Profil guru diperbarui.' : 'Profil guru ditambahkan.'); return true;
     }
   });
 }
@@ -32502,7 +32585,7 @@ function mgOpenKompetensi(id) {
       MG_KOMPETENSI_FIELDS.forEach(f => { data[f[0]] = clamp(Number(fd.get(f[0])) || 0, 0, 100); });
       if (existing) Object.assign(existing, data);
       else mgList('guruKompetensi').push({ id: uid('gkm'), ...data });
-      mgSaveState(); renderApp(); toast('Data kompetensi guru disimpan.'); return true;
+      saveState(); renderApp(); toast('Data kompetensi guru disimpan.'); return true;
     }
   });
 }
@@ -32546,7 +32629,7 @@ function mgOpenJadwal(id) {
       };
       if (existing) Object.assign(existing, data);
       else mgList('guruJadwal').push({ id: uid('gjd'), ...data });
-      mgSaveState(); renderApp(); toast('Jadwal mengajar disimpan.'); return true;
+      saveState(); renderApp(); toast('Jadwal mengajar disimpan.'); return true;
     }
   });
 }
@@ -32605,7 +32688,7 @@ function mgOpenJurnal(id) {
       } else {
         mgList('guruJurnal').push({ id: uid('gjr'), ...data, diverifikasiOleh: '', tanggalVerifikasi: '', catatanVerifikasi: '', createdAt: new Date().toISOString() });
       }
-      mgSaveState(); renderApp(); toast(fixedGuru ? 'Jurnal terkirim untuk verifikasi.' : 'Jurnal mengajar disimpan.'); return true;
+      saveState(); renderApp(); toast(fixedGuru ? 'Jurnal terkirim untuk verifikasi.' : 'Jurnal mengajar disimpan.'); return true;
     }
   });
 }
@@ -32625,7 +32708,7 @@ function mgVerifikasiJurnal(id) {
       j.catatanVerifikasi = String(fd.get('catatanVerifikasi') || '').trim();
       j.diverifikasiOleh = mgNamaPelaku();
       j.tanggalVerifikasi = todayISO();
-      mgSaveState(); renderApp(); toast('Verifikasi jurnal disimpan.'); return true;
+      saveState(); renderApp(); toast('Verifikasi jurnal disimpan.'); return true;
     }
   });
 }
@@ -32669,7 +32752,7 @@ function mgOpenSupervisi(id) {
       };
       if (existing) Object.assign(existing, data);
       else mgList('guruSupervisi').push({ id: uid('gsv'), ...data });
-      mgSaveState(); renderApp(); toast('Supervisi guru disimpan.'); return true;
+      saveState(); renderApp(); toast('Supervisi guru disimpan.'); return true;
     }
   });
 }
@@ -32705,7 +32788,7 @@ function mgOpenKpi(id) {
       data.predikat = mgPredikat(data.skorAkhir);
       if (existing) Object.assign(existing, data);
       else mgList('guruKpi').push({ id: uid('gkp'), ...data });
-      mgSaveState(); renderApp(); toast(`KPI disimpan. Skor akhir: ${data.skorAkhir} (${data.predikat}).`); return true;
+      saveState(); renderApp(); toast(`KPI disimpan. Skor akhir: ${data.skorAkhir} (${data.predikat}).`); return true;
     }
   });
 }
@@ -32750,7 +32833,7 @@ function mgOpenPelatihan(id) {
       };
       if (existing) Object.assign(existing, data);
       else mgList('guruPelatihan').push({ id: uid('gpl'), ...data });
-      mgSaveState(); renderApp(); toast('Data pelatihan guru disimpan.'); return true;
+      saveState(); renderApp(); toast('Data pelatihan guru disimpan.'); return true;
     }
   });
 }
@@ -32791,7 +32874,7 @@ function mgOpenSertifikasi(id) {
       data.status = mgSertStatus(data);
       if (existing) Object.assign(existing, data);
       else mgList('guruSertifikasi').push({ id: uid('gst'), ...data });
-      mgSaveState(); renderApp(); toast('Data sertifikasi disimpan.'); return true;
+      saveState(); renderApp(); toast('Data sertifikasi disimpan.'); return true;
     }
   });
 }
@@ -32831,7 +32914,7 @@ function mgOpenKesejahteraan(id) {
       };
       if (existing) Object.assign(existing, data);
       else mgList('guruKesejahteraan').push({ id: uid('gks'), ...data });
-      mgSaveState(); renderApp(); toast('Data kesejahteraan guru disimpan.'); return true;
+      saveState(); renderApp(); toast('Data kesejahteraan guru disimpan.'); return true;
     }
   });
 }
